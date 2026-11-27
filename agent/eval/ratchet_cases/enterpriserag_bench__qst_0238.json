@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.5.0",
+  "case_id": "enterpriserag_bench__qst_0238",
+  "benchmark_id": "enterpriserag_bench",
+  "ratchet_mode": "FRONTIER_DIAGNOSTIC",
+  "baseline_v0_verdict": "PASS",
+  "expected_v1_verdict": "FAIL_TOOL_LOOP",
+  "created_at": "2026-11-14T17:50:20.451Z",
+  "notes": "Frontier diagnostic bucket=F5_PREMATURE_OR_LOOP",
+  "query": {
+    "benchmark_id": "enterpriserag_bench",
+    "split": "dev",
+    "query_id": "qst_0238",
+    "question": "How should I structure a small prompt experiment to reduce overconfident mistakes by mixing a couple of correct examples with one intentionally wrong example plus an immediate fix, while keeping the total examples very short and tracking things like made-up details and format compliance over a few hundred test prompts?",
+    "eval_track": "HYBRID",
+    "is_unanswerable": false,
+    "gold_answers": [
+      "Structure the few-shot prompt with a maximum of 4 examples: 2 normal \"good\" exemplars, then 1 contrapositive exemplar (instruction → plausible but clearly wrong output) with a terse 6-12 token critique (e.g., \"Incorrect because...\") and an immediate corrected output right after it to anchor the right behavior. Run a small matrix over a few hundred probes (e.g., ~200 per condition): baseline 0-shot, standard 2-good few-shot, contrapositive (2 good + bad + correction, vary ordering), and an optional smoothing variant that adds a short preface like \"Do not repeat the mistake in the examples below,\" plus a negative-control with the bad example but no correction.\n\nTrack metrics such as overclaim rate (made-up details), semantic accuracy (human-labeled), style/length or format compliance, calibration/confidence if available, and token-cost delta; tag runs with an experiment key and log results in your metrics backend."
+    ],
+    "gold_evidence": [
+      {
+        "doc_id": "dsid_e528bed025b44f71bc37a54f5a9aefcd",
+        "evidence_role": "DIRECT_ANSWER",
+        "required_for_full_recall": true
+      }
+    ],
+    "gold_nuggets": [
+      "Structure the few-shot prompt with a maximum of 4 examples",
+      "Use 2 normal good exemplars followed by 1 intentionally wrong exemplar and then an immediate corrected output",
+      "Include a very short critique between the wrong output and the corrected output to explain the mistake",
+      "Evaluate over a few hundred test prompts by running multiple conditions such as a 0-shot baseline, a standard 2-good few-shot baseline, and the contrapositive setup with ordering variations",
+      "Optionally test a variant that adds a short preface warning not to repeat mistakes shown in the examples",
+      "Include a negative-control condition that shows the bad example without a correction",
+      "Track made-up details as an overclaim rate metric",
+      "Track semantic accuracy using human labeling",
+      "Track format compliance and style or length compliance",
+      "Track calibration or confidence when available",
+      "Track token cost changes versus baseline",
+      "Tag runs with an experiment key and log results to a metrics backend"
+    ]
+  },
+  "session": {
+    "schema_version": "1.5.0",
+    "benchmark_id": "enterpriserag_bench",
+    "corpus_version": "snap_enterpriserag_bench_41c71a1e70",
+    "stage_preset": "V1_MVP_SKILL",
+    "lexical_profile": "statistical_bm25_v1",
+    "snapshot_dir": "var/snapshots/enterpriserag_bench/current",
+    "query_id": "qst_0238",
+    "eval_track": "HYBRID",
+    "question": "How should I structure a small prompt experiment to reduce overconfident mistakes by mixing a couple of correct examples with one intentionally wrong example plus an immediate fix, while keeping the total examples very short and tracking things like made-up details and format compliance over a few hundred test prompts?",
+    "final_answer_text": "This is a methodology question, so no corpus retrieval is needed — here's a concrete structure for that experiment.\n\n## Experiment design: \"correct + one deliberate error + fix\" few-shot prompting\n\n### 1. Prompt template\nUse 3 examples in a fixed order (recency matters — the fix lands closest to the real query):\n\n```\nExample 1 (correct):  Input -> concise correct answer\nExample 2 (error):    Input -> answer with ONE planted mistake\n                      >> That answer is wrong because <reason>. Correct answer: <fix>\nExample 3 (correct):  Input -> concise correct answer\n\nNow answer the real input.\n```\n\nKey details:\n- **One error per example**, explicitly labeled (`WRONG:` / `FIX:`), so the model learns a self-correction pattern, not to emit errors.\n- **Vary the error type** if you have multiple examples to choose from (hallucinated fact vs. wrong format) — or rotate them across test prompts.\n- Keep each example **1–3 lines**. Total few-shot budget should stay under ~200 tokens so it doesn't dominate the test prompt.\n- Fix the template across all conditions; only vary the model/temperature/seed.\n\n### 2. Conditions to compare\nRun at least:\n- **Baseline**: 2 correct examples only (controls for \"adding an example\" vs. \"the error-fix pattern\").\n- **Error-fix**: 2 correct + 1 wrong + fix.\n- Optional **ablation**: wrong example *without* the explicit fix, to isolate whether the fix line is doing the work.\n\nSame 300 test prompts per condition, same decoding params.\n\n### 3. Metrics\nScore every output on:\n| Metric | How to measure |\n|---|---|\n| Made-up details | Spot-check against a ground-truth field; count unsupported entities/numbers. Even 50–100 hand-labeled samples gives a usable signal. |\n| Overconfident phrasing | Regex/lexicon: \"definitely\", \"certainly\", absence of hedging — plus whether errors are acknowledged. |\n| Format compliance | Deterministic checker (JSON parse, regex, section headers) — this one can be 100% automated. |\n| Task accuracy | Exact-match or rubric score on ground truth. |\n| Regression risk | The key safety metric: does the error-fix condition cause the model to hedge on *correct* answers or insert spurious \"corrections\"? |\n\nReport **mean ± 95% CI** per condition (bootstrap over the 300 prompts) and a paired comparison (McNemar for binary format compliance, paired bootstrap for continuous scores) — same prompts across conditions makes this much more sensitive than independent samples.\n\n### 4. Practical hygiene\n- **Shuffle example order** across a few seeds if you're worried the pattern is positional rather than semantic.\n- Log per-prompt outputs with the condition tag so failures can be diffed between baseline and treatment.\n- Watch for **category-specific effects**: the error-fix pattern may help hallucination but hurt format compliance (the model may start \"fixing\" well-formed output). Slice results by error type planted in the example.\n\nIf you want, I can help you draft the actual prompt text or the scoring script.",
+    "wall_clock_ms": 22409,
+    "aborted_or_timed_out": false,
+    "turn_count": 1,
+    "budget_ledger": {
+      "max_llm_input_tokens": 120000,
+      "used_llm_input_tokens": 2944,
+      "max_llm_output_tokens": 16000,
+      "used_llm_output_tokens": 797,
+      "max_search_calls": 8,
+      "used_search_calls": 0,
+      "max_read_bytes": 65536,
+      "used_read_bytes": 0,
+      "max_jev_calls": 12,
+      "used_jev_calls": 0,
+      "max_subagent_spawns": 0,
+      "used_subagent_spawns": 0,
+      "max_wall_clock_ms": 150000,
+      "elapsed_wall_clock_ms": 22419
+    },
+    "telemetry": {
+      "duplicateQueryBlocks": 0,
+      "budgetBlocks": 0,
+      "controllerBlocks": 0,
+      "sandboxReadJailBlocks": 0,
+      "scopeBlocks": 0,
+      "schemaOrPairingErrors": 0,
+      "settleRepairCount": 0,
+      "compactionEvents": 0,
+      "toolExecutionErrors": [],
+      "searchTraces": [],
+      "readTraces": [],
+      "m3SearchTraces": [],
+      "llmTokenTurns": [
+        {
+          "turn_index": 0,
+          "input": 2944,
+          "output": 797,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 3741
+        }
+      ]
+    },
+    "issued_receipts": [],
+    "messages_summary": [
+      {
+        "role": "system"
+      },
+      {
+        "role": "user"
+      },
+      {
+        "role": "assistant",
+        "textPreview": "This is a methodology question, so no corpus retrieval is needed — here's a concrete structure for that experiment.\n\n## Experiment design: \"correct + one deliberate error + fix\" few-shot prompting\n\n### 1. Prompt template\nUse 3 examples in a fixed order (recency matters — the fix lands closest to the real query):\n\n```\nExample 1 (correct):  Input -> concise correct answer\nExample 2 (error):    Input -> answer with ONE planted mistake\n                      >> That answer is wrong because <reason>. Correct answer: <fix>\nExample 3 (correct):  Input -> concise correct answer\n\nNow answer the real inp"
+      }
+    ]
+  }
+}

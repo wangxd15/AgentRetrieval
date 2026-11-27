@@ -1,0 +1,232 @@
+{
+  "schema_id": "herb-labels-v1",
+  "corpus": "herb",
+  "about": "HERB is a synthetic Salesforce-style product family (30 products). Artifacts per product are slack messages, documents, meeting transcripts and chats, urls, and pull requests. Cross-document links come from product names/codenames, eid_ employee ids (shared across products), people names in transcripts, and GitHub PR URLs. Ids are artifact-local (slack ids like 20260831-3-02773 repeat the date and index; PR ids are github_com_<owner>_<repo>_pull_<n>), so product is the natural scope. Derived from 20 sampled artifacts only; the sample is small for slack (6 short messages), so low-frequency patterns (ticket keys, emails) cannot be ruled out for the whole corpus.",
+  "sample": {
+    "seed": 20261103,
+    "method": "Load all 30 files in docs/标准数据集/HERB/products/*.json (sorted by name; only the keys slack, documents, meeting_transcripts, meeting_chats, urls, prs read; *_questions never accessed). For each kind in sorted order, pool = [(product, index) for product in sorted names for index in range(len(data[product][kind]))]; rng=random.Random(20261103); pick rng.sample(pool, k) with k = documents 4, meeting_chats 1, meeting_transcripts 3, prs 4, slack 6, urls 2 (20 total, one rng instance). Slack units are single messages (Channel.name + Message text + ThreadReplies). Text for regex tests = JSON dump of the artifact with \\n expanded (slack: channel name + message + replies). metadata/employee.json, customers_data.json, salesforce_team.json were read for structure only.",
+    "source_files": [
+      "docs/标准数据集/HERB/products/*.json",
+      "docs/标准数据集/HERB/metadata/"
+    ],
+    "doc_refs": [
+      "CoachForce.documents[5] id=latest_cofoaix_product_vision_document",
+      "CollaborationForce.documents[8] id=latest_cforceaix_product_requirements_document",
+      "ConnectForce.documents[3] id=ectaix_product_vision_document",
+      "ContentForce.documents[4] id=contentforce_product_requirements_document",
+      "MonitorForce.meeting_chats[4] id=torAIX_planning_5_chat",
+      "WorkFlowGenie.meeting_transcripts[7] id=product_dev_WorkFlowGenie_3",
+      "ConnectForce.meeting_transcripts[0] id=ectAIX_planning_1",
+      "AutoTuneForce.meeting_transcripts[3] id=product_dev_AutoTuneForce_4",
+      "PersonalizeForce.prs[39] id=github_com_salesforce_PersonalizeForce_pull_13",
+      "ContextForce.prs[103] id=github_com_salesforce_ContextForce_pull_41",
+      "PersonalizeForce.prs[43] id=github_com_salesforce_PersonalizeForce_pull_14",
+      "SummarizeForce.prs[57] id=github_com_microsoft_vscode_pull_3412",
+      "WorkFlowGenie.slack[782] id=20260831-3-02773",
+      "ConnectForce.slack[764] id=20260815-2-dea0a",
+      "ExplainabilityForce.slack[810] id=20270109-0-cd2d7",
+      "SupportForce.slack[537] id=20260915-10-5e8c3",
+      "FeedbackForce.slack[214] id=20260818-9-b0419",
+      "PitchForce.slack[468] id=20260901-2-f951f",
+      "SentimentForce.urls[3] id=sf-internal_slack_com_archives_imentProX_demo_4",
+      "ContextForce.urls[20] id=blog_salesforce_com_2023_ai-contextual-insights-user-experience_html"
+    ]
+  },
+  "gliner": {
+    "labels": [
+      "person",
+      "product",
+      "product codename",
+      "feature",
+      "customer company",
+      "competitor or partner company",
+      "technology or tool",
+      "open-source project",
+      "document",
+      "meeting"
+    ],
+    "threshold": 0.5,
+    "threshold_note": "Default. Text is synthetic and clean; names and product terms are regular. Transcripts contain many repeated first names, so a lower threshold would add noise.",
+    "label_notes": {
+      "person": "Plain names in meeting transcripts (attendees, speakers) and \"@First Last\" in slack; ids appear as eid_ via a pattern.",
+      "product": "Full product names (MuleSoft AI Connector, Salesforce Collaboration Assistant, ContentForce) in documents and transcripts; the Force/Flow/Genie suffix pattern covers the file-name forms.",
+      "product codename": "CoFoAIX, ectAIX, onForceX-style forms; GLiNER catches those the suffix patterns miss.",
+      "feature": "Sub-features discussed in PRs, sprints and docs (Smart Actions for Slack, Feedback Bot, RBAC, edge computing).",
+      "customer company": "BlueWave, TechCorp, CloudSync; mainly in the customers metadata, rarely in text.",
+      "competitor or partner company": "HubSpot, Salesforce, Apigee, MuleSoft appear in market-research and vision documents.",
+      "technology or tool": "GraphQL, OAuth2, React, TLS, BERT, spaCy: recurring in PRs and slack bug threads.",
+      "open-source project": "microsoft/vscode, mattermost, oauth2-proxy, spaCy: slack bug channels and PRs repeatedly discuss external open-source issues.",
+      "document": "Named artifacts (Market Research Report, Product Vision Document, System Design Document, PRD); chats and transcripts reference documents by title or link.",
+      "meeting": "Sprint review, planning, one-on-one: named in transcripts and chats."
+    }
+  },
+  "types": [
+    {
+      "type": "person",
+      "kind": "name"
+    },
+    {
+      "type": "product",
+      "kind": "name"
+    },
+    {
+      "type": "product codename",
+      "kind": "name"
+    },
+    {
+      "type": "feature",
+      "kind": "name"
+    },
+    {
+      "type": "customer company",
+      "kind": "name"
+    },
+    {
+      "type": "competitor or partner company",
+      "kind": "name"
+    },
+    {
+      "type": "technology or tool",
+      "kind": "name"
+    },
+    {
+      "type": "open-source project",
+      "kind": "name"
+    },
+    {
+      "type": "document",
+      "kind": "name"
+    },
+    {
+      "type": "meeting",
+      "kind": "name"
+    },
+    {
+      "type": "pull_request",
+      "kind": "identifier"
+    },
+    {
+      "type": "employee_id",
+      "kind": "identifier"
+    },
+    {
+      "type": "url",
+      "kind": "identifier"
+    }
+  ],
+  "patterns": [
+    {
+      "name": "github_pr_url",
+      "type": "pull_request",
+      "regex": "https://github\\.com/([\\w.-]+)/([\\w.-]+)/(?:pull|issues)/(\\d+)",
+      "namespace": {
+        "rule": "from_match",
+        "field": null,
+        "template": "github:<owner>/<repo>",
+        "note": "Not the product: SummarizeForce cites microsoft/vscode, others cite external repos or salesforce/<ProductName>. Key is the PR number. Alternative if product scoping is preferred: product from the file name."
+      },
+      "sample_hits": 5,
+      "sample_docs": 5
+    },
+    {
+      "name": "employee_id",
+      "type": "employee_id",
+      "regex": "\\beid_[0-9a-f]{8}\\b",
+      "namespace": {
+        "rule": "global",
+        "field": null,
+        "note": "eid_ ids are shared across products and resolve to a name via metadata/employee.json."
+      },
+      "sample_hits": 61,
+      "sample_docs": 11,
+      "note": "Appears in slack userId, @mentions, PR user.login, reviews[].user.login and team lists. A name-valued person label (GLiNER) is separate and not linked to eid_ ids by this schema."
+    },
+    {
+      "name": "product_name_suffix",
+      "type": "product",
+      "regex": "\\b[A-Z][a-z]+(?:Force|Flow|Genie)\\b",
+      "namespace": {
+        "rule": "name_fallback",
+        "field": null,
+        "note": "Product names (ConnectForce, PitchForce). Treated as name type (name_group), not identifier."
+      },
+      "sample_hits": 20,
+      "sample_docs": 9,
+      "note": "Matches the 30 product file names; \"Salesforce\" does not match."
+    },
+    {
+      "name": "codename_aix",
+      "type": "product codename",
+      "regex": "\\b(?:[A-Za-z]{2,10}AIX|[A-Za-z]{2,8}(?:ForceX|ProX))\\b",
+      "namespace": {
+        "rule": "name_fallback",
+        "field": null,
+        "note": "Internal short codenames (CoFoAIX, CForceAIX, ectAIX, imentProX). The mapping to product names (CoFoAIX to CoachForce) is not derivable from text; do not merge."
+      },
+      "sample_hits": 38,
+      "sample_docs": 5,
+      "note": "4 distinct codenames in 5 docs: suffixes AIX, ForceX, ProX are an observation from the sample, so recall on unseen products is unknown."
+    },
+    {
+      "name": "url",
+      "type": "url",
+      "regex": "https?://[^\\s<>\"')\\]\\\\]*[^\\s<>\"')\\]\\\\.,;:]",
+      "namespace": {
+        "rule": "global",
+        "field": null
+      },
+      "sample_hits": 12,
+      "sample_docs": 12,
+      "note": "Includes internal sf-internal.slack.com/archives/... doc links (7 of 12 hits), which are artifact links, not external pages."
+    }
+  ],
+  "disabled_patterns": [
+    {
+      "name": "ticket_key",
+      "reason": "0 hits. Bugs are discussed through PR links, not ticket keys."
+    },
+    {
+      "name": "email",
+      "reason": "0 hits."
+    },
+    {
+      "name": "slack_channel_hash",
+      "regex_tried": "(?:^|\\s)#([a-z][a-z0-9_-]{2,})\\b",
+      "reason": "0 hits for #name; channel names come from Channel.name in slack artifacts (planning-onForceX, bug-davidgarcia-WorkFlowGenie, develop-juliamartinez-FeedbackForce) and are not in message text."
+    },
+    {
+      "name": "slack_channel_name",
+      "regex_tried": "\\b(?:planning|bug|develop|product_dev)[-_][\\w-]+",
+      "reason": "8 hits but all in 8 different artifacts, once each, from Channel.name or ids and not from text; use Channel.name metadata as an anchor instead."
+    },
+    {
+      "name": "customer_id",
+      "regex_tried": "\\bCUST-\\d{4}\\b",
+      "reason": "0 hits in artifacts; CUST- ids exist only in the team/customers lists and metadata/customers_data.json."
+    },
+    {
+      "name": "emp_login",
+      "regex_tried": "\\bEMP_\\d+\\b",
+      "reason": "2 hits, 2 different values, only in PRs against external repos (microsoft/vscode); distinct from eid_ ids."
+    },
+    {
+      "name": "hyphen_codename",
+      "regex_tried": "\\b[a-z]+(?:-[a-z0-9]+){2,}\\b",
+      "reason": "5 hits: end-to-end, one-on-one, URL slugs. Noise."
+    },
+    {
+      "name": "camel_case_codename",
+      "regex_tried": "\\b[a-z]+[A-Z][A-Za-z]+\\b|\\b[A-Z][a-z]+[A-Z][A-Za-z]*\\b",
+      "reason": "64 hits, but covered by the narrower product_name_suffix and codename_aix patterns plus MuleSoft; the broad form also catches names like JavaScript."
+    },
+    {
+      "name": "bare_hash_number",
+      "reason": "Never an identifier by rule; 0 hits."
+    }
+  ],
+  "pattern_notes": {
+    "regex_dialect": "Each regex is valid in both Rust regex and Python re (no lookaround, no backreferences). Inline flags such as (?m) are at the start. The \"key_group\" field names the capture group holding the identifier key; otherwise the whole match is the surface.",
+    "overlap": "Longest-span wins; when spans are equal or nested, the more specific pattern (github_pr_url over url) is kept.",
+    "trim": "url and cloud_uri regexes already stop before trailing sentence punctuation."
+  }
+}

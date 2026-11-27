@@ -1,0 +1,263 @@
+{
+  "schema_id": "erb-labels-v1",
+  "corpus": "enterprise-rag-bench",
+  "about": "Redwood Inference is a fictional AI inference vendor. Documents are long-form prose (confluence, drive, fireflies, jira, linear), short threads (slack, github) and CRM notes (hubspot). Connections between documents come mainly from shared customer names, internal service/feature names, projects, and people; explicit identifiers are sparse (about 1 ticket key per 4 docs), so most navigation anchors come from GLiNER name types. Document metadata is only doc_id, source_type and title, so namespaces for identifiers come from the match itself. Derived from 20 stratified corpus documents only.",
+  "sample": {
+    "seed": 20261103,
+    "method": "pyarrow reads docs/标准数据集/EnterpriseRAG-Bench/data/documents/test.parquet (columns doc_id, source_type, title, content; 511962 rows). Row indexes grouped by source_type; for each source_type in sorted order rng=random.Random(20261103).sample(indexes_of_type, k) with k = confluence 2, fireflies 2, github 2, gmail 3, google_drive 2, hubspot 2, jira 2, linear 2, slack 3 (20 total). One rng instance across all types. Regex tests ran on title + \"\\n\" + content.",
+    "source_files": [
+      "docs/标准数据集/EnterpriseRAG-Bench/data/documents/test.parquet"
+    ],
+    "doc_refs": [
+      "row 732: dsid_94a27c126d8e49a1b78444b9abdc3914 (confluence)",
+      "row 1176: dsid_96f358b3dfa245de9283eca34e63b2b0 (confluence)",
+      "row 7845: dsid_7c4ff7a74d614cfe940c389dcfa11c4d (fireflies)",
+      "row 7860: dsid_1019663e9ca14f7695b3dd81a2b274d4 (fireflies)",
+      "row 16952: dsid_8e3905485e6f41b8af26fe0e7a086668 (github)",
+      "row 20439: dsid_dfeaa4ff52cf4d35b1c6412213414a1d (github)",
+      "row 104075: dsid_349a9bb44bd54757b4a7f4d03a3ee5e8 (gmail)",
+      "row 130370: dsid_d56a0cd109ca43b1875d6d3ffc244105 (gmail)",
+      "row 40924: dsid_1759ff19c8e047489e0ebccf9c9003b1 (gmail)",
+      "row 146595: dsid_f36864606ce5480f93d1e300111d725e (google_drive)",
+      "row 162130: dsid_502ea69c28a0467fa59903f18f01028e (google_drive)",
+      "row 174072: dsid_3d67692803354d35921e9e3109f8e472 (hubspot)",
+      "row 178590: dsid_82c912ee1fa54f84b2ef9b100822da53 (hubspot)",
+      "row 190988: dsid_b67593efbe06455dbc492936929b6b61 (jira)",
+      "row 190506: dsid_a68e547ed3ac4f849a54aa868bbd0145 (jira)",
+      "row 224362: dsid_62b75cc6b307442f9419fc5b40b7e6e8 (linear)",
+      "row 198548: dsid_628c105208124ab4a637459ec199ef9a (linear)",
+      "row 319846: dsid_ca0ad902187246e8b0aafafee4cfd229 (slack)",
+      "row 463752: dsid_ba29f5a73c4740e9b40454d839119e5b (slack)",
+      "row 325593: dsid_dc0952ee3f55480380c6c58c4606ed33 (slack)"
+    ]
+  },
+  "gliner": {
+    "labels": [
+      "person",
+      "customer company",
+      "vendor or partner company",
+      "internal team",
+      "product",
+      "product feature",
+      "internal service or component",
+      "project or initiative",
+      "ai model",
+      "technology or tool",
+      "compliance standard"
+    ],
+    "threshold": 0.5,
+    "threshold_note": "Default. No labelled sample is used (I7); prose is clean English, and fireflies/slack have many short first-name mentions, so a lower threshold would mostly add noise on person.",
+    "label_notes": {
+      "person": "Employees, customers and prospects appear in gmail, slack, fireflies, hubspot; first names alone (slack) link weakly, full names link strongly.",
+      "customer company": "Prospects/customers (Cerulean AI, Marigold Commerce, Aurora Health, Acme, AmberPath Vectory, Northstar Vitality AI) recur across hubspot, gmail, fireflies, jira.",
+      "vendor or partner company": "Lenovo, Okta, Intune, Pinecone, HotelRunner-style third parties; distinguishes them from customers.",
+      "internal team": "Applied-ml, SRE, Platform, Serving-Runtime, Product-Optimize, Sales/CS; owner anchors in confluence, linear, drive.",
+      "product": "Redwood product tiers and lines (Hosted API, Dedicated, Private/VPC, Console, SDK).",
+      "product feature": "Predictive SLO Admission Controller, KV prefix cache, tiered-fallback routing, retention_controls: the main topic carrier in confluence/linear/github.",
+      "internal service or component": "routing-engine, sla-orchestrator, authoring-service, rate_v2, certification engine: names shared by jira, slack, confluence.",
+      "project or initiative": "OpenContext, defaults-as-code, ESCP, POC/pilot plans: link linear/github/drive docs on one effort.",
+      "ai model": "rdlw-v1-quant6, llama-compat, model families and quantized variants; recur in slack, github, drive.",
+      "technology or tool": "Okta, SAML/SCIM, Intune, SCCM, Redis, Postgres, Linear, HubSpot.",
+      "compliance standard": "SOC 2, ISO, HIPAA, FIPS 140-2: repeated in gmail, fireflies, hubspot, confluence security threads."
+    }
+  },
+  "types": [
+    {
+      "type": "person",
+      "kind": "name"
+    },
+    {
+      "type": "customer company",
+      "kind": "name"
+    },
+    {
+      "type": "vendor or partner company",
+      "kind": "name"
+    },
+    {
+      "type": "internal team",
+      "kind": "name"
+    },
+    {
+      "type": "product",
+      "kind": "name"
+    },
+    {
+      "type": "product feature",
+      "kind": "name"
+    },
+    {
+      "type": "internal service or component",
+      "kind": "name"
+    },
+    {
+      "type": "project or initiative",
+      "kind": "name"
+    },
+    {
+      "type": "ai model",
+      "kind": "name"
+    },
+    {
+      "type": "technology or tool",
+      "kind": "name"
+    },
+    {
+      "type": "compliance standard",
+      "kind": "name"
+    },
+    {
+      "type": "pull_request",
+      "kind": "identifier"
+    },
+    {
+      "type": "ticket",
+      "kind": "identifier"
+    },
+    {
+      "type": "slack_channel",
+      "kind": "identifier"
+    },
+    {
+      "type": "storage_uri",
+      "kind": "identifier"
+    },
+    {
+      "type": "email",
+      "kind": "identifier"
+    },
+    {
+      "type": "url",
+      "kind": "identifier"
+    }
+  ],
+  "patterns": [
+    {
+      "name": "github_pr_url",
+      "type": "pull_request",
+      "regex": "https://github\\.com/([\\w.-]+)/([\\w.-]+)/(?:pull|issues)/(\\d+)",
+      "namespace": {
+        "rule": "from_match",
+        "field": null,
+        "template": "github:<owner>/<repo>",
+        "note": "owner/repo are capture groups 1 and 2; key is the PR number (group 3). Not tied to a document field."
+      },
+      "sample_hits": 3,
+      "sample_docs": 2
+    },
+    {
+      "name": "ticket_key",
+      "type": "ticket",
+      "regex": "\\b([A-Z]{2,5}-\\d{3,5})\\b(-\\d)?",
+      "namespace": {
+        "rule": "from_match",
+        "field": null,
+        "template": "ticket:<PREFIX>",
+        "note": "Project prefix is the namespace; document metadata (doc_id, source_type, title) cannot name the ticket system. ENG-2041 appears in a github PR but is described as a Linear ticket, so source_type is not a reliable namespace. Drop matches where group 2 (-\\d) matched (deal ids like AH-2026-1379, case ids like LEN-2026-478)."
+      },
+      "sample_hits": 5,
+      "sample_docs": 3,
+      "key_group": 1,
+      "note": "Matches only the first segment of multi-part ids; post-filter on group 2 is mandatory. Generic uppercase-hyphen-digits also matches SHA-256 style tokens; none occur in the sample."
+    },
+    {
+      "name": "slack_channel",
+      "type": "slack_channel",
+      "regex": "(?m)(?:^|\\s)#([a-z][a-z0-9_-]{2,})\\b",
+      "namespace": {
+        "rule": "constant",
+        "field": null,
+        "value": "redwood-slack",
+        "note": "ERB simulates one company with one Slack workspace. For source_type=slack documents the channel is the document title (eng-ml, eng-platform), usable as a metadata anchor but not matched by this regex."
+      },
+      "sample_hits": 3,
+      "sample_docs": 2,
+      "key_group": 1
+    },
+    {
+      "name": "cloud_uri",
+      "type": "storage_uri",
+      "regex": "\\b(?:s3|gs)://[^\\s\"'`)]*[^\\s\"'`).,;:]",
+      "namespace": {
+        "rule": "global",
+        "field": null
+      },
+      "sample_hits": 5,
+      "sample_docs": 2
+    },
+    {
+      "name": "email",
+      "type": "email",
+      "regex": "\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+\\b",
+      "namespace": {
+        "rule": "global",
+        "field": null
+      },
+      "sample_hits": 62,
+      "sample_docs": 5,
+      "note": "The same person appears under redwood.com, redwoodinference.com and redwood-inference.com in different documents, so email keys do not merge across those domains. git@github.com (ssh remote) is noise."
+    },
+    {
+      "name": "url",
+      "type": "url",
+      "regex": "https?://[^\\s<>\"')\\]\\\\]*[^\\s<>\"')\\]\\\\.,;:]",
+      "namespace": {
+        "rule": "global",
+        "field": null
+      },
+      "sample_hits": 10,
+      "sample_docs": 6,
+      "note": "Includes github PR URLs; github_pr_url shadows them."
+    }
+  ],
+  "disabled_patterns": [
+    {
+      "name": "repo_pr_ref",
+      "reason": "0 hits in sample (no owner/repo#123 references)."
+    },
+    {
+      "name": "bare_hash_number",
+      "reason": "Never an identifier by rule; 0 hits anyway."
+    },
+    {
+      "name": "request_id",
+      "regex_tried": "\\breq_[\\w-]+",
+      "reason": "3 hits but all in 1 document (one slack thread); per-incident id."
+    },
+    {
+      "name": "patch_id",
+      "regex_tried": "\\bpatch-\\d+\\b",
+      "reason": "1 hit."
+    },
+    {
+      "name": "deal_or_case_id",
+      "regex_tried": "\\b[A-Z]{2,4}-\\d{4}-\\d+\\b",
+      "reason": "AH-2026-1379 (hubspot deal), LEN-2026-478 (vendor case), FF-2026-03-05-NSV-01: 3 forms, 1 hit each, no repeat. Excluded from ticket_key by post-filter."
+    },
+    {
+      "name": "model_variant_code",
+      "regex_tried": "\\b[A-Za-z]+-v\\d+(?:-[a-z0-9]+)?\\b",
+      "reason": "7 hits over 4 docs but mixes model names (rdlw-v1-quant6), dashboards (dashboard-v1) and hosting tiers (hosted-v1); too heterogeneous for one identifier type. Left to GLiNER label ai model."
+    },
+    {
+      "name": "version_number",
+      "regex_tried": "\\bv\\d+\\.\\d+(?:\\.\\d+)?\\b",
+      "reason": "16 hits, 2 docs; versions are not entity anchors (v3.1 is meaningless without the component)."
+    },
+    {
+      "name": "camel_case_codename",
+      "regex_tried": "\\b[a-z]+[A-Z][A-Za-z]+\\b|\\b[A-Z][a-z]+[A-Z][A-Za-z]*\\b",
+      "reason": "230 hits in 13 docs, mostly vCPU, FinOps, IdP, AdmissionController, i.e. tech terms and class names; too noisy as an identifier."
+    },
+    {
+      "name": "hyphen_codename",
+      "regex_tried": "\\b[a-z]+(?:-[a-z0-9]+){2,}\\b",
+      "reason": "47 hits: end-to-end, us-west-2, out-of-the-box. Noise."
+    }
+  ],
+  "pattern_notes": {
+    "regex_dialect": "Each regex is valid in both Rust regex and Python re (no lookaround, no backreferences). Inline flags such as (?m) are at the start. The \"key_group\" field names the capture group holding the identifier key; otherwise the whole match is the surface.",
+    "overlap": "Longest-span wins; when spans are equal or nested, the more specific pattern (github_pr_url over url) is kept.",
+    "trim": "url and cloud_uri regexes already stop before trailing sentence punctuation."
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "_about": "DeepSeek API list prices in USD per 1M tokens, for Usage.cost_usd and RunManifest.config (agent SPEC section 2.5, 4). Top-level *_usd_per_1m fields are the PEAK rate: the conservative default, so a cost cap never under-counts. The provider bills 01:00-04:00 and 06:00-10:00 UTC Mon-Fri (excluding Chinese public holidays) at the peak rate and every other hour at half of it; `off_peak_usd_per_1m` carries that lower rate for reference. agent SPEC section 2.5 prices input-miss / cache-read / cache-write / output tokens separately: there is no published cache-write rate, so `input_cache_write_usd_per_1m` is null. A null means Usage.cost_usd stays None for a request that reports cache-write tokens, never an estimate.",
+  "currency": "USD",
+  "unit": "per_1m_tokens",
+  "source": {
+    "url": "https://api-docs.deepseek.com/quick_start/pricing",
+    "title": "DeepSeek API Docs: Models & Pricing",
+    "retrieved_utc": "2026-10-31"
+  },
+  "models": {
+    "deepseek-flash": {
+      "provider_model": "DeepSeek-V4.1-Flash-1017",
+      "input_miss_usd_per_1m": 0.3,
+      "input_cache_hit_usd_per_1m": 0.006,
+      "input_cache_write_usd_per_1m": null,
+      "output_usd_per_1m": 1.2,
+      "off_peak_usd_per_1m": {
+        "input_miss": 0.15,
+        "input_cache_hit": 0.003,
+        "output": 0.6
+      }
+    },
+    "deepseek-v4-flash": {
+      "provider_model": "DeepSeek-V4.1-Flash-1017",
+      "legacy_alias_of": "deepseek-flash",
+      "input_miss_usd_per_1m": 0.3,
+      "input_cache_hit_usd_per_1m": 0.006,
+      "input_cache_write_usd_per_1m": null,
+      "output_usd_per_1m": 1.2,
+      "off_peak_usd_per_1m": {
+        "input_miss": 0.15,
+        "input_cache_hit": 0.003,
+        "output": 0.6
+      }
+    }
+  },
+  "notes": [
+    "The pricing page states that the legacy names deepseek-v4-flash and deepseek-v4-flash-vision-exp are still accepted, are served by DeepSeek-V4.1-Flash-1017, and are billed at the Flash price.",
+    "No separate cache-write (cache-store) rate is published on the pricing page; only cache hit, cache miss and output rates.",
+    "The page shows no last-updated date; retrieved_utc records when these numbers were read."
+  ]
+}

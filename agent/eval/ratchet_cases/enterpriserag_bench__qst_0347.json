@@ -1,0 +1,374 @@
+{
+  "schema_version": "1.5.0",
+  "case_id": "enterpriserag_bench__qst_0347",
+  "benchmark_id": "enterpriserag_bench",
+  "ratchet_mode": "LOCKED_PASS",
+  "baseline_v0_verdict": "PASS",
+  "expected_v1_verdict": "PASS",
+  "created_at": "2026-11-14T17:50:20.451Z",
+  "notes": "Regression lock from V1_MVP_SKILL (snap_enterpriserag_bench_41c71a1e70)",
+  "query": {
+    "benchmark_id": "enterpriserag_bench",
+    "split": "dev",
+    "query_id": "qst_0347",
+    "question": "For an air-gapped on-prem restore into a brand new cluster, what do we need to install before running restore apply, and what will the installer check and report if those prerequisites are missing?",
+    "eval_track": "HYBRID",
+    "is_unanswerable": false,
+    "gold_answers": [
+      "For an air-gapped on-prem restore into a brand new cluster, install the prerequisite CRDs/operators from the offline bundle before running restore apply: cert-manager (with installCRDs=true), external-secrets, and the Redwood control-plane CRDs (via the Redwood control-plane/CRD chart) so CustomResources like Certificate, ExternalSecret, and RedwoodTenant are recognized. If these prerequisites are missing, the installer's restore apply preflight will stop before applying anything, check cluster connectivity plus CRD/GVK readiness (and other preflight items like version compatibility, artifact integrity, and key/storage access), and it will print the exact missing CRDs/GVKs with remediation hints and write a redacted restore report marked as a preflight failure."
+    ],
+    "gold_evidence": [
+      {
+        "doc_id": "dsid_dab17ee5c3924a9998b17b3591bbae28",
+        "evidence_role": "DIRECT_ANSWER",
+        "required_for_full_recall": true
+      },
+      {
+        "doc_id": "dsid_b8691ba2e29542838afae93928ad816a",
+        "evidence_role": "DIRECT_ANSWER",
+        "required_for_full_recall": true
+      }
+    ],
+    "gold_nuggets": [
+      "Before running restore apply on an air-gapped on-prem restore into a brand new cluster, install prerequisite CRDs/operators from the offline bundle: cert-manager (with installCRDs=true), external-secrets, and the Redwood control-plane CRDs (via the Redwood control-plane/CRD chart).",
+      "These prerequisites are needed so CustomResources like Certificate, ExternalSecret, and RedwoodTenant are recognized by the cluster before restore apply.",
+      "If prerequisites are missing, restore apply preflight will stop before applying anything.",
+      "If prerequisites are missing, the preflight will check cluster connectivity and CRD/GVK readiness.",
+      "If prerequisites are missing, the installer will report the exact missing CRDs/GVKs and include remediation hints.",
+      "If prerequisites are missing, the installer will write a redacted restore report marked as a preflight failure."
+    ]
+  },
+  "session": {
+    "schema_version": "1.5.0",
+    "benchmark_id": "enterpriserag_bench",
+    "corpus_version": "snap_enterpriserag_bench_41c71a1e70",
+    "stage_preset": "V1_MVP_SKILL",
+    "lexical_profile": "statistical_bm25_v1",
+    "snapshot_dir": "var/snapshots/enterpriserag_bench/current",
+    "query_id": "qst_0347",
+    "eval_track": "HYBRID",
+    "question": "For an air-gapped on-prem restore into a brand new cluster, what do we need to install before running restore apply, and what will the installer check and report if those prerequisites are missing?",
+    "final_answer_text": "## What to install before `restore apply` on a fresh air-gapped cluster\n\nThe restore workflow assumes prerequisite operators/CRDs already exist — it does not lay them down on a brand-new cluster. You must install them from the **offline bundle** (never fetch from remote URLs), in this order [dsid_dab17ee5c3924a9998b17b3591bbae28:dsid_dab17ee5c3924a9998b17b3591bbae28::root:dsid_dab17ee5c3924a9998b17b3591bbae28::root::c_2@5487-8590]:\n\n1. **cert-manager** with CRDs enabled: `helm upgrade --install cert-manager ./charts/cert-manager -n cert-manager --create-namespace --set installCRDs=true` (do **not** use `--skip-crds`)\n2. **external-secrets**: `helm upgrade --install external-secrets ./charts/external-secrets -n external-secrets --create-namespace`\n3. **Redwood control-plane chart** (installs the Redwood platform CRDs, e.g. `platform.redwood.ai` like `RedwoodTenant`): `helm upgrade --install redwood-control-plane ./charts/redwood-control-plane -n redwood-system --create-namespace`\n\nThen verify CRDs exist (`kubectl get crd | egrep '(cert-manager.io|external-secrets.io|platform.redwood.ai)'`) before re-running restore. The DR plan's Phase 4.1 codifies this: apply CRDs from the bundle and install the Redwood chart from offline-provided packages, since CRDs must exist before custom resources [dsid_6626042e2e414e7785cd5e4f7fd96f48:dsid_6626042e2e414e7785cd5e4f7fd96f48::sec_27:dsid_6626042e2e414e7785cd5e4f7fd96f48::sec_27::c_0@9504-9784].\n\n## What the installer preflight checks and reports if prerequisites are missing\n\n`restore apply` runs **strict preflight checks** covering: cluster connectivity, namespace/CRD readiness, version compatibility, storage/backup-path access, backup artifact integrity, and KMS/key-provider reachability (fails before touching cluster state if KMS is unreachable) [dsid_b8691ba2e29542838afae93928ad816a:dsid_b8691ba2e29542838afae93928ad816a::root:dsid_b8691ba2e29542838afae93928ad816a::root::c_0@0-3185] [dsid_6626042e2e414e7785cd5e4f7fd96f48:dsid_6626042e2e414e7785cd5e4f7fd96f48::sec_28:dsid_6626042e2e414e7785cd5e4f7fd96f48::sec_28::c_0@9784-10356].\n\nIf prerequisites are missing, the installer will:\n\n- **Hard stop on missing CRDs** — it will not attempt the control-plane chart before CRDs exist (a CRD preflight step checks required GVKs) [dsid_b8691ba2e29542838afae93928ad816a:dsid_b8691ba2e29542838afae93928ad816a::root:dsid_b8691ba2e29542838afae93928ad816a::root::c_0@0-3185]\n- **Print the exact missing resources** — which CRD group/version (GVK) is missing, with **remediation hints** and a link to the runbook section [dsid_b8691ba2e29542838afae93928ad816a:dsid_b8691ba2e29542838afae93928ad816a::root:dsid_b8691ba2e29542838afae93928ad816a::root::c_0@0-3185]\n- **Stop conditions** include any \"missing CRD\" error, \"cannot access backup storage\" error, or \"cannot decrypt key material / cannot unwrap DEK\" error [dsid_6626042e2e414e7785cd5e4f7fd96f48:dsid_6626042e2e414e7785cd5e4f7fd96f48::sec_28:dsid_6626042e2e414e7785cd5e4f7fd96f48::sec_28::c_0@9784-10356]\n- **Fail fast with a categorized report**: `error_category=preflight`, exit code **2** for preflight failures, plus `artifact_id`, `backup_format_version`, `installer_version`, per-step timings, and redacted environment details (safe for Support upload) [dsid_b8691ba2e29542838afae93928ad816a:dsid_b8691ba2e29542838afae93928ad816a::root:dsid_b8691ba2e29542838afae93928ad816a::root::c_1@2945-3781]\n\n**Historical note:** before the preflight improvement, running `restore apply` on a fresh cluster without this bootstrap produced generic `no matches for kind` errors for `ExternalSecret` and `RedwoodTenant` kinds (ticket SUP-18421/18477); the customer-visible fix was installing the prerequisite charts/CRDs from the bundle first, then re-running restore (use `--continue-on-preflight=false`, and delete any partially-applied failed CRs first to avoid immutable-field conflicts) [dsid_dab17ee5c3924a9998b17b3591bbae28:dsid_dab17ee5c3924a9998b17b3591bbae28::root:dsid_dab17ee5c3924a9998b17b3591bbae28::root::c_2@5487-8590]. A \"fresh cluster prerequisites\" runbook section and explicit missing-CRD preflight listing were added targeting the next Private installer + docs release [dsid_dab17ee5c3924a9998b17b3591bbae28:dsid_dab17ee5c3924a9998b17b3591bbae28::root:dsid_dab17ee5c3924a9998b17b3591bbae28::root::c_3@8350-9273].",
+    "wall_clock_ms": 41015,
+    "aborted_or_timed_out": false,
+    "turn_count": 3,
+    "budget_ledger": {
+      "max_llm_input_tokens": 120000,
+      "used_llm_input_tokens": 31758,
+      "max_llm_output_tokens": 16000,
+      "used_llm_output_tokens": 2714,
+      "max_search_calls": 8,
+      "used_search_calls": 1,
+      "max_read_bytes": 65536,
+      "used_read_bytes": 12368,
+      "max_jev_calls": 12,
+      "used_jev_calls": 1,
+      "max_subagent_spawns": 0,
+      "used_subagent_spawns": 0,
+      "max_wall_clock_ms": 150000,
+      "elapsed_wall_clock_ms": 41020
+    },
+    "telemetry": {
+      "duplicateQueryBlocks": 0,
+      "budgetBlocks": 0,
+      "controllerBlocks": 0,
+      "sandboxReadJailBlocks": 0,
+      "scopeBlocks": 0,
+      "schemaOrPairingErrors": 0,
+      "settleRepairCount": 0,
+      "compactionEvents": 0,
+      "toolExecutionErrors": [],
+      "searchTraces": [
+        {
+          "turn_index": 0,
+          "reason": "Find air-gapped on-prem restore prerequisites for new cluster before restore apply",
+          "sub_queries": [
+            {
+              "qi_id": "q0_root",
+              "target_slot_id": "?q0_root",
+              "qi_text": "air-gapped on-prem restore into brand new cluster prerequisites before restore apply"
+            }
+          ],
+          "hit_doc_ids": [
+            "dsid_dab17ee5c3924a9998b17b3591bbae28",
+            "dsid_dab17ee5c3924a9998b17b3591bbae28",
+            "dsid_dab17ee5c3924a9998b17b3591bbae28",
+            "dsid_b8691ba2e29542838afae93928ad816a",
+            "dsid_b8691ba2e29542838afae93928ad816a",
+            "dsid_6626042e2e414e7785cd5e4f7fd96f48",
+            "dsid_d8480d7f1f7344c28b72853b35f9330d",
+            "dsid_6626042e2e414e7785cd5e4f7fd96f48",
+            "dsid_6626042e2e414e7785cd5e4f7fd96f48",
+            "dsid_6626042e2e414e7785cd5e4f7fd96f48"
+          ],
+          "hit_chunk_ids": [
+            "dsid_dab17ee5c3924a9998b17b3591bbae28::root::c_2",
+            "dsid_dab17ee5c3924a9998b17b3591bbae28::root::c_0",
+            "dsid_dab17ee5c3924a9998b17b3591bbae28::root::c_3",
+            "dsid_b8691ba2e29542838afae93928ad816a::root::c_0",
+            "dsid_b8691ba2e29542838afae93928ad816a::root::c_1",
+            "dsid_6626042e2e414e7785cd5e4f7fd96f48::sec_12::c_0",
+            "dsid_d8480d7f1f7344c28b72853b35f9330d::sec_26::c_0",
+            "dsid_6626042e2e414e7785cd5e4f7fd96f48::sec_19::c_0",
+            "dsid_6626042e2e414e7785cd5e4f7fd96f48::sec_8::c_0",
+            "dsid_6626042e2e414e7785cd5e4f7fd96f48::sec_11::c_0"
+          ],
+          "retrieved_count": 10,
+          "jev_reranked": true,
+          "total_candidates": 45,
+          "layer2_hits": 30,
+          "timing_ms": 1322.79
+        }
+      ],
+      "readTraces": [
+        {
+          "turn_index": 1,
+          "action": "READ_MERGED_NEIGHBORS",
+          "doc_id": "dsid_dab17ee5c3924a9998b17b3591bbae28",
+          "chunk_id": "dsid_dab17ee5c3924a9998b17b3591bbae28::root::c_2",
+          "section_id": "dsid_dab17ee5c3924a9998b17b3591bbae28::root",
+          "receipt_id": "rcpt_52eca3703c31",
+          "bytes_read": 6705,
+          "found": true
+        },
+        {
+          "turn_index": 1,
+          "action": "READ_MERGED_NEIGHBORS",
+          "doc_id": "dsid_b8691ba2e29542838afae93928ad816a",
+          "chunk_id": "dsid_b8691ba2e29542838afae93928ad816a::root::c_0",
+          "section_id": "dsid_b8691ba2e29542838afae93928ad816a::root",
+          "receipt_id": "rcpt_764bed6802ff",
+          "bytes_read": 3781,
+          "found": true
+        },
+        {
+          "turn_index": 1,
+          "action": "READ_SECTION_SUBTREE",
+          "doc_id": "dsid_6626042e2e414e7785cd5e4f7fd96f48",
+          "section_id": "dsid_6626042e2e414e7785cd5e4f7fd96f48::sec_26",
+          "receipt_id": "rcpt_2bcfa5d60324",
+          "bytes_read": 1882,
+          "found": true
+        }
+      ],
+      "m3SearchTraces": [
+        {
+          "reason": "Find air-gapped on-prem restore prerequisites for new cluster before restore apply",
+          "sub_query_count": 1,
+          "jev_reranked": true,
+          "total_candidates": 45,
+          "layer2_hits": 30,
+          "hit_doc_ids": [
+            "dsid_dab17ee5c3924a9998b17b3591bbae28",
+            "dsid_dab17ee5c3924a9998b17b3591bbae28",
+            "dsid_dab17ee5c3924a9998b17b3591bbae28",
+            "dsid_b8691ba2e29542838afae93928ad816a",
+            "dsid_b8691ba2e29542838afae93928ad816a",
+            "dsid_6626042e2e414e7785cd5e4f7fd96f48",
+            "dsid_d8480d7f1f7344c28b72853b35f9330d",
+            "dsid_6626042e2e414e7785cd5e4f7fd96f48",
+            "dsid_6626042e2e414e7785cd5e4f7fd96f48",
+            "dsid_6626042e2e414e7785cd5e4f7fd96f48"
+          ],
+          "hit_chunk_ids": [
+            "dsid_dab17ee5c3924a9998b17b3591bbae28::root::c_2",
+            "dsid_dab17ee5c3924a9998b17b3591bbae28::root::c_0",
+            "dsid_dab17ee5c3924a9998b17b3591bbae28::root::c_3",
+            "dsid_b8691ba2e29542838afae93928ad816a::root::c_0",
+            "dsid_b8691ba2e29542838afae93928ad816a::root::c_1",
+            "dsid_6626042e2e414e7785cd5e4f7fd96f48::sec_12::c_0",
+            "dsid_d8480d7f1f7344c28b72853b35f9330d::sec_26::c_0",
+            "dsid_6626042e2e414e7785cd5e4f7fd96f48::sec_19::c_0",
+            "dsid_6626042e2e414e7785cd5e4f7fd96f48::sec_8::c_0",
+            "dsid_6626042e2e414e7785cd5e4f7fd96f48::sec_11::c_0"
+          ],
+          "timing_ms": 1322.79
+        }
+      ],
+      "llmTokenTurns": [
+        {
+          "turn_index": 0,
+          "input": 2929,
+          "output": 312,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 3241
+        },
+        {
+          "turn_index": 1,
+          "input": 12630,
+          "output": 439,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 13069
+        },
+        {
+          "turn_index": 2,
+          "input": 3591,
+          "output": 1963,
+          "cache_read": 12608,
+          "cache_write": 0,
+          "total_tokens": 18162
+        }
+      ]
+    },
+    "issued_receipts": [
+      {
+        "receipt_id": "rcpt_52eca3703c31",
+        "corpus_version": "snap_enterpriserag_bench_41c71a1e70",
+        "doc_id": "dsid_dab17ee5c3924a9998b17b3591bbae28",
+        "doc_version": "dv_034fc01f72",
+        "section_id": "dsid_dab17ee5c3924a9998b17b3591bbae28::root",
+        "read_scope": "MERGED_NEIGHBOR_WINDOW",
+        "actual_read_ranges": [
+          [
+            2568,
+            9273
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "770f745fd810"
+      },
+      {
+        "receipt_id": "rcpt_764bed6802ff",
+        "corpus_version": "snap_enterpriserag_bench_41c71a1e70",
+        "doc_id": "dsid_b8691ba2e29542838afae93928ad816a",
+        "doc_version": "dv_ee4ab2aa84",
+        "section_id": "dsid_b8691ba2e29542838afae93928ad816a::root",
+        "read_scope": "MERGED_NEIGHBOR_WINDOW",
+        "actual_read_ranges": [
+          [
+            0,
+            3781
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "ee4ab2aa84a9"
+      },
+      {
+        "receipt_id": "rcpt_2bcfa5d60324",
+        "corpus_version": "snap_enterpriserag_bench_41c71a1e70",
+        "doc_id": "dsid_6626042e2e414e7785cd5e4f7fd96f48",
+        "doc_version": "dv_45fad2b6e0",
+        "section_id": "dsid_6626042e2e414e7785cd5e4f7fd96f48::sec_26",
+        "read_scope": "SECTION_FULL_SUBTREE",
+        "actual_read_ranges": [
+          [
+            9367,
+            11249
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "c88e7176ba83"
+      }
+    ],
+    "messages_summary": [
+      {
+        "role": "system"
+      },
+      {
+        "role": "user"
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_7b7aa74680a14013ae53445c",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_7b7aa74680a14013ae53445c",
+          "toolName": "bm25_search",
+          "isError": false,
+          "retrievedDocids": [
+            "dsid_dab17ee5c3924a9998b17b3591bbae28",
+            "dsid_b8691ba2e29542838afae93928ad816a",
+            "dsid_6626042e2e414e7785cd5e4f7fd96f48",
+            "dsid_d8480d7f1f7344c28b72853b35f9330d"
+          ],
+          "receiptIds": [],
+          "textPreview": "[bm25_search | snapshot=snap_enterpriserag_bench_41c71a1e70 | profile=statistical_bm25_v1 | hits=10 | 1322.79ms]\n\n#1 [rrf=0.016199 | lex=15.7677 | cond=c2(MODERATE) | qi=q0_root]\n   doc=dsid_dab17ee5c3924a9998b17b3591bbae28 \"On-prem restore fails during manifest apply: missing CRDs / resource orderi"
+        }
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_110921695ad348b28b49f1a3",
+            "name": "read_node",
+            "docId": "dsid_dab17ee5c3924a9998b17b3591bbae28",
+            "action": "READ_MERGED_NEIGHBORS"
+          },
+          {
+            "id": "call_7b6e78a6a4ea49a1b2f86ad4",
+            "name": "read_node",
+            "docId": "dsid_b8691ba2e29542838afae93928ad816a",
+            "action": "READ_MERGED_NEIGHBORS"
+          },
+          {
+            "id": "call_cb64fa575cd7455ab4305e38",
+            "name": "read_node",
+            "docId": "dsid_6626042e2e414e7785cd5e4f7fd96f48",
+            "action": "READ_SECTION_SUBTREE"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_110921695ad348b28b49f1a3",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "dsid_dab17ee5c3924a9998b17b3591bbae28"
+          ],
+          "receiptIds": [
+            "rcpt_52eca3703c31"
+          ],
+          "textPreview": "[read_node READ_MERGED_NEIGHBORS | doc=dsid_dab17ee5c3924a9998b17b3591bbae28 \"On-prem restore fails during manifest apply: missing CRDs / resource ordering causes \"no matches for kind\" errors\" | path=\"On-prem restore fails during manifest apply: missing CRDs / resource ordering causes \"no matches fo"
+        }
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_7b6e78a6a4ea49a1b2f86ad4",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "dsid_b8691ba2e29542838afae93928ad816a"
+          ],
+          "receiptIds": [
+            "rcpt_764bed6802ff"
+          ],
+          "textPreview": "[read_node READ_MERGED_NEIGHBORS | doc=dsid_b8691ba2e29542838afae93928ad816a \"Add `restore apply` workflow with preflight checks and post-restore validation report\" | path=\"Add `restore apply` workflow with preflight checks and post-restore validation report\"]\n[ReadReceipt: rcpt_764bed6802ff | range"
+        }
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_cb64fa575cd7455ab4305e38",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "dsid_6626042e2e414e7785cd5e4f7fd96f48"
+          ],
+          "receiptIds": [
+            "rcpt_2bcfa5d60324"
+          ],
+          "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_6626042e2e414e7785cd5e4f7fd96f48 \"DR Plan (On-Prem / Air-Gapped) — Redwood Private Backup & Restore\" | path=\"DR Plan (On-Prem / Air-Gapped) — Redwood Private Backup & Restore > DR restore flow (no external dependencies) > Phase 4 — Restore Redwood Private c"
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "## What to install before `restore apply` on a fresh air-gapped cluster\n\nThe restore workflow assumes prerequisite operators/CRDs already exist — it does not lay them down on a brand-new cluster. You must install them from the **offline bundle** (never fetch from remote URLs), in this order [dsid_dab17ee5c3924a9998b17b3591bbae28:dsid_dab17ee5c3924a9998b17b3591bbae28::root:dsid_dab17ee5c3924a9998b17b3591bbae28::root::c_2@5487-8590]:\n\n1. **cert-manager** with CRDs enabled: `helm upgrade --install cert-manager ./charts/cert-manager -n cert-manager --create-namespace --set installCRDs=true` (do **"
+      }
+    ]
+  }
+}

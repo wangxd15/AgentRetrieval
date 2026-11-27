@@ -1,0 +1,349 @@
+{
+  "schema_version": "1.5.0",
+  "case_id": "longmemeval_s__86fa86eb",
+  "benchmark_id": "longmemeval_s",
+  "ratchet_mode": "LOCKED_PASS",
+  "baseline_v0_verdict": "PASS",
+  "expected_v1_verdict": "PASS",
+  "created_at": "2026-11-14T17:50:19.346Z",
+  "notes": "Regression lock from V1_MVP_SKILL (snap_longmemeval_s_af466444b6)",
+  "query": {
+    "benchmark_id": "longmemeval_s",
+    "split": "dev",
+    "query_id": "86fa86eb",
+    "question": "I am using our reddit-based custom forum website. I open the username menu because I need to manage the accounts I have blocked before continuing with another task. Which exact menu item do I click? Your final answer should be wrapped in \\boxed{}.",
+    "eval_track": "HYBRID",
+    "is_unanswerable": false,
+    "gold_answers": [
+      "Block list"
+    ],
+    "gold_evidence": [],
+    "gold_nuggets": [
+      "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true"
+    ]
+  },
+  "session": {
+    "schema_version": "1.5.0",
+    "benchmark_id": "longmemeval_s",
+    "corpus_version": "snap_longmemeval_s_af466444b6",
+    "stage_preset": "V1_MVP_SKILL",
+    "lexical_profile": "statistical_bm25_v1",
+    "snapshot_dir": "var/snapshots/longmemeval_s/current",
+    "query_id": "86fa86eb",
+    "eval_track": "HYBRID",
+    "question": "I am using our reddit-based custom forum website. I open the username menu because I need to manage the accounts I have blocked before continuing with another task. Which exact menu item do I click? Your final answer should be wrapped in \\boxed{}.",
+    "final_answer_text": "Found it. In the expanded username menu (button `MarvelsGrantMan136`, `hasPopup='menu', expanded=True`), the menu items are: Profile, My account, User settings, **Block list**, Dark mode, Log out [3331c568:3331c568::qa_2:3331c568::qa_2::c_0@3532-3741]. The item for managing previously blocked accounts is:\n\n\\boxed{Block list}",
+    "wall_clock_ms": 50817,
+    "aborted_or_timed_out": false,
+    "turn_count": 4,
+    "budget_ledger": {
+      "max_llm_input_tokens": 120000,
+      "used_llm_input_tokens": 39494,
+      "max_llm_output_tokens": 16000,
+      "used_llm_output_tokens": 2614,
+      "max_search_calls": 8,
+      "used_search_calls": 2,
+      "max_read_bytes": 65536,
+      "used_read_bytes": 3165,
+      "max_jev_calls": 12,
+      "used_jev_calls": 2,
+      "max_subagent_spawns": 0,
+      "used_subagent_spawns": 0,
+      "max_wall_clock_ms": 150000,
+      "elapsed_wall_clock_ms": 50832
+    },
+    "telemetry": {
+      "duplicateQueryBlocks": 0,
+      "budgetBlocks": 0,
+      "controllerBlocks": 0,
+      "sandboxReadJailBlocks": 0,
+      "scopeBlocks": 0,
+      "schemaOrPairingErrors": 0,
+      "settleRepairCount": 0,
+      "compactionEvents": 0,
+      "toolExecutionErrors": [],
+      "searchTraces": [
+        {
+          "turn_index": 0,
+          "reason": "Find user's question about managing blocked accounts via username menu on reddit-based custom forum",
+          "sub_queries": [
+            {
+              "qi_id": "q1",
+              "target_slot_id": "?q0_root",
+              "qi_text": "blocked users menu username manage accounts blocked"
+            }
+          ],
+          "hit_doc_ids": [
+            "3331c568",
+            "3331c568",
+            "2d00b63d",
+            "2e8f6477",
+            "2e8f6477",
+            "2af3e2bb",
+            "2e8f6477",
+            "2d00b63d",
+            "3331c568",
+            "1ad1af4b"
+          ],
+          "hit_chunk_ids": [
+            "3331c568::qa_2::c_0",
+            "3331c568::qa_1::c_0",
+            "2d00b63d::qa_1::c_0",
+            "2e8f6477::qa_8::c_6",
+            "2e8f6477::qa_7::c_6",
+            "2af3e2bb::qa_14::c_0",
+            "2e8f6477::qa_9::c_6",
+            "2d00b63d::root::c_0",
+            "3331c568::root::c_0",
+            "1ad1af4b::qa_3::c_0"
+          ],
+          "retrieved_count": 10,
+          "jev_reranked": true,
+          "total_candidates": 27,
+          "layer2_hits": 1,
+          "timing_ms": 1417.03
+        },
+        {
+          "turn_index": 1,
+          "reason": "Find accessibility tree showing username dropdown menu items including blocked users link",
+          "sub_queries": [
+            {
+              "qi_id": "q1",
+              "target_slot_id": "?q0_root",
+              "qi_text": "account menu expanded items blocked users link"
+            }
+          ],
+          "hit_doc_ids": [
+            "2d00b63d",
+            "3331c568",
+            "2d00b63d",
+            "3331c568",
+            "3331c568"
+          ],
+          "hit_chunk_ids": [
+            "2d00b63d::qa_2::c_0",
+            "3331c568::qa_2::c_0",
+            "2d00b63d::qa_1::c_0",
+            "3331c568::qa_1::c_0",
+            "3331c568::qa_3::c_0"
+          ],
+          "retrieved_count": 5,
+          "jev_reranked": true,
+          "total_candidates": 5,
+          "layer2_hits": 0,
+          "timing_ms": 1146.83
+        }
+      ],
+      "readTraces": [
+        {
+          "turn_index": 2,
+          "action": "READ_CHUNK",
+          "doc_id": "3331c568",
+          "chunk_id": "3331c568::qa_2::c_0",
+          "section_id": "3331c568::qa_2",
+          "receipt_id": "rcpt_9d14251f3ac6",
+          "bytes_read": 3165,
+          "found": true
+        }
+      ],
+      "m3SearchTraces": [
+        {
+          "reason": "Find user's question about managing blocked accounts via username menu on reddit-based custom forum",
+          "sub_query_count": 1,
+          "jev_reranked": true,
+          "total_candidates": 27,
+          "layer2_hits": 1,
+          "hit_doc_ids": [
+            "3331c568",
+            "3331c568",
+            "2d00b63d",
+            "2e8f6477",
+            "2e8f6477",
+            "2af3e2bb",
+            "2e8f6477",
+            "2d00b63d",
+            "3331c568",
+            "1ad1af4b"
+          ],
+          "hit_chunk_ids": [
+            "3331c568::qa_2::c_0",
+            "3331c568::qa_1::c_0",
+            "2d00b63d::qa_1::c_0",
+            "2e8f6477::qa_8::c_6",
+            "2e8f6477::qa_7::c_6",
+            "2af3e2bb::qa_14::c_0",
+            "2e8f6477::qa_9::c_6",
+            "2d00b63d::root::c_0",
+            "3331c568::root::c_0",
+            "1ad1af4b::qa_3::c_0"
+          ],
+          "timing_ms": 1417.03
+        },
+        {
+          "reason": "Find accessibility tree showing username dropdown menu items including blocked users link",
+          "sub_query_count": 1,
+          "jev_reranked": true,
+          "total_candidates": 5,
+          "layer2_hits": 0,
+          "hit_doc_ids": [
+            "2d00b63d",
+            "3331c568",
+            "2d00b63d",
+            "3331c568",
+            "3331c568"
+          ],
+          "hit_chunk_ids": [
+            "2d00b63d::qa_2::c_0",
+            "3331c568::qa_2::c_0",
+            "2d00b63d::qa_1::c_0",
+            "3331c568::qa_1::c_0",
+            "3331c568::qa_3::c_0"
+          ],
+          "timing_ms": 1146.83
+        }
+      ],
+      "llmTokenTurns": [
+        {
+          "turn_index": 0,
+          "input": 2939,
+          "output": 184,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 3123
+        },
+        {
+          "turn_index": 1,
+          "input": 9919,
+          "output": 277,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 10196
+        },
+        {
+          "turn_index": 2,
+          "input": 2903,
+          "output": 77,
+          "cache_read": 9856,
+          "cache_write": 0,
+          "total_tokens": 12836
+        },
+        {
+          "turn_index": 3,
+          "input": 1141,
+          "output": 2076,
+          "cache_read": 12736,
+          "cache_write": 0,
+          "total_tokens": 15953
+        }
+      ]
+    },
+    "issued_receipts": [
+      {
+        "receipt_id": "rcpt_9d14251f3ac6",
+        "corpus_version": "snap_longmemeval_s_af466444b6",
+        "doc_id": "3331c568",
+        "doc_version": "dv_d15546d7b4",
+        "section_id": "3331c568::qa_2",
+        "read_scope": "CHUNK",
+        "actual_read_ranges": [
+          [
+            2366,
+            5531
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "717bbe4cc004"
+      }
+    ],
+    "messages_summary": [
+      {
+        "role": "system"
+      },
+      {
+        "role": "user"
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_0bd5c518a0d341afb4b44597",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_0bd5c518a0d341afb4b44597",
+          "toolName": "bm25_search",
+          "isError": false,
+          "retrievedDocids": [
+            "3331c568",
+            "2d00b63d",
+            "2e8f6477",
+            "2af3e2bb",
+            "1ad1af4b"
+          ],
+          "receiptIds": [],
+          "textPreview": "[bm25_search | snapshot=snap_longmemeval_s_af466444b6 | profile=statistical_bm25_v1 | hits=10 | 1417.03ms]\n\n#1 [rrf=0.015385 | lex=17.4072 | cond=c2(LOOSE_REGEX) | qi=q1]\n   doc=3331c568 \"web:3331c568 - Change my reddit bio to \"I am a robot\"\" | section=3331c568::qa_2 (web:3331c568 - Change my reddit"
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "The corpus contains WebArena trajectories on a Postmill-based forum. Let me find a trajectory showing the username menu contents with a \"blocked\" option.",
+        "toolCalls": [
+          {
+            "id": "call_c52c62b9992e462fa411a69a",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_c52c62b9992e462fa411a69a",
+          "toolName": "bm25_search",
+          "isError": false,
+          "retrievedDocids": [
+            "2d00b63d",
+            "3331c568"
+          ],
+          "receiptIds": [],
+          "textPreview": "[bm25_search | snapshot=snap_longmemeval_s_af466444b6 | profile=statistical_bm25_v1 | hits=5 | 1146.83ms]\n\n#1 [rrf=0.015873 | lex=18.87 | cond=c2(MODERATE) | qi=q1]\n   doc=2d00b63d \"web:2d00b63d - Change my reddit bio to \"Freelance Web Developer\"\" | section=2d00b63d::qa_2 (web:2d00b63d - Change my r"
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "Let me read the chunk containing the expanded account menu to see the exact menu items.",
+        "toolCalls": [
+          {
+            "id": "call_0d8b55e79d0547feb9d0b4ec",
+            "name": "read_node",
+            "docId": "3331c568",
+            "action": "READ_CHUNK"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_0d8b55e79d0547feb9d0b4ec",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "3331c568"
+          ],
+          "receiptIds": [
+            "rcpt_9d14251f3ac6"
+          ],
+          "textPreview": "[read_node READ_CHUNK | doc=3331c568 \"web:3331c568 - Change my reddit bio to \"I am a robot\"\" | path=\"web:3331c568 - Change my reddit bio to \"I am a robot\" > Step 1 @ http://localhost:9080/\"]\n[ReadReceipt: rcpt_9d14251f3ac6 | ranges=[[2366,5531]] | bytes=3165 | sha256=717bbe4cc004 | truncated=false]\n"
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "Found it. In the expanded username menu (button `MarvelsGrantMan136`, `hasPopup='menu', expanded=True`), the menu items are: Profile, My account, User settings, **Block list**, Dark mode, Log out [3331c568:3331c568::qa_2:3331c568::qa_2::c_0@3532-3741]. The item for managing previously blocked accounts is:\n\n\\boxed{Block list}"
+      }
+    ]
+  }
+}

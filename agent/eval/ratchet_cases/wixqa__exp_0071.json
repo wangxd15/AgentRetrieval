@@ -1,0 +1,327 @@
+{
+  "schema_version": "1.5.0",
+  "case_id": "wixqa__exp_0071",
+  "benchmark_id": "wixqa",
+  "ratchet_mode": "FRONTIER_DIAGNOSTIC",
+  "baseline_v0_verdict": "FAIL_OUTCOME_GT",
+  "expected_v1_verdict": "FAIL_OUTCOME_GT",
+  "created_at": "2026-11-14T17:50:18.221Z",
+  "notes": "Frontier diagnostic bucket=F1_LEXICAL_MISS",
+  "query": {
+    "benchmark_id": "wixqa",
+    "split": "dev",
+    "query_id": "exp_0071",
+    "question": "Im having trouble figuring out which PayPal account is connected to my site and where a payment went after connecting a second account.",
+    "eval_track": "COVERAGE_NUGGETS",
+    "is_unanswerable": false,
+    "gold_answers": [
+      "To see what provider account is connected to your site Go to [Accept Payment] (https://www.wix.com/my-account/site-selector/?buttonText=Set%20Up%20Payments&title=Select%20a%20Site&autoSelectOnSingleSite=true&actionUrl=https://www.wix.com/dashboard/%7b%7bmetaSiteId%7d%7d/payments/) on your sites dashboard. Click Manage next to the payment provider/method you want to check. View your current provider credentials in the account information section."
+    ],
+    "gold_evidence": [
+      {
+        "doc_id": "ad7a6f1f5851bf2c4bc738d6223bb1546e78c7b7f3317d721b67181cd675c5a8",
+        "evidence_role": "DIRECT_ANSWER",
+        "required_for_full_recall": true
+      },
+      {
+        "doc_id": "d487a621f0535cd8d7c717d614c18d36b49841066c8dd641967d05be5205b6c9",
+        "evidence_role": "DIRECT_ANSWER",
+        "required_for_full_recall": true
+      }
+    ]
+  },
+  "session": {
+    "schema_version": "1.5.0",
+    "benchmark_id": "wixqa",
+    "corpus_version": "snap_wixqa_c818e14921",
+    "stage_preset": "V1_MVP_SKILL",
+    "lexical_profile": "statistical_bm25_v1",
+    "snapshot_dir": "var/snapshots/wixqa/current",
+    "query_id": "exp_0071",
+    "eval_track": "COVERAGE_NUGGETS",
+    "question": "Im having trouble figuring out which PayPal account is connected to my site and where a payment went after connecting a second account.",
+    "final_answer_text": "Based on the corpus documentation, here's how to figure out both:\n\n**1. Which PayPal account is connected to your site**\n- Go to **Accept Payments** in your site's dashboard. Once the PayPal provider is connected, a **partially visible email address is shown under PayPal** — this is your clue as to which account is linked `[5382d4922c0030a847faee1db59839b9c45bf028381d9b4ca719298756a1764a::root:5382d4922c0030a847faee1db59839b9c45bf028381d9b4ca719298756a1764a::root::c_0@1685-1832]`.\n- Note that when you connect PayPal, you enter the **email address associated with your PayPal business account** and sign in to PayPal to authorize it — so the account shown in Accept Payments is whichever email was entered during that connection `[7a49619f637ed0508bca64c0995e2726276d8faba2907d97350e0f01384709af::root:7a49619f637ed0508bca64c0995e2726276d8faba2907d97350e0f01384709af::root::c_0@1310-1560]`.\n\n**2. Where the payment went**\n- Check the **Payments page in your site's dashboard** and click on the PayPal payment to view its details `[5382d492...::c_0@290-400]`. PayPal payments may show as **Pending** for **up to 24 hours** while PayPal processes them `[5382d492...::c_0@0-290]`.\n- A common cause of payments going astray or pending after account changes: if a **misspelled or incorrect email** was used when connecting, you must **confirm the correct email with PayPal and reconnect the account to Wix** `[5382d492...::c_0@1400-1600]`. So if your second account's payments aren't landing where expected, the site may still be tied to the first account's email, or the new email may not be confirmed.\n\n**Also check:**\n- The connected account must be a **PayPal Business account** to receive payments through Wix `[5382d492...::c_0@500-700]`, and your **account's currency must match the currency set in your Wix account**, or payments will fail `[7a49619f...::root::c_1@5900-6100]`.\n\nIf after 24 hours payments are still pending or misdirected, the docs recommend contacting Wix Customer Care `[5382d492...::c_0@2300-2401]`.",
+    "wall_clock_ms": 32209,
+    "aborted_or_timed_out": false,
+    "turn_count": 3,
+    "budget_ledger": {
+      "max_llm_input_tokens": 120000,
+      "used_llm_input_tokens": 18717,
+      "max_llm_output_tokens": 16000,
+      "used_llm_output_tokens": 1543,
+      "max_search_calls": 8,
+      "used_search_calls": 1,
+      "max_read_bytes": 65536,
+      "used_read_bytes": 9363,
+      "max_jev_calls": 12,
+      "used_jev_calls": 1,
+      "max_subagent_spawns": 0,
+      "used_subagent_spawns": 0,
+      "max_wall_clock_ms": 150000,
+      "elapsed_wall_clock_ms": 32233
+    },
+    "telemetry": {
+      "duplicateQueryBlocks": 0,
+      "budgetBlocks": 0,
+      "controllerBlocks": 0,
+      "sandboxReadJailBlocks": 0,
+      "scopeBlocks": 0,
+      "schemaOrPairingErrors": 0,
+      "settleRepairCount": 0,
+      "compactionEvents": 0,
+      "toolExecutionErrors": [],
+      "searchTraces": [
+        {
+          "turn_index": 0,
+          "reason": "Find corpus docs about PayPal account connection, which account is linked to a site, and payment routing after connecting a second account",
+          "sub_queries": [
+            {
+              "qi_id": "q1",
+              "target_slot_id": "?q0_root",
+              "qi_text": "which PayPal account is connected to my site"
+            },
+            {
+              "qi_id": "q2",
+              "target_slot_id": "?q0_root",
+              "qi_text": "payment went to wrong account after connecting second PayPal account"
+            }
+          ],
+          "hit_doc_ids": [
+            "5382d4922c0030a847faee1db59839b9c45bf028381d9b4ca719298756a1764a",
+            "70537ff0fbb7fbeea36d91270c27a50e517dbee9d833505dd4824dd03f3a3894",
+            "7a49619f637ed0508bca64c0995e2726276d8faba2907d97350e0f01384709af",
+            "c702474ebc1688d329962b389f0298b0bc34c5a7e1d9ff2be91409c986f2ad74",
+            "1fd9de15b6e8edcb137c4ecd43e3f93542e297f69ce0c62c338d8464c1936735",
+            "7a49619f637ed0508bca64c0995e2726276d8faba2907d97350e0f01384709af",
+            "39f863bdd937523f52905a989e3f7ba039bfb848a857de579115ba8ff7a81e55",
+            "4b50f28b372d8fcc97595398fd6eebf2ae55a91ec9834183a60639e6fb10c484",
+            "ee05db4c71860cc36c6fc6f5c0352644106f86bb5e3c6776b7ff8d46ab30ad3d",
+            "d3f9d3a71b910f9c6af4bb4a03b5e851d49d0e91e480a584b6d3921025c3c767"
+          ],
+          "hit_chunk_ids": [
+            "5382d4922c0030a847faee1db59839b9c45bf028381d9b4ca719298756a1764a::root::c_0",
+            "70537ff0fbb7fbeea36d91270c27a50e517dbee9d833505dd4824dd03f3a3894::root::c_0",
+            "7a49619f637ed0508bca64c0995e2726276d8faba2907d97350e0f01384709af::root::c_0",
+            "c702474ebc1688d329962b389f0298b0bc34c5a7e1d9ff2be91409c986f2ad74::root::c_0",
+            "1fd9de15b6e8edcb137c4ecd43e3f93542e297f69ce0c62c338d8464c1936735::root::c_0",
+            "7a49619f637ed0508bca64c0995e2726276d8faba2907d97350e0f01384709af::root::c_1",
+            "39f863bdd937523f52905a989e3f7ba039bfb848a857de579115ba8ff7a81e55::root::c_0",
+            "4b50f28b372d8fcc97595398fd6eebf2ae55a91ec9834183a60639e6fb10c484::root::c_0",
+            "ee05db4c71860cc36c6fc6f5c0352644106f86bb5e3c6776b7ff8d46ab30ad3d::root::c_0",
+            "d3f9d3a71b910f9c6af4bb4a03b5e851d49d0e91e480a584b6d3921025c3c767::root::c_0"
+          ],
+          "retrieved_count": 10,
+          "jev_reranked": true,
+          "total_candidates": 59,
+          "layer2_hits": 40,
+          "timing_ms": 2219.56
+        }
+      ],
+      "readTraces": [
+        {
+          "turn_index": 1,
+          "action": "READ_SECTION_SUBTREE",
+          "doc_id": "7a49619f637ed0508bca64c0995e2726276d8faba2907d97350e0f01384709af",
+          "section_id": "7a49619f637ed0508bca64c0995e2726276d8faba2907d97350e0f01384709af::root",
+          "receipt_id": "rcpt_ceb71ebb8505",
+          "bytes_read": 6962,
+          "found": true
+        },
+        {
+          "turn_index": 1,
+          "action": "READ_SECTION_SELF",
+          "doc_id": "5382d4922c0030a847faee1db59839b9c45bf028381d9b4ca719298756a1764a",
+          "section_id": "5382d4922c0030a847faee1db59839b9c45bf028381d9b4ca719298756a1764a::root",
+          "receipt_id": "rcpt_65afe19d4c78",
+          "bytes_read": 2401,
+          "found": true
+        }
+      ],
+      "m3SearchTraces": [
+        {
+          "reason": "Find corpus docs about PayPal account connection, which account is linked to a site, and payment routing after connecting a second account",
+          "sub_query_count": 2,
+          "jev_reranked": true,
+          "total_candidates": 59,
+          "layer2_hits": 40,
+          "hit_doc_ids": [
+            "5382d4922c0030a847faee1db59839b9c45bf028381d9b4ca719298756a1764a",
+            "70537ff0fbb7fbeea36d91270c27a50e517dbee9d833505dd4824dd03f3a3894",
+            "7a49619f637ed0508bca64c0995e2726276d8faba2907d97350e0f01384709af",
+            "c702474ebc1688d329962b389f0298b0bc34c5a7e1d9ff2be91409c986f2ad74",
+            "1fd9de15b6e8edcb137c4ecd43e3f93542e297f69ce0c62c338d8464c1936735",
+            "7a49619f637ed0508bca64c0995e2726276d8faba2907d97350e0f01384709af",
+            "39f863bdd937523f52905a989e3f7ba039bfb848a857de579115ba8ff7a81e55",
+            "4b50f28b372d8fcc97595398fd6eebf2ae55a91ec9834183a60639e6fb10c484",
+            "ee05db4c71860cc36c6fc6f5c0352644106f86bb5e3c6776b7ff8d46ab30ad3d",
+            "d3f9d3a71b910f9c6af4bb4a03b5e851d49d0e91e480a584b6d3921025c3c767"
+          ],
+          "hit_chunk_ids": [
+            "5382d4922c0030a847faee1db59839b9c45bf028381d9b4ca719298756a1764a::root::c_0",
+            "70537ff0fbb7fbeea36d91270c27a50e517dbee9d833505dd4824dd03f3a3894::root::c_0",
+            "7a49619f637ed0508bca64c0995e2726276d8faba2907d97350e0f01384709af::root::c_0",
+            "c702474ebc1688d329962b389f0298b0bc34c5a7e1d9ff2be91409c986f2ad74::root::c_0",
+            "1fd9de15b6e8edcb137c4ecd43e3f93542e297f69ce0c62c338d8464c1936735::root::c_0",
+            "7a49619f637ed0508bca64c0995e2726276d8faba2907d97350e0f01384709af::root::c_1",
+            "39f863bdd937523f52905a989e3f7ba039bfb848a857de579115ba8ff7a81e55::root::c_0",
+            "4b50f28b372d8fcc97595398fd6eebf2ae55a91ec9834183a60639e6fb10c484::root::c_0",
+            "ee05db4c71860cc36c6fc6f5c0352644106f86bb5e3c6776b7ff8d46ab30ad3d::root::c_0",
+            "d3f9d3a71b910f9c6af4bb4a03b5e851d49d0e91e480a584b6d3921025c3c767::root::c_0"
+          ],
+          "timing_ms": 2219.56
+        }
+      ],
+      "llmTokenTurns": [
+        {
+          "turn_index": 0,
+          "input": 2914,
+          "output": 292,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 3206
+        },
+        {
+          "turn_index": 1,
+          "input": 6724,
+          "output": 237,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 6961
+        },
+        {
+          "turn_index": 2,
+          "input": 2359,
+          "output": 1014,
+          "cache_read": 6720,
+          "cache_write": 0,
+          "total_tokens": 10093
+        }
+      ]
+    },
+    "issued_receipts": [
+      {
+        "receipt_id": "rcpt_ceb71ebb8505",
+        "corpus_version": "snap_wixqa_c818e14921",
+        "doc_id": "7a49619f637ed0508bca64c0995e2726276d8faba2907d97350e0f01384709af",
+        "doc_version": "dv_522d17422f",
+        "section_id": "7a49619f637ed0508bca64c0995e2726276d8faba2907d97350e0f01384709af::root",
+        "read_scope": "SECTION_FULL_SUBTREE",
+        "actual_read_ranges": [
+          [
+            0,
+            6962
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "522d17422f17"
+      },
+      {
+        "receipt_id": "rcpt_65afe19d4c78",
+        "corpus_version": "snap_wixqa_c818e14921",
+        "doc_id": "5382d4922c0030a847faee1db59839b9c45bf028381d9b4ca719298756a1764a",
+        "doc_version": "dv_2bb3415aae",
+        "section_id": "5382d4922c0030a847faee1db59839b9c45bf028381d9b4ca719298756a1764a::root",
+        "read_scope": "SECTION_SELF_INTRO",
+        "actual_read_ranges": [
+          [
+            0,
+            2401
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "2bb3415aae1c"
+      }
+    ],
+    "messages_summary": [
+      {
+        "role": "system"
+      },
+      {
+        "role": "user"
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_6029e35cc4444fb5afa5682f",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_6029e35cc4444fb5afa5682f",
+          "toolName": "bm25_search",
+          "isError": false,
+          "retrievedDocids": [
+            "5382d4922c0030a847faee1db59839b9c45bf028381d9b4ca719298756a1764a",
+            "70537ff0fbb7fbeea36d91270c27a50e517dbee9d833505dd4824dd03f3a3894",
+            "7a49619f637ed0508bca64c0995e2726276d8faba2907d97350e0f01384709af",
+            "c702474ebc1688d329962b389f0298b0bc34c5a7e1d9ff2be91409c986f2ad74",
+            "1fd9de15b6e8edcb137c4ecd43e3f93542e297f69ce0c62c338d8464c1936735",
+            "39f863bdd937523f52905a989e3f7ba039bfb848a857de579115ba8ff7a81e55",
+            "4b50f28b372d8fcc97595398fd6eebf2ae55a91ec9834183a60639e6fb10c484",
+            "ee05db4c71860cc36c6fc6f5c0352644106f86bb5e3c6776b7ff8d46ab30ad3d",
+            "d3f9d3a71b910f9c6af4bb4a03b5e851d49d0e91e480a584b6d3921025c3c767"
+          ],
+          "receiptIds": [],
+          "textPreview": "[bm25_search | snapshot=snap_wixqa_c818e14921 | profile=statistical_bm25_v1 | hits=10 | 2219.56ms]\n\n#1 [rrf=0.031498 | lex=14.7324 | cond=c1(LOOSE_REGEX) | qi=q1,q2]\n   doc=5382d4922c0030a847faee1db59839b9c45bf028381d9b4ca719298756a1764a \"Troubleshooting Pending PayPal Payments\" | section=5382d4922c"
+        }
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_7c386badd297434facb3d9be",
+            "name": "read_node",
+            "docId": "7a49619f637ed0508bca64c0995e2726276d8faba2907d97350e0f01384709af",
+            "action": "READ_SECTION_SUBTREE"
+          },
+          {
+            "id": "call_57ee5d89846846cdbff59996",
+            "name": "read_node",
+            "docId": "5382d4922c0030a847faee1db59839b9c45bf028381d9b4ca719298756a1764a",
+            "action": "READ_SECTION_SELF"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_7c386badd297434facb3d9be",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "7a49619f637ed0508bca64c0995e2726276d8faba2907d97350e0f01384709af"
+          ],
+          "receiptIds": [
+            "rcpt_ceb71ebb8505"
+          ],
+          "textPreview": "[read_node READ_SECTION_SUBTREE | doc=7a49619f637ed0508bca64c0995e2726276d8faba2907d97350e0f01384709af \"Connecting PayPal as a Payment Provider\" | path=\"Connecting PayPal as a Payment Provider\"]\n[ReadReceipt: rcpt_ceb71ebb8505 | ranges=[[0,6962]] | bytes=6962 | sha256=522d17422f17 | truncated=false]"
+        }
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_57ee5d89846846cdbff59996",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "5382d4922c0030a847faee1db59839b9c45bf028381d9b4ca719298756a1764a"
+          ],
+          "receiptIds": [
+            "rcpt_65afe19d4c78"
+          ],
+          "textPreview": "[read_node READ_SECTION_SELF | doc=5382d4922c0030a847faee1db59839b9c45bf028381d9b4ca719298756a1764a \"Troubleshooting Pending PayPal Payments\" | path=\"Troubleshooting Pending PayPal Payments\"]\n[ReadReceipt: rcpt_65afe19d4c78 | ranges=[[0,2401]] | bytes=2401 | sha256=2bb3415aae1c | truncated=false]\n--"
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "Based on the corpus documentation, here's how to figure out both:\n\n**1. Which PayPal account is connected to your site**\n- Go to **Accept Payments** in your site's dashboard. Once the PayPal provider is connected, a **partially visible email address is shown under PayPal** — this is your clue as to which account is linked `[5382d4922c0030a847faee1db59839b9c45bf028381d9b4ca719298756a1764a::root:5382d4922c0030a847faee1db59839b9c45bf028381d9b4ca719298756a1764a::root::c_0@1685-1832]`.\n- Note that when you connect PayPal, you enter the **email address associated with your PayPal business account** "
+      }
+    ]
+  }
+}

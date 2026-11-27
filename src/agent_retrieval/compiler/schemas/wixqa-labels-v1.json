@@ -1,0 +1,140 @@
+{
+  "schema_id": "wixqa-labels-v1",
+  "corpus": "wixqa",
+  "about": "Wix help-centre articles (article_type article or feature_request), single flat namespace. Content has no tickets, emails, URLs or channels in the sample; articles connect through Wix product names (Wix Restaurants, Wix Bookings), the editor variant (Wix Editor vs Studio Editor), dashboard locations, and UI element names. All anchors are therefore name types, and no identifier pattern is enabled. Heading text is concatenated with the following sentence without a separator in contents (e.g. \"Tips:Customizations\"), which hurts boundary-sensitive patterns. Derived from 20 random corpus articles only.",
+  "sample": {
+    "seed": 20261103,
+    "method": "Load all 6221 lines of docs/标准数据集/WixQA/wix_kb_corpus/wix_kb_corpus.jsonl in file order (0-based line index); idx = sorted(random.Random(20261103).sample(range(6221), 20)). Regex tests ran on title + \"\\n\" + contents.",
+    "source_files": [
+      "docs/标准数据集/WixQA/wix_kb_corpus/wix_kb_corpus.jsonl"
+    ],
+    "doc_refs": [
+      "line 447: id 61aecb220fb63759dba4322f38aee10901bd2b2e1634d2602a0a6077b18da072 (article) changing-the-title-in-the-browser-tab",
+      "line 732: id 9891eff2151031b155b7c45a5f6ee0f355be8e0901271a886ae24bff3b438dea (article) wix-pro-gallery-about-responsive-layouts-in-the-wix-editor",
+      "line 937: id ad18c57ed594d7ac6f75b59e4eb912f2447b839459b5fd1624d30fc7cd60cc0a (feature_request) studio-editor-request-attaching-videoboxes-to-repeaters",
+      "line 1094: id a280ec2e88ea18ac3b893dffda0c9cc47118cbe6b6b2872308000cead0e7ad75 (article) wix-media-importing-media-files-using-a-url",
+      "line 1176: id 79c8a92c5e7d93102abbfd050cfaba3d2c1923adebed7651aa7a8a74a14e86d4 (article) wix-analytics-uptime-and-security-overview",
+      "line 1328: id 2dba7e8da4d5a86c3b61a58f14402fb668da81752cd3f462b1e62f5d4e6f8571 (feature_request) wix-invoices-request-changing-the-language-of-individual-invoices",
+      "line 1335: id def9b44fc65350a652075cb6dc918f82ba4ce6ec67bb387224cc87c50d723472 (article) wix-studio-creating-and-managing-invoices",
+      "line 1460: id 3c90debe45faa83372e3be0ddff393b9419e1d35839ab0914b046cbace8d5afd (article) adding-a-youtube-playlist-in-wix-video",
+      "line 1550: id 962820c9d2c7e31289965ded17e1e896f14cf76052a8fba81adfd633ef815c9d (article) wix-bookings-adding-a-note-to-a-specific-booking",
+      "line 1590: id 336e5b415055ea90a48cda40702dc96ba69f1bf372b9cb990a84d80fe55ae4ea (feature_request) single-video-player-request-adding-youtube-clips",
+      "line 2080: id feb33e6e3211b56d07c860ef5a9b2d91b58e98b576e8fe4a40fb58c4bf0b4b32 (article) workflows-working-with-cards",
+      "line 3709: id efc25be7d6432bd2e488f001db8e54a98dbec349fe72b6472f9c2c0fa8e1cd0b (feature_request) request-disabling-your-dashboard-analytics",
+      "line 4164: id e43f26db014b7070996c7432d55c95bb9a590e027ed58a79fceafd5114e8ce34 (feature_request) wix-blocks-request-designing-apps-locally-before-submitting-changes",
+      "line 4331: id 79bb561884c392783f35d249a63e90cc7c5526bd54a0ab0303fe9532d232f06a (article) the-wix-faq-app-an-overview",
+      "line 4339: id da838756711278cb45a30594caa3fc4716116ef27fbcb550c3c0183016e49cc8 (article) wix-editor-adding-and-customizing-text-masks",
+      "line 5041: id bcbcc46288daeb7966a9941f450fea25ba520f35a19f173b0f602390fbe5b4b6 (article) wix-restaurants-inviting-people-to-manage-your-restaurant",
+      "line 5077: id 8de5b9c2bac3d37013a7fe91709ca758c28ea2d418c4ebbf0004cf7d563ed7ad (feature_request) wix-portfolio-request-resize-project-page-cover-image",
+      "line 5577: id 2d4fc8ead551a8cf2f64ffe33d48e2c4aff88693fe418e33d623296dd25a1de2 (article) wix-blog-deleting-your-blog",
+      "line 5758: id 6e00fc9aed5ea30c33a79e4ba4b6761b945ae502709112a85847d7af841951fe (article) wix-hotels-by-hotelrunner-managing-prices-and-availability-with-the-inventory-calendar",
+      "line 6059: id 33f802f64e504541d708153edd6a264ec3abc18aae30241e6c7f85cc1c1d4999 (article) wix-restaurants-an-overview"
+    ]
+  },
+  "gliner": {
+    "labels": [
+      "wix product or app",
+      "editor",
+      "dashboard section",
+      "feature or element",
+      "third-party service",
+      "plan or role",
+      "setting or panel"
+    ],
+    "threshold": 0.5,
+    "threshold_note": "Default. Product names are capitalised, but UI terms (repeater, text mask) are lower-case common nouns; the 7 labels overlap, so a lower threshold would spread one span across labels.",
+    "label_notes": {
+      "wix product or app": "Wix Events, Wix Bookings, Wix Restaurants, Wix Blog, Wix Video, Wix Hotels by HotelRunner, Wix FAQ, Wix Blocks, Workflows, Pro Gallery; the article titles are prefixed with them, so they group articles by product.",
+      "editor": "Wix Editor vs Studio Editor: nearly every how-to has separate steps per editor.",
+      "dashboard section": "Site & Mobile App, Booking Calendar, Roles & Permissions, Media Manager, Analytics: where steps start (\"Go to X in your site's dashboard\").",
+      "feature or element": "Repeater, VideoBox, Single Video Player, Text Mask, Slideshow, Registration Form page: elements that feature-request articles name.",
+      "third-party service": "YouTube, Vimeo, Google, HotelRunner, search engines: external services articles refer to.",
+      "plan or role": "Premium plans, Partner, collaborator role names (Roles & Permissions); they gate availability statements.",
+      "setting or panel": "SEO Panel, Language & region settings, Pages & Menu: UI locations cited in steps."
+    }
+  },
+  "types": [
+    {
+      "type": "wix product or app",
+      "kind": "name"
+    },
+    {
+      "type": "editor",
+      "kind": "name"
+    },
+    {
+      "type": "dashboard section",
+      "kind": "name"
+    },
+    {
+      "type": "feature or element",
+      "kind": "name"
+    },
+    {
+      "type": "third-party service",
+      "kind": "name"
+    },
+    {
+      "type": "plan or role",
+      "kind": "name"
+    },
+    {
+      "type": "setting or panel",
+      "kind": "name"
+    }
+  ],
+  "patterns": [],
+  "disabled_patterns": [
+    {
+      "name": "ticket_key",
+      "reason": "0 hits in the 20-document sample."
+    },
+    {
+      "name": "github_pr_url",
+      "reason": "0 hits in the 20-document sample."
+    },
+    {
+      "name": "email",
+      "reason": "0 hits in the 20-document sample."
+    },
+    {
+      "name": "slack_channel",
+      "reason": "0 hits in the 20-document sample."
+    },
+    {
+      "name": "url",
+      "reason": "0 hits in the 20-document sample."
+    },
+    {
+      "name": "cloud_uri",
+      "reason": "0 hits in the 20-document sample."
+    },
+    {
+      "name": "employee_id",
+      "reason": "0 hits in the 20-document sample."
+    },
+    {
+      "name": "help_article_url",
+      "reason": "Article URLs live in the metadata field url, not in content text (0 content hits); not an in-text pattern."
+    },
+    {
+      "name": "camel_case_codename",
+      "regex_tried": "\\b[a-z]+[A-Z][A-Za-z]+\\b|\\b[A-Z][a-z]+[A-Z][A-Za-z]*\\b",
+      "reason": "83 hits in 14 docs, almost all extraction artifacts where heading text is glued to the next sentence (titleChanging, siteYou, layoutsThe) or brand words (VideoBoxes). Not identifiers."
+    },
+    {
+      "name": "hyphen_codename",
+      "regex_tried": "\\b[a-z]+(?:-[a-z0-9]+){2,}\\b",
+      "reason": "2 hits, both on-the-go."
+    },
+    {
+      "name": "bare_hash_number",
+      "reason": "Never an identifier by rule; 0 hits."
+    }
+  ],
+  "pattern_notes": {
+    "regex_dialect": "Each regex is valid in both Rust regex and Python re (no lookaround, no backreferences). Inline flags such as (?m) are at the start. The \"key_group\" field names the capture group holding the identifier key; otherwise the whole match is the surface.",
+    "overlap": "Longest-span wins; when spans are equal or nested, the more specific pattern (github_pr_url over url) is kept.",
+    "trim": "url and cloud_uri regexes already stop before trailing sentence punctuation."
+  }
+}

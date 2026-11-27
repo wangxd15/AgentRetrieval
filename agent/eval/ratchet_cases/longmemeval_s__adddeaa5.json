@@ -1,0 +1,558 @@
+{
+  "schema_version": "1.5.0",
+  "case_id": "longmemeval_s__adddeaa5",
+  "benchmark_id": "longmemeval_s",
+  "ratchet_mode": "LOCKED_PASS",
+  "baseline_v0_verdict": "FAIL_OUTCOME_GT",
+  "expected_v1_verdict": "PASS",
+  "created_at": "2026-11-14T17:50:19.345Z",
+  "notes": "Regression lock from V1_MVP_SKILL (snap_longmemeval_s_af466444b6)",
+  "query": {
+    "benchmark_id": "longmemeval_s",
+    "split": "dev",
+    "query_id": "adddeaa5",
+    "question": "I am working with a few forms in our ServiceNow portal. Create Change Request vs Problem vs Incident, what form(s) among them have the feature that could allow you to search/filter knowledge and inspect the result? List all that apply and separate your answers with a semicolon.\n\nMark your final answer (should be one or more short phrases) in \\boxed{}.",
+    "eval_track": "HYBRID",
+    "is_unanswerable": false,
+    "gold_answers": [
+      "problem; incident"
+    ],
+    "gold_evidence": [],
+    "gold_nuggets": [
+      "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true"
+    ]
+  },
+  "session": {
+    "schema_version": "1.5.0",
+    "benchmark_id": "longmemeval_s",
+    "corpus_version": "snap_longmemeval_s_af466444b6",
+    "stage_preset": "V1_MVP_SKILL",
+    "lexical_profile": "statistical_bm25_v1",
+    "snapshot_dir": "var/snapshots/longmemeval_s/current",
+    "query_id": "adddeaa5",
+    "eval_track": "HYBRID",
+    "question": "I am working with a few forms in our ServiceNow portal. Create Change Request vs Problem vs Incident, what form(s) among them have the feature that could allow you to search/filter knowledge and inspect the result? List all that apply and separate your answers with a semicolon.\n\nMark your final answer (should be one or more short phrases) in \\boxed{}.",
+    "final_answer_text": "## Evidence Summary\n\n**Incident form** — has the \"Related Search\" searchbox with a \"Search resource dropdown\" (settable to Knowledge options like 'Knowledge & Catalog (All)' / 'Knowledge Articles'), plus a \"Related Search Results\" table where results can be inspected: `[1d1cac57:1d1cac57::qa_5:1d1cac57::qa_5::c_4@74007-77165]`\n\n**Problem form** — has the \"Related Search\" panel tied to the 'Problem statement' field showing \"Knowledge (All) Related Search Results\": `[13083bae:13083bae::qa_4:13083bae::qa_4::c_3@52165-55299]`\n\n**Change Request form** — only has a plain \"Search Knowledge\" link that opens in a new window; no inline \"Related Search\" searchbox/resource-dropdown filter or results panel exists on the form: `[16eb5333:16eb5333::qa_3:16eb5333::qa_3::c_8@59181-62363]`. A scoped search across both Change Request documents (16eb5333, fc0e8ec3) found no `searchbox 'Related Search'` or `Search resource dropdown` elements — only navigation-menu knowledge links.\n\n## Answer\n\nThe forms with the search/filter-knowledge-and-inspect-results feature (Related Search with a Knowledge resource dropdown and inline results panel) are the **Incident** and **Problem** forms; the Change Request form only offers an external \"Search Knowledge\" link.\n\n\\boxed{Incident; Problem}",
+    "wall_clock_ms": 56771,
+    "aborted_or_timed_out": false,
+    "turn_count": 5,
+    "budget_ledger": {
+      "max_llm_input_tokens": 120000,
+      "used_llm_input_tokens": 116002,
+      "max_llm_output_tokens": 16000,
+      "used_llm_output_tokens": 2287,
+      "max_search_calls": 8,
+      "used_search_calls": 3,
+      "max_read_bytes": 65536,
+      "used_read_bytes": 9474,
+      "max_jev_calls": 12,
+      "used_jev_calls": 3,
+      "max_subagent_spawns": 0,
+      "used_subagent_spawns": 0,
+      "max_wall_clock_ms": 150000,
+      "elapsed_wall_clock_ms": 56778
+    },
+    "telemetry": {
+      "duplicateQueryBlocks": 0,
+      "budgetBlocks": 0,
+      "controllerBlocks": 0,
+      "sandboxReadJailBlocks": 0,
+      "scopeBlocks": 0,
+      "schemaOrPairingErrors": 0,
+      "settleRepairCount": 0,
+      "compactionEvents": 0,
+      "toolExecutionErrors": [],
+      "searchTraces": [
+        {
+          "turn_index": 0,
+          "reason": "Find which ServiceNow forms (Change Request, Problem, Incident) support knowledge search/filter and result preview feature",
+          "sub_queries": [
+            {
+              "qi_id": "q1",
+              "target_slot_id": "?q0_root",
+              "qi_text": "knowledge search filter preview form Incident Problem Change Request ServiceNow"
+            },
+            {
+              "qi_id": "q2",
+              "target_slot_id": "?q0_root",
+              "qi_text": "attach knowledge articles to incident problem change task"
+            }
+          ],
+          "hit_doc_ids": [
+            "13083bae",
+            "1d1cac57",
+            "1d1cac57",
+            "12457787",
+            "110d48d3",
+            "12457787",
+            "110d48d3",
+            "96131e7b",
+            "96131e7b",
+            "6a84271c"
+          ],
+          "hit_chunk_ids": [
+            "13083bae::qa_4::c_3",
+            "1d1cac57::qa_5::c_4",
+            "1d1cac57::qa_11::c_4",
+            "12457787::qa_1::c_0",
+            "110d48d3::qa_2::c_0",
+            "12457787::qa_3::c_0",
+            "110d48d3::qa_3::c_0",
+            "96131e7b::qa_4::c_12",
+            "96131e7b::qa_17::c_12",
+            "6a84271c::qa_5::c_12"
+          ],
+          "retrieved_count": 10,
+          "jev_reranked": true,
+          "total_candidates": 74,
+          "layer2_hits": 59,
+          "timing_ms": 2673.39
+        },
+        {
+          "turn_index": 1,
+          "reason": "Check whether Create Change Request form contains knowledge related search / search resource dropdown",
+          "sub_queries": [
+            {
+              "qi_id": "q3",
+              "target_slot_id": "?q0_root",
+              "qi_text": "create change request form knowledge related search"
+            }
+          ],
+          "hit_doc_ids": [
+            "52836f8d",
+            "16eb5333",
+            "16eb5333",
+            "fc0e8ec3",
+            "28151f9c",
+            "1d1cac57",
+            "28151f9c",
+            "16eb5333",
+            "16eb5333",
+            "16eb5333"
+          ],
+          "hit_chunk_ids": [
+            "52836f8d::qa_7::c_5",
+            "16eb5333::qa_3::c_8",
+            "16eb5333::qa_1::c_2",
+            "fc0e8ec3::qa_13::c_4",
+            "28151f9c::qa_13::c_5",
+            "1d1cac57::qa_12::c_4",
+            "28151f9c::qa_14::c_5",
+            "16eb5333::qa_21::c_0",
+            "16eb5333::root::c_0",
+            "16eb5333::qa_3::c_6"
+          ],
+          "retrieved_count": 10,
+          "jev_reranked": true,
+          "total_candidates": 31,
+          "layer2_hits": 11,
+          "timing_ms": 1234.38
+        },
+        {
+          "turn_index": 3,
+          "reason": "Confirm whether any Change Request form doc contains Related Search searchbox",
+          "sub_queries": [
+            {
+              "qi_id": "q4",
+              "target_slot_id": "?q0_root",
+              "qi_text": "Related Search searchbox knowledge change request form"
+            }
+          ],
+          "hit_doc_ids": [
+            "fc0e8ec3",
+            "16eb5333",
+            "16eb5333",
+            "fc0e8ec3",
+            "fc0e8ec3"
+          ],
+          "hit_chunk_ids": [
+            "fc0e8ec3::qa_13::c_4",
+            "16eb5333::qa_2::c_2",
+            "16eb5333::qa_2::c_1",
+            "fc0e8ec3::qa_2::c_1",
+            "fc0e8ec3::qa_2::c_2"
+          ],
+          "retrieved_count": 5,
+          "jev_reranked": true,
+          "total_candidates": 5,
+          "layer2_hits": 0,
+          "timing_ms": 2608.6
+        }
+      ],
+      "readTraces": [
+        {
+          "turn_index": 1,
+          "action": "READ_CHUNK",
+          "doc_id": "13083bae",
+          "chunk_id": "13083bae::qa_4::c_3",
+          "section_id": "13083bae::qa_4",
+          "receipt_id": "rcpt_c6ba694a117d",
+          "bytes_read": 3134,
+          "found": true
+        },
+        {
+          "turn_index": 2,
+          "action": "READ_CHUNK",
+          "doc_id": "16eb5333",
+          "chunk_id": "16eb5333::qa_3::c_8",
+          "section_id": "16eb5333::qa_3",
+          "receipt_id": "rcpt_844c0071cc62",
+          "bytes_read": 3182,
+          "found": true
+        },
+        {
+          "turn_index": 2,
+          "action": "READ_CHUNK",
+          "doc_id": "1d1cac57",
+          "chunk_id": "1d1cac57::qa_5::c_4",
+          "section_id": "1d1cac57::qa_5",
+          "receipt_id": "rcpt_a0d499714182",
+          "bytes_read": 3158,
+          "found": true
+        }
+      ],
+      "m3SearchTraces": [
+        {
+          "reason": "Find which ServiceNow forms (Change Request, Problem, Incident) support knowledge search/filter and result preview feature",
+          "sub_query_count": 2,
+          "jev_reranked": true,
+          "total_candidates": 74,
+          "layer2_hits": 59,
+          "hit_doc_ids": [
+            "13083bae",
+            "1d1cac57",
+            "1d1cac57",
+            "12457787",
+            "110d48d3",
+            "12457787",
+            "110d48d3",
+            "96131e7b",
+            "96131e7b",
+            "6a84271c"
+          ],
+          "hit_chunk_ids": [
+            "13083bae::qa_4::c_3",
+            "1d1cac57::qa_5::c_4",
+            "1d1cac57::qa_11::c_4",
+            "12457787::qa_1::c_0",
+            "110d48d3::qa_2::c_0",
+            "12457787::qa_3::c_0",
+            "110d48d3::qa_3::c_0",
+            "96131e7b::qa_4::c_12",
+            "96131e7b::qa_17::c_12",
+            "6a84271c::qa_5::c_12"
+          ],
+          "timing_ms": 2673.39
+        },
+        {
+          "reason": "Check whether Create Change Request form contains knowledge related search / search resource dropdown",
+          "sub_query_count": 1,
+          "jev_reranked": true,
+          "total_candidates": 31,
+          "layer2_hits": 11,
+          "hit_doc_ids": [
+            "52836f8d",
+            "16eb5333",
+            "16eb5333",
+            "fc0e8ec3",
+            "28151f9c",
+            "1d1cac57",
+            "28151f9c",
+            "16eb5333",
+            "16eb5333",
+            "16eb5333"
+          ],
+          "hit_chunk_ids": [
+            "52836f8d::qa_7::c_5",
+            "16eb5333::qa_3::c_8",
+            "16eb5333::qa_1::c_2",
+            "fc0e8ec3::qa_13::c_4",
+            "28151f9c::qa_13::c_5",
+            "1d1cac57::qa_12::c_4",
+            "28151f9c::qa_14::c_5",
+            "16eb5333::qa_21::c_0",
+            "16eb5333::root::c_0",
+            "16eb5333::qa_3::c_6"
+          ],
+          "timing_ms": 1234.38
+        },
+        {
+          "reason": "Confirm whether any Change Request form doc contains Related Search searchbox",
+          "sub_query_count": 1,
+          "jev_reranked": true,
+          "total_candidates": 5,
+          "layer2_hits": 0,
+          "hit_doc_ids": [
+            "fc0e8ec3",
+            "16eb5333",
+            "16eb5333",
+            "fc0e8ec3",
+            "fc0e8ec3"
+          ],
+          "hit_chunk_ids": [
+            "fc0e8ec3::qa_13::c_4",
+            "16eb5333::qa_2::c_2",
+            "16eb5333::qa_2::c_1",
+            "fc0e8ec3::qa_2::c_1",
+            "fc0e8ec3::qa_2::c_2"
+          ],
+          "timing_ms": 2608.6
+        }
+      ],
+      "llmTokenTurns": [
+        {
+          "turn_index": 0,
+          "input": 2957,
+          "output": 288,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 3245
+        },
+        {
+          "turn_index": 1,
+          "input": 17204,
+          "output": 428,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 17632
+        },
+        {
+          "turn_index": 2,
+          "input": 11293,
+          "output": 415,
+          "cache_read": 17152,
+          "cache_write": 0,
+          "total_tokens": 28860
+        },
+        {
+          "turn_index": 3,
+          "input": 2281,
+          "output": 567,
+          "cache_read": 28416,
+          "cache_write": 0,
+          "total_tokens": 31264
+        },
+        {
+          "turn_index": 4,
+          "input": 6043,
+          "output": 589,
+          "cache_read": 30656,
+          "cache_write": 0,
+          "total_tokens": 37288
+        }
+      ]
+    },
+    "issued_receipts": [
+      {
+        "receipt_id": "rcpt_c6ba694a117d",
+        "corpus_version": "snap_longmemeval_s_af466444b6",
+        "doc_id": "13083bae",
+        "doc_version": "dv_276e3e5a17",
+        "section_id": "13083bae::qa_4",
+        "read_scope": "CHUNK",
+        "actual_read_ranges": [
+          [
+            52165,
+            55299
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "47f0c8bb8b4b"
+      },
+      {
+        "receipt_id": "rcpt_844c0071cc62",
+        "corpus_version": "snap_longmemeval_s_af466444b6",
+        "doc_id": "16eb5333",
+        "doc_version": "dv_b9d262cc71",
+        "section_id": "16eb5333::qa_3",
+        "read_scope": "CHUNK",
+        "actual_read_ranges": [
+          [
+            59181,
+            62363
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "1b76e2ed8140"
+      },
+      {
+        "receipt_id": "rcpt_a0d499714182",
+        "corpus_version": "snap_longmemeval_s_af466444b6",
+        "doc_id": "1d1cac57",
+        "doc_version": "dv_22ba709e35",
+        "section_id": "1d1cac57::qa_5",
+        "read_scope": "CHUNK",
+        "actual_read_ranges": [
+          [
+            74007,
+            77165
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "c7013a5981eb"
+      }
+    ],
+    "messages_summary": [
+      {
+        "role": "system"
+      },
+      {
+        "role": "user"
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_ca4f416216604eed8e2108d9",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_ca4f416216604eed8e2108d9",
+          "toolName": "bm25_search",
+          "isError": false,
+          "retrievedDocids": [
+            "13083bae",
+            "1d1cac57",
+            "12457787",
+            "110d48d3",
+            "96131e7b",
+            "6a84271c"
+          ],
+          "receiptIds": [],
+          "textPreview": "[bm25_search | snapshot=snap_longmemeval_s_af466444b6 | profile=statistical_bm25_v1 | hits=10 | 2673.39ms]\n\n#1 [rrf=0.024265 | lex=1.1 | cond=c2(LOOSE_REGEX) | qi=q1,q2]\n   doc=13083bae \"enterprise:13083bae - Create a new problem with a value of \"My laptop is performing very badly\" for fi\" | section"
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "The initial search shows evidence for Incident and Problem forms having a Knowledge-related search feature on the form. Let me verify the details and check whether the Change Request form has it too.",
+        "toolCalls": [
+          {
+            "id": "call_431db5e4c8bb4f16bcc3145b",
+            "name": "read_node",
+            "docId": "13083bae",
+            "action": "READ_CHUNK"
+          },
+          {
+            "id": "call_1abb7a07074e45b3b7f9c75a",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_431db5e4c8bb4f16bcc3145b",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "13083bae"
+          ],
+          "receiptIds": [
+            "rcpt_c6ba694a117d"
+          ],
+          "textPreview": "[read_node READ_CHUNK | doc=13083bae \"enterprise:13083bae - Create a new problem with a value of \"My laptop is performing very badly\" for fi\" | path=\"enterprise:13083bae - Create a new problem with a value of \"My laptop is performing very badly\" for fi > Step 3 @ https://empmassimo20.service-now.com"
+        }
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_1abb7a07074e45b3b7f9c75a",
+          "toolName": "bm25_search",
+          "isError": false,
+          "retrievedDocids": [
+            "52836f8d",
+            "16eb5333",
+            "fc0e8ec3",
+            "28151f9c",
+            "1d1cac57"
+          ],
+          "receiptIds": [],
+          "textPreview": "[bm25_search | snapshot=snap_longmemeval_s_af466444b6 | profile=statistical_bm25_v1 | hits=10 | 1234.38ms]\n\n#1 [rrf=0.014286 | lex=19.59 | cond=c1(MODERATE) | qi=q3]\n   doc=52836f8d \"enterprise:52836f8d - Create a new problem with the required information.\nCreate a Problem with the fo\" | section=528"
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "Change Request form shows a possible \"Search Knowledge\" link. Let me inspect the Change Request form chunk and the Incident form chunk to compare features.",
+        "toolCalls": [
+          {
+            "id": "call_5420fb5e38bc46218991f1d2",
+            "name": "read_node",
+            "docId": "16eb5333",
+            "action": "READ_CHUNK"
+          },
+          {
+            "id": "call_36783cfbe0f446618e75b59d",
+            "name": "read_node",
+            "docId": "1d1cac57",
+            "action": "READ_CHUNK"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_5420fb5e38bc46218991f1d2",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "16eb5333"
+          ],
+          "receiptIds": [
+            "rcpt_844c0071cc62"
+          ],
+          "textPreview": "[read_node READ_CHUNK | doc=16eb5333 \"enterprise:16eb5333 - Create a new \"Normal\" change request with the required information.\nCreate a Cha\" | path=\"enterprise:16eb5333 - Create a new \"Normal\" change request with the required information.\nCreate a Cha > Step 2 @ https://workarenapublic16.service-no"
+        }
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_36783cfbe0f446618e75b59d",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "1d1cac57"
+          ],
+          "receiptIds": [
+            "rcpt_a0d499714182"
+          ],
+          "textPreview": "[read_node READ_CHUNK | doc=1d1cac57 \"enterprise:1d1cac57 - Create a new incident with a value of \"Can't access Exchange server - is it down\" | path=\"enterprise:1d1cac57 - Create a new incident with a value of \"Can't access Exchange server - is it down > Step 4 @ https://empmassimo20.service-now.com"
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "The Change Request form only has a \"Search Knowledge\" link that opens in a new window — no inline Related Search panel. Let me confirm Change Request forms lack the \"Related Search\" searchbox across other change request documents.",
+        "toolCalls": [
+          {
+            "id": "call_3a23aa489d53417e800bef0f",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_3a23aa489d53417e800bef0f",
+          "toolName": "bm25_search",
+          "isError": false,
+          "retrievedDocids": [
+            "fc0e8ec3",
+            "16eb5333"
+          ],
+          "receiptIds": [],
+          "textPreview": "[bm25_search | snapshot=snap_longmemeval_s_af466444b6 | profile=statistical_bm25_v1 | hits=5 | 2608.6ms]\n\n#1 [rrf=0.015625 | lex=14.6338 | cond=c1(LOOSE_REGEX) | qi=q4]\n   doc=fc0e8ec3 \"enterprise:fc0e8ec3 - Re-scheduling Your Change Requests\n\nReschedule your change requests where:\n- \"Sh\" | section="
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "## Evidence Summary\n\n**Incident form** — has the \"Related Search\" searchbox with a \"Search resource dropdown\" (settable to Knowledge options like 'Knowledge & Catalog (All)' / 'Knowledge Articles'), plus a \"Related Search Results\" table where results can be inspected: `[1d1cac57:1d1cac57::qa_5:1d1cac57::qa_5::c_4@74007-77165]`\n\n**Problem form** — has the \"Related Search\" panel tied to the 'Problem statement' field showing \"Knowledge (All) Related Search Results\": `[13083bae:13083bae::qa_4:13083bae::qa_4::c_3@52165-55299]`\n\n**Change Request form** — only has a plain \"Search Knowledge\" link that"
+      }
+    ]
+  }
+}

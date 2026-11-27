@@ -1,0 +1,417 @@
+{
+  "schema_version": "1.5.0",
+  "case_id": "enterpriserag_bench__qst_0110",
+  "benchmark_id": "enterpriserag_bench",
+  "ratchet_mode": "LOCKED_PASS",
+  "baseline_v0_verdict": "FAIL_OUTCOME_GT",
+  "expected_v1_verdict": "PASS",
+  "created_at": "2026-11-14T17:50:20.451Z",
+  "notes": "Regression lock from V1_MVP_SKILL (snap_enterpriserag_bench_41c71a1e70)",
+  "query": {
+    "benchmark_id": "enterpriserag_bench",
+    "split": "dev",
+    "query_id": "qst_0110",
+    "question": "What is the rollout ramp schedule and time window used for the canary phase when validating adaptive degradation behavior in the Redwood serving runtime?",
+    "eval_track": "HYBRID",
+    "is_unanswerable": false,
+    "gold_answers": [
+      "The canary phase ramps traffic from 1% to 5% to 20% in 30-minute windows, with automated health checks run every 5 minutes."
+    ],
+    "gold_evidence": [
+      {
+        "doc_id": "dsid_2e4183d040b341cf843366e2c15402af",
+        "evidence_role": "DIRECT_ANSWER",
+        "required_for_full_recall": true
+      }
+    ],
+    "gold_nuggets": [
+      "The canary phase ramps traffic from 1% to 5% to 20%.",
+      "Each ramp step uses a 30-minute time window."
+    ]
+  },
+  "session": {
+    "schema_version": "1.5.0",
+    "benchmark_id": "enterpriserag_bench",
+    "corpus_version": "snap_enterpriserag_bench_41c71a1e70",
+    "stage_preset": "V1_MVP_SKILL",
+    "lexical_profile": "statistical_bm25_v1",
+    "snapshot_dir": "var/snapshots/enterpriserag_bench/current",
+    "query_id": "qst_0110",
+    "eval_track": "HYBRID",
+    "question": "What is the rollout ramp schedule and time window used for the canary phase when validating adaptive degradation behavior in the Redwood serving runtime?",
+    "final_answer_text": "Found it. The answer is in the **Adaptive Degradation Safety & Verification Manual** ([dsid_2e4183d040b341cf843366e2c15402af:dsid_2e4183d040b341cf843366e2c15402af::root:dsid_2e4183d040b341cf843366e2c15402af::root::c_1@4291-4381]):\n\n**Canary rollout ramp schedule for validating adaptive degradation in the Redwood serving runtime:**\n\n- **Ramp schedule:** 1% → 5% → 20% of traffic\n- **Time window per step:** 30-minute windows at each ramp step\n- **Health checks:** automated health checks every 5 minutes\n- **Rollback:** automated rollback triggered on any VD-\\* verification-check failure (e.g., VD-05: zero dropped requests during fallback routing switches)\n\nContext: the canary phase routes production traffic with A/B model variants, and this canary ramp policy was formally added to the manual on 2026-03-10 ([dsid_2e4183d040b341cf843366e2c15402af:dsid_2e4183d040b341cf843366e2c15402af::root:dsid_2e4183d040b341cf843366e2c15402af::root::c_3@10043-10115]) as part of the staged rollout workflow (staging replay → VD-\\* validation → canary → monitor/rollback).\n\nFor comparison, other Redwood docs specify different ramps for different change types (e.g., a generic release template of \"5% for 1h → 20% for 4h → full\" [dsid_6ea0e3b65a1d483899e7096695cc4620:dsid_6ea0e3b65a1d483899e7096695cc4620::root:dsid_6ea0e3b65a1d483899e7096695cc4620::root::c_0@2846-2900]), but the ramp specifically for validating adaptive degradation behavior is the **1% → 5% → 20%, 30-minute-window schedule above**.",
+    "wall_clock_ms": 52914,
+    "aborted_or_timed_out": false,
+    "turn_count": 5,
+    "budget_ledger": {
+      "max_llm_input_tokens": 120000,
+      "used_llm_input_tokens": 58874,
+      "max_llm_output_tokens": 16000,
+      "used_llm_output_tokens": 1407,
+      "max_search_calls": 8,
+      "used_search_calls": 2,
+      "max_read_bytes": 65536,
+      "used_read_bytes": 4435,
+      "max_jev_calls": 12,
+      "used_jev_calls": 2,
+      "max_subagent_spawns": 0,
+      "used_subagent_spawns": 0,
+      "max_wall_clock_ms": 150000,
+      "elapsed_wall_clock_ms": 52936
+    },
+    "telemetry": {
+      "duplicateQueryBlocks": 0,
+      "budgetBlocks": 0,
+      "controllerBlocks": 0,
+      "sandboxReadJailBlocks": 0,
+      "scopeBlocks": 0,
+      "schemaOrPairingErrors": 0,
+      "settleRepairCount": 0,
+      "compactionEvents": 0,
+      "toolExecutionErrors": [],
+      "searchTraces": [
+        {
+          "turn_index": 0,
+          "reason": "Find canary rollout ramp schedule details for Redwood serving runtime adaptive degradation validation",
+          "sub_queries": [
+            {
+              "qi_id": "q1",
+              "target_slot_id": "?q0_root",
+              "qi_text": "Redwood serving runtime adaptive degradation canary rollout ramp schedule time window"
+            }
+          ],
+          "hit_doc_ids": [
+            "dsid_d7f999ad71f145a09f290ad23190df8b",
+            "dsid_5302f86ae69f4deeaa50f4b10399af73",
+            "dsid_13e90a7cf741418faa623c88a775ad72",
+            "dsid_6ea0e3b65a1d483899e7096695cc4620",
+            "dsid_bb60fb92eb9942f295aa31011d5c8c25",
+            "dsid_8037b6194f5247918c54f3906f93a873",
+            "dsid_553e1651575a416dae6b92d019d2f9f4",
+            "dsid_0decc2ab6b7d427ea74446532c2b6236",
+            "dsid_2e4183d040b341cf843366e2c15402af",
+            "dsid_dc0882c146414ae6b75c3d755983d8b0"
+          ],
+          "hit_chunk_ids": [
+            "dsid_d7f999ad71f145a09f290ad23190df8b::root::c_1",
+            "dsid_5302f86ae69f4deeaa50f4b10399af73::root::c_1",
+            "dsid_13e90a7cf741418faa623c88a775ad72::root::c_1",
+            "dsid_6ea0e3b65a1d483899e7096695cc4620::root::c_0",
+            "dsid_bb60fb92eb9942f295aa31011d5c8c25::root::c_2",
+            "dsid_8037b6194f5247918c54f3906f93a873::root::c_1",
+            "dsid_553e1651575a416dae6b92d019d2f9f4::sec_10::c_0",
+            "dsid_0decc2ab6b7d427ea74446532c2b6236::root::c_3",
+            "dsid_2e4183d040b341cf843366e2c15402af::root::c_3",
+            "dsid_dc0882c146414ae6b75c3d755983d8b0::sec_8::c_0"
+          ],
+          "retrieved_count": 10,
+          "jev_reranked": true,
+          "total_candidates": 68,
+          "layer2_hits": 60,
+          "timing_ms": 3041.75
+        },
+        {
+          "turn_index": 1,
+          "reason": "Locate exact canary ramp schedule text within Adaptive Degradation Safety & Verification Manual",
+          "sub_queries": [
+            {
+              "qi_id": "q2",
+              "target_slot_id": "?q0_root",
+              "qi_text": "canary ramp schedule time window adaptive degradation validation"
+            }
+          ],
+          "hit_doc_ids": [
+            "dsid_2e4183d040b341cf843366e2c15402af",
+            "dsid_2e4183d040b341cf843366e2c15402af",
+            "dsid_2e4183d040b341cf843366e2c15402af",
+            "dsid_2e4183d040b341cf843366e2c15402af"
+          ],
+          "hit_chunk_ids": [
+            "dsid_2e4183d040b341cf843366e2c15402af::root::c_1",
+            "dsid_2e4183d040b341cf843366e2c15402af::root::c_3",
+            "dsid_2e4183d040b341cf843366e2c15402af::root::c_0",
+            "dsid_2e4183d040b341cf843366e2c15402af::root::c_2"
+          ],
+          "retrieved_count": 4,
+          "jev_reranked": true,
+          "total_candidates": 4,
+          "layer2_hits": 1,
+          "timing_ms": 1972.89
+        }
+      ],
+      "readTraces": [
+        {
+          "turn_index": 2,
+          "action": "READ_CHUNK",
+          "doc_id": "dsid_2e4183d040b341cf843366e2c15402af",
+          "chunk_id": "dsid_2e4183d040b341cf843366e2c15402af::root::c_3",
+          "section_id": "dsid_2e4183d040b341cf843366e2c15402af::root",
+          "receipt_id": "rcpt_9cc5d571208d",
+          "bytes_read": 1873,
+          "found": true
+        },
+        {
+          "turn_index": 3,
+          "action": "READ_CHUNK",
+          "doc_id": "dsid_2e4183d040b341cf843366e2c15402af",
+          "chunk_id": "dsid_2e4183d040b341cf843366e2c15402af::root::c_1",
+          "section_id": "dsid_2e4183d040b341cf843366e2c15402af::root",
+          "receipt_id": "rcpt_10a7df38cff5",
+          "bytes_read": 2562,
+          "found": true
+        }
+      ],
+      "m3SearchTraces": [
+        {
+          "reason": "Find canary rollout ramp schedule details for Redwood serving runtime adaptive degradation validation",
+          "sub_query_count": 1,
+          "jev_reranked": true,
+          "total_candidates": 68,
+          "layer2_hits": 60,
+          "hit_doc_ids": [
+            "dsid_d7f999ad71f145a09f290ad23190df8b",
+            "dsid_5302f86ae69f4deeaa50f4b10399af73",
+            "dsid_13e90a7cf741418faa623c88a775ad72",
+            "dsid_6ea0e3b65a1d483899e7096695cc4620",
+            "dsid_bb60fb92eb9942f295aa31011d5c8c25",
+            "dsid_8037b6194f5247918c54f3906f93a873",
+            "dsid_553e1651575a416dae6b92d019d2f9f4",
+            "dsid_0decc2ab6b7d427ea74446532c2b6236",
+            "dsid_2e4183d040b341cf843366e2c15402af",
+            "dsid_dc0882c146414ae6b75c3d755983d8b0"
+          ],
+          "hit_chunk_ids": [
+            "dsid_d7f999ad71f145a09f290ad23190df8b::root::c_1",
+            "dsid_5302f86ae69f4deeaa50f4b10399af73::root::c_1",
+            "dsid_13e90a7cf741418faa623c88a775ad72::root::c_1",
+            "dsid_6ea0e3b65a1d483899e7096695cc4620::root::c_0",
+            "dsid_bb60fb92eb9942f295aa31011d5c8c25::root::c_2",
+            "dsid_8037b6194f5247918c54f3906f93a873::root::c_1",
+            "dsid_553e1651575a416dae6b92d019d2f9f4::sec_10::c_0",
+            "dsid_0decc2ab6b7d427ea74446532c2b6236::root::c_3",
+            "dsid_2e4183d040b341cf843366e2c15402af::root::c_3",
+            "dsid_dc0882c146414ae6b75c3d755983d8b0::sec_8::c_0"
+          ],
+          "timing_ms": 3041.75
+        },
+        {
+          "reason": "Locate exact canary ramp schedule text within Adaptive Degradation Safety & Verification Manual",
+          "sub_query_count": 1,
+          "jev_reranked": true,
+          "total_candidates": 4,
+          "layer2_hits": 1,
+          "hit_doc_ids": [
+            "dsid_2e4183d040b341cf843366e2c15402af",
+            "dsid_2e4183d040b341cf843366e2c15402af",
+            "dsid_2e4183d040b341cf843366e2c15402af",
+            "dsid_2e4183d040b341cf843366e2c15402af"
+          ],
+          "hit_chunk_ids": [
+            "dsid_2e4183d040b341cf843366e2c15402af::root::c_1",
+            "dsid_2e4183d040b341cf843366e2c15402af::root::c_3",
+            "dsid_2e4183d040b341cf843366e2c15402af::root::c_0",
+            "dsid_2e4183d040b341cf843366e2c15402af::root::c_2"
+          ],
+          "timing_ms": 1972.89
+        }
+      ],
+      "llmTokenTurns": [
+        {
+          "turn_index": 0,
+          "input": 2916,
+          "output": 202,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 3118
+        },
+        {
+          "turn_index": 1,
+          "input": 12304,
+          "output": 320,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 12624
+        },
+        {
+          "turn_index": 2,
+          "input": 1431,
+          "output": 144,
+          "cache_read": 12288,
+          "cache_write": 0,
+          "total_tokens": 13863
+        },
+        {
+          "turn_index": 3,
+          "input": 780,
+          "output": 199,
+          "cache_read": 13696,
+          "cache_write": 0,
+          "total_tokens": 14675
+        },
+        {
+          "turn_index": 4,
+          "input": 995,
+          "output": 542,
+          "cache_read": 14464,
+          "cache_write": 0,
+          "total_tokens": 16001
+        }
+      ]
+    },
+    "issued_receipts": [
+      {
+        "receipt_id": "rcpt_9cc5d571208d",
+        "corpus_version": "snap_enterpriserag_bench_41c71a1e70",
+        "doc_id": "dsid_2e4183d040b341cf843366e2c15402af",
+        "doc_version": "dv_05f31ffa86",
+        "section_id": "dsid_2e4183d040b341cf843366e2c15402af::root",
+        "read_scope": "CHUNK",
+        "actual_read_ranges": [
+          [
+            8242,
+            10115
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "be17d3cec7ac"
+      },
+      {
+        "receipt_id": "rcpt_10a7df38cff5",
+        "corpus_version": "snap_enterpriserag_bench_41c71a1e70",
+        "doc_id": "dsid_2e4183d040b341cf843366e2c15402af",
+        "doc_version": "dv_05f31ffa86",
+        "section_id": "dsid_2e4183d040b341cf843366e2c15402af::root",
+        "read_scope": "CHUNK",
+        "actual_read_ranges": [
+          [
+            2960,
+            5522
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "31586577124e"
+      }
+    ],
+    "messages_summary": [
+      {
+        "role": "system"
+      },
+      {
+        "role": "user"
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_c02a1c94b1d44641a9ab6036",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_c02a1c94b1d44641a9ab6036",
+          "toolName": "bm25_search",
+          "isError": false,
+          "retrievedDocids": [
+            "dsid_d7f999ad71f145a09f290ad23190df8b",
+            "dsid_5302f86ae69f4deeaa50f4b10399af73",
+            "dsid_13e90a7cf741418faa623c88a775ad72",
+            "dsid_6ea0e3b65a1d483899e7096695cc4620",
+            "dsid_bb60fb92eb9942f295aa31011d5c8c25",
+            "dsid_8037b6194f5247918c54f3906f93a873",
+            "dsid_553e1651575a416dae6b92d019d2f9f4",
+            "dsid_0decc2ab6b7d427ea74446532c2b6236",
+            "dsid_2e4183d040b341cf843366e2c15402af",
+            "dsid_dc0882c146414ae6b75c3d755983d8b0"
+          ],
+          "receiptIds": [],
+          "textPreview": "[bm25_search | snapshot=snap_enterpriserag_bench_41c71a1e70 | profile=statistical_bm25_v1 | hits=10 | 3041.75ms]\n\n#1 [rrf=0.014925 | lex=16.1584 | cond=c2(LOOSE_REGEX) | qi=q1]\n   doc=dsid_d7f999ad71f145a09f290ad23190df8b \"Operational Hardening and Safe Migration Playbook for Private Deploys\" | sect"
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "The most relevant document is the \"Adaptive Degradation Safety & Verification Manual\". Let me find the canary rollout details in it.",
+        "toolCalls": [
+          {
+            "id": "call_b4b5052eb32a4398b3a31c36",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_b4b5052eb32a4398b3a31c36",
+          "toolName": "bm25_search",
+          "isError": false,
+          "retrievedDocids": [
+            "dsid_2e4183d040b341cf843366e2c15402af"
+          ],
+          "receiptIds": [],
+          "textPreview": "[bm25_search | snapshot=snap_enterpriserag_bench_41c71a1e70 | profile=statistical_bm25_v1 | hits=4 | 1972.89ms]\n\n#1 [rrf=0.015873 | lex=5.9029 | cond=c1(MODERATE) | qi=q2]\n   doc=dsid_2e4183d040b341cf843366e2c15402af \"Adaptive Degradation Safety & Verification Manual\" | section=dsid_2e4183d040b341cf"
+        }
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_08df76fc32424fe6bc98ef19",
+            "name": "read_node",
+            "docId": "dsid_2e4183d040b341cf843366e2c15402af",
+            "action": "READ_CHUNK"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_08df76fc32424fe6bc98ef19",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "dsid_2e4183d040b341cf843366e2c15402af"
+          ],
+          "receiptIds": [
+            "rcpt_9cc5d571208d"
+          ],
+          "textPreview": "[read_node READ_CHUNK | doc=dsid_2e4183d040b341cf843366e2c15402af \"Adaptive Degradation Safety & Verification Manual\" | path=\"Adaptive Degradation Safety & Verification Manual\"]\n[ReadReceipt: rcpt_9cc5d571208d | ranges=[[8242,10115]] | bytes=1873 | sha256=be17d3cec7ac | truncated=false]\n---\nconfig)\\"
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "The change log mentions a \"canary ramp policy\" — the details are likely in an earlier chunk. Let me read the middle chunks.",
+        "toolCalls": [
+          {
+            "id": "call_db5a2b5347af4ff28458663b",
+            "name": "read_node",
+            "docId": "dsid_2e4183d040b341cf843366e2c15402af",
+            "action": "READ_CHUNK"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_db5a2b5347af4ff28458663b",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "dsid_2e4183d040b341cf843366e2c15402af"
+          ],
+          "receiptIds": [
+            "rcpt_10a7df38cff5"
+          ],
+          "textPreview": "[read_node READ_CHUNK | doc=dsid_2e4183d040b341cf843366e2c15402af \"Adaptive Degradation Safety & Verification Manual\" | path=\"Adaptive Degradation Safety & Verification Manual\"]\n[ReadReceipt: rcpt_10a7df38cff5 | ranges=[[2960,5522]] | bytes=2562 | sha256=31586577124e | truncated=false]\n---\n |\\n| VD-"
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "Found it. The answer is in the **Adaptive Degradation Safety & Verification Manual** ([dsid_2e4183d040b341cf843366e2c15402af:dsid_2e4183d040b341cf843366e2c15402af::root:dsid_2e4183d040b341cf843366e2c15402af::root::c_1@4291-4381]):\n\n**Canary rollout ramp schedule for validating adaptive degradation in the Redwood serving runtime:**\n\n- **Ramp schedule:** 1% → 5% → 20% of traffic\n- **Time window per step:** 30-minute windows at each ramp step\n- **Health checks:** automated health checks every 5 minutes\n- **Rollback:** automated rollback triggered on any VD-\\* verification-check failure (e.g., VD-"
+      }
+    ]
+  }
+}

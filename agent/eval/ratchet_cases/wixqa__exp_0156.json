@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.5.0",
+  "case_id": "wixqa__exp_0156",
+  "benchmark_id": "wixqa",
+  "ratchet_mode": "FRONTIER_DIAGNOSTIC",
+  "baseline_v0_verdict": "PASS",
+  "expected_v1_verdict": "FAIL_TOOL_LOOP",
+  "created_at": "2026-11-14T17:50:18.221Z",
+  "notes": "Frontier diagnostic bucket=F5_PREMATURE_OR_LOOP",
+  "query": {
+    "benchmark_id": "wixqa",
+    "split": "dev",
+    "query_id": "exp_0156",
+    "question": "My website displays correctly on PC and smartphone, but not on a tablet. The words on the page are off the screen.",
+    "eval_track": "COVERAGE_NUGGETS",
+    "is_unanswerable": false,
+    "gold_answers": [
+      "On iPads and tablets Wix sites are cropped within the [vertical gridlines](https://support.wix.com/en/article/wix-editor-working-with-the-editor-gridlines) of the Editor.\n\nTo resolve this issue:\nMake sure to place your content within the vertical gridlines in your Editor. You can also [use columns] (https://support.wix.com/en/article/wix-editor-adding-and-setting-up-columns-on-your-strip) which are responsive to your screen's width to fit your content within most screens."
+    ],
+    "gold_evidence": [
+      {
+        "doc_id": "fc00aa38975e2ccdb0406699909a3fd7a4b50bbdba6bcdad41c83e28db994ab4",
+        "evidence_role": "DIRECT_ANSWER",
+        "required_for_full_recall": true
+      }
+    ]
+  },
+  "session": {
+    "schema_version": "1.5.0",
+    "benchmark_id": "wixqa",
+    "corpus_version": "snap_wixqa_c818e14921",
+    "stage_preset": "V1_MVP_SKILL",
+    "lexical_profile": "statistical_bm25_v1",
+    "snapshot_dir": "var/snapshots/wixqa/current",
+    "query_id": "exp_0156",
+    "eval_track": "COVERAGE_NUGGETS",
+    "question": "My website displays correctly on PC and smartphone, but not on a tablet. The words on the page are off the screen.",
+    "final_answer_text": "This is a common responsive design issue — tablets fall in a viewport \"gap\" between desktop and mobile breakpoints. Since the text is overflowing horizontally (off the screen), here are the most likely causes and fixes, in order of probability:\n\n## 1. Missing or incorrect viewport meta tag\nCheck that your `<head>` contains:\n```html\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n```\nIf it's missing, some tablets render the page at a default width (e.g., 980px) and scale oddly, pushing content off-screen.\n\n## 2. Hard-coded widths that exceed tablet screens\nSearch your CSS for fixed pixel widths:\n```css\n/* Problematic */\n.container { width: 1200px; }\n.sidebar   { width: 340px; }\n```\nFix by using relative units or `max-width`:\n```css\n.container { width: 100%; max-width: 1200px; }\n.sidebar   { width: 30%; min-width: 260px; }\n```\nAlso watch out for wide tables, `<pre>` blocks, images, and long unbreakable strings (URLs, code).\n\n## 3. Breakpoints that skip tablet sizes\nIf your media queries jump from desktop (e.g., `@media (max-width: 992px)`) straight to mobile (`@media (max-width: 480px)`), tablets like iPads (768px × 1024px) fall through the cracks and get desktop layout on a narrow screen.\n\nAdd a tablet range:\n```css\n@media (max-width: 1024px) and (min-width: 768px) {\n  /* tablet adjustments */\n}\n```\n\n## 4. Test and debug\n- **Find the culprit quickly**: in tablet DevTools mode, elements causing horizontal overflow usually light up when you run in the console:\n  ```js\n  document.querySelectorAll('*').forEach(el => {\n    if (el.scrollWidth > document.documentElement.clientWidth)\n      console.log(el, el.scrollWidth);\n  });\n  ```\n- As a stopgap, add `overflow-x: hidden` on the body — but treat this as a band-aid; fix the root width issue.\n- Use browser DevTools responsive mode with tablet presets (iPad, iPad Pro, Android tablets) to reproduce.\n\n## Quick checklist\n- [ ] Viewport meta tag present and correct\n- [ ] No fixed `width` in px on containers (use `%` / `max-width`)\n- [ ] Media query covering 768–1024px\n- [ ] Images: `max-width: 100%; height: auto;`\n- [ ] Long words/URLs handled with `word-break: break-word; overflow-wrap: anywhere;`\n\nIf you can share the relevant HTML/CSS files or a URL snippet from your project, I can pinpoint the exact rule causing the overflow.",
+    "wall_clock_ms": 16546,
+    "aborted_or_timed_out": false,
+    "turn_count": 1,
+    "budget_ledger": {
+      "max_llm_input_tokens": 120000,
+      "used_llm_input_tokens": 2906,
+      "max_llm_output_tokens": 16000,
+      "used_llm_output_tokens": 769,
+      "max_search_calls": 8,
+      "used_search_calls": 0,
+      "max_read_bytes": 65536,
+      "used_read_bytes": 0,
+      "max_jev_calls": 12,
+      "used_jev_calls": 0,
+      "max_subagent_spawns": 0,
+      "used_subagent_spawns": 0,
+      "max_wall_clock_ms": 150000,
+      "elapsed_wall_clock_ms": 16569
+    },
+    "telemetry": {
+      "duplicateQueryBlocks": 0,
+      "budgetBlocks": 0,
+      "controllerBlocks": 0,
+      "sandboxReadJailBlocks": 0,
+      "scopeBlocks": 0,
+      "schemaOrPairingErrors": 0,
+      "settleRepairCount": 0,
+      "compactionEvents": 0,
+      "toolExecutionErrors": [],
+      "searchTraces": [],
+      "readTraces": [],
+      "m3SearchTraces": [],
+      "llmTokenTurns": [
+        {
+          "turn_index": 0,
+          "input": 2906,
+          "output": 769,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 3675
+        }
+      ]
+    },
+    "issued_receipts": [],
+    "messages_summary": [
+      {
+        "role": "system"
+      },
+      {
+        "role": "user"
+      },
+      {
+        "role": "assistant",
+        "textPreview": "This is a common responsive design issue — tablets fall in a viewport \"gap\" between desktop and mobile breakpoints. Since the text is overflowing horizontally (off the screen), here are the most likely causes and fixes, in order of probability:\n\n## 1. Missing or incorrect viewport meta tag\nCheck that your `<head>` contains:\n```html\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n```\nIf it's missing, some tablets render the page at a default width (e.g., 980px) and scale oddly, pushing content off-screen.\n\n## 2. Hard-coded widths that exceed tablet screens\nSearch your CSS f"
+      }
+    ]
+  }
+}

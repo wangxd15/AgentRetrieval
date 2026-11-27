@@ -1,0 +1,364 @@
+{
+  "schema_version": "1.5.0",
+  "case_id": "musique__2hop__145082_35034",
+  "benchmark_id": "musique",
+  "ratchet_mode": "LOCKED_PASS",
+  "baseline_v0_verdict": "PASS",
+  "expected_v1_verdict": "PASS",
+  "created_at": "2026-11-14T17:50:17.103Z",
+  "notes": "Regression lock from V1_MVP_SKILL (snap_musique_8711e53adf)",
+  "query": {
+    "benchmark_id": "musique",
+    "split": "dev",
+    "query_id": "2hop__145082_35034",
+    "question": "What was the population density of Tammy Leitner's city of birth in 2009?",
+    "eval_track": "ACCURACY_EXACT",
+    "is_unanswerable": false,
+    "gold_answers": [
+      "3,771.9 people per square mile (1,456.4/km2)"
+    ],
+    "gold_evidence": [
+      {
+        "doc_id": "musique_p_20034fb5ee2e",
+        "evidence_role": "BRIDGE_CLUE",
+        "required_for_full_recall": true
+      },
+      {
+        "doc_id": "musique_p_d53074c2256c",
+        "evidence_role": "DIRECT_ANSWER",
+        "required_for_full_recall": true
+      }
+    ]
+  },
+  "session": {
+    "schema_version": "1.5.0",
+    "benchmark_id": "musique",
+    "corpus_version": "snap_musique_8711e53adf",
+    "stage_preset": "V1_MVP_SKILL",
+    "lexical_profile": "statistical_bm25_v1",
+    "snapshot_dir": "var/snapshots/musique/current",
+    "query_id": "2hop__145082_35034",
+    "eval_track": "ACCURACY_EXACT",
+    "question": "What was the population density of Tammy Leitner's city of birth in 2009?",
+    "final_answer_text": "The corpus provides both facts needed:\n\n**Answer: 3,771.9 people per square mile (1,456.4/km²)**\n\nChain of evidence:\n1. Tammy Leitner was born in **San Diego, California** [musique_p_20034fb5ee2e::root::c_0@0-133]\n2. The San Diego article states: \"The estimated city population in 2009 was 1,306,300. The population density was 3,771.9 people per square mile (1,456.4/km2).\" [musique_p_d53074c2256c::root::c_0@228-354]\n\nSo Tammy Leitner's birth city, San Diego, had a population density of **3,771.9 people per square mile (1,456.4 per km²)** in 2009.",
+    "wall_clock_ms": 52317,
+    "aborted_or_timed_out": false,
+    "turn_count": 4,
+    "budget_ledger": {
+      "max_llm_input_tokens": 120000,
+      "used_llm_input_tokens": 20960,
+      "max_llm_output_tokens": 16000,
+      "used_llm_output_tokens": 2467,
+      "max_search_calls": 8,
+      "used_search_calls": 2,
+      "max_read_bytes": 65536,
+      "used_read_bytes": 875,
+      "max_jev_calls": 12,
+      "used_jev_calls": 2,
+      "max_subagent_spawns": 0,
+      "used_subagent_spawns": 0,
+      "max_wall_clock_ms": 150000,
+      "elapsed_wall_clock_ms": 52334
+    },
+    "telemetry": {
+      "duplicateQueryBlocks": 0,
+      "budgetBlocks": 0,
+      "controllerBlocks": 0,
+      "sandboxReadJailBlocks": 0,
+      "scopeBlocks": 0,
+      "schemaOrPairingErrors": 0,
+      "settleRepairCount": 0,
+      "compactionEvents": 0,
+      "toolExecutionErrors": [],
+      "searchTraces": [
+        {
+          "turn_index": 0,
+          "reason": "Find Tammy Leitner's city of birth in the corpus",
+          "sub_queries": [
+            {
+              "qi_id": "q0",
+              "target_slot_id": "?q0_root",
+              "qi_text": "Tammy Leitner born city birthplace"
+            }
+          ],
+          "hit_doc_ids": [
+            "musique_p_20034fb5ee2e",
+            "musique_p_ff9f9dc1b936",
+            "musique_p_dcd9c2e344cb",
+            "musique_p_a155e3708dff",
+            "musique_p_a35726f00ace"
+          ],
+          "hit_chunk_ids": [
+            "musique_p_20034fb5ee2e::root::c_0",
+            "musique_p_ff9f9dc1b936::root::c_0",
+            "musique_p_dcd9c2e344cb::root::c_0",
+            "musique_p_a155e3708dff::root::c_0",
+            "musique_p_a35726f00ace::root::c_0"
+          ],
+          "retrieved_count": 5,
+          "jev_reranked": true,
+          "total_candidates": 5,
+          "layer2_hits": 3,
+          "timing_ms": 1064.02
+        },
+        {
+          "turn_index": 1,
+          "reason": "Find San Diego document with 2009 population density",
+          "sub_queries": [
+            {
+              "qi_id": "q1",
+              "target_slot_id": "?q0_root",
+              "qi_text": "San Diego population density 2009"
+            }
+          ],
+          "hit_doc_ids": [
+            "musique_p_d53074c2256c",
+            "musique_p_28f64f5b6efe",
+            "musique_p_3a10f1f2301b",
+            "musique_p_d0bd00333218",
+            "musique_p_21d08fd8ad29",
+            "musique_p_79af816f5fa7",
+            "musique_p_b5f0a277efbb",
+            "musique_p_ce00787f1224",
+            "musique_p_859218c22dad",
+            "musique_p_5b1dfd5a009c"
+          ],
+          "hit_chunk_ids": [
+            "musique_p_d53074c2256c::root::c_0",
+            "musique_p_28f64f5b6efe::root::c_0",
+            "musique_p_3a10f1f2301b::root::c_0",
+            "musique_p_d0bd00333218::root::c_0",
+            "musique_p_21d08fd8ad29::root::c_0",
+            "musique_p_79af816f5fa7::root::c_0",
+            "musique_p_b5f0a277efbb::root::c_0",
+            "musique_p_ce00787f1224::root::c_0",
+            "musique_p_859218c22dad::root::c_0",
+            "musique_p_5b1dfd5a009c::root::c_0"
+          ],
+          "retrieved_count": 10,
+          "jev_reranked": true,
+          "total_candidates": 69,
+          "layer2_hits": 60,
+          "timing_ms": 1607.73
+        }
+      ],
+      "readTraces": [
+        {
+          "turn_index": 2,
+          "action": "READ_CHUNK",
+          "doc_id": "musique_p_d53074c2256c",
+          "chunk_id": "musique_p_d53074c2256c::root::c_0",
+          "section_id": "musique_p_d53074c2256c::root",
+          "receipt_id": "rcpt_23b9bc33361c",
+          "bytes_read": 875,
+          "found": true
+        }
+      ],
+      "m3SearchTraces": [
+        {
+          "reason": "Find Tammy Leitner's city of birth in the corpus",
+          "sub_query_count": 1,
+          "jev_reranked": true,
+          "total_candidates": 5,
+          "layer2_hits": 3,
+          "hit_doc_ids": [
+            "musique_p_20034fb5ee2e",
+            "musique_p_ff9f9dc1b936",
+            "musique_p_dcd9c2e344cb",
+            "musique_p_a155e3708dff",
+            "musique_p_a35726f00ace"
+          ],
+          "hit_chunk_ids": [
+            "musique_p_20034fb5ee2e::root::c_0",
+            "musique_p_ff9f9dc1b936::root::c_0",
+            "musique_p_dcd9c2e344cb::root::c_0",
+            "musique_p_a155e3708dff::root::c_0",
+            "musique_p_a35726f00ace::root::c_0"
+          ],
+          "timing_ms": 1064.02
+        },
+        {
+          "reason": "Find San Diego document with 2009 population density",
+          "sub_query_count": 1,
+          "jev_reranked": true,
+          "total_candidates": 69,
+          "layer2_hits": 60,
+          "hit_doc_ids": [
+            "musique_p_d53074c2256c",
+            "musique_p_28f64f5b6efe",
+            "musique_p_3a10f1f2301b",
+            "musique_p_d0bd00333218",
+            "musique_p_21d08fd8ad29",
+            "musique_p_79af816f5fa7",
+            "musique_p_b5f0a277efbb",
+            "musique_p_ce00787f1224",
+            "musique_p_859218c22dad",
+            "musique_p_5b1dfd5a009c"
+          ],
+          "hit_chunk_ids": [
+            "musique_p_d53074c2256c::root::c_0",
+            "musique_p_28f64f5b6efe::root::c_0",
+            "musique_p_3a10f1f2301b::root::c_0",
+            "musique_p_d0bd00333218::root::c_0",
+            "musique_p_21d08fd8ad29::root::c_0",
+            "musique_p_79af816f5fa7::root::c_0",
+            "musique_p_b5f0a277efbb::root::c_0",
+            "musique_p_ce00787f1224::root::c_0",
+            "musique_p_859218c22dad::root::c_0",
+            "musique_p_5b1dfd5a009c::root::c_0"
+          ],
+          "timing_ms": 1607.73
+        }
+      ],
+      "llmTokenTurns": [
+        {
+          "turn_index": 0,
+          "input": 2901,
+          "output": 172,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 3073
+        },
+        {
+          "turn_index": 1,
+          "input": 4255,
+          "output": 227,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 4482
+        },
+        {
+          "turn_index": 2,
+          "input": 6672,
+          "output": 70,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 6742
+        },
+        {
+          "turn_index": 3,
+          "input": 476,
+          "output": 1998,
+          "cache_read": 6656,
+          "cache_write": 0,
+          "total_tokens": 9130
+        }
+      ]
+    },
+    "issued_receipts": [
+      {
+        "receipt_id": "rcpt_23b9bc33361c",
+        "corpus_version": "snap_musique_8711e53adf",
+        "doc_id": "musique_p_d53074c2256c",
+        "doc_version": "dv_9213ff1f45",
+        "section_id": "musique_p_d53074c2256c::root",
+        "read_scope": "CHUNK",
+        "actual_read_ranges": [
+          [
+            0,
+            875
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "9213ff1f4557"
+      }
+    ],
+    "messages_summary": [
+      {
+        "role": "system"
+      },
+      {
+        "role": "user"
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_04076fa496654c0bbe265a10",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_04076fa496654c0bbe265a10",
+          "toolName": "bm25_search",
+          "isError": false,
+          "retrievedDocids": [
+            "musique_p_20034fb5ee2e",
+            "musique_p_ff9f9dc1b936",
+            "musique_p_dcd9c2e344cb",
+            "musique_p_a155e3708dff",
+            "musique_p_a35726f00ace"
+          ],
+          "receiptIds": [],
+          "textPreview": "[bm25_search | snapshot=snap_musique_8711e53adf | profile=statistical_bm25_v1 | hits=5 | 1064.02ms]\n\n#1 [rrf=0.016393 | lex=32.9139 | cond=c1(STRICT) | qi=q0]\n   doc=musique_p_20034fb5ee2e \"Tammy Leitner\" | section=musique_p_20034fb5ee2e::root (Tammy Leitner)\n   chunk=musique_p_20034fb5ee2e::root::c"
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "Tammy Leitner was born in San Diego, California. Now let me find San Diego's 2009 population density.",
+        "toolCalls": [
+          {
+            "id": "call_3492affe25a8427ead840894",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_3492affe25a8427ead840894",
+          "toolName": "bm25_search",
+          "isError": false,
+          "retrievedDocids": [
+            "musique_p_d53074c2256c",
+            "musique_p_28f64f5b6efe",
+            "musique_p_3a10f1f2301b",
+            "musique_p_d0bd00333218",
+            "musique_p_21d08fd8ad29",
+            "musique_p_79af816f5fa7",
+            "musique_p_b5f0a277efbb",
+            "musique_p_ce00787f1224",
+            "musique_p_859218c22dad",
+            "musique_p_5b1dfd5a009c"
+          ],
+          "receiptIds": [],
+          "textPreview": "[bm25_search | snapshot=snap_musique_8711e53adf | profile=statistical_bm25_v1 | hits=10 | 1607.73ms]\n\n#1 [rrf=0.020143 | lex=33.1588 | cond=c1(STRICT) | qi=q1]\n   doc=musique_p_d53074c2256c \"San Diego\" | section=musique_p_d53074c2256c::root (San Diego)\n   chunk=musique_p_d53074c2256c::root::c_0 @byt"
+        }
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_c89106792f244f688eb0a321",
+            "name": "read_node",
+            "docId": "musique_p_d53074c2256c",
+            "action": "READ_CHUNK"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_c89106792f244f688eb0a321",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "musique_p_d53074c2256c"
+          ],
+          "receiptIds": [
+            "rcpt_23b9bc33361c"
+          ],
+          "textPreview": "[read_node READ_CHUNK | doc=musique_p_d53074c2256c \"San Diego\" | path=\"San Diego\"]\n[ReadReceipt: rcpt_23b9bc33361c | ranges=[[0,875]] | bytes=875 | sha256=9213ff1f4557 | truncated=false]\n---\nAs of the Census of 2010, there were 1,307,402 people living in the city of San Diego. That represents a popu"
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "The corpus provides both facts needed:\n\n**Answer: 3,771.9 people per square mile (1,456.4/km²)**\n\nChain of evidence:\n1. Tammy Leitner was born in **San Diego, California** [musique_p_20034fb5ee2e::root::c_0@0-133]\n2. The San Diego article states: \"The estimated city population in 2009 was 1,306,300. The population density was 3,771.9 people per square mile (1,456.4/km2).\" [musique_p_d53074c2256c::root::c_0@228-354]\n\nSo Tammy Leitner's birth city, San Diego, had a population density of **3,771.9 people per square mile (1,456.4 per km²)** in 2009."
+      }
+    ]
+  }
+}

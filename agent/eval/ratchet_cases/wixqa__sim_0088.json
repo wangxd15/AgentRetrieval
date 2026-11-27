@@ -1,0 +1,509 @@
+{
+  "schema_version": "1.5.0",
+  "case_id": "wixqa__sim_0088",
+  "benchmark_id": "wixqa",
+  "ratchet_mode": "LOCKED_PASS",
+  "baseline_v0_verdict": "FAIL_OUTCOME_GT",
+  "expected_v1_verdict": "PASS",
+  "created_at": "2026-11-14T17:50:18.220Z",
+  "notes": "Regression lock from V1_MVP_SKILL (snap_wixqa_c818e14921)",
+  "query": {
+    "benchmark_id": "wixqa",
+    "split": "dev",
+    "query_id": "sim_0088",
+    "question": "How can I allow users to enter the amount they want to pay on my Wix website?",
+    "eval_track": "COVERAGE_NUGGETS",
+    "is_unanswerable": false,
+    "gold_answers": [
+      "To allow users to enter the amount they want to pay, you can use a custom price field in a form by adding a form to your site, choosing the 'Custom price' option in the form settings, and setting the minimum and maximum payment amounts if needed."
+    ],
+    "gold_evidence": [
+      {
+        "doc_id": "33546053092c64ba24d5a9fcc8366fb3c2424e6d92e160bef79dcca0813a6e15",
+        "evidence_role": "DIRECT_ANSWER",
+        "required_for_full_recall": true
+      },
+      {
+        "doc_id": "34a0d0a099c177940e46f01882f4be430c8209244b45aa402985dd010acb7ea8",
+        "evidence_role": "DIRECT_ANSWER",
+        "required_for_full_recall": true
+      }
+    ]
+  },
+  "session": {
+    "schema_version": "1.5.0",
+    "benchmark_id": "wixqa",
+    "corpus_version": "snap_wixqa_c818e14921",
+    "stage_preset": "V1_MVP_SKILL",
+    "lexical_profile": "statistical_bm25_v1",
+    "snapshot_dir": "var/snapshots/wixqa/current",
+    "query_id": "sim_0088",
+    "eval_track": "COVERAGE_NUGGETS",
+    "question": "How can I allow users to enter the amount they want to pay on my Wix website?",
+    "final_answer_text": "Based on the corpus, there are several ways to let visitors enter their own payment amount on a Wix site:\n\n## 1. Wix Forms — \"Custom price\" (most general option)\nAdd a payment field to a form so visitors can choose the amount they want to pay:\n- Add a form via **Add Elements → Contact & Forms** (Order, Registration, Donations, etc. forms support payments).\n- In **Edit Form**, under **Transaction fields**, choose **Custom price: \"Let people choose the amount they want to pay.\"** You can then set a **minimum payment amount**, optionally enable a **Maximum amount** limit, and mark the field as required.\n- For **old Wix Forms**, the equivalent is the **\"Visitors Enter Price\"** payment type, where you enter an item name, a suggested default price, and a minimum/maximum **Price Range**.\n- Finally, connect a payment provider (e.g., Wix Payments) and publish the site.\n\nSupporting steps are documented in [34a0d0a099c177940e46f01882f4be430c8209244b45aa402985dd010acb7ea8::root::c_1@2949-6131] (\"Wix Forms: Adding Payments to a Site Form\").\n\n## 2. Donation field in a form\nIf it's for donations, use the **Donation** transaction field and enable **\"Allow custom amount\"** so users can set their own donation amount [34a0d0a099c177940e46f01882f4be430c8209244b45aa402985dd010acb7ea8::root::c_1@2949-6131].\n\n## 3. PayPal Donate button\nAdd a **PayPal Donate button** (Add Elements → Button → PayPal Buttons), select **Donating**, and toggle **\"Let visitors set own amount\"** to enabled — visitors can then enter their own donation amount, which is processed directly through your PayPal account [1fd9de15b6e8edcb137c4ecd43e3f93542e297f69ce0c62c338d8464c1936735::root::c_0@0-3094]. Note this requires a PayPal Business/Premier account, and payments go to PayPal rather than your Wix account.\n\n## 4. Wix Music — \"Name their price\"\nIf you're selling music, go to **Music Library → album/single/track → Edit → Sale and Download Options on Your Site**, then select **\"Let fans name their price\"** and enter a minimum price (with Wix Payments, the minimum must be at least $1 per transaction) [e92ef2f5584386539110cbd326a6dde9056c5e770c396c9720d0aa73abf53031::root::c_0@0-2357].\n\n**Recommendation:** For a general \"pay what you want\" field on your site, the Wix Forms **Custom price** option is the most direct solution, since it lets you set minimum/maximum limits and connects to your normal Wix payment provider.",
+    "wall_clock_ms": 48624,
+    "aborted_or_timed_out": false,
+    "turn_count": 5,
+    "budget_ledger": {
+      "max_llm_input_tokens": 120000,
+      "used_llm_input_tokens": 43879,
+      "max_llm_output_tokens": 16000,
+      "used_llm_output_tokens": 2135,
+      "max_search_calls": 8,
+      "used_search_calls": 2,
+      "max_read_bytes": 65536,
+      "used_read_bytes": 13643,
+      "max_jev_calls": 12,
+      "used_jev_calls": 2,
+      "max_subagent_spawns": 0,
+      "used_subagent_spawns": 0,
+      "max_wall_clock_ms": 150000,
+      "elapsed_wall_clock_ms": 48650
+    },
+    "telemetry": {
+      "duplicateQueryBlocks": 0,
+      "budgetBlocks": 0,
+      "controllerBlocks": 0,
+      "sandboxReadJailBlocks": 0,
+      "scopeBlocks": 0,
+      "schemaOrPairingErrors": 0,
+      "settleRepairCount": 0,
+      "compactionEvents": 0,
+      "toolExecutionErrors": [],
+      "searchTraces": [
+        {
+          "turn_index": 0,
+          "reason": "Find corpus docs on letting users enter a custom payment amount on a Wix site",
+          "sub_queries": [
+            {
+              "qi_id": "q1",
+              "target_slot_id": "?q0_root",
+              "qi_text": "allow users to enter custom amount they want to pay Wix"
+            }
+          ],
+          "hit_doc_ids": [
+            "e92ef2f5584386539110cbd326a6dde9056c5e770c396c9720d0aa73abf53031",
+            "78dd4d7f54f233a92c64e73dbdcac1518240eb9850b2dcdfe8f1b95716163a4c",
+            "82691e0d64a4e11e05dd678b1084cb6ee52c32c51c9568adde7853dbfb753ab4",
+            "2217d7c1e8071a23acd510daa2938c89b2ecb5affc3561030e85efd291a5d134",
+            "051d64bf12928a4117b7c6c45a5fd7dde3560c6f841df1251cd057c28a6da016",
+            "682d046c7f413b46b82f6551c744cbc05d115a7e35ee9470287b0511f8e773c7",
+            "f10fab32e272ca6f8a3d61718f9e08dd0db3576ee0ac052ebf01f4948b80c324",
+            "8001def9f1cf8810f2685ae0f68ee4b4bca089212d77a99e0a129a1feb80370f",
+            "b6bcae67ce1f4de92766921f85fd3eed3dd08f185bc2673d21972edc294f0425",
+            "001f4796bfb07724db0116084dfd2f980343b05732d8bfa7a9e3604a8a5cf203"
+          ],
+          "hit_chunk_ids": [
+            "e92ef2f5584386539110cbd326a6dde9056c5e770c396c9720d0aa73abf53031::root::c_0",
+            "78dd4d7f54f233a92c64e73dbdcac1518240eb9850b2dcdfe8f1b95716163a4c::root::c_1",
+            "82691e0d64a4e11e05dd678b1084cb6ee52c32c51c9568adde7853dbfb753ab4::root::c_1",
+            "2217d7c1e8071a23acd510daa2938c89b2ecb5affc3561030e85efd291a5d134::root::c_1",
+            "051d64bf12928a4117b7c6c45a5fd7dde3560c6f841df1251cd057c28a6da016::root::c_0",
+            "682d046c7f413b46b82f6551c744cbc05d115a7e35ee9470287b0511f8e773c7::root::c_1",
+            "f10fab32e272ca6f8a3d61718f9e08dd0db3576ee0ac052ebf01f4948b80c324::root::c_1",
+            "8001def9f1cf8810f2685ae0f68ee4b4bca089212d77a99e0a129a1feb80370f::root::c_1",
+            "b6bcae67ce1f4de92766921f85fd3eed3dd08f185bc2673d21972edc294f0425::root::c_0",
+            "001f4796bfb07724db0116084dfd2f980343b05732d8bfa7a9e3604a8a5cf203::root::c_1"
+          ],
+          "retrieved_count": 10,
+          "jev_reranked": true,
+          "total_candidates": 12,
+          "layer2_hits": 2,
+          "timing_ms": 1576.71
+        },
+        {
+          "turn_index": 2,
+          "reason": "Find broader options for custom payment amounts (pay button, donations, custom price products)",
+          "sub_queries": [
+            {
+              "qi_id": "q2",
+              "target_slot_id": "?q0_root",
+              "qi_text": "Wix payment options where customers enter their own amount pay button donation"
+            }
+          ],
+          "hit_doc_ids": [
+            "4e4b7d2c280489bc40594b76a4cab3c3424bc8b2b0cff70b4e6f499c240760ab",
+            "34a0d0a099c177940e46f01882f4be430c8209244b45aa402985dd010acb7ea8",
+            "ac8149e0af3a3f8451048bae432b181e6b067ae583c843d26aa43ed4958deb9c",
+            "1fd9de15b6e8edcb137c4ecd43e3f93542e297f69ce0c62c338d8464c1936735",
+            "4e4b7d2c280489bc40594b76a4cab3c3424bc8b2b0cff70b4e6f499c240760ab",
+            "478b7e3dcac0440fbe95127402e64c24484dd9b555582f17cc2658e6948bf7c4",
+            "cf7c23743c235bed947c779c79ba9810b611ed53247bbf9f2cf8f2bd6287cb24",
+            "003ff422d0507a32504a3ba27277b532c159f5412a1228d692cd0611930b4f83",
+            "5bd2cb738f2f50c0432e20fdc105925525cb42f9ee3bd2b3120d3dc2a688397d",
+            "609a5b288a999a02d8c96a1438bf09d3ef1e23dc90cac5285be2b1b5c097e49d"
+          ],
+          "hit_chunk_ids": [
+            "4e4b7d2c280489bc40594b76a4cab3c3424bc8b2b0cff70b4e6f499c240760ab::root::c_1",
+            "34a0d0a099c177940e46f01882f4be430c8209244b45aa402985dd010acb7ea8::root::c_1",
+            "ac8149e0af3a3f8451048bae432b181e6b067ae583c843d26aa43ed4958deb9c::root::c_0",
+            "1fd9de15b6e8edcb137c4ecd43e3f93542e297f69ce0c62c338d8464c1936735::root::c_0",
+            "4e4b7d2c280489bc40594b76a4cab3c3424bc8b2b0cff70b4e6f499c240760ab::root::c_0",
+            "478b7e3dcac0440fbe95127402e64c24484dd9b555582f17cc2658e6948bf7c4::root::c_0",
+            "cf7c23743c235bed947c779c79ba9810b611ed53247bbf9f2cf8f2bd6287cb24::root::c_0",
+            "003ff422d0507a32504a3ba27277b532c159f5412a1228d692cd0611930b4f83::root::c_0",
+            "5bd2cb738f2f50c0432e20fdc105925525cb42f9ee3bd2b3120d3dc2a688397d::root::c_1",
+            "609a5b288a999a02d8c96a1438bf09d3ef1e23dc90cac5285be2b1b5c097e49d::root::c_0"
+          ],
+          "retrieved_count": 10,
+          "jev_reranked": true,
+          "total_candidates": 10,
+          "layer2_hits": 0,
+          "timing_ms": 7455.08
+        }
+      ],
+      "readTraces": [
+        {
+          "turn_index": 1,
+          "action": "READ_CHUNK",
+          "doc_id": "e92ef2f5584386539110cbd326a6dde9056c5e770c396c9720d0aa73abf53031",
+          "chunk_id": "e92ef2f5584386539110cbd326a6dde9056c5e770c396c9720d0aa73abf53031::root::c_0",
+          "section_id": "e92ef2f5584386539110cbd326a6dde9056c5e770c396c9720d0aa73abf53031::root",
+          "receipt_id": "rcpt_d943e205bf79",
+          "bytes_read": 2357,
+          "found": true
+        },
+        {
+          "turn_index": 3,
+          "action": "READ_SECTION_SUBTREE",
+          "doc_id": "34a0d0a099c177940e46f01882f4be430c8209244b45aa402985dd010acb7ea8",
+          "section_id": "34a0d0a099c177940e46f01882f4be430c8209244b45aa402985dd010acb7ea8::root",
+          "receipt_id": "rcpt_ab73ae363110",
+          "bytes_read": 8192,
+          "found": true
+        },
+        {
+          "turn_index": 3,
+          "action": "READ_SECTION_SUBTREE",
+          "doc_id": "1fd9de15b6e8edcb137c4ecd43e3f93542e297f69ce0c62c338d8464c1936735",
+          "section_id": "1fd9de15b6e8edcb137c4ecd43e3f93542e297f69ce0c62c338d8464c1936735::root",
+          "receipt_id": "rcpt_2418b78c3428",
+          "bytes_read": 3094,
+          "found": true
+        }
+      ],
+      "m3SearchTraces": [
+        {
+          "reason": "Find corpus docs on letting users enter a custom payment amount on a Wix site",
+          "sub_query_count": 1,
+          "jev_reranked": true,
+          "total_candidates": 12,
+          "layer2_hits": 2,
+          "hit_doc_ids": [
+            "e92ef2f5584386539110cbd326a6dde9056c5e770c396c9720d0aa73abf53031",
+            "78dd4d7f54f233a92c64e73dbdcac1518240eb9850b2dcdfe8f1b95716163a4c",
+            "82691e0d64a4e11e05dd678b1084cb6ee52c32c51c9568adde7853dbfb753ab4",
+            "2217d7c1e8071a23acd510daa2938c89b2ecb5affc3561030e85efd291a5d134",
+            "051d64bf12928a4117b7c6c45a5fd7dde3560c6f841df1251cd057c28a6da016",
+            "682d046c7f413b46b82f6551c744cbc05d115a7e35ee9470287b0511f8e773c7",
+            "f10fab32e272ca6f8a3d61718f9e08dd0db3576ee0ac052ebf01f4948b80c324",
+            "8001def9f1cf8810f2685ae0f68ee4b4bca089212d77a99e0a129a1feb80370f",
+            "b6bcae67ce1f4de92766921f85fd3eed3dd08f185bc2673d21972edc294f0425",
+            "001f4796bfb07724db0116084dfd2f980343b05732d8bfa7a9e3604a8a5cf203"
+          ],
+          "hit_chunk_ids": [
+            "e92ef2f5584386539110cbd326a6dde9056c5e770c396c9720d0aa73abf53031::root::c_0",
+            "78dd4d7f54f233a92c64e73dbdcac1518240eb9850b2dcdfe8f1b95716163a4c::root::c_1",
+            "82691e0d64a4e11e05dd678b1084cb6ee52c32c51c9568adde7853dbfb753ab4::root::c_1",
+            "2217d7c1e8071a23acd510daa2938c89b2ecb5affc3561030e85efd291a5d134::root::c_1",
+            "051d64bf12928a4117b7c6c45a5fd7dde3560c6f841df1251cd057c28a6da016::root::c_0",
+            "682d046c7f413b46b82f6551c744cbc05d115a7e35ee9470287b0511f8e773c7::root::c_1",
+            "f10fab32e272ca6f8a3d61718f9e08dd0db3576ee0ac052ebf01f4948b80c324::root::c_1",
+            "8001def9f1cf8810f2685ae0f68ee4b4bca089212d77a99e0a129a1feb80370f::root::c_1",
+            "b6bcae67ce1f4de92766921f85fd3eed3dd08f185bc2673d21972edc294f0425::root::c_0",
+            "001f4796bfb07724db0116084dfd2f980343b05732d8bfa7a9e3604a8a5cf203::root::c_1"
+          ],
+          "timing_ms": 1576.71
+        },
+        {
+          "reason": "Find broader options for custom payment amounts (pay button, donations, custom price products)",
+          "sub_query_count": 1,
+          "jev_reranked": true,
+          "total_candidates": 10,
+          "layer2_hits": 0,
+          "hit_doc_ids": [
+            "4e4b7d2c280489bc40594b76a4cab3c3424bc8b2b0cff70b4e6f499c240760ab",
+            "34a0d0a099c177940e46f01882f4be430c8209244b45aa402985dd010acb7ea8",
+            "ac8149e0af3a3f8451048bae432b181e6b067ae583c843d26aa43ed4958deb9c",
+            "1fd9de15b6e8edcb137c4ecd43e3f93542e297f69ce0c62c338d8464c1936735",
+            "4e4b7d2c280489bc40594b76a4cab3c3424bc8b2b0cff70b4e6f499c240760ab",
+            "478b7e3dcac0440fbe95127402e64c24484dd9b555582f17cc2658e6948bf7c4",
+            "cf7c23743c235bed947c779c79ba9810b611ed53247bbf9f2cf8f2bd6287cb24",
+            "003ff422d0507a32504a3ba27277b532c159f5412a1228d692cd0611930b4f83",
+            "5bd2cb738f2f50c0432e20fdc105925525cb42f9ee3bd2b3120d3dc2a688397d",
+            "609a5b288a999a02d8c96a1438bf09d3ef1e23dc90cac5285be2b1b5c097e49d"
+          ],
+          "hit_chunk_ids": [
+            "4e4b7d2c280489bc40594b76a4cab3c3424bc8b2b0cff70b4e6f499c240760ab::root::c_1",
+            "34a0d0a099c177940e46f01882f4be430c8209244b45aa402985dd010acb7ea8::root::c_1",
+            "ac8149e0af3a3f8451048bae432b181e6b067ae583c843d26aa43ed4958deb9c::root::c_0",
+            "1fd9de15b6e8edcb137c4ecd43e3f93542e297f69ce0c62c338d8464c1936735::root::c_0",
+            "4e4b7d2c280489bc40594b76a4cab3c3424bc8b2b0cff70b4e6f499c240760ab::root::c_0",
+            "478b7e3dcac0440fbe95127402e64c24484dd9b555582f17cc2658e6948bf7c4::root::c_0",
+            "cf7c23743c235bed947c779c79ba9810b611ed53247bbf9f2cf8f2bd6287cb24::root::c_0",
+            "003ff422d0507a32504a3ba27277b532c159f5412a1228d692cd0611930b4f83::root::c_0",
+            "5bd2cb738f2f50c0432e20fdc105925525cb42f9ee3bd2b3120d3dc2a688397d::root::c_1",
+            "609a5b288a999a02d8c96a1438bf09d3ef1e23dc90cac5285be2b1b5c097e49d::root::c_0"
+          ],
+          "timing_ms": 7455.08
+        }
+      ],
+      "llmTokenTurns": [
+        {
+          "turn_index": 0,
+          "input": 2900,
+          "output": 211,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 3111
+        },
+        {
+          "turn_index": 1,
+          "input": 6622,
+          "output": 391,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 7013
+        },
+        {
+          "turn_index": 2,
+          "input": 1330,
+          "output": 215,
+          "cache_read": 6592,
+          "cache_write": 0,
+          "total_tokens": 8137
+        },
+        {
+          "turn_index": 3,
+          "input": 3847,
+          "output": 333,
+          "cache_read": 7872,
+          "cache_write": 0,
+          "total_tokens": 12052
+        },
+        {
+          "turn_index": 4,
+          "input": 3004,
+          "output": 985,
+          "cache_read": 11712,
+          "cache_write": 0,
+          "total_tokens": 15701
+        }
+      ]
+    },
+    "issued_receipts": [
+      {
+        "receipt_id": "rcpt_d943e205bf79",
+        "corpus_version": "snap_wixqa_c818e14921",
+        "doc_id": "e92ef2f5584386539110cbd326a6dde9056c5e770c396c9720d0aa73abf53031",
+        "doc_version": "dv_650e8af529",
+        "section_id": "e92ef2f5584386539110cbd326a6dde9056c5e770c396c9720d0aa73abf53031::root",
+        "read_scope": "CHUNK",
+        "actual_read_ranges": [
+          [
+            0,
+            2357
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "650e8af529eb"
+      },
+      {
+        "receipt_id": "rcpt_ab73ae363110",
+        "corpus_version": "snap_wixqa_c818e14921",
+        "doc_id": "34a0d0a099c177940e46f01882f4be430c8209244b45aa402985dd010acb7ea8",
+        "doc_version": "dv_c9e95c4928",
+        "section_id": "34a0d0a099c177940e46f01882f4be430c8209244b45aa402985dd010acb7ea8::root",
+        "read_scope": "SECTION_FULL_SUBTREE",
+        "actual_read_ranges": [
+          [
+            0,
+            8192
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": true,
+        "sha256_prefix": "47e9fcda1aa9"
+      },
+      {
+        "receipt_id": "rcpt_2418b78c3428",
+        "corpus_version": "snap_wixqa_c818e14921",
+        "doc_id": "1fd9de15b6e8edcb137c4ecd43e3f93542e297f69ce0c62c338d8464c1936735",
+        "doc_version": "dv_a45d488a03",
+        "section_id": "1fd9de15b6e8edcb137c4ecd43e3f93542e297f69ce0c62c338d8464c1936735::root",
+        "read_scope": "SECTION_FULL_SUBTREE",
+        "actual_read_ranges": [
+          [
+            0,
+            3094
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "a45d488a0373"
+      }
+    ],
+    "messages_summary": [
+      {
+        "role": "system"
+      },
+      {
+        "role": "user"
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_1a08cdd0b5b84dcd81396c66",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_1a08cdd0b5b84dcd81396c66",
+          "toolName": "bm25_search",
+          "isError": false,
+          "retrievedDocids": [
+            "e92ef2f5584386539110cbd326a6dde9056c5e770c396c9720d0aa73abf53031",
+            "78dd4d7f54f233a92c64e73dbdcac1518240eb9850b2dcdfe8f1b95716163a4c",
+            "82691e0d64a4e11e05dd678b1084cb6ee52c32c51c9568adde7853dbfb753ab4",
+            "2217d7c1e8071a23acd510daa2938c89b2ecb5affc3561030e85efd291a5d134",
+            "051d64bf12928a4117b7c6c45a5fd7dde3560c6f841df1251cd057c28a6da016",
+            "682d046c7f413b46b82f6551c744cbc05d115a7e35ee9470287b0511f8e773c7",
+            "f10fab32e272ca6f8a3d61718f9e08dd0db3576ee0ac052ebf01f4948b80c324",
+            "8001def9f1cf8810f2685ae0f68ee4b4bca089212d77a99e0a129a1feb80370f",
+            "b6bcae67ce1f4de92766921f85fd3eed3dd08f185bc2673d21972edc294f0425",
+            "001f4796bfb07724db0116084dfd2f980343b05732d8bfa7a9e3604a8a5cf203"
+          ],
+          "receiptIds": [],
+          "textPreview": "[bm25_search | snapshot=snap_wixqa_c818e14921 | profile=statistical_bm25_v1 | hits=10 | 1576.71ms]\n\n#1 [rrf=0.014706 | lex=16.8197 | cond=c1(MODERATE) | qi=q1]\n   doc=e92ef2f5584386539110cbd326a6dde9056c5e770c396c9720d0aa73abf53031 \"Wix Music: Allowing Your Fans to Name Their Price When Purchasing Y"
+        }
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_325d6829dd5d43f68e936171",
+            "name": "read_node",
+            "docId": "e92ef2f5584386539110cbd326a6dde9056c5e770c396c9720d0aa73abf53031",
+            "action": "READ_CHUNK"
+          },
+          {
+            "id": "call_3348cbee41f74c8192dbf2b9",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_325d6829dd5d43f68e936171",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "e92ef2f5584386539110cbd326a6dde9056c5e770c396c9720d0aa73abf53031"
+          ],
+          "receiptIds": [
+            "rcpt_d943e205bf79"
+          ],
+          "textPreview": "[read_node READ_CHUNK | doc=e92ef2f5584386539110cbd326a6dde9056c5e770c396c9720d0aa73abf53031 \"Wix Music: Allowing Your Fans to Name Their Price When Purchasing Your Music\" | path=\"Wix Music: Allowing Your Fans to Name Their Price When Purchasing Your Music\"]\n[ReadReceipt: rcpt_d943e205bf79 | ranges="
+        }
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_3348cbee41f74c8192dbf2b9",
+          "toolName": "bm25_search",
+          "isError": true,
+          "retrievedDocids": [],
+          "receiptIds": [],
+          "textPreview": "Validation failed for tool \"bm25_search\":\n  - sub_queries.0.conditions.0.strictness_tier: missing\n  - sub_queries.0.conditions.1.strictness_tier: missing\n\nReceived arguments:\n{\n  \"reason\": \"Find broader options for custom payment amounts (pay button, donations, custom price products)\",\n  \"sub_querie"
+        }
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_675e2c1d0c4c4492a8cd602b",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_675e2c1d0c4c4492a8cd602b",
+          "toolName": "bm25_search",
+          "isError": false,
+          "retrievedDocids": [
+            "4e4b7d2c280489bc40594b76a4cab3c3424bc8b2b0cff70b4e6f499c240760ab",
+            "34a0d0a099c177940e46f01882f4be430c8209244b45aa402985dd010acb7ea8",
+            "ac8149e0af3a3f8451048bae432b181e6b067ae583c843d26aa43ed4958deb9c",
+            "1fd9de15b6e8edcb137c4ecd43e3f93542e297f69ce0c62c338d8464c1936735",
+            "478b7e3dcac0440fbe95127402e64c24484dd9b555582f17cc2658e6948bf7c4",
+            "cf7c23743c235bed947c779c79ba9810b611ed53247bbf9f2cf8f2bd6287cb24",
+            "003ff422d0507a32504a3ba27277b532c159f5412a1228d692cd0611930b4f83",
+            "5bd2cb738f2f50c0432e20fdc105925525cb42f9ee3bd2b3120d3dc2a688397d",
+            "609a5b288a999a02d8c96a1438bf09d3ef1e23dc90cac5285be2b1b5c097e49d"
+          ],
+          "receiptIds": [],
+          "textPreview": "[bm25_search | snapshot=snap_wixqa_c818e14921 | profile=statistical_bm25_v1 | hits=10 | 7455.08ms]\n\n#1 [rrf=0.016129 | lex=25.2361 | cond=c1(MODERATE) | qi=q2]\n   doc=4e4b7d2c280489bc40594b76a4cab3c3424bc8b2b0cff70b4e6f499c240760ab \"Wix Editor: Updates to PayPal Buttons\" | section=4e4b7d2c280489bc40"
+        }
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_30eee3f2fe454a738e0b4b90",
+            "name": "read_node",
+            "docId": "34a0d0a099c177940e46f01882f4be430c8209244b45aa402985dd010acb7ea8",
+            "action": "READ_SECTION_SUBTREE"
+          },
+          {
+            "id": "call_57a8f1737b164e10a850e57d",
+            "name": "read_node",
+            "docId": "1fd9de15b6e8edcb137c4ecd43e3f93542e297f69ce0c62c338d8464c1936735",
+            "action": "READ_SECTION_SUBTREE"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_30eee3f2fe454a738e0b4b90",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "34a0d0a099c177940e46f01882f4be430c8209244b45aa402985dd010acb7ea8"
+          ],
+          "receiptIds": [
+            "rcpt_ab73ae363110"
+          ],
+          "textPreview": "[read_node READ_SECTION_SUBTREE | doc=34a0d0a099c177940e46f01882f4be430c8209244b45aa402985dd010acb7ea8 \"Wix Forms: Adding Payments to a Site Form\" | path=\"Wix Forms: Adding Payments to a Site Form\"]\n[ReadReceipt: rcpt_ab73ae363110 | ranges=[[0,8192]] | bytes=8192 | sha256=47e9fcda1aa9 | truncated=tr"
+        }
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_57a8f1737b164e10a850e57d",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "1fd9de15b6e8edcb137c4ecd43e3f93542e297f69ce0c62c338d8464c1936735"
+          ],
+          "receiptIds": [
+            "rcpt_2418b78c3428"
+          ],
+          "textPreview": "[read_node READ_SECTION_SUBTREE | doc=1fd9de15b6e8edcb137c4ecd43e3f93542e297f69ce0c62c338d8464c1936735 \"Wix Editor: Adding and Setting Up A PayPal Donate Button\" | path=\"Wix Editor: Adding and Setting Up A PayPal Donate Button\"]\n[ReadReceipt: rcpt_2418b78c3428 | ranges=[[0,3094]] | bytes=3094 | sha2"
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "Based on the corpus, there are several ways to let visitors enter their own payment amount on a Wix site:\n\n## 1. Wix Forms — \"Custom price\" (most general option)\nAdd a payment field to a form so visitors can choose the amount they want to pay:\n- Add a form via **Add Elements → Contact & Forms** (Order, Registration, Donations, etc. forms support payments).\n- In **Edit Form**, under **Transaction fields**, choose **Custom price: \"Let people choose the amount they want to pay.\"** You can then set a **minimum payment amount**, optionally enable a **Maximum amount** limit, and mark the field as re"
+      }
+    ]
+  }
+}

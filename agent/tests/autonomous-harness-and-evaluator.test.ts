@@ -1,0 +1,953 @@
+/**
+ * W14 Module M3 Unit & Integration Tests:
+ * 1. `PRODUCTION_AUTONOMOUS_CONFIG` + `useAutonomousW14: true` exposes strictly
+ *    `["read", "bm25_search", "read_node", "compute_helper"]` (`0` SlotGraph/reflection tools,
+ *    `0` skills overhead, `AGENTS.md` staged & loaded, `0` JEV semantic exit verifier checks).
+ * 2. Default `<15s` gentle wrap-up never locks out `read` / `read_node` / `compute_helper`,
+ *    appending `<15s` time notice while gating only brand-new `bm25_search` with `>=1` receipt.
+ * 3. `ProvenanceGuard` is off by default on Turn-0 proper-noun queries.
+ * 4. `read_node` emits exact 1-based `doc_cite=[doc_id#Lstart-Lend]`; `[doc_id#Lstart-Lend]`
+ *    passes `agent_before_settle` + `Gate (b)`, while unread doc line citations trigger repair.
+ * 5. `bm25_search` accepts `confirmed_facts`, `missing_gaps`, and `superseded_or_reopened`
+ *    (incrementing `reopenedSlotCount` on follow-up searches); deleted `verifier-top1-unread-check`
+ *    and `verifier-boxed-contradiction-repair` allow clean settlement.
+ */
+
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import test from "node:test";
+import {
+  ModelRuntime,
+  type ExtensionAPI,
+  type ToolDefinition,
+} from "@earendil-works/pi-coding-agent";
+import {
+  createAssistantMessageEventStream,
+  type AssistantMessage,
+  type ClassifierApi,
+  type ClassifierModel,
+  type ToolCall,
+} from "../node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/index.js";
+import {
+  createRetrievalHarnessExtension,
+  type RetrievalHarnessExtensionOptions,
+  type RetrievalHarnessRuntimeHandle,
+} from "../.pi/extensions/retrieval-harness.ts";
+import { evaluateTrajectoryAndReceiptGate } from "../eval/gates/b-trajectory-and-receipt-gate.ts";
+import { createRetrievalAgentSession } from "../session-runner.ts";
+import { resolveHarnessFeatureFlags, type NormalizedCorpusDoc } from "../src/contracts/core-schemas.ts";
+import { PRODUCTION_AUTONOMOUS_CONFIG } from "../src/harness/runtime-config.ts";
+import type { PreDeliveryEvaluatorInput } from "../src/llm/provider-setup.ts";
+import { ByteExactSpatialStore } from "../src/storage/byte-tree-store.ts";
+
+const __dirname = path.dirname(new URL(import.meta.url).pathname);
+const SKELETON_ROOT = path.resolve(__dirname, "..");
+
+function createM3Rig(
+  docs: NormalizedCorpusDoc[],
+  extraOpts: Partial<RetrievalHarnessExtensionOptions> = {},
+) {
+  const store = new ByteExactSpatialStore(docs, { corpusVersion: "snap_w14_m3_unit" });
+  const handlers = new Map<string, Array<(...args: any[]) => Promise<any>>>();
+  const tools = new Map<string, ToolDefinition<any, any>>();
+  let runtime!: RetrievalHarnessRuntimeHandle;
+
+  const fakePi = {
+    on(event: string, fn: (...args: any[]) => Promise<any>) {
+      const list = handlers.get(event) ?? [];
+      list.push(fn);
+      handlers.set(event, list);
+      return () => {};
+    },
+    registerTool(tool: ToolDefinition<any, any>) {
+      tools.set(tool.name, tool);
+    },
+    appendEntry() {},
+  } as unknown as ExtensionAPI;
+
+  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "pi-w14-m3-rig-"));
+  createRetrievalHarnessExtension({
+    flags: resolveHarnessFeatureFlags("V4_SELECTIVE_ENHANCEMENTS", {
+      ...PRODUCTION_AUTONOMOUS_CONFIG.flagOverrides,
+    }),
+    enableSlotGraphFsm: false,
+    store,
+    ...extraOpts,
+    onRuntimeCreated: (h) => {
+      runtime = h;
+    },
+  })(fakePi);
+
+  const fakeCtx = {
+    cwd: workDir,
+    signal: undefined,
+    getContextUsage: () => ({ tokens: 600 }),
+    isIdle: () => true,
+  };
+  return {
+    store,
+    handlers,
+    tools,
+    runtime,
+    workDir,
+    fakeCtx,
+    cleanup() {
+      runtime.spillDir.cleanup();
+      fs.rmSync(workDir, { recursive: true, force: true });
+    },
+  };
+}
+
+test("[W14.M3.1] PRODUCTION_AUTONOMOUS_CONFIG removes bureaucracy, loads clean AGENTS.md, and disables JEV exit veto", async () => {
+  assert.equal(PRODUCTION_AUTONOMOUS_CONFIG.useSlotGraphFsm, false);
+  assert.equal(PRODUCTION_AUTONOMOUS_CONFIG.enableJevSemanticVerifier, false);
+  assert.equal(PRODUCTION_AUTONOMOUS_CONFIG.enableProvenanceGuard, false);
+  assert.equal(PRODUCTION_AUTONOMOUS_CONFIG.enableLegacyWrapUpBlock, false);
+
+  const agentsText = fs.readFileSync(path.join(SKELETON_ROOT, "AGENTS.md"), "utf-8");
+  assert.equal(/[\u4e00-\u9fff\u3400-\u4dbf]/.test(agentsText), false, "AGENTS.md must be 100% English");
+  assert.equal(
+    /\b(?:musique|wixqa|longmemeval_s|enterpriserag_bench)\b/i.test(agentsText),
+    false,
+    "AGENTS.md must not hardcode benchmark names",
+  );
+
+  // Conflict guard rejects combining presets
+  await assert.rejects(
+    createRetrievalAgentSession({ useFlagshipW5: true, useAutonomousW14: true, quiet: true }),
+    /\[ConfigConflict\]/,
+  );
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "pi-w14-m3-session-"));
+  let runtime: ModelRuntime | undefined;
+  let jevClassifyCount = 0;
+
+  try {
+    runtime = await ModelRuntime.create({
+      authPath: path.join(tmpDir, "auth.json"),
+      modelsPath: null,
+      allowModelNetwork: false,
+      refreshOnCreate: false,
+    });
+
+    let turn = 0;
+    let capturedSystemPrompt = "";
+    runtime.registerProvider("mock-m3", {
+      name: "Mock M3 Provider",
+      baseUrl: "http://127.0.0.1:0",
+      apiKey: "mock-m3-key",
+      api: "mock-m3-api",
+      authHeader: false,
+      models: [
+        {
+          id: "mock-m3-v1",
+          name: "Mock M3 V1",
+          api: "mock-m3-api",
+          reasoning: false,
+          input: ["text"],
+          cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+          contextWindow: 32_000,
+          maxTokens: 2048,
+        },
+      ],
+      streamSimple: (model, ctx) => {
+        const stream = createAssistantMessageEventStream();
+        turn += 1;
+        const currentTurn = turn;
+        const ctxAny = ctx as {
+          systemPrompt?: string;
+          messages?: Array<{ role?: string; content?: unknown }>;
+        };
+        if (typeof ctxAny.systemPrompt === "string" && ctxAny.systemPrompt.length > 0) {
+          capturedSystemPrompt = ctxAny.systemPrompt;
+        } else if (Array.isArray(ctxAny.messages)) {
+          const sysMsg = ctxAny.messages.find((m) => m.role === "system");
+          if (sysMsg && typeof sysMsg.content === "string" && sysMsg.content.length > 0) {
+            capturedSystemPrompt = sysMsg.content;
+          }
+        }
+        queueMicrotask(() => {
+          const baseUsage = {
+            input: 100,
+            output: 30,
+            cacheRead: 0,
+            cacheWrite: 0,
+            totalTokens: 130,
+            cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+          };
+          if (currentTurn === 1) {
+            const call: ToolCall = {
+              type: "toolCall",
+              id: "tc_m3_read",
+              name: "read_node",
+              arguments: {
+                reason: "Read INC-42 evidence",
+                action: "READ_SECTION_SUBTREE",
+                doc_id: "DOC_INC_42",
+              },
+            };
+            const msg: AssistantMessage = {
+              role: "assistant",
+              content: [call],
+              api: model.api,
+              provider: model.provider,
+              model: model.id,
+              usage: baseUsage,
+              stopReason: "toolUse",
+              timestamp: Date.now(),
+            };
+            stream.push({ type: "start", partial: msg });
+            stream.push({ type: "toolcall_start", contentIndex: 0, partial: msg });
+            stream.push({ type: "toolcall_end", contentIndex: 0, toolCall: call, partial: msg });
+            stream.push({ type: "done", reason: "toolUse", message: msg });
+            stream.end(msg);
+            return;
+          }
+          const draft = "INC-42 root cause was Connection Pool Mutex Deadlock [DOC_INC_42#L1-L5]. \\boxed{Mutex Deadlock}";
+          const msg: AssistantMessage = {
+            role: "assistant",
+            content: [{ type: "text", text: draft }],
+            api: model.api,
+            provider: model.provider,
+            model: model.id,
+            usage: baseUsage,
+            stopReason: "stop",
+            timestamp: Date.now(),
+          };
+          stream.push({ type: "start", partial: msg });
+          stream.push({ type: "text_start", contentIndex: 0, partial: msg });
+          stream.push({ type: "text_delta", contentIndex: 0, delta: draft, partial: msg });
+          stream.push({ type: "text_end", contentIndex: 0, content: draft, partial: msg });
+          stream.push({ type: "done", reason: "stop", message: msg });
+          stream.end(msg);
+        });
+        return stream;
+      },
+    });
+
+    const mockJevRuntime = {
+      async classify() {
+        jevClassifyCount += 1;
+        return {
+          stopReason: "stop" as const,
+          answers: { faithfulness: { type: "bool" as const, probability: 0.05 } },
+        };
+      },
+    } as unknown as ModelRuntime;
+    const mockJevModel = { id: "jev-mock-blocked" } as ClassifierModel<ClassifierApi>;
+
+    const systemCaptorExtension = (pi: ExtensionAPI) => {
+      pi.on("context_with_system", (ev) => {
+        const first = ev.messages[0] as { role?: string; content?: unknown; sections?: Record<string, unknown> } | undefined;
+        if (first?.role === "system") {
+          if (typeof first.content === "string" && first.content.length > 0) {
+            capturedSystemPrompt = first.content;
+          } else if (first.sections && !capturedSystemPrompt) {
+            const vals = Object.values(first.sections).filter((v): v is string => typeof v === "string");
+            if (vals.length > 0) {
+              capturedSystemPrompt = vals.join("\n\n");
+            }
+          }
+        }
+      });
+    };
+
+    const assembled = await createRetrievalAgentSession({
+      useAutonomousW14: true,
+      enableJevClassifier: true,
+      blindSandboxMode: true,
+      modelRuntime: runtime,
+      model: runtime.getModel("mock-m3", "mock-m3-v1"),
+      jevRuntime: mockJevRuntime,
+      jevModel: mockJevModel,
+      extraExtensionFactories: [systemCaptorExtension],
+      quiet: true,
+    });
+    try {
+      assert.deepEqual(assembled.activeTools, ["read", "bm25_search", "read_node", "compute_helper"]);
+      assert.deepEqual(assembled.loadedSkills, []);
+      assert.ok(assembled.sandboxDir);
+      assert.equal(fs.existsSync(path.join(assembled.sandboxDir, "AGENTS.md")), true);
+
+      await assembled.session.prompt("What caused INC-42?");
+      assert.equal(turn, 2, "Should settle cleanly in 2 turns without JEV veto");
+      assert.equal(assembled.runtime.telemetry.semanticVerifierChecks, 0);
+      assert.equal(assembled.runtime.telemetry.semanticVerifierRejections, 0);
+      assert.equal(jevClassifyCount, 0, "Online JEV exit classifier must NOT be invoked in useAutonomousW14");
+      assert.match(capturedSystemPrompt, /6-Stage Investigation Workflow/);
+      assert.match(capturedSystemPrompt, /Pure File-Based Progressive Disclosure/);
+      assert.match(capturedSystemPrompt, /Pre-Delivery Rubric Check/);
+      assert.equal(capturedSystemPrompt.includes("update_slot_graph"), false);
+      assert.equal(capturedSystemPrompt.includes("submit_reflection"), false);
+    } finally {
+      assembled.session.dispose();
+      assembled.runtime.spillDir.cleanup();
+      if (assembled.sandboxDir) {
+        fs.rmSync(assembled.sandboxDir, { recursive: true, force: true });
+      }
+    }
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("[W14.M3.2] Default <15s gentle wrap-up never blocks read/read_node/compute_helper, and ProvenanceGuard is off by default", async () => {
+  const docs: NormalizedCorpusDoc[] = [
+    {
+      benchmark_id: "herb",
+      doc_id: "doc_alpha",
+      source_uri: "herb://doc_alpha",
+      doc_type: "MARKDOWN",
+      title: "Alpha",
+      raw_utf8_text: "Line 1 header\nLine 2 REV-42 deployed on 2026-01-10.\nLine 3 stable.",
+    },
+    {
+      benchmark_id: "herb",
+      doc_id: "doc_beta",
+      source_uri: "herb://doc_beta",
+      doc_type: "MARKDOWN",
+      title: "Beta",
+      raw_utf8_text: "Secondary notes mentioning Jay-Z tracklist and Orion.",
+    },
+    {
+      benchmark_id: "herb",
+      doc_id: "doc_gamma",
+      source_uri: "herb://doc_gamma",
+      doc_type: "MARKDOWN",
+      title: "Gamma",
+      raw_utf8_text: "Third doc note.",
+    },
+    {
+      benchmark_id: "herb",
+      doc_id: "doc_delta",
+      source_uri: "herb://doc_delta",
+      doc_type: "MARKDOWN",
+      title: "Delta",
+      raw_utf8_text: "Fourth doc note.",
+    },
+    {
+      benchmark_id: "herb",
+      doc_id: "doc_epsilon",
+      source_uri: "herb://doc_epsilon",
+      doc_type: "MARKDOWN",
+      title: "Epsilon",
+      raw_utf8_text: "Fifth doc note.",
+    },
+    {
+      benchmark_id: "herb",
+      doc_id: "doc_zeta",
+      source_uri: "herb://doc_zeta",
+      doc_type: "MARKDOWN",
+      title: "Zeta",
+      raw_utf8_text: "Sixth doc note.",
+    },
+  ];
+  const rig = createM3Rig(docs, {
+    budgetOverrides: { max_wall_clock_ms: 210_000 },
+  });
+  try {
+    const startHook = rig.handlers.get("before_agent_start")![0]!;
+    await startHook(
+      { type: "before_agent_start", messageType: "user", prompt: "What does the song by the performer talk about?", systemPrompt: "sys" },
+      rig.fakeCtx,
+    );
+
+    // 1. Turn-0 proper-noun query ("Jay-Z", "REV-42") is NOT blocked when enableProvenanceGuard defaults off
+    const toolCallHook = rig.handlers.get("tool_call")![0]!;
+    const turn0SearchGate = await toolCallHook(
+      {
+        toolName: "bm25_search",
+        input: {
+          reason: "Search proper noun bridge freely",
+          sub_queries: [
+            {
+              qi_id: "q1",
+              target_slot_id: "s1",
+              qi_text: "Jay-Z REV-42",
+              conditions: [{ condition_id: "c1", strictness_tier: "MODERATE", lexical_chunk_query: "Jay-Z REV-42" }],
+            },
+          ],
+        },
+      },
+      rig.fakeCtx,
+    );
+    assert.equal(turn0SearchGate, undefined);
+
+    const readTool = rig.tools.get("read_node")!;
+    const computeTool = rig.tools.get("compute_helper")!;
+    await readTool.execute("tc_r1", { action: "READ_SECTION_SUBTREE", doc_id: "doc_alpha" }, undefined, undefined, rig.fakeCtx as any);
+
+    // 2. At 50s remaining & 30s remaining (legacy 58s/42s window), ALL tools remain unblocked!
+    for (const remainingMs of [50_000, 30_000]) {
+      rig.runtime.budget.ledger.elapsed_wall_clock_ms = 210_000 - remainingMs;
+      for (const toolName of ["bm25_search", "read", "read_node", "compute_helper"]) {
+        const res = await toolCallHook(
+          {
+            toolName,
+            input:
+              toolName === "read"
+                ? { path: "search_results/srch_1.md" }
+                : toolName === "read_node"
+                  ? { action: "READ_SECTION_SUBTREE", doc_id: "doc_beta" }
+                  : toolName === "bm25_search"
+                    ? {
+                        reason: "Check time gate",
+                        sub_queries: [
+                          {
+                            qi_id: "q_t",
+                            target_slot_id: "s1",
+                            qi_text: `probe_${remainingMs}`,
+                            conditions: [{ strictness_tier: "MODERATE", lexical_chunk_query: `probe_${remainingMs}` }],
+                          },
+                        ],
+                      }
+                    : { op: "eval_math", expression: "1 + 1" },
+          },
+          rig.fakeCtx,
+        );
+        assert.equal(res?.block, undefined, `${toolName} must NOT block with ${remainingMs}ms left`);
+      }
+    }
+
+    // At 30s remaining (<40s, >=25s), read_node & compute_helper emit ~30s synthesis headroom notice cleanly
+    rig.runtime.budget.ledger.elapsed_wall_clock_ms = 210_000 - 30_000;
+    const headroomReadOut = await readTool.execute(
+      "tc_r_30s",
+      { action: "READ_SECTION_SUBTREE", doc_id: "doc_beta" },
+      undefined,
+      undefined,
+      rig.fakeCtx as any,
+    );
+    assert.match(String(headroomReadOut.content[0]!.text), /\[Time Notice: ~30s remaining/);
+
+    const headroomCalcOut = await computeTool.execute(
+      "tc_c_30s",
+      { op: "eval_math", expression: "2 + 2" },
+      undefined,
+      undefined,
+      rig.fakeCtx as any,
+    );
+    assert.match(String(headroomCalcOut.content[0]!.text), /\[Time Notice: ~30s remaining/);
+
+    // 3. At 20s and 10s remaining (<25s): read / read_node / compute_helper remain UNBLOCKED and emit <25s notice; only new bm25_search is wrapped up
+    for (const remainingMs of [20_000, 10_000]) {
+      rig.runtime.budget.ledger.elapsed_wall_clock_ms = 210_000 - remainingMs;
+      for (const toolName of ["read", "read_node", "compute_helper"]) {
+        const res = await toolCallHook(
+          {
+            toolName,
+            input:
+              toolName === "read"
+                ? { path: "search_results/srch_1.md" }
+                : toolName === "read_node"
+                  ? { action: "READ_SECTION_SUBTREE", doc_id: "doc_beta" }
+                  : { op: "eval_math", expression: "2 + 3" },
+          },
+          rig.fakeCtx,
+        );
+        assert.equal(res?.block, undefined, `${toolName} must remain unblocked at ${remainingMs}ms left`);
+      }
+    }
+
+    const lateReadOut = await readTool.execute(
+      "tc_r_late",
+      { action: "READ_SECTION_SUBTREE", doc_id: "doc_beta" },
+      undefined,
+      undefined,
+      rig.fakeCtx as any,
+    );
+    assert.match(String(lateReadOut.content[0]!.text), /\[Time Notice: <25s remaining/);
+
+    const lateCalcOut = await computeTool.execute(
+      "tc_c_late",
+      { op: "eval_math", expression: "2 + 3" },
+      undefined,
+      undefined,
+      rig.fakeCtx as any,
+    );
+    assert.match(String(lateCalcOut.content[0]!.text), /\[Time Notice: <25s remaining/);
+
+    const lateSearchRes = await toolCallHook(
+      {
+        toolName: "bm25_search",
+        input: {
+          reason: "Late new search",
+          sub_queries: [
+            {
+              qi_id: "q_late",
+              target_slot_id: "s1",
+              qi_text: "late unique query",
+              conditions: [{ strictness_tier: "MODERATE", lexical_chunk_query: "late unique query" }],
+            },
+          ],
+        },
+      },
+      rig.fakeCtx,
+    );
+    assert.equal(lateSearchRes?.block, true);
+    assert.match(String(lateSearchRes?.reason), /\[Gentle Wrap-Up \(<25s remaining\)\]/);
+
+    // 4. Once >=6 ReadReceipts exist and <=14s remain (10s left), read_node/read trigger Emergency Synthesis Floor while compute_helper stays unblocked
+    for (const fillDocId of ["doc_gamma", "doc_delta", "doc_epsilon", "doc_zeta"]) {
+      await readTool.execute(
+        `tc_r_fill_${fillDocId}`,
+        { action: "READ_SECTION_SUBTREE", doc_id: fillDocId },
+        undefined,
+        undefined,
+        rig.fakeCtx as any,
+      );
+    }
+    assert.ok(rig.store.getIssuedReceipts().length >= 6);
+    rig.runtime.budget.ledger.elapsed_wall_clock_ms = 210_000 - 10_000;
+    const emergencyReadRes = await toolCallHook(
+      {
+        toolName: "read_node",
+        input: { action: "READ_SECTION_SUBTREE", doc_id: "doc_beta" },
+      },
+      rig.fakeCtx,
+    );
+    assert.equal(emergencyReadRes?.block, true);
+    assert.match(String(emergencyReadRes?.reason), /\[Emergency Synthesis Floor \(<14s remaining\)\]/);
+    const lateComputeAfter6 = await toolCallHook(
+      {
+        toolName: "compute_helper",
+        input: { op: "eval_math", expression: "3 + 4" },
+      },
+      rig.fakeCtx,
+    );
+    assert.equal(lateComputeAfter6?.block, undefined);
+  } finally {
+    rig.cleanup();
+  }
+});
+
+test("[W14.M3.3] Exact 1-based doc_cite=[doc#L1-L3], bm25_search reopened telemetry, and removal of Top1/Boxed contradiction traps", async () => {
+  const docs: NormalizedCorpusDoc[] = [
+    {
+      benchmark_id: "locomo",
+      doc_id: "conv-1__session_1",
+      source_uri: "locomo://c1/s1",
+      doc_type: "MARKDOWN",
+      title: "Session 1",
+      raw_utf8_text: "Line one context\nLine two detail: novella is not mentioned here.\nLine three notes: Alice works as a baker.\nLine four closing.",
+    },
+    {
+      benchmark_id: "locomo",
+      doc_id: "conv-1__session_2",
+      source_uri: "locomo://c1/s2",
+      doc_type: "MARKDOWN",
+      title: "Session 2",
+      raw_utf8_text: "Session 2 update: screenplay is sci-fi and Alice moved to Denver.",
+    },
+  ];
+  const rig = createM3Rig(docs);
+  try {
+    const startHook = rig.handlers.get("before_agent_start")![0]!;
+    await startHook(
+      { type: "before_agent_start", messageType: "user", prompt: "What genre and city?", systemPrompt: "sys" },
+      rig.fakeCtx,
+    );
+
+    const searchTool = rig.tools.get("bm25_search")!;
+    const readTool = rig.tools.get("read_node")!;
+    const settleHook = rig.handlers.get("agent_before_settle")![0]!;
+
+    // 1. Initial search -> Session 1 is Rank #1, Session 2 is Rank #2
+    await searchTool.execute(
+      "tc_s1",
+      {
+        reason: "Find genre and city",
+        confirmed_facts: ["checking session records"],
+        missing_gaps: ["genre", "city"],
+        sub_queries: [
+          {
+            qi_id: "q1",
+            target_slot_id: "?ans",
+            qi_text: "screenplay Alice",
+            conditions: [{ condition_id: "c1", strictness_tier: "MODERATE", lexical_chunk_query: "screenplay Alice" }],
+          },
+        ],
+      },
+      undefined,
+      undefined,
+      rig.fakeCtx as any,
+    );
+
+    // 2. Follow-up search with superseded_or_reopened increments reopenedSlotCount
+    await searchTool.execute(
+      "tc_s2",
+      {
+        reason: "Check updated city in Session 2",
+        confirmed_facts: ["Session 1 older"],
+        missing_gaps: ["latest move"],
+        superseded_or_reopened: ["Alice residence updated in Session 2"],
+        sub_queries: [
+          {
+            qi_id: "q2",
+            target_slot_id: "?ans",
+            qi_text: "Denver moved update",
+            conditions: [{ condition_id: "c2", strictness_tier: "MODERATE", lexical_chunk_query: "Denver moved" }],
+          },
+        ],
+      },
+      undefined,
+      undefined,
+      rig.fakeCtx as any,
+    );
+    assert.equal(rig.runtime.telemetry.reopenedSlotCount, 1);
+
+    // 3. Read ONLY Rank #2 (`conv-1__session_2`), leaving Rank #1 (`conv-1__session_1`) unread
+    const r2 = await readTool.execute(
+      "tc_r2",
+      { action: "READ_SECTION_SUBTREE", doc_id: "conv-1__session_2" },
+      undefined,
+      undefined,
+      rig.fakeCtx as any,
+    );
+    const r2Text = String(r2.content[0]!.text);
+    const r2Rcpt = (r2.details as any).receipts[0];
+    assert.match(r2Text, /doc_cite=\[conv-1__session_2#L1-L1\]/);
+
+    // 4. Contrasting draft + single-doc read settles cleanly (deleted verifier-top1-unread-check & verifier-boxed-contradiction-repair)
+    const contrastingDraft =
+      "Session 1 has no mention of any novella, while Session 2 states the screenplay is sci-fi and Alice moved to Denver [conv-1__session_2#L1-L1]. \\boxed{Denver}";
+    const settlePass = await settleHook(
+      {
+        outcome: "completed",
+        context: { contextMessages: [{ role: "assistant", content: [{ type: "text", text: contrastingDraft }] }] },
+      },
+      rig.fakeCtx,
+    );
+    assert.equal(settlePass, undefined);
+
+    // 5. Evaluate Gate (b) compatibility with [doc_id#L1-L1]
+    const gateB = evaluateTrajectoryAndReceiptGate({
+      schema_version: "1.5.0",
+      benchmark_id: "locomo",
+      corpus_version: rig.runtime.store.corpusVersion,
+      stage_preset: "V4_SELECTIVE_ENHANCEMENTS",
+      lexical_profile: "adaptive_hybrid",
+      snapshot_dir: rig.workDir,
+      query_id: "q_m3_doc_cite",
+      eval_track: "ACCURACY_EXACT",
+      question: "Where did Alice move?",
+      final_answer_text: contrastingDraft,
+      wall_clock_ms: 120,
+      aborted_or_timed_out: false,
+      turn_count: 3,
+      budget_ledger: rig.runtime.budget.ledger,
+      telemetry: rig.runtime.telemetry,
+      issued_receipts: [r2Rcpt],
+      messages_summary: [],
+    });
+    assert.equal(gateB.passed, true, `Expected Gate (b) pass, got: ${gateB.violation_reasons.join(",")}`);
+
+    // 6. Citing an unread document [conv-1__session_1#L1-L4] triggers verifier-receipt-repair
+    const settleUnread = await settleHook(
+      {
+        outcome: "completed",
+        context: {
+          contextMessages: [
+            {
+              role: "assistant",
+              content: [{ type: "text", text: "Alice is a baker [conv-1__session_1#L1-L4]. \\boxed{baker}" }],
+            },
+          ],
+        },
+      },
+      rig.fakeCtx,
+    );
+    assert.equal(settleUnread?.continue, true);
+    assert.equal(settleUnread?.entries?.[0]?.customType, "verifier-receipt-repair");
+
+    // Verify middle line numbers when reading a middle chunk of a multiline doc
+    const multiLines: NormalizedCorpusDoc[] = [
+      {
+        benchmark_id: "herb",
+        doc_id: "multi_line_doc",
+        source_uri: "herb://ml",
+        doc_type: "MARKDOWN",
+        title: "Multi",
+        raw_utf8_text: "# Top\nalpha line\nbeta line\n\n## Sec Two\ngamma line 5\ndelta line 6\n",
+      },
+    ];
+    const mlRig = createM3Rig(multiLines);
+    try {
+      const mlDoc = mlRig.store.getDocument("multi_line_doc")!;
+      const targetChunk = mlDoc.chunks[mlDoc.chunks.length - 1]!.chunk;
+      const mlRead = await mlRig.tools.get("read_node")!.execute(
+        "tc_ml",
+        { action: "READ_CHUNK", doc_id: "multi_line_doc", chunk_id: targetChunk.chunk_id },
+        undefined,
+        undefined,
+        mlRig.fakeCtx as any,
+      );
+      assert.match(String(mlRead.content[0]!.text), /doc_cite=\[multi_line_doc#L5-L7\]/);
+    } finally {
+      mlRig.cleanup();
+    }
+  } finally {
+    rig.cleanup();
+  }
+});
+
+test("[W14.M3.4] Independent Pre-Delivery Evaluator catches missed Rank #1 unread doc (max 1 round, 0 JEV, 0 abstention coercion) & respects time/single-doc skips", async () => {
+  const twoDocs: NormalizedCorpusDoc[] = [
+    {
+      benchmark_id: "memoryagentbench",
+      doc_id: "doc_ep_70",
+      source_uri: "mab://ep_70",
+      doc_type: "MARKDOWN",
+      title: "Episode 70 Later Update",
+      raw_utf8_text: "Zamperini education update: Zamperini education university is University of Dublin (later supersedes USC).",
+    },
+    {
+      benchmark_id: "memoryagentbench",
+      doc_id: "doc_ep_51",
+      source_uri: "mab://ep_51",
+      doc_type: "MARKDOWN",
+      title: "Episode 51 Earlier Record",
+      raw_utf8_text: "Earlier note: Zamperini university was USC.",
+    },
+  ];
+
+  let capturedInput: PreDeliveryEvaluatorInput | undefined;
+  let evalCallCount = 0;
+  const rigA = createM3Rig(twoDocs, {
+    budgetOverrides: { max_wall_clock_ms: 210_000 },
+    enablePreDeliveryEvaluator: true,
+    preDeliveryEvaluatorFn: (input) => {
+      evalCallCount += 1;
+      capturedInput = input;
+      return {
+        verdict: "REVISE",
+        rationale: "Rank #1 unread document doc_ep_70 plausibly updates upstream education.",
+        actionableGuidance: "Read unread Rank #1 doc_ep_70 to check later updates.",
+        targetDocIds: ["doc_ep_70"],
+        usage: { inputTokens: 400, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 60 },
+      };
+    },
+  });
+
+  try {
+    const startHook = rigA.handlers.get("before_agent_start")![0]!;
+    const settleHook = rigA.handlers.get("agent_before_settle")![0]!;
+    await startHook(
+      { type: "before_agent_start", messageType: "user", prompt: "Where did Zamperini receive education?", systemPrompt: "sys" },
+      rigA.fakeCtx,
+    );
+
+    const searchTool = rigA.tools.get("bm25_search")!;
+    const readTool = rigA.tools.get("read_node")!;
+    await searchTool.execute(
+      "tc_s1",
+      {
+        reason: "Find Zamperini education record",
+        sub_queries: [
+          {
+            qi_id: "q1",
+            target_slot_id: "edu",
+            qi_text: "Zamperini education university",
+            conditions: [{ strictness_tier: "MODERATE", lexical_chunk_query: "Zamperini education university" }],
+          },
+        ],
+      },
+      undefined,
+      undefined,
+      rigA.fakeCtx as any,
+    );
+    await readTool.execute("tc_r_51", { action: "READ_SECTION_SUBTREE", doc_id: "doc_ep_51" }, undefined, undefined, rigA.fakeCtx as any);
+
+    const draft1 = "Education institution is USC [doc_ep_51#L1-L1]. \\boxed{USC}";
+    const settle1 = await settleHook(
+      { outcome: "completed", context: { contextMessages: [{ role: "assistant", content: [{ type: "text", text: draft1 }] }] } },
+      rigA.fakeCtx,
+    );
+    assert.equal(settle1?.continue, true);
+    assert.equal(settle1?.entries?.[0]?.customType, "pre-delivery-rubric-repair");
+    const repairText = String(settle1?.entries?.[0]?.content ?? "");
+    assert.match(repairText, /doc_ep_70/);
+    assert.equal(/Insufficient evidence/i.test(repairText), false, "Must NOT coerce abstention");
+
+    assert.equal(evalCallCount, 1);
+    assert.equal(rigA.runtime.telemetry.preDeliveryEvaluatorChecks, 1);
+    assert.equal(rigA.runtime.telemetry.preDeliveryEvaluatorRevisions, 1);
+    assert.equal(rigA.runtime.telemetry.semanticVerifierChecks, 0);
+    assert.ok(rigA.runtime.budget.ledger.used_llm_input_tokens >= 400);
+    assert.ok(rigA.runtime.budget.ledger.used_llm_output_tokens >= 60);
+
+    const cand70 = capturedInput?.surfacedCandidates.find((c) => c.doc_id === "doc_ep_70");
+    const cand51 = capturedInput?.surfacedCandidates.find((c) => c.doc_id === "doc_ep_51");
+    assert.equal(cand70?.best_rank, 1);
+    assert.equal(cand70?.is_read, false);
+    assert.equal(cand51?.is_read, true);
+    const exc51 = capturedInput?.verifiedReadExcerpts.find((e) => e.doc_id === "doc_ep_51");
+    assert.ok(exc51);
+    assert.equal(exc51?.full_doc_read, true);
+    assert.ok((exc51?.read_bytes ?? 0) > 0);
+    assert.equal(exc51?.total_bytes, twoDocs[1] ? Buffer.byteLength(twoDocs[1].raw_utf8_text, "utf-8") : undefined);
+
+    // Read doc_ep_70 and settle cleanly — evaluator must NOT fire a 2nd time
+    await readTool.execute("tc_r_70", { action: "READ_SECTION_SUBTREE", doc_id: "doc_ep_70" }, undefined, undefined, rigA.fakeCtx as any);
+    const draft2 = "Episode 70 supersedes USC with University of Dublin [doc_ep_70#L1-L1]. \\boxed{University of Dublin}";
+    const settle2 = await settleHook(
+      { outcome: "completed", context: { contextMessages: [{ role: "assistant", content: [{ type: "text", text: draft2 }] }] } },
+      rigA.fakeCtx,
+    );
+    assert.equal(settle2, undefined);
+    assert.equal(evalCallCount, 1);
+    assert.equal(rigA.runtime.telemetry.preDeliveryEvaluatorChecks, 1);
+  } finally {
+    rigA.cleanup();
+  }
+
+  // Case B: Low remaining wall clock (<48s on 210s budget) skips evaluator cleanly
+  let lowWallCalls = 0;
+  const rigB = createM3Rig(twoDocs, {
+    budgetOverrides: { max_wall_clock_ms: 210_000 },
+    enablePreDeliveryEvaluator: true,
+    preDeliveryEvaluatorFn: () => {
+      lowWallCalls += 1;
+      return { verdict: "REVISE", actionableGuidance: "Should not run" };
+    },
+  });
+  try {
+    await rigB.handlers.get("before_agent_start")![0]!(
+      { type: "before_agent_start", messageType: "user", prompt: "Where did Zamperini study?", systemPrompt: "sys" },
+      rigB.fakeCtx,
+    );
+    await rigB.tools.get("bm25_search")!.execute(
+      "tc_sb",
+      { reason: "search", sub_queries: [{ qi_id: "q1", target_slot_id: "s1", qi_text: "Zamperini", conditions: [{ strictness_tier: "MODERATE", lexical_chunk_query: "Zamperini" }] }] },
+      undefined,
+      undefined,
+      rigB.fakeCtx as any,
+    );
+    await rigB.tools.get("read_node")!.execute("tc_rb", { action: "READ_SECTION_SUBTREE", doc_id: "doc_ep_51" }, undefined, undefined, rigB.fakeCtx as any);
+    rigB.runtime.budget.ledger.elapsed_wall_clock_ms = 210_000 - 40_000;
+    const settleB = await rigB.handlers.get("agent_before_settle")![0]!(
+      { outcome: "completed", context: { contextMessages: [{ role: "assistant", content: [{ type: "text", text: "Answer [doc_ep_51#L1-L1]. \\boxed{USC}" }] }] } },
+      rigB.fakeCtx,
+    );
+    assert.equal(settleB, undefined);
+    assert.equal(lowWallCalls, 0);
+    assert.equal(rigB.runtime.telemetry.preDeliveryEvaluatorChecks, 0);
+  } finally {
+    rigB.cleanup();
+  }
+
+  // Case C: Single-doc corpus fully read (0 unread candidates, 0 wiki leads) fast-passes without calling evaluator
+  let singleDocCalls = 0;
+  const rigC = createM3Rig([twoDocs[0]!], {
+    budgetOverrides: { max_wall_clock_ms: 210_000 },
+    enablePreDeliveryEvaluator: true,
+    preDeliveryEvaluatorFn: () => {
+      singleDocCalls += 1;
+      return { verdict: "PASS" };
+    },
+  });
+  try {
+    await rigC.handlers.get("before_agent_start")![0]!(
+      { type: "before_agent_start", messageType: "user", prompt: "Where did Zamperini study?", systemPrompt: "sys" },
+      rigC.fakeCtx,
+    );
+    await rigC.tools.get("bm25_search")!.execute(
+      "tc_sc",
+      { reason: "search", sub_queries: [{ qi_id: "q1", target_slot_id: "s1", qi_text: "Zamperini", conditions: [{ strictness_tier: "MODERATE", lexical_chunk_query: "Zamperini" }] }] },
+      undefined,
+      undefined,
+      rigC.fakeCtx as any,
+    );
+    await rigC.tools.get("read_node")!.execute("tc_rc", { action: "READ_SECTION_SUBTREE", doc_id: "doc_ep_70" }, undefined, undefined, rigC.fakeCtx as any);
+    const settleC = await rigC.handlers.get("agent_before_settle")![0]!(
+      { outcome: "completed", context: { contextMessages: [{ role: "assistant", content: [{ type: "text", text: "University of Dublin [doc_ep_70#L1-L1]. \\boxed{University of Dublin}" }] }] } },
+      rigC.fakeCtx,
+    );
+    assert.equal(settleC, undefined);
+    assert.equal(singleDocCalls, 0);
+    assert.equal(rigC.runtime.telemetry.preDeliveryEvaluatorChecks, 0);
+  } finally {
+    rigC.cleanup();
+  }
+});
+
+test("[W17.H1] PreDeliveryEvaluator prioritizes deep cited lines (>1,500B) ahead of wiki cards and repairs escaped abstention box", async () => {
+  const paddingLines = Array.from({ length: 18 }, (_, i) => `[D22:${i + 1}] Small talk filler line number ${i + 1} with extra padding words so byte offset exceeds 1500 cleanly.`).join("\n");
+  const deepDocText = `${paddingLines}\n[D22:19] [Nate] I watched "Little Women" recently and loved it!\n[D22:20] [Joanna] Sounds great!`;
+  const deepDocs: NormalizedCorpusDoc[] = [
+    {
+      benchmark_id: "locomo",
+      doc_id: "conv_42__session_22",
+      source_uri: "locomo://42/22",
+      doc_type: "AI_CONVERSATION",
+      title: "Session 22",
+      raw_utf8_text: deepDocText,
+    },
+    {
+      benchmark_id: "locomo",
+      doc_id: "conv_42__session_10",
+      source_uri: "locomo://42/10",
+      doc_type: "AI_CONVERSATION",
+      title: "Session 10 Unread Candidate",
+      raw_utf8_text: "Joanna discussed reading and Little Women mention in passing.",
+    },
+    {
+      benchmark_id: "locomo",
+      doc_id: "wiki_entity::conv_42_joanna",
+      source_uri: "w14://wiki/joanna",
+      doc_type: "MARKDOWN",
+      title: "[Entity Wiki] Joanna",
+      raw_utf8_text: "# Joanna\n" + "Filler biography line. ".repeat(120),
+      native_metadata: { doc_kind: "wiki_card" },
+    },
+  ];
+
+  let capturedDeepInput: PreDeliveryEvaluatorInput | undefined;
+  const rig = createM3Rig(deepDocs, {
+    budgetOverrides: { max_wall_clock_ms: 210_000 },
+    enablePreDeliveryEvaluator: true,
+    preDeliveryEvaluatorFn: (input) => {
+      capturedDeepInput = input;
+      return { verdict: "PASS" };
+    },
+  });
+
+  try {
+    await rig.handlers.get("before_agent_start")![0]!(
+      { type: "before_agent_start", messageType: "user", prompt: "What movie did Joanna watch?", systemPrompt: "sys" },
+      rig.fakeCtx,
+    );
+    await rig.tools.get("bm25_search")!.execute(
+      "tc_deep_s",
+      { reason: "search", sub_queries: [{ qi_id: "q1", target_slot_id: "s1", qi_text: "Little Women", conditions: [{ strictness_tier: "MODERATE", lexical_chunk_query: "Little Women" }] }] },
+      undefined,
+      undefined,
+      rig.fakeCtx as any,
+    );
+    await rig.tools.get("read_node")!.execute("tc_deep_w", { action: "READ_SECTION_SUBTREE", doc_id: "wiki_entity::conv_42_joanna" }, undefined, undefined, rig.fakeCtx as any);
+    await rig.tools.get("read_node")!.execute("tc_deep_p", { action: "READ_SECTION_SUBTREE", doc_id: "conv_42__session_22" }, undefined, undefined, rig.fakeCtx as any);
+
+    const escapedDraft = "\\boxed{Insufficient\\ evidence}  Speaker mismatch. [conv_42__session_22#L19-L20]";
+    const resEscape = await rig.handlers.get("agent_before_settle")![0]!(
+      { outcome: "completed", context: { contextMessages: [{ role: "assistant", content: [{ type: "text", text: escapedDraft }] }] } },
+      rig.fakeCtx,
+    );
+    assert.equal(resEscape?.continue, true);
+    assert.equal(resEscape?.entries?.[0]?.customType, "verifier-escaped-abstention-box");
+
+    const normalDraft = "\\boxed{Little Women} [conv_42__session_22#L19-L20]";
+    const resEval = await rig.handlers.get("agent_before_settle")![0]!(
+      { outcome: "completed", context: { contextMessages: [{ role: "assistant", content: [{ type: "text", text: normalDraft }] }] } },
+      rig.fakeCtx,
+    );
+    assert.equal(resEval, undefined);
+    assert.ok(capturedDeepInput);
+    assert.equal(capturedDeepInput.verifiedReadExcerpts[0]?.doc_id, "conv_42__session_22", "Primary doc must precede wiki_card");
+    const sessExc = capturedDeepInput.verifiedReadExcerpts[0]!;
+    assert.match(sessExc.excerpt, /L19:.*Little Women/, "Deep cited line L19 (>1500B) must appear in evaluator excerpt");
+  } finally {
+    rig.cleanup();
+  }
+});

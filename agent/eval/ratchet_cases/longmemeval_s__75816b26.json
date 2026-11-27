@@ -1,0 +1,262 @@
+{
+  "schema_version": "1.5.0",
+  "case_id": "longmemeval_s__75816b26",
+  "benchmark_id": "longmemeval_s",
+  "ratchet_mode": "LOCKED_PASS",
+  "baseline_v0_verdict": "PASS",
+  "expected_v1_verdict": "PASS",
+  "created_at": "2026-11-14T17:50:19.346Z",
+  "notes": "Regression lock from V1_MVP_SKILL (snap_longmemeval_s_af466444b6)",
+  "query": {
+    "benchmark_id": "longmemeval_s",
+    "split": "dev",
+    "query_id": "75816b26",
+    "question": "I am working with our ServiceNow Portal. I need to offboard a user. What should I do on that user's hardware asset record?\n\nA. Set `Department` to `IT Storage` and set `Managed by` to `IT Manager`.\nB. Set `Substate` to `Available` and clear `Assigned to`.\nC. Replace the value of field `Assigned to` with an empty value (`\"\"`).\nD. Set `Stockroom` to `IT Storage Room` and set `State` to `In stock`.\nE. Clear `Assigned to`, then set `State` to `In stock`, then set `Substate` to `Available`.\nF. Set `Managed by` to `IT Manager`, set `Stockroom` to `IT Storage Room`, and add note `returned by [user]`.\nG. Set `State` to `In stock`.\nH. Add note `returned by [user]` and set `Substate` to `Available`.\n\nPut your final answer into \\boxed{} format like \\boxed{A}.",
+    "eval_track": "HYBRID",
+    "is_unanswerable": false,
+    "gold_answers": [
+      "C"
+    ],
+    "gold_evidence": [],
+    "gold_nuggets": [
+      "mc_choice_match|require_non_empty=true"
+    ]
+  },
+  "session": {
+    "schema_version": "1.5.0",
+    "benchmark_id": "longmemeval_s",
+    "corpus_version": "snap_longmemeval_s_af466444b6",
+    "stage_preset": "V1_MVP_SKILL",
+    "lexical_profile": "statistical_bm25_v1",
+    "snapshot_dir": "var/snapshots/longmemeval_s/current",
+    "query_id": "75816b26",
+    "eval_track": "HYBRID",
+    "question": "I am working with our ServiceNow Portal. I need to offboard a user. What should I do on that user's hardware asset record?\n\nA. Set `Department` to `IT Storage` and set `Managed by` to `IT Manager`.\nB. Set `Substate` to `Available` and clear `Assigned to`.\nC. Replace the value of field `Assigned to` with an empty value (`\"\"`).\nD. Set `Stockroom` to `IT Storage Room` and set `State` to `In stock`.\nE. Clear `Assigned to`, then set `State` to `In stock`, then set `Substate` to `Available`.\nF. Set `Managed by` to `IT Manager`, set `Stockroom` to `IT Storage Room`, and add note `returned by [user]`.\nG. Set `State` to `In stock`.\nH. Add note `returned by [user]` and set `Substate` to `Available`.\n\nPut your final answer into \\boxed{} format like \\boxed{A}.",
+    "final_answer_text": "The corpus contains a ServiceNow offboarding trajectory (`f92c1020`) whose goal explicitly states the hardware asset step:\n\n> \"Edit the hardware asset record by replacing the value of field 'Assigned to' with value ''.\" [f92c1020:f92c1020::root:f92c1020::root::c_0@337-407]\n\nThis matches option **C**: Replace the value of field `Assigned to` with an empty value (`\"\"`). None of the other options (State/Substate/Stockroom changes, notes, Managed by) appear in the documented procedure.\n\n\\boxed{C}",
+    "wall_clock_ms": 15909,
+    "aborted_or_timed_out": false,
+    "turn_count": 3,
+    "budget_ledger": {
+      "max_llm_input_tokens": 120000,
+      "used_llm_input_tokens": 32830,
+      "max_llm_output_tokens": 16000,
+      "used_llm_output_tokens": 432,
+      "max_search_calls": 8,
+      "used_search_calls": 1,
+      "max_read_bytes": 65536,
+      "used_read_bytes": 456,
+      "max_jev_calls": 12,
+      "used_jev_calls": 1,
+      "max_subagent_spawns": 0,
+      "used_subagent_spawns": 0,
+      "max_wall_clock_ms": 150000,
+      "elapsed_wall_clock_ms": 15915
+    },
+    "telemetry": {
+      "duplicateQueryBlocks": 0,
+      "budgetBlocks": 0,
+      "controllerBlocks": 0,
+      "sandboxReadJailBlocks": 0,
+      "scopeBlocks": 0,
+      "schemaOrPairingErrors": 0,
+      "settleRepairCount": 0,
+      "compactionEvents": 0,
+      "toolExecutionErrors": [],
+      "searchTraces": [
+        {
+          "turn_index": 0,
+          "reason": "Find ServiceNow instructions for offboarding a user / returning hardware asset record",
+          "sub_queries": [
+            {
+              "qi_id": "q1",
+              "target_slot_id": "?q0_root",
+              "qi_text": "offboard user hardware asset record assigned to stockroom"
+            }
+          ],
+          "hit_doc_ids": [
+            "f92c1020",
+            "f224a4eb",
+            "bd6eb5c4",
+            "bd6eb5c4",
+            "bd6eb5c4",
+            "bd6eb5c4",
+            "bd6eb5c4",
+            "f224a4eb",
+            "f224a4eb",
+            "f224a4eb"
+          ],
+          "hit_chunk_ids": [
+            "f92c1020::root::c_0",
+            "f224a4eb::root::c_0",
+            "bd6eb5c4::qa_42::c_21",
+            "bd6eb5c4::qa_44::c_21",
+            "bd6eb5c4::qa_41::c_21",
+            "bd6eb5c4::qa_35::c_21",
+            "bd6eb5c4::qa_33::c_21",
+            "f224a4eb::qa_4::c_4",
+            "f224a4eb::qa_5::c_6",
+            "f224a4eb::qa_6::c_4"
+          ],
+          "retrieved_count": 10,
+          "jev_reranked": true,
+          "total_candidates": 40,
+          "layer2_hits": 30,
+          "timing_ms": 2589.89
+        }
+      ],
+      "readTraces": [
+        {
+          "turn_index": 1,
+          "action": "READ_CHUNK",
+          "doc_id": "f92c1020",
+          "chunk_id": "f92c1020::root::c_0",
+          "section_id": "f92c1020::root",
+          "receipt_id": "rcpt_41b647161f21",
+          "bytes_read": 456,
+          "found": true
+        }
+      ],
+      "m3SearchTraces": [
+        {
+          "reason": "Find ServiceNow instructions for offboarding a user / returning hardware asset record",
+          "sub_query_count": 1,
+          "jev_reranked": true,
+          "total_candidates": 40,
+          "layer2_hits": 30,
+          "hit_doc_ids": [
+            "f92c1020",
+            "f224a4eb",
+            "bd6eb5c4",
+            "bd6eb5c4",
+            "bd6eb5c4",
+            "bd6eb5c4",
+            "bd6eb5c4",
+            "f224a4eb",
+            "f224a4eb",
+            "f224a4eb"
+          ],
+          "hit_chunk_ids": [
+            "f92c1020::root::c_0",
+            "f224a4eb::root::c_0",
+            "bd6eb5c4::qa_42::c_21",
+            "bd6eb5c4::qa_44::c_21",
+            "bd6eb5c4::qa_41::c_21",
+            "bd6eb5c4::qa_35::c_21",
+            "bd6eb5c4::qa_33::c_21",
+            "f224a4eb::qa_4::c_4",
+            "f224a4eb::qa_5::c_6",
+            "f224a4eb::qa_6::c_4"
+          ],
+          "timing_ms": 2589.89
+        }
+      ],
+      "llmTokenTurns": [
+        {
+          "turn_index": 0,
+          "input": 3110,
+          "output": 194,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 3304
+        },
+        {
+          "turn_index": 1,
+          "input": 14694,
+          "output": 101,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 14795
+        },
+        {
+          "turn_index": 2,
+          "input": 370,
+          "output": 137,
+          "cache_read": 14656,
+          "cache_write": 0,
+          "total_tokens": 15163
+        }
+      ]
+    },
+    "issued_receipts": [
+      {
+        "receipt_id": "rcpt_41b647161f21",
+        "corpus_version": "snap_longmemeval_s_af466444b6",
+        "doc_id": "f92c1020",
+        "doc_version": "dv_0d14bc59eb",
+        "section_id": "f92c1020::root",
+        "read_scope": "CHUNK",
+        "actual_read_ranges": [
+          [
+            0,
+            456
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "2153c2a9bb3b"
+      }
+    ],
+    "messages_summary": [
+      {
+        "role": "system"
+      },
+      {
+        "role": "user"
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_93f12e68b7d54111906ba5da",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_93f12e68b7d54111906ba5da",
+          "toolName": "bm25_search",
+          "isError": false,
+          "retrievedDocids": [
+            "f92c1020",
+            "f224a4eb",
+            "bd6eb5c4"
+          ],
+          "receiptIds": [],
+          "textPreview": "[bm25_search | snapshot=snap_longmemeval_s_af466444b6 | profile=statistical_bm25_v1 | hits=10 | 2589.89ms]\n\n#1 [rrf=0.016129 | lex=19.4094 | cond=c1(MODERATE) | qi=q1]\n   doc=f92c1020 \"enterprise:f92c1020 - Offboard user Laura-Sonia Keller-Dean\n\nCreate a filter for the list to extract a\" | section=f"
+        }
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_4d4785dc366146a79df1a44e",
+            "name": "read_node",
+            "docId": "f92c1020",
+            "action": "READ_CHUNK"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_4d4785dc366146a79df1a44e",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "f92c1020"
+          ],
+          "receiptIds": [
+            "rcpt_41b647161f21"
+          ],
+          "textPreview": "[read_node READ_CHUNK | doc=f92c1020 \"enterprise:f92c1020 - Offboard user Laura-Sonia Keller-Dean\n\nCreate a filter for the list to extract a\" | path=\"enterprise:f92c1020 - Offboard user Laura-Sonia Keller-Dean\n\nCreate a filter for the list to extract a\"]\n[ReadReceipt: rcpt_41b647161f21 | ranges=[[0,"
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "The corpus contains a ServiceNow offboarding trajectory (`f92c1020`) whose goal explicitly states the hardware asset step:\n\n> \"Edit the hardware asset record by replacing the value of field 'Assigned to' with value ''.\" [f92c1020:f92c1020::root:f92c1020::root::c_0@337-407]\n\nThis matches option **C**: Replace the value of field `Assigned to` with an empty value (`\"\"`). None of the other options (State/Substate/Stockroom changes, notes, Managed by) appear in the documented procedure.\n\n\\boxed{C}"
+      }
+    ]
+  }
+}

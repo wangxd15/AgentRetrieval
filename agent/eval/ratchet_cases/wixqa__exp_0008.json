@@ -1,0 +1,322 @@
+{
+  "schema_version": "1.5.0",
+  "case_id": "wixqa__exp_0008",
+  "benchmark_id": "wixqa",
+  "ratchet_mode": "LOCKED_PASS",
+  "baseline_v0_verdict": "PASS",
+  "expected_v1_verdict": "PASS",
+  "created_at": "2026-11-14T17:50:18.221Z",
+  "notes": "Regression lock from V1_MVP_SKILL (snap_wixqa_c818e14921)",
+  "query": {
+    "benchmark_id": "wixqa",
+    "split": "dev",
+    "query_id": "exp_0008",
+    "question": "I cant access my old email address to change my password. I have a recovery phone number added to my Wix account.",
+    "eval_track": "COVERAGE_NUGGETS",
+    "is_unanswerable": false,
+    "gold_answers": [
+      "If you've previously added a Recovery Phone Number to your Wix account, you can get a one-time SMS code sent to your mobile phone to recover your Wix account.\n  To recover your account:\n  1. Go to the Wix Log In page. (https://users.wix.com/signin)\n  2. Click Forgot Email?.\n  3. Select Can't access my login email.\n  4. Click Next.\n  5. Enter the email address associated with your Wix account. \n  6. Click Next.\n  7. Select Send me a code to my phone number ending with XXXX and click Next.\n  8. Enter the one-time verification code sent to your phone under Enter code here.\n  9. Click Verify.\n  10. Enter a new password and retype it.\n  11. Click Save New Password. \n  \n  After you recover your account, you should change the email address of your account (https://support.wix.com/en/article/changing-the-email-address-of-your-wix-account) to one that you are able to access.\n  To change your email address:\n  1. Go to Account Settings in your Wix account.\n  2. Click the Account email field.\n  3. Enter your Wix account password in the pop-up.\n  4. Enter your new account email address.\n  5. Retype your new email account email address to confirm it.\n  6. Click Next.\n  7. Check your email account for an email from Wix.\n  8. Copy the 6-digit confirmation code.\n  9. Go back to Account Settings in your Wix account.\n  10. Paste the code into the pop-up.\n  11. Click Submit."
+    ],
+    "gold_evidence": [
+      {
+        "doc_id": "39158650c97235d1f9b98a71be41c5222ddb3ee3e497cfb1d10ef3bd0bc166cf",
+        "evidence_role": "DIRECT_ANSWER",
+        "required_for_full_recall": true
+      },
+      {
+        "doc_id": "e9366441d1e037a1470c9bad57455dbadc24db0ca931791edd0f3b026ea6a58f",
+        "evidence_role": "DIRECT_ANSWER",
+        "required_for_full_recall": true
+      }
+    ]
+  },
+  "session": {
+    "schema_version": "1.5.0",
+    "benchmark_id": "wixqa",
+    "corpus_version": "snap_wixqa_c818e14921",
+    "stage_preset": "V1_MVP_SKILL",
+    "lexical_profile": "statistical_bm25_v1",
+    "snapshot_dir": "var/snapshots/wixqa/current",
+    "query_id": "exp_0008",
+    "eval_track": "COVERAGE_NUGGETS",
+    "question": "I cant access my old email address to change my password. I have a recovery phone number added to my Wix account.",
+    "final_answer_text": "Since you have a recovery phone number on your Wix account, you can recover it and set a new password via a one-time SMS code — no email access needed:\n\n1. Go to the Wix Log In page and click **Forgot Email?** [39158650c97235d1f9b98a71be41c5222ddb3ee3e497cfb1d10ef3bd0bc166cf::root::c_0@1191-1206]\n2. Select **Can't access my login email** and click **Next** [39158650c97235d1f9b98a71be41c5222ddb3ee3e497cfb1d10ef3bd0bc166cf::root::c_0@1230-1263]\n3. Enter the email address associated with your Wix account and click **Next** [39158650c97235d1f9b98a71be41c5222ddb3ee3e497cfb1d10ef3bd0bc166cf::root::c_0@1282-1336]\n4. Select **Send me a code to my phone number ending with XXXX** and click **Next** [39158650c97235d1f9b98a71be41c5222ddb3ee3e497cfb1d10ef3bd0bc166cf::root::c_0@1337-1413]\n5. Enter the one-time verification code sent to your phone under **Enter code here** and click **Verify** [39158650c97235d1f9b98a71be41c5222ddb3ee3e497cfb1d10ef3bd0bc166cf::root::c_0@1414-1490]\n6. Enter a new password, retype it, and click **Save New Password** [39158650c97235d1f9b98a71be41c5222ddb3ee3e497cfb1d10ef3bd0bc166cf::root::c_0@1491-1555]\n\nExtra tips:\n- **Didn't receive the SMS?** You can click **Call me** to get a phone call from Wix and hear the verification code instead [94bbf6903c538d739f6f7a5a73d040f59876a6d639b687e141139a84366bdde9::root::c_1@2896-3016]\n- **After recovery**: Wix recommends changing your account email address to one you can access [39158650c97235d1f9b98a71be41c5222ddb3ee3e497cfb1d10ef3bd0bc166cf::root::c_0@1557-1669]\n- If the SMS/phone option doesn't work for any reason, you can fall back to the **Wix Account Recovery (ownership verification) form** [39158650c97235d1f9b98a71be41c5222ddb3ee3e497cfb1d10ef3bd0bc166cf::root::c_0@1732-1907]",
+    "wall_clock_ms": 24675,
+    "aborted_or_timed_out": false,
+    "turn_count": 3,
+    "budget_ledger": {
+      "max_llm_input_tokens": 120000,
+      "used_llm_input_tokens": 18311,
+      "max_llm_output_tokens": 16000,
+      "used_llm_output_tokens": 1291,
+      "max_search_calls": 8,
+      "used_search_calls": 1,
+      "max_read_bytes": 65536,
+      "used_read_bytes": 6938,
+      "max_jev_calls": 12,
+      "used_jev_calls": 1,
+      "max_subagent_spawns": 0,
+      "used_subagent_spawns": 0,
+      "max_wall_clock_ms": 150000,
+      "elapsed_wall_clock_ms": 24681
+    },
+    "telemetry": {
+      "duplicateQueryBlocks": 0,
+      "budgetBlocks": 0,
+      "controllerBlocks": 0,
+      "sandboxReadJailBlocks": 0,
+      "scopeBlocks": 0,
+      "schemaOrPairingErrors": 0,
+      "settleRepairCount": 0,
+      "compactionEvents": 0,
+      "toolExecutionErrors": [],
+      "searchTraces": [
+        {
+          "turn_index": 0,
+          "reason": "User cannot access old email to reset password; has recovery phone on Wix account. Find official Wix recovery steps.",
+          "sub_queries": [
+            {
+              "qi_id": "q1",
+              "target_slot_id": "?q0_root",
+              "qi_text": "reset Wix password without email access using recovery phone number"
+            }
+          ],
+          "hit_doc_ids": [
+            "b5ec6ccc2fb39212da498afc1d4d53aad4296466dd1de6329859a047910ae32b",
+            "39158650c97235d1f9b98a71be41c5222ddb3ee3e497cfb1d10ef3bd0bc166cf",
+            "94bbf6903c538d739f6f7a5a73d040f59876a6d639b687e141139a84366bdde9",
+            "fdcc9e7b5f280f8daa7e1d33aac96e26456a67f687f2dcc96ff7e910a55107f7",
+            "182466dc015e6b5f2bcb5b7239ac05ca4c751690eae95059ca6adce220b276af",
+            "e9366441d1e037a1470c9bad57455dbadc24db0ca931791edd0f3b026ea6a58f",
+            "94bbf6903c538d739f6f7a5a73d040f59876a6d639b687e141139a84366bdde9",
+            "50d02c7ce566adb08742f7cc810bfceab55f9a7c43fcd7fe73f932c2cd8c88b1",
+            "50d02c7ce566adb08742f7cc810bfceab55f9a7c43fcd7fe73f932c2cd8c88b1",
+            "e66921c123178508a8f7fecee48c05a72c26034f14b3c6eca09ece512701aa7b"
+          ],
+          "hit_chunk_ids": [
+            "b5ec6ccc2fb39212da498afc1d4d53aad4296466dd1de6329859a047910ae32b::root::c_0",
+            "39158650c97235d1f9b98a71be41c5222ddb3ee3e497cfb1d10ef3bd0bc166cf::root::c_0",
+            "94bbf6903c538d739f6f7a5a73d040f59876a6d639b687e141139a84366bdde9::root::c_1",
+            "fdcc9e7b5f280f8daa7e1d33aac96e26456a67f687f2dcc96ff7e910a55107f7::root::c_0",
+            "182466dc015e6b5f2bcb5b7239ac05ca4c751690eae95059ca6adce220b276af::root::c_0",
+            "e9366441d1e037a1470c9bad57455dbadc24db0ca931791edd0f3b026ea6a58f::root::c_0",
+            "94bbf6903c538d739f6f7a5a73d040f59876a6d639b687e141139a84366bdde9::root::c_0",
+            "50d02c7ce566adb08742f7cc810bfceab55f9a7c43fcd7fe73f932c2cd8c88b1::root::c_1",
+            "50d02c7ce566adb08742f7cc810bfceab55f9a7c43fcd7fe73f932c2cd8c88b1::root::c_0",
+            "e66921c123178508a8f7fecee48c05a72c26034f14b3c6eca09ece512701aa7b::root::c_0"
+          ],
+          "retrieved_count": 10,
+          "jev_reranked": true,
+          "total_candidates": 39,
+          "layer2_hits": 30,
+          "timing_ms": 1473.56
+        }
+      ],
+      "readTraces": [
+        {
+          "turn_index": 1,
+          "action": "READ_SECTION_SUBTREE",
+          "doc_id": "39158650c97235d1f9b98a71be41c5222ddb3ee3e497cfb1d10ef3bd0bc166cf",
+          "section_id": "39158650c97235d1f9b98a71be41c5222ddb3ee3e497cfb1d10ef3bd0bc166cf::root",
+          "receipt_id": "rcpt_591139d731ab",
+          "bytes_read": 3813,
+          "found": true
+        },
+        {
+          "turn_index": 1,
+          "action": "READ_CHUNK",
+          "doc_id": "94bbf6903c538d739f6f7a5a73d040f59876a6d639b687e141139a84366bdde9",
+          "chunk_id": "94bbf6903c538d739f6f7a5a73d040f59876a6d639b687e141139a84366bdde9::root::c_1",
+          "section_id": "94bbf6903c538d739f6f7a5a73d040f59876a6d639b687e141139a84366bdde9::root",
+          "receipt_id": "rcpt_860f020b32d1",
+          "bytes_read": 3125,
+          "found": true
+        }
+      ],
+      "m3SearchTraces": [
+        {
+          "reason": "User cannot access old email to reset password; has recovery phone on Wix account. Find official Wix recovery steps.",
+          "sub_query_count": 1,
+          "jev_reranked": true,
+          "total_candidates": 39,
+          "layer2_hits": 30,
+          "hit_doc_ids": [
+            "b5ec6ccc2fb39212da498afc1d4d53aad4296466dd1de6329859a047910ae32b",
+            "39158650c97235d1f9b98a71be41c5222ddb3ee3e497cfb1d10ef3bd0bc166cf",
+            "94bbf6903c538d739f6f7a5a73d040f59876a6d639b687e141139a84366bdde9",
+            "fdcc9e7b5f280f8daa7e1d33aac96e26456a67f687f2dcc96ff7e910a55107f7",
+            "182466dc015e6b5f2bcb5b7239ac05ca4c751690eae95059ca6adce220b276af",
+            "e9366441d1e037a1470c9bad57455dbadc24db0ca931791edd0f3b026ea6a58f",
+            "94bbf6903c538d739f6f7a5a73d040f59876a6d639b687e141139a84366bdde9",
+            "50d02c7ce566adb08742f7cc810bfceab55f9a7c43fcd7fe73f932c2cd8c88b1",
+            "50d02c7ce566adb08742f7cc810bfceab55f9a7c43fcd7fe73f932c2cd8c88b1",
+            "e66921c123178508a8f7fecee48c05a72c26034f14b3c6eca09ece512701aa7b"
+          ],
+          "hit_chunk_ids": [
+            "b5ec6ccc2fb39212da498afc1d4d53aad4296466dd1de6329859a047910ae32b::root::c_0",
+            "39158650c97235d1f9b98a71be41c5222ddb3ee3e497cfb1d10ef3bd0bc166cf::root::c_0",
+            "94bbf6903c538d739f6f7a5a73d040f59876a6d639b687e141139a84366bdde9::root::c_1",
+            "fdcc9e7b5f280f8daa7e1d33aac96e26456a67f687f2dcc96ff7e910a55107f7::root::c_0",
+            "182466dc015e6b5f2bcb5b7239ac05ca4c751690eae95059ca6adce220b276af::root::c_0",
+            "e9366441d1e037a1470c9bad57455dbadc24db0ca931791edd0f3b026ea6a58f::root::c_0",
+            "94bbf6903c538d739f6f7a5a73d040f59876a6d639b687e141139a84366bdde9::root::c_0",
+            "50d02c7ce566adb08742f7cc810bfceab55f9a7c43fcd7fe73f932c2cd8c88b1::root::c_1",
+            "50d02c7ce566adb08742f7cc810bfceab55f9a7c43fcd7fe73f932c2cd8c88b1::root::c_0",
+            "e66921c123178508a8f7fecee48c05a72c26034f14b3c6eca09ece512701aa7b::root::c_0"
+          ],
+          "timing_ms": 1473.56
+        }
+      ],
+      "llmTokenTurns": [
+        {
+          "turn_index": 0,
+          "input": 2909,
+          "output": 262,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 3171
+        },
+        {
+          "turn_index": 1,
+          "input": 6693,
+          "output": 277,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 6970
+        },
+        {
+          "turn_index": 2,
+          "input": 2053,
+          "output": 752,
+          "cache_read": 6656,
+          "cache_write": 0,
+          "total_tokens": 9461
+        }
+      ]
+    },
+    "issued_receipts": [
+      {
+        "receipt_id": "rcpt_591139d731ab",
+        "corpus_version": "snap_wixqa_c818e14921",
+        "doc_id": "39158650c97235d1f9b98a71be41c5222ddb3ee3e497cfb1d10ef3bd0bc166cf",
+        "doc_version": "dv_6f8f6f6776",
+        "section_id": "39158650c97235d1f9b98a71be41c5222ddb3ee3e497cfb1d10ef3bd0bc166cf::root",
+        "read_scope": "SECTION_FULL_SUBTREE",
+        "actual_read_ranges": [
+          [
+            0,
+            3813
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "6f8f6f677672"
+      },
+      {
+        "receipt_id": "rcpt_860f020b32d1",
+        "corpus_version": "snap_wixqa_c818e14921",
+        "doc_id": "94bbf6903c538d739f6f7a5a73d040f59876a6d639b687e141139a84366bdde9",
+        "doc_version": "dv_2da13f65c4",
+        "section_id": "94bbf6903c538d739f6f7a5a73d040f59876a6d639b687e141139a84366bdde9::root",
+        "read_scope": "CHUNK",
+        "actual_read_ranges": [
+          [
+            2487,
+            5612
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "24b17d321fed"
+      }
+    ],
+    "messages_summary": [
+      {
+        "role": "system"
+      },
+      {
+        "role": "user"
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_f77ae5a05a3c4941be9fefc7",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_f77ae5a05a3c4941be9fefc7",
+          "toolName": "bm25_search",
+          "isError": false,
+          "retrievedDocids": [
+            "b5ec6ccc2fb39212da498afc1d4d53aad4296466dd1de6329859a047910ae32b",
+            "39158650c97235d1f9b98a71be41c5222ddb3ee3e497cfb1d10ef3bd0bc166cf",
+            "94bbf6903c538d739f6f7a5a73d040f59876a6d639b687e141139a84366bdde9",
+            "fdcc9e7b5f280f8daa7e1d33aac96e26456a67f687f2dcc96ff7e910a55107f7",
+            "182466dc015e6b5f2bcb5b7239ac05ca4c751690eae95059ca6adce220b276af",
+            "e9366441d1e037a1470c9bad57455dbadc24db0ca931791edd0f3b026ea6a58f",
+            "50d02c7ce566adb08742f7cc810bfceab55f9a7c43fcd7fe73f932c2cd8c88b1",
+            "e66921c123178508a8f7fecee48c05a72c26034f14b3c6eca09ece512701aa7b"
+          ],
+          "receiptIds": [],
+          "textPreview": "[bm25_search | snapshot=snap_wixqa_c818e14921 | profile=statistical_bm25_v1 | hits=10 | 1473.56ms]\n\n#1 [rrf=0.016129 | lex=39.5485 | cond=c1(LOOSE_REGEX) | qi=q1]\n   doc=b5ec6ccc2fb39212da498afc1d4d53aad4296466dd1de6329859a047910ae32b \"Unable to Sign In to Your Wix Account: Forgot Email\" | section=b"
+        }
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_2cf87ad8e90448c99de5212d",
+            "name": "read_node",
+            "docId": "39158650c97235d1f9b98a71be41c5222ddb3ee3e497cfb1d10ef3bd0bc166cf",
+            "action": "READ_SECTION_SUBTREE"
+          },
+          {
+            "id": "call_bcbf0e3aefda4e6f97e5bc21",
+            "name": "read_node",
+            "docId": "94bbf6903c538d739f6f7a5a73d040f59876a6d639b687e141139a84366bdde9",
+            "action": "READ_CHUNK"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_2cf87ad8e90448c99de5212d",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "39158650c97235d1f9b98a71be41c5222ddb3ee3e497cfb1d10ef3bd0bc166cf"
+          ],
+          "receiptIds": [
+            "rcpt_591139d731ab"
+          ],
+          "textPreview": "[read_node READ_SECTION_SUBTREE | doc=39158650c97235d1f9b98a71be41c5222ddb3ee3e497cfb1d10ef3bd0bc166cf \"Recovering Your Wix Account\" | path=\"Recovering Your Wix Account\"]\n[ReadReceipt: rcpt_591139d731ab | ranges=[[0,3813]] | bytes=3813 | sha256=6f8f6f677672 | truncated=false]\n---\nRecovering Your Wix"
+        }
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_bcbf0e3aefda4e6f97e5bc21",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "94bbf6903c538d739f6f7a5a73d040f59876a6d639b687e141139a84366bdde9"
+          ],
+          "receiptIds": [
+            "rcpt_860f020b32d1"
+          ],
+          "textPreview": "[read_node READ_CHUNK | doc=94bbf6903c538d739f6f7a5a73d040f59876a6d639b687e141139a84366bdde9 \"Logging in to Your Wix Account\" | path=\"Logging in to Your Wix Account\"]\n[ReadReceipt: rcpt_860f020b32d1 | ranges=[[2487,5612]] | bytes=3125 | sha256=24b17d321fed | truncated=false]\n---\nve a recovery phone "
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "Since you have a recovery phone number on your Wix account, you can recover it and set a new password via a one-time SMS code — no email access needed:\n\n1. Go to the Wix Log In page and click **Forgot Email?** [39158650c97235d1f9b98a71be41c5222ddb3ee3e497cfb1d10ef3bd0bc166cf::root::c_0@1191-1206]\n2. Select **Can't access my login email** and click **Next** [39158650c97235d1f9b98a71be41c5222ddb3ee3e497cfb1d10ef3bd0bc166cf::root::c_0@1230-1263]\n3. Enter the email address associated with your Wix account and click **Next** [39158650c97235d1f9b98a71be41c5222ddb3ee3e497cfb1d10ef3bd0bc166cf::root::c"
+      }
+    ]
+  }
+}

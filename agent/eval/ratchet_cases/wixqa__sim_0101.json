@@ -1,0 +1,318 @@
+{
+  "schema_version": "1.5.0",
+  "case_id": "wixqa__sim_0101",
+  "benchmark_id": "wixqa",
+  "ratchet_mode": "LOCKED_PASS",
+  "baseline_v0_verdict": "FAIL_OUTCOME_GT",
+  "expected_v1_verdict": "PASS",
+  "created_at": "2026-11-14T17:50:18.221Z",
+  "notes": "Regression lock from V1_MVP_SKILL (snap_wixqa_c818e14921)",
+  "query": {
+    "benchmark_id": "wixqa",
+    "split": "dev",
+    "query_id": "sim_0101",
+    "question": "What should I do if I'm having issues making a payment for a Wix service?",
+    "eval_track": "COVERAGE_NUGGETS",
+    "is_unanswerable": false,
+    "gold_answers": [
+      "If you're having issues making a payment for a Wix service, it could be due to reasons such as a declined credit card, expired card, insufficient funds, invalid card number, incorrect CVV code, or the card not being valid for online or cross-border transactions. To resolve these issues, try contacting your bank, using a different card, or clearing your browser's cache. If the problem persists, contact Wix support for further assistance."
+    ],
+    "gold_evidence": [
+      {
+        "doc_id": "3c320b202ff1f99736e929fd26fcd07567debe89ee52d76ef2cca0491240133e",
+        "evidence_role": "DIRECT_ANSWER",
+        "required_for_full_recall": true
+      }
+    ]
+  },
+  "session": {
+    "schema_version": "1.5.0",
+    "benchmark_id": "wixqa",
+    "corpus_version": "snap_wixqa_c818e14921",
+    "stage_preset": "V1_MVP_SKILL",
+    "lexical_profile": "statistical_bm25_v1",
+    "snapshot_dir": "var/snapshots/wixqa/current",
+    "query_id": "sim_0101",
+    "eval_track": "COVERAGE_NUGGETS",
+    "question": "What should I do if I'm having issues making a payment for a Wix service?",
+    "final_answer_text": "If you're having trouble making a payment for a Wix service, here's what the documentation recommends:\n\n## 1. Check the specific decline reason\nWix provides a reason for every failed/declined transaction — you can find it by going to your **Payments tab**, clicking the declined payment, and scrolling to the **Decline Reason** [88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9:88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9::root:88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9::root::c_0@1500-1600].\n\n## 2. Common decline reasons and fixes\nPer the \"Wix Payments: Transaction Declined Reasons\" article, most declines fall into these categories [129b4fb4e8a2f9966643f0db429d135cb16a7d407d38ec9fbfa8bf4dad4c3784:129b4fb4e8a2f9966643f0db429d135cb16a7d407d38ec9fbfa8bf4dad4c3784::root:129b4fb4e8a2f9966643f0db429d135cb16a7d407d38ec9fbfa8bf4dad4c3784::root::c_0@161-3147]:\n- **Bank-side declines** (Denied by Bank, Declined by Issuer, Do Not Honor, etc.) — usually caused by suspicious activity or insufficient funds → contact your bank or try another card.\n- **Card issues** (Card not Activated, Card Expired, Invalid Card/CVV) → activate the card, re-enter details correctly, or use a different card.\n- **Insufficient Funds / Balance / Exceeds Approval Limit** → use an alternative account, card, or payment method.\n- **Contact Card Issuer / Issuer Unavailable** — a temporary bank-side processing issue → try again later or use a different card.\n\n## 3. If the payment fails at checkout on a Wix site\nIf you (or your customers) see \"We can't accept online orders right now,\" the site owner should verify: the site is on a plan that supports payments, a payment provider is connected, payment methods are enabled, and the site currency matches the provider's currency [88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9:88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9::root:88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9::root::c_0@354-1499]. If a 3-D Secure check fails or the bank declines the charge, contact your bank and try again, or use another payment method [88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9:88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9::root:88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9::root::c_0@2280-2500].\n\n## 4. Still stuck?\nIf the problem persists after troubleshooting, the documentation advises contacting Wix support directly (\"contact us and we will be happy to help\") [88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9:88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9::root:88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9::root::c_0@3390-3450].",
+    "wall_clock_ms": 36491,
+    "aborted_or_timed_out": false,
+    "turn_count": 3,
+    "budget_ledger": {
+      "max_llm_input_tokens": 120000,
+      "used_llm_input_tokens": 17966,
+      "max_llm_output_tokens": 16000,
+      "used_llm_output_tokens": 1881,
+      "max_search_calls": 8,
+      "used_search_calls": 1,
+      "max_read_bytes": 65536,
+      "used_read_bytes": 6692,
+      "max_jev_calls": 12,
+      "used_jev_calls": 1,
+      "max_subagent_spawns": 0,
+      "used_subagent_spawns": 0,
+      "max_wall_clock_ms": 150000,
+      "elapsed_wall_clock_ms": 36511
+    },
+    "telemetry": {
+      "duplicateQueryBlocks": 0,
+      "budgetBlocks": 0,
+      "controllerBlocks": 0,
+      "sandboxReadJailBlocks": 0,
+      "scopeBlocks": 0,
+      "schemaOrPairingErrors": 0,
+      "settleRepairCount": 0,
+      "compactionEvents": 0,
+      "toolExecutionErrors": [],
+      "searchTraces": [
+        {
+          "turn_index": 0,
+          "reason": "Find Wix documentation about payment issues for Wix services",
+          "sub_queries": [
+            {
+              "qi_id": "Q1",
+              "target_slot_id": "?q0_root",
+              "qi_text": "trouble making payment for Wix service premium plan purchase fails"
+            }
+          ],
+          "hit_doc_ids": [
+            "129b4fb4e8a2f9966643f0db429d135cb16a7d407d38ec9fbfa8bf4dad4c3784",
+            "129b4fb4e8a2f9966643f0db429d135cb16a7d407d38ec9fbfa8bf4dad4c3784",
+            "f31c7e4f6bbfd48699f8397b558090f25f431b4983bd28ed525633cad3f9fd20",
+            "a3dd1adc397297db4fa542281b389a395952b16590306a40d8eb88ed0474bfe3",
+            "b9252e3bcfd33d8b842d88e9f3f2470786f76d5181a328a0c27d20b9e53cbc08",
+            "88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9",
+            "ffcb6ec5942058623309d5c93e7387ff7eaa3c1745ce48b6d6928b142d4f3631",
+            "14116a868c27525ea662b23f66caab0eec106027879973156fe3c8d7f28ceb87",
+            "411bbdc3c83a5540c7448ab749985df1a9f17c7a18dba49029536c71e368c2a3",
+            "b7a58fd35146f64b5a2d795844c57b31d7f398118c8cafb13b9ff3f713ce3559"
+          ],
+          "hit_chunk_ids": [
+            "129b4fb4e8a2f9966643f0db429d135cb16a7d407d38ec9fbfa8bf4dad4c3784::root::c_2",
+            "129b4fb4e8a2f9966643f0db429d135cb16a7d407d38ec9fbfa8bf4dad4c3784::root::c_1",
+            "f31c7e4f6bbfd48699f8397b558090f25f431b4983bd28ed525633cad3f9fd20::root::c_0",
+            "a3dd1adc397297db4fa542281b389a395952b16590306a40d8eb88ed0474bfe3::root::c_0",
+            "b9252e3bcfd33d8b842d88e9f3f2470786f76d5181a328a0c27d20b9e53cbc08::root::c_0",
+            "88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9::root::c_0",
+            "ffcb6ec5942058623309d5c93e7387ff7eaa3c1745ce48b6d6928b142d4f3631::root::c_1",
+            "14116a868c27525ea662b23f66caab0eec106027879973156fe3c8d7f28ceb87::root::c_1",
+            "411bbdc3c83a5540c7448ab749985df1a9f17c7a18dba49029536c71e368c2a3::root::c_1",
+            "b7a58fd35146f64b5a2d795844c57b31d7f398118c8cafb13b9ff3f713ce3559::root::c_0"
+          ],
+          "retrieved_count": 10,
+          "jev_reranked": true,
+          "total_candidates": 69,
+          "layer2_hits": 60,
+          "timing_ms": 2761.55
+        }
+      ],
+      "readTraces": [
+        {
+          "turn_index": 1,
+          "action": "READ_SECTION_SELF",
+          "doc_id": "88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9",
+          "section_id": "88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9::root",
+          "receipt_id": "rcpt_a0d469dad8d4",
+          "bytes_read": 3545,
+          "found": true
+        },
+        {
+          "turn_index": 1,
+          "action": "READ_CHUNK",
+          "doc_id": "129b4fb4e8a2f9966643f0db429d135cb16a7d407d38ec9fbfa8bf4dad4c3784",
+          "chunk_id": "129b4fb4e8a2f9966643f0db429d135cb16a7d407d38ec9fbfa8bf4dad4c3784::root::c_0",
+          "section_id": "129b4fb4e8a2f9966643f0db429d135cb16a7d407d38ec9fbfa8bf4dad4c3784::root",
+          "receipt_id": "rcpt_a631f864c1e6",
+          "bytes_read": 3147,
+          "found": true
+        }
+      ],
+      "m3SearchTraces": [
+        {
+          "reason": "Find Wix documentation about payment issues for Wix services",
+          "sub_query_count": 1,
+          "jev_reranked": true,
+          "total_candidates": 69,
+          "layer2_hits": 60,
+          "hit_doc_ids": [
+            "129b4fb4e8a2f9966643f0db429d135cb16a7d407d38ec9fbfa8bf4dad4c3784",
+            "129b4fb4e8a2f9966643f0db429d135cb16a7d407d38ec9fbfa8bf4dad4c3784",
+            "f31c7e4f6bbfd48699f8397b558090f25f431b4983bd28ed525633cad3f9fd20",
+            "a3dd1adc397297db4fa542281b389a395952b16590306a40d8eb88ed0474bfe3",
+            "b9252e3bcfd33d8b842d88e9f3f2470786f76d5181a328a0c27d20b9e53cbc08",
+            "88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9",
+            "ffcb6ec5942058623309d5c93e7387ff7eaa3c1745ce48b6d6928b142d4f3631",
+            "14116a868c27525ea662b23f66caab0eec106027879973156fe3c8d7f28ceb87",
+            "411bbdc3c83a5540c7448ab749985df1a9f17c7a18dba49029536c71e368c2a3",
+            "b7a58fd35146f64b5a2d795844c57b31d7f398118c8cafb13b9ff3f713ce3559"
+          ],
+          "hit_chunk_ids": [
+            "129b4fb4e8a2f9966643f0db429d135cb16a7d407d38ec9fbfa8bf4dad4c3784::root::c_2",
+            "129b4fb4e8a2f9966643f0db429d135cb16a7d407d38ec9fbfa8bf4dad4c3784::root::c_1",
+            "f31c7e4f6bbfd48699f8397b558090f25f431b4983bd28ed525633cad3f9fd20::root::c_0",
+            "a3dd1adc397297db4fa542281b389a395952b16590306a40d8eb88ed0474bfe3::root::c_0",
+            "b9252e3bcfd33d8b842d88e9f3f2470786f76d5181a328a0c27d20b9e53cbc08::root::c_0",
+            "88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9::root::c_0",
+            "ffcb6ec5942058623309d5c93e7387ff7eaa3c1745ce48b6d6928b142d4f3631::root::c_1",
+            "14116a868c27525ea662b23f66caab0eec106027879973156fe3c8d7f28ceb87::root::c_1",
+            "411bbdc3c83a5540c7448ab749985df1a9f17c7a18dba49029536c71e368c2a3::root::c_1",
+            "b7a58fd35146f64b5a2d795844c57b31d7f398118c8cafb13b9ff3f713ce3559::root::c_0"
+          ],
+          "timing_ms": 2761.55
+        }
+      ],
+      "llmTokenTurns": [
+        {
+          "turn_index": 0,
+          "input": 2902,
+          "output": 227,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 3129
+        },
+        {
+          "turn_index": 1,
+          "input": 6627,
+          "output": 291,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 6918
+        },
+        {
+          "turn_index": 2,
+          "input": 8437,
+          "output": 1363,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 9800
+        }
+      ]
+    },
+    "issued_receipts": [
+      {
+        "receipt_id": "rcpt_a0d469dad8d4",
+        "corpus_version": "snap_wixqa_c818e14921",
+        "doc_id": "88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9",
+        "doc_version": "dv_561a55aeb3",
+        "section_id": "88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9::root",
+        "read_scope": "SECTION_SELF_INTRO",
+        "actual_read_ranges": [
+          [
+            0,
+            3545
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "561a55aeb3e0"
+      },
+      {
+        "receipt_id": "rcpt_a631f864c1e6",
+        "corpus_version": "snap_wixqa_c818e14921",
+        "doc_id": "129b4fb4e8a2f9966643f0db429d135cb16a7d407d38ec9fbfa8bf4dad4c3784",
+        "doc_version": "dv_f037b3c92e",
+        "section_id": "129b4fb4e8a2f9966643f0db429d135cb16a7d407d38ec9fbfa8bf4dad4c3784::root",
+        "read_scope": "CHUNK",
+        "actual_read_ranges": [
+          [
+            0,
+            3147
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "6f975f49884d"
+      }
+    ],
+    "messages_summary": [
+      {
+        "role": "system"
+      },
+      {
+        "role": "user"
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_ef6f1727171d41ca8c00df4c",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_ef6f1727171d41ca8c00df4c",
+          "toolName": "bm25_search",
+          "isError": false,
+          "retrievedDocids": [
+            "129b4fb4e8a2f9966643f0db429d135cb16a7d407d38ec9fbfa8bf4dad4c3784",
+            "f31c7e4f6bbfd48699f8397b558090f25f431b4983bd28ed525633cad3f9fd20",
+            "a3dd1adc397297db4fa542281b389a395952b16590306a40d8eb88ed0474bfe3",
+            "b9252e3bcfd33d8b842d88e9f3f2470786f76d5181a328a0c27d20b9e53cbc08",
+            "88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9",
+            "ffcb6ec5942058623309d5c93e7387ff7eaa3c1745ce48b6d6928b142d4f3631",
+            "14116a868c27525ea662b23f66caab0eec106027879973156fe3c8d7f28ceb87",
+            "411bbdc3c83a5540c7448ab749985df1a9f17c7a18dba49029536c71e368c2a3",
+            "b7a58fd35146f64b5a2d795844c57b31d7f398118c8cafb13b9ff3f713ce3559"
+          ],
+          "receiptIds": [],
+          "textPreview": "[bm25_search | snapshot=snap_wixqa_c818e14921 | profile=statistical_bm25_v1 | hits=10 | 2761.55ms]\n\n#1 [rrf=0.015152 | lex=15.0151 | cond=C2(LOOSE_REGEX) | qi=Q1]\n   doc=129b4fb4e8a2f9966643f0db429d135cb16a7d407d38ec9fbfa8bf4dad4c3784 \"Wix Payments: Transaction Declined Reasons\" | section=129b4fb4e8"
+        }
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_c197563a31c54b7abeb759ac",
+            "name": "read_node",
+            "docId": "88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9",
+            "action": "READ_SECTION_SELF"
+          },
+          {
+            "id": "call_4120873279214caa893e3c3b",
+            "name": "read_node",
+            "docId": "129b4fb4e8a2f9966643f0db429d135cb16a7d407d38ec9fbfa8bf4dad4c3784",
+            "action": "READ_CHUNK"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_c197563a31c54b7abeb759ac",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9"
+          ],
+          "receiptIds": [
+            "rcpt_a0d469dad8d4"
+          ],
+          "textPreview": "[read_node READ_SECTION_SELF | doc=88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9 \"Troubleshooting Issues for Accepting Payments\" | path=\"Troubleshooting Issues for Accepting Payments\"]\n[ReadReceipt: rcpt_a0d469dad8d4 | ranges=[[0,3545]] | bytes=3545 | sha256=561a55aeb3e0 | truncat"
+        }
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_4120873279214caa893e3c3b",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "129b4fb4e8a2f9966643f0db429d135cb16a7d407d38ec9fbfa8bf4dad4c3784"
+          ],
+          "receiptIds": [
+            "rcpt_a631f864c1e6"
+          ],
+          "textPreview": "[read_node READ_CHUNK | doc=129b4fb4e8a2f9966643f0db429d135cb16a7d407d38ec9fbfa8bf4dad4c3784 \"Wix Payments: Transaction Declined Reasons\" | path=\"Wix Payments: Transaction Declined Reasons\"]\n[ReadReceipt: rcpt_a631f864c1e6 | ranges=[[0,3147]] | bytes=3147 | sha256=6f975f49884d | truncated=false]\n---"
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "If you're having trouble making a payment for a Wix service, here's what the documentation recommends:\n\n## 1. Check the specific decline reason\nWix provides a reason for every failed/declined transaction — you can find it by going to your **Payments tab**, clicking the declined payment, and scrolling to the **Decline Reason** [88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9:88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9::root:88f6b5848f6f662d7fe9d69f2708f00c75067894320261c58578ad0ed732baa9::root::c_0@1500-1600].\n\n## 2. Common decline reasons and fixes\nPer the"
+      }
+    ]
+  }
+}

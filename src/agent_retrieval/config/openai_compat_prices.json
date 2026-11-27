@@ -1,0 +1,39 @@
+{
+  "_about": "Default OpenAI-compatible fallback pricing rates in USD per 1M tokens so CostGuard tracks bounded spend.",
+  "currency": "USD",
+  "unit": "per_1m_tokens",
+  "models": {
+    "gpt-5": {
+      "provider_model": "gpt-5",
+      "input_miss_usd_per_1m": 1.25,
+      "input_cache_hit_usd_per_1m": 0.125,
+      "input_cache_write_usd_per_1m": null,
+      "output_usd_per_1m": 10.0
+    },
+    "gpt-5-mini": {
+      "provider_model": "gpt-5-mini",
+      "input_miss_usd_per_1m": 0.25,
+      "input_cache_hit_usd_per_1m": 0.025,
+      "input_cache_write_usd_per_1m": null,
+      "output_usd_per_1m": 2.0
+    },
+    "gpt-4.1": {
+      "provider_model": "gpt-4.1",
+      "input_miss_usd_per_1m": 2.0,
+      "input_cache_hit_usd_per_1m": 0.5,
+      "input_cache_write_usd_per_1m": null,
+      "output_usd_per_1m": 8.0
+    },
+    "gpt-4o": {
+      "provider_model": "gpt-4o",
+      "input_miss_usd_per_1m": 2.5,
+      "input_cache_hit_usd_per_1m": 1.25,
+      "input_cache_write_usd_per_1m": null,
+      "output_usd_per_1m": 10.0
+    }
+  },
+  "notes": [
+    "Standard OpenAI Chat Completions and Responses endpoints report cached_tokens under prompt_tokens_details / input_tokens_details.",
+    "Override or extend model entries here if using custom OpenAI-compatible gateways."
+  ]
+}

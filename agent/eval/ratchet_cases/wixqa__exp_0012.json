@@ -1,0 +1,275 @@
+{
+  "schema_version": "1.5.0",
+  "case_id": "wixqa__exp_0012",
+  "benchmark_id": "wixqa",
+  "ratchet_mode": "LOCKED_PASS",
+  "baseline_v0_verdict": "PASS",
+  "expected_v1_verdict": "PASS",
+  "created_at": "2026-11-14T17:50:18.221Z",
+  "notes": "Regression lock from V1_MVP_SKILL (snap_wixqa_c818e14921)",
+  "query": {
+    "benchmark_id": "wixqa",
+    "split": "dev",
+    "query_id": "exp_0012",
+    "question": "I have not received my payment in my bank account yet.",
+    "eval_track": "COVERAGE_NUGGETS",
+    "is_unanswerable": false,
+    "gold_answers": [
+      "If you have not received your payment in your bank account yet, there are several steps you can take to troubleshoot the issue:\n\n1. **Check Verification Status**: Ensure that your Wix Payments account is successfully verified. Incomplete verification can delay payouts. You can learn more about the verification process [here](https://support.wix.com/en/article/wix-payments-verification-process).\n\n2. **Review Bank Details**: Verify that the bank details associated with your Wix Payments account are correct. Incorrect bank details can cause payouts to fail. You can update your bank details by following the steps outlined [here](https://support.wix.com/en/article/failed-payout-in-wix-payments).\n\n3. **Check Payout Schedule**: Confirm your payout schedule (daily, weekly, or monthly) and allow 3-5 business days for the funds to appear in your bank account after the payout is sent. More information on payout schedules can be found [here](https://support.wix.com/en/article/changing-your-wix-payments-payout-schedule).\n\n4. **Look for Failed Payouts**: Check your Wix Payments dashboard for any failed payouts. If a payout has failed, it will be marked as 'Failed' and placed on hold until the issue is resolved. Instructions for resolving failed payouts are available [here](https://support.wix.com/en/article/failed-payout-in-wix-payments).\n\n5. **Payouts on Hold**: If there is an issue blocking your payout, it may be on hold. You can view the reason for the hold and instructions for resolving it in your Wix Payments dashboard. More information on payouts on hold can be found [here](https://support.wix.com/en/article/payouts-on-hold).\n\nIf you have checked all the above and still have not received your payment, consider reaching out to Wix support for further assistance."
+    ],
+    "gold_evidence": [
+      {
+        "doc_id": "9dbf43e1a13c691c4ac016af067a723ca51613c639d878f7c556dd1a1fbc3018",
+        "evidence_role": "DIRECT_ANSWER",
+        "required_for_full_recall": true
+      },
+      {
+        "doc_id": "04997ca3b0a1736557e6895e2eecc51ccd581a1982afa647b5ebf835e68d4deb",
+        "evidence_role": "DIRECT_ANSWER",
+        "required_for_full_recall": true
+      }
+    ]
+  },
+  "session": {
+    "schema_version": "1.5.0",
+    "benchmark_id": "wixqa",
+    "corpus_version": "snap_wixqa_c818e14921",
+    "stage_preset": "V1_MVP_SKILL",
+    "lexical_profile": "statistical_bm25_v1",
+    "snapshot_dir": "var/snapshots/wixqa/current",
+    "query_id": "exp_0012",
+    "eval_track": "COVERAGE_NUGGETS",
+    "question": "I have not received my payment in my bank account yet.",
+    "final_answer_text": "Based on the corpus, here's what's happening with your payout and what you can check:\n\n**Why it may not have arrived yet**\n\n- Every payment accepted through Wix Payments must be **processed and scheduled** before it's sent to your bank account [62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85:62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85::root:62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85::root::c_0@0-878].\n- Your **first payout** can only be scheduled once your Wix Payments account is **successfully verified**. After receiving your first payment, funds become available for payout within an average of **7 days** [62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85:62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85::root:62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85::root::c_0@0-878].\n- Once a payout is **sent**, it takes **3–5 business days** to reach your bank account [62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85:62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85::root:62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85::root::c_0@0-878].\n\n**What to do**\n\n1. Go to the **Payouts area in your Wix Payments dashboard** — you can see exactly when your payout is scheduled to be sent [62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85:62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85::root:62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85::root::c_0@0-878].\n2. **Check your account verification status** — incomplete verification of your Wix Payments account can delay your first payout [62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85:62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85::root:62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85::root::c_0@0-878].\n\nNote: for future payouts, you can choose a schedule (daily, weekly, or monthly) that fits your needs [62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85:62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85::root:62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85::root::c_0@0-878].\n\nIf your payout shows as \"sent\" more than 5 business days ago and verification is complete, I'd recommend contacting Wix Support directly, since the corpus doesn't cover troubleshooting already-sent-but-missing transfers.",
+    "wall_clock_ms": 32281,
+    "aborted_or_timed_out": false,
+    "turn_count": 3,
+    "budget_ledger": {
+      "max_llm_input_tokens": 120000,
+      "used_llm_input_tokens": 16571,
+      "max_llm_output_tokens": 16000,
+      "used_llm_output_tokens": 1769,
+      "max_search_calls": 8,
+      "used_search_calls": 1,
+      "max_read_bytes": 65536,
+      "used_read_bytes": 878,
+      "max_jev_calls": 12,
+      "used_jev_calls": 1,
+      "max_subagent_spawns": 0,
+      "used_subagent_spawns": 0,
+      "max_wall_clock_ms": 150000,
+      "elapsed_wall_clock_ms": 32316
+    },
+    "telemetry": {
+      "duplicateQueryBlocks": 0,
+      "budgetBlocks": 0,
+      "controllerBlocks": 0,
+      "sandboxReadJailBlocks": 0,
+      "scopeBlocks": 0,
+      "schemaOrPairingErrors": 0,
+      "settleRepairCount": 0,
+      "compactionEvents": 0,
+      "toolExecutionErrors": [],
+      "searchTraces": [
+        {
+          "turn_index": 0,
+          "reason": "User reports payment not received in bank account; find corpus guidance on missing/late payouts",
+          "sub_queries": [
+            {
+              "qi_id": "q0_root",
+              "target_slot_id": "?q0_root",
+              "qi_text": "payment not received in bank account"
+            }
+          ],
+          "hit_doc_ids": [
+            "62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85",
+            "016169a98d1575f711476487eb5984555e1158d2e6b88b4ea8883e389a3b78c0",
+            "36e7c2a0419b630ed12f12697c3aa35b21e52ef790c3ce2bbce45a67fb04c52b",
+            "2d70240cb2732aac705b9a677ff29530c3ff5584e077eeffb2b58648dc50135b",
+            "b4a84acf4c4cbc994016195de1b6914b17875f7a9b293e8195082509fa66fcd5",
+            "10742dec0501159c5cc9495140dcb1caa3fe6d98b13f3e92967c9a80e70937e6",
+            "2d70240cb2732aac705b9a677ff29530c3ff5584e077eeffb2b58648dc50135b",
+            "9fad80a8b5bf17a71e40a01c228f978aad0ffa137967f9b8a9fd1e7de96063d7",
+            "34a0d0a099c177940e46f01882f4be430c8209244b45aa402985dd010acb7ea8",
+            "a4bf9c1cccd5e7ae04d0fc890eaff145b933ab55a52c6cead06a9cd4caa8b6da"
+          ],
+          "hit_chunk_ids": [
+            "62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85::root::c_0",
+            "016169a98d1575f711476487eb5984555e1158d2e6b88b4ea8883e389a3b78c0::root::c_0",
+            "36e7c2a0419b630ed12f12697c3aa35b21e52ef790c3ce2bbce45a67fb04c52b::root::c_0",
+            "2d70240cb2732aac705b9a677ff29530c3ff5584e077eeffb2b58648dc50135b::root::c_1",
+            "b4a84acf4c4cbc994016195de1b6914b17875f7a9b293e8195082509fa66fcd5::root::c_0",
+            "10742dec0501159c5cc9495140dcb1caa3fe6d98b13f3e92967c9a80e70937e6::root::c_0",
+            "2d70240cb2732aac705b9a677ff29530c3ff5584e077eeffb2b58648dc50135b::root::c_2",
+            "9fad80a8b5bf17a71e40a01c228f978aad0ffa137967f9b8a9fd1e7de96063d7::root::c_0",
+            "34a0d0a099c177940e46f01882f4be430c8209244b45aa402985dd010acb7ea8::root::c_3",
+            "a4bf9c1cccd5e7ae04d0fc890eaff145b933ab55a52c6cead06a9cd4caa8b6da::root::c_2"
+          ],
+          "retrieved_count": 10,
+          "jev_reranked": true,
+          "total_candidates": 17,
+          "layer2_hits": 2,
+          "timing_ms": 2963.91
+        }
+      ],
+      "readTraces": [
+        {
+          "turn_index": 1,
+          "action": "READ_SECTION_SUBTREE",
+          "doc_id": "62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85",
+          "section_id": "62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85::root",
+          "receipt_id": "rcpt_fcfaecc6aded",
+          "bytes_read": 878,
+          "found": true
+        }
+      ],
+      "m3SearchTraces": [
+        {
+          "reason": "User reports payment not received in bank account; find corpus guidance on missing/late payouts",
+          "sub_query_count": 1,
+          "jev_reranked": true,
+          "total_candidates": 17,
+          "layer2_hits": 2,
+          "hit_doc_ids": [
+            "62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85",
+            "016169a98d1575f711476487eb5984555e1158d2e6b88b4ea8883e389a3b78c0",
+            "36e7c2a0419b630ed12f12697c3aa35b21e52ef790c3ce2bbce45a67fb04c52b",
+            "2d70240cb2732aac705b9a677ff29530c3ff5584e077eeffb2b58648dc50135b",
+            "b4a84acf4c4cbc994016195de1b6914b17875f7a9b293e8195082509fa66fcd5",
+            "10742dec0501159c5cc9495140dcb1caa3fe6d98b13f3e92967c9a80e70937e6",
+            "2d70240cb2732aac705b9a677ff29530c3ff5584e077eeffb2b58648dc50135b",
+            "9fad80a8b5bf17a71e40a01c228f978aad0ffa137967f9b8a9fd1e7de96063d7",
+            "34a0d0a099c177940e46f01882f4be430c8209244b45aa402985dd010acb7ea8",
+            "a4bf9c1cccd5e7ae04d0fc890eaff145b933ab55a52c6cead06a9cd4caa8b6da"
+          ],
+          "hit_chunk_ids": [
+            "62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85::root::c_0",
+            "016169a98d1575f711476487eb5984555e1158d2e6b88b4ea8883e389a3b78c0::root::c_0",
+            "36e7c2a0419b630ed12f12697c3aa35b21e52ef790c3ce2bbce45a67fb04c52b::root::c_0",
+            "2d70240cb2732aac705b9a677ff29530c3ff5584e077eeffb2b58648dc50135b::root::c_1",
+            "b4a84acf4c4cbc994016195de1b6914b17875f7a9b293e8195082509fa66fcd5::root::c_0",
+            "10742dec0501159c5cc9495140dcb1caa3fe6d98b13f3e92967c9a80e70937e6::root::c_0",
+            "2d70240cb2732aac705b9a677ff29530c3ff5584e077eeffb2b58648dc50135b::root::c_2",
+            "9fad80a8b5bf17a71e40a01c228f978aad0ffa137967f9b8a9fd1e7de96063d7::root::c_0",
+            "34a0d0a099c177940e46f01882f4be430c8209244b45aa402985dd010acb7ea8::root::c_3",
+            "a4bf9c1cccd5e7ae04d0fc890eaff145b933ab55a52c6cead06a9cd4caa8b6da::root::c_2"
+          ],
+          "timing_ms": 2963.91
+        }
+      ],
+      "llmTokenTurns": [
+        {
+          "turn_index": 0,
+          "input": 2896,
+          "output": 264,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 3160
+        },
+        {
+          "turn_index": 1,
+          "input": 6597,
+          "output": 178,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 6775
+        },
+        {
+          "turn_index": 2,
+          "input": 486,
+          "output": 1327,
+          "cache_read": 6592,
+          "cache_write": 0,
+          "total_tokens": 8405
+        }
+      ]
+    },
+    "issued_receipts": [
+      {
+        "receipt_id": "rcpt_fcfaecc6aded",
+        "corpus_version": "snap_wixqa_c818e14921",
+        "doc_id": "62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85",
+        "doc_version": "dv_c37ecd311f",
+        "section_id": "62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85::root",
+        "read_scope": "SECTION_FULL_SUBTREE",
+        "actual_read_ranges": [
+          [
+            0,
+            878
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "c37ecd311f40"
+      }
+    ],
+    "messages_summary": [
+      {
+        "role": "system"
+      },
+      {
+        "role": "user"
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_09c5750fb2e544d48af9aa62",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_09c5750fb2e544d48af9aa62",
+          "toolName": "bm25_search",
+          "isError": false,
+          "retrievedDocids": [
+            "62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85",
+            "016169a98d1575f711476487eb5984555e1158d2e6b88b4ea8883e389a3b78c0",
+            "36e7c2a0419b630ed12f12697c3aa35b21e52ef790c3ce2bbce45a67fb04c52b",
+            "2d70240cb2732aac705b9a677ff29530c3ff5584e077eeffb2b58648dc50135b",
+            "b4a84acf4c4cbc994016195de1b6914b17875f7a9b293e8195082509fa66fcd5",
+            "10742dec0501159c5cc9495140dcb1caa3fe6d98b13f3e92967c9a80e70937e6",
+            "9fad80a8b5bf17a71e40a01c228f978aad0ffa137967f9b8a9fd1e7de96063d7",
+            "34a0d0a099c177940e46f01882f4be430c8209244b45aa402985dd010acb7ea8",
+            "a4bf9c1cccd5e7ae04d0fc890eaff145b933ab55a52c6cead06a9cd4caa8b6da"
+          ],
+          "receiptIds": [],
+          "textPreview": "[bm25_search | snapshot=snap_wixqa_c818e14921 | profile=statistical_bm25_v1 | hits=10 | 2963.91ms]\n\n#1 [rrf=0.016393 | lex=17.3569 | cond=c2(STRICT) | qi=q0_root]\n   doc=62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85 \"Wix Payments: Receiving Your First Payout\" | section=62b26d2236a"
+        }
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_4d2fccace87d455192cebcec",
+            "name": "read_node",
+            "docId": "62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85",
+            "action": "READ_SECTION_SUBTREE"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_4d2fccace87d455192cebcec",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85"
+          ],
+          "receiptIds": [
+            "rcpt_fcfaecc6aded"
+          ],
+          "textPreview": "[read_node READ_SECTION_SUBTREE | doc=62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85 \"Wix Payments: Receiving Your First Payout\" | path=\"Wix Payments: Receiving Your First Payout\"]\n[ReadReceipt: rcpt_fcfaecc6aded | ranges=[[0,878]] | bytes=878 | sha256=c37ecd311f40 | truncated=fals"
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "Based on the corpus, here's what's happening with your payout and what you can check:\n\n**Why it may not have arrived yet**\n\n- Every payment accepted through Wix Payments must be **processed and scheduled** before it's sent to your bank account [62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85:62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85::root:62b26d2236aba83295c706d5285e063a5fa09be6fc2d892d642540a04b1c4d85::root::c_0@0-878].\n- Your **first payout** can only be scheduled once your Wix Payments account is **successfully verified**. After receiving your first p"
+      }
+    ]
+  }
+}

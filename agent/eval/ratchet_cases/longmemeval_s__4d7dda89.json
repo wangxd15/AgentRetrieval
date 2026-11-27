@@ -1,0 +1,261 @@
+{
+  "schema_version": "1.5.0",
+  "case_id": "longmemeval_s__4d7dda89",
+  "benchmark_id": "longmemeval_s",
+  "ratchet_mode": "FRONTIER_DIAGNOSTIC",
+  "baseline_v0_verdict": "FAIL_OUTCOME_GT",
+  "expected_v1_verdict": "FAIL_OUTCOME_GT",
+  "created_at": "2026-11-14T17:50:19.347Z",
+  "notes": "Frontier diagnostic bucket=F4_SYNTHESIS_OMISSION",
+  "query": {
+    "benchmark_id": "longmemeval_s",
+    "split": "dev",
+    "query_id": "4d7dda89",
+    "question": "I am using our reddit-based custom forum website. I am on a subreddit page. I would like to post an image under this subreddit. Which is the name of the button should I click on and what are the names of the fields I have to fill in? Please provide your answer in a comma-separated list wrapped in \\boxed{}.",
+    "eval_track": "HYBRID",
+    "is_unanswerable": false,
+    "gold_answers": [
+      "submit, url, title"
+    ],
+    "gold_evidence": [],
+    "gold_nuggets": [
+      "norm_phrase_set_match|lower=true|normalize_hyphen=true|strip_punct=true|separators=,;|require_non_empty=true"
+    ]
+  },
+  "session": {
+    "schema_version": "1.5.0",
+    "benchmark_id": "longmemeval_s",
+    "corpus_version": "snap_longmemeval_s_af466444b6",
+    "stage_preset": "V1_MVP_SKILL",
+    "lexical_profile": "statistical_bm25_v1",
+    "snapshot_dir": "var/snapshots/longmemeval_s/current",
+    "query_id": "4d7dda89",
+    "eval_track": "HYBRID",
+    "question": "I am using our reddit-based custom forum website. I am on a subreddit page. I would like to post an image under this subreddit. Which is the name of the button should I click on and what are the names of the fields I have to fill in? Please provide your answer in a comma-separated list wrapped in \\boxed{}.",
+    "final_answer_text": "On your Postmill-based forum, from the subreddit page you use the **Submit** link to reach the \"Create submission\" page (`/submit/<subreddit>`). There you select the **Image** radio option (instead of URL), fill in the fields, and click the submit button.\n\nEvidence: the form contains radio options 'URL' and 'Image', a required 'Title' textbox, a 'Body' textbox, a 'Forum' combobox (pre-filled with the subreddit name), and a button labeled 'Create submission' [2af3e2bb:2af3e2bb::qa_8:2af3e2bb::qa_8::c_0@220810-224451].\n\n\\boxed{Create submission (button); Image (radio); Title; Body; Forum}",
+    "wall_clock_ms": 16731,
+    "aborted_or_timed_out": false,
+    "turn_count": 3,
+    "budget_ledger": {
+      "max_llm_input_tokens": 120000,
+      "used_llm_input_tokens": 25817,
+      "max_llm_output_tokens": 16000,
+      "used_llm_output_tokens": 678,
+      "max_search_calls": 8,
+      "used_search_calls": 1,
+      "max_read_bytes": 65536,
+      "used_read_bytes": 3641,
+      "max_jev_calls": 12,
+      "used_jev_calls": 1,
+      "max_subagent_spawns": 0,
+      "used_subagent_spawns": 0,
+      "max_wall_clock_ms": 150000,
+      "elapsed_wall_clock_ms": 16750
+    },
+    "telemetry": {
+      "duplicateQueryBlocks": 0,
+      "budgetBlocks": 0,
+      "controllerBlocks": 0,
+      "sandboxReadJailBlocks": 0,
+      "scopeBlocks": 0,
+      "schemaOrPairingErrors": 0,
+      "settleRepairCount": 0,
+      "compactionEvents": 0,
+      "toolExecutionErrors": [],
+      "searchTraces": [
+        {
+          "turn_index": 0,
+          "reason": "Find UI instructions for posting an image to a subreddit on the reddit-based custom forum",
+          "sub_queries": [
+            {
+              "qi_id": "q1",
+              "target_slot_id": "?q0_root",
+              "qi_text": "post an image under subreddit button click"
+            }
+          ],
+          "hit_doc_ids": [
+            "2af3e2bb",
+            "2af3e2bb",
+            "2af3e2bb",
+            "2af3e2bb",
+            "2af3e2bb",
+            "2af3e2bb",
+            "2af3e2bb",
+            "2af3e2bb",
+            "366f17da",
+            "366f17da"
+          ],
+          "hit_chunk_ids": [
+            "2af3e2bb::qa_20::c_0",
+            "2af3e2bb::qa_22::c_0",
+            "2af3e2bb::qa_14::c_0",
+            "2af3e2bb::qa_11::c_1",
+            "2af3e2bb::qa_21::c_1",
+            "2af3e2bb::qa_14::c_1",
+            "2af3e2bb::qa_22::c_1",
+            "2af3e2bb::root::c_0",
+            "366f17da::qa_36::c_9",
+            "366f17da::qa_36::c_10"
+          ],
+          "retrieved_count": 10,
+          "jev_reranked": true,
+          "total_candidates": 27,
+          "layer2_hits": 6,
+          "timing_ms": 1469.67
+        }
+      ],
+      "readTraces": [
+        {
+          "turn_index": 1,
+          "action": "READ_SECTION_SUBTREE",
+          "doc_id": "2af3e2bb",
+          "section_id": "2af3e2bb::qa_8",
+          "receipt_id": "rcpt_6ff5b5867fe2",
+          "bytes_read": 3641,
+          "found": true
+        }
+      ],
+      "m3SearchTraces": [
+        {
+          "reason": "Find UI instructions for posting an image to a subreddit on the reddit-based custom forum",
+          "sub_query_count": 1,
+          "jev_reranked": true,
+          "total_candidates": 27,
+          "layer2_hits": 6,
+          "hit_doc_ids": [
+            "2af3e2bb",
+            "2af3e2bb",
+            "2af3e2bb",
+            "2af3e2bb",
+            "2af3e2bb",
+            "2af3e2bb",
+            "2af3e2bb",
+            "2af3e2bb",
+            "366f17da",
+            "366f17da"
+          ],
+          "hit_chunk_ids": [
+            "2af3e2bb::qa_20::c_0",
+            "2af3e2bb::qa_22::c_0",
+            "2af3e2bb::qa_14::c_0",
+            "2af3e2bb::qa_11::c_1",
+            "2af3e2bb::qa_21::c_1",
+            "2af3e2bb::qa_14::c_1",
+            "2af3e2bb::qa_22::c_1",
+            "2af3e2bb::root::c_0",
+            "366f17da::qa_36::c_9",
+            "366f17da::qa_36::c_10"
+          ],
+          "timing_ms": 1469.67
+        }
+      ],
+      "llmTokenTurns": [
+        {
+          "turn_index": 0,
+          "input": 2954,
+          "output": 227,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 3181
+        },
+        {
+          "turn_index": 1,
+          "input": 10745,
+          "output": 124,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 10869
+        },
+        {
+          "turn_index": 2,
+          "input": 10198,
+          "output": 327,
+          "cache_read": 1920,
+          "cache_write": 0,
+          "total_tokens": 12445
+        }
+      ]
+    },
+    "issued_receipts": [
+      {
+        "receipt_id": "rcpt_6ff5b5867fe2",
+        "corpus_version": "snap_longmemeval_s_af466444b6",
+        "doc_id": "2af3e2bb",
+        "doc_version": "dv_0eef3c4c83",
+        "section_id": "2af3e2bb::qa_8",
+        "read_scope": "SECTION_FULL_SUBTREE",
+        "actual_read_ranges": [
+          [
+            220810,
+            224451
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "e1859b42869b"
+      }
+    ],
+    "messages_summary": [
+      {
+        "role": "system"
+      },
+      {
+        "role": "user"
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_42c82045fa4844f781f8ab82",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_42c82045fa4844f781f8ab82",
+          "toolName": "bm25_search",
+          "isError": false,
+          "retrievedDocids": [
+            "2af3e2bb",
+            "366f17da"
+          ],
+          "receiptIds": [],
+          "textPreview": "[bm25_search | snapshot=snap_longmemeval_s_af466444b6 | profile=statistical_bm25_v1 | hits=10 | 1469.67ms]\n\n#1 [rrf=0.016129 | lex=17.2378 | cond=c1(STRICT) | qi=q1]\n   doc=2af3e2bb \"web:2af3e2bb - Re-post the image of costume contest in this page to funny subreddit and note \"f\" | section=2af3e2bb::"
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "The form details are in the first view of the submission page. Let me read that section:",
+        "toolCalls": [
+          {
+            "id": "call_5f415241986941859c2ca3c1",
+            "name": "read_node",
+            "docId": "2af3e2bb",
+            "action": "READ_SECTION_SUBTREE"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_5f415241986941859c2ca3c1",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "2af3e2bb"
+          ],
+          "receiptIds": [
+            "rcpt_6ff5b5867fe2"
+          ],
+          "textPreview": "[read_node READ_SECTION_SUBTREE | doc=2af3e2bb \"web:2af3e2bb - Re-post the image of costume contest in this page to funny subreddit and note \"f\" | path=\"web:2af3e2bb - Re-post the image of costume contest in this page to funny subreddit and note \"f > Step 7 @ http://localhost:9080/submit/funny\"]\n[Re"
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "On your Postmill-based forum, from the subreddit page you use the **Submit** link to reach the \"Create submission\" page (`/submit/<subreddit>`). There you select the **Image** radio option (instead of URL), fill in the fields, and click the submit button.\n\nEvidence: the form contains radio options 'URL' and 'Image', a required 'Title' textbox, a 'Body' textbox, a 'Forum' combobox (pre-filled with the subreddit name), and a button labeled 'Create submission' [2af3e2bb:2af3e2bb::qa_8:2af3e2bb::qa_8::c_0@220810-224451].\n\n\\boxed{Create submission (button); Image (radio); Title; Body; Forum}"
+      }
+    ]
+  }
+}

@@ -1,0 +1,569 @@
+{
+  "schema_version": "1.5.0",
+  "case_id": "musique__3hop1__617062_127905_87812",
+  "benchmark_id": "musique",
+  "ratchet_mode": "LOCKED_PASS",
+  "baseline_v0_verdict": "FAIL_OUTCOME_GT",
+  "expected_v1_verdict": "PASS",
+  "created_at": "2026-11-14T17:50:17.102Z",
+  "notes": "Regression lock from V1_MVP_SKILL (snap_musique_8711e53adf)",
+  "query": {
+    "benchmark_id": "musique",
+    "split": "dev",
+    "query_id": "3hop1__617062_127905_87812",
+    "question": "When is the opening day of the league that Jim Wilson plays for?",
+    "eval_track": "ACCURACY_EXACT",
+    "is_unanswerable": false,
+    "gold_answers": [
+      "Thursday, March 29"
+    ],
+    "gold_evidence": [
+      {
+        "doc_id": "musique_p_5f89d178be2d",
+        "evidence_role": "BRIDGE_CLUE",
+        "required_for_full_recall": true
+      },
+      {
+        "doc_id": "musique_p_32fd284f0967",
+        "evidence_role": "BRIDGE_CLUE",
+        "required_for_full_recall": true
+      },
+      {
+        "doc_id": "musique_p_0723bbe90c9a",
+        "evidence_role": "DIRECT_ANSWER",
+        "required_for_full_recall": true
+      }
+    ]
+  },
+  "session": {
+    "schema_version": "1.5.0",
+    "benchmark_id": "musique",
+    "corpus_version": "snap_musique_8711e53adf",
+    "stage_preset": "V1_MVP_SKILL",
+    "lexical_profile": "statistical_bm25_v1",
+    "snapshot_dir": "var/snapshots/musique/current",
+    "query_id": "3hop1__617062_127905_87812",
+    "eval_track": "ACCURACY_EXACT",
+    "question": "When is the opening day of the league that Jim Wilson plays for?",
+    "final_answer_text": "**Answer: March 29, 2018** (for the 2018 season).\n\nEvidence chain:\n1. Jim Wilson is a Major League Baseball first baseman who signed as a free agent with the Seattle Mariners on March 1, 1988, playing five games for them in 1989 [musique_p_32fd284f0967:musique_p_32fd284f0967::root:musique_p_32fd284f0967::root::c_0@0-235].\n2. MLB's Opening Day is the day professional baseball leagues begin their regular season [musique_p_af40206efce8:musique_p_af40206efce8::root:musique_p_af40206efce8::root::c_0@0-203].\n3. The 2018 MLB season began on **March 29, 2018** [musique_p_55702f36dc5f:musique_p_55702f36dc5f::root:musique_p_55702f36dc5f::root::c_0@0-247].",
+    "wall_clock_ms": 47685,
+    "aborted_or_timed_out": false,
+    "turn_count": 6,
+    "budget_ledger": {
+      "max_llm_input_tokens": 120000,
+      "used_llm_input_tokens": 36142,
+      "max_llm_output_tokens": 16000,
+      "used_llm_output_tokens": 1579,
+      "max_search_calls": 8,
+      "used_search_calls": 2,
+      "max_read_bytes": 65536,
+      "used_read_bytes": 1122,
+      "max_jev_calls": 12,
+      "used_jev_calls": 2,
+      "max_subagent_spawns": 0,
+      "used_subagent_spawns": 0,
+      "max_wall_clock_ms": 150000,
+      "elapsed_wall_clock_ms": 47717
+    },
+    "telemetry": {
+      "duplicateQueryBlocks": 0,
+      "budgetBlocks": 0,
+      "controllerBlocks": 0,
+      "sandboxReadJailBlocks": 0,
+      "scopeBlocks": 0,
+      "schemaOrPairingErrors": 0,
+      "settleRepairCount": 0,
+      "compactionEvents": 0,
+      "toolExecutionErrors": [],
+      "searchTraces": [
+        {
+          "turn_index": 0,
+          "reason": "Find who Jim Wilson is and which league he plays for (multi-hop)",
+          "sub_queries": [
+            {
+              "qi_id": "q1",
+              "target_slot_id": "?q0_root",
+              "qi_text": "Jim Wilson league plays for"
+            }
+          ],
+          "hit_doc_ids": [
+            "musique_p_32fd284f0967",
+            "musique_p_c7594f9ae0f2",
+            "musique_p_c7cf112cdd5f",
+            "musique_p_d068b3007482",
+            "musique_p_0c6b16bdb507",
+            "musique_p_aa82d988132e",
+            "musique_p_430861aa1376",
+            "musique_p_ed4820bd27d8"
+          ],
+          "hit_chunk_ids": [
+            "musique_p_32fd284f0967::root::c_0",
+            "musique_p_c7594f9ae0f2::root::c_0",
+            "musique_p_c7cf112cdd5f::root::c_0",
+            "musique_p_d068b3007482::root::c_0",
+            "musique_p_0c6b16bdb507::root::c_0",
+            "musique_p_aa82d988132e::root::c_0",
+            "musique_p_430861aa1376::root::c_0",
+            "musique_p_ed4820bd27d8::root::c_0"
+          ],
+          "retrieved_count": 8,
+          "jev_reranked": true,
+          "total_candidates": 8,
+          "layer2_hits": 1,
+          "timing_ms": 1006.47
+        },
+        {
+          "turn_index": 3,
+          "reason": "Find Jim Wilson disambiguation and documents about opening day of MLB",
+          "sub_queries": [
+            {
+              "qi_id": "q1",
+              "target_slot_id": "?q0_root",
+              "qi_text": "Jim Wilson baseball major league career"
+            },
+            {
+              "qi_id": "q2",
+              "target_slot_id": "?q0_root",
+              "qi_text": "opening day of Major League Baseball"
+            }
+          ],
+          "hit_doc_ids": [
+            "musique_p_55702f36dc5f",
+            "musique_p_0396fda9879b",
+            "musique_p_d51c7f2209b4",
+            "musique_p_af40206efce8",
+            "musique_p_5e669b0766b3",
+            "musique_p_67db78050bda",
+            "musique_p_fc15eeaae965",
+            "musique_p_32fd284f0967",
+            "musique_p_432497a32414",
+            "musique_p_c7cf112cdd5f"
+          ],
+          "hit_chunk_ids": [
+            "musique_p_55702f36dc5f::root::c_0",
+            "musique_p_0396fda9879b::root::c_0",
+            "musique_p_d51c7f2209b4::root::c_0",
+            "musique_p_af40206efce8::root::c_0",
+            "musique_p_5e669b0766b3::root::c_0",
+            "musique_p_67db78050bda::root::c_0",
+            "musique_p_fc15eeaae965::root::c_0",
+            "musique_p_32fd284f0967::root::c_0",
+            "musique_p_432497a32414::root::c_0",
+            "musique_p_c7cf112cdd5f::root::c_0"
+          ],
+          "retrieved_count": 10,
+          "jev_reranked": true,
+          "total_candidates": 41,
+          "layer2_hits": 15,
+          "timing_ms": 3735.78
+        }
+      ],
+      "readTraces": [
+        {
+          "turn_index": 1,
+          "action": "READ_SECTION_SUBTREE",
+          "doc_id": "musique_p_32fd284f0967",
+          "section_id": "musique_p_32fd284f0967::root",
+          "receipt_id": "rcpt_4dd619060643",
+          "bytes_read": 235,
+          "found": true
+        },
+        {
+          "turn_index": 1,
+          "action": "READ_SECTION_SUBTREE",
+          "doc_id": "musique_p_c7594f9ae0f2",
+          "section_id": "musique_p_c7594f9ae0f2::root",
+          "receipt_id": "rcpt_32a7fd04565c",
+          "bytes_read": 437,
+          "found": true
+        },
+        {
+          "turn_index": 4,
+          "action": "READ_SECTION_SUBTREE",
+          "doc_id": "musique_p_af40206efce8",
+          "section_id": "musique_p_af40206efce8::root",
+          "receipt_id": "rcpt_350cec097e7a",
+          "bytes_read": 203,
+          "found": true
+        },
+        {
+          "turn_index": 4,
+          "action": "READ_SECTION_SUBTREE",
+          "doc_id": "musique_p_55702f36dc5f",
+          "section_id": "musique_p_55702f36dc5f::root",
+          "receipt_id": "rcpt_fc3f2c5febe5",
+          "bytes_read": 247,
+          "found": true
+        }
+      ],
+      "m3SearchTraces": [
+        {
+          "reason": "Find who Jim Wilson is and which league he plays for (multi-hop)",
+          "sub_query_count": 1,
+          "jev_reranked": true,
+          "total_candidates": 8,
+          "layer2_hits": 1,
+          "hit_doc_ids": [
+            "musique_p_32fd284f0967",
+            "musique_p_c7594f9ae0f2",
+            "musique_p_c7cf112cdd5f",
+            "musique_p_d068b3007482",
+            "musique_p_0c6b16bdb507",
+            "musique_p_aa82d988132e",
+            "musique_p_430861aa1376",
+            "musique_p_ed4820bd27d8"
+          ],
+          "hit_chunk_ids": [
+            "musique_p_32fd284f0967::root::c_0",
+            "musique_p_c7594f9ae0f2::root::c_0",
+            "musique_p_c7cf112cdd5f::root::c_0",
+            "musique_p_d068b3007482::root::c_0",
+            "musique_p_0c6b16bdb507::root::c_0",
+            "musique_p_aa82d988132e::root::c_0",
+            "musique_p_430861aa1376::root::c_0",
+            "musique_p_ed4820bd27d8::root::c_0"
+          ],
+          "timing_ms": 1006.47
+        },
+        {
+          "reason": "Find Jim Wilson disambiguation and documents about opening day of MLB",
+          "sub_query_count": 2,
+          "jev_reranked": true,
+          "total_candidates": 41,
+          "layer2_hits": 15,
+          "hit_doc_ids": [
+            "musique_p_55702f36dc5f",
+            "musique_p_0396fda9879b",
+            "musique_p_d51c7f2209b4",
+            "musique_p_af40206efce8",
+            "musique_p_5e669b0766b3",
+            "musique_p_67db78050bda",
+            "musique_p_fc15eeaae965",
+            "musique_p_32fd284f0967",
+            "musique_p_432497a32414",
+            "musique_p_c7cf112cdd5f"
+          ],
+          "hit_chunk_ids": [
+            "musique_p_55702f36dc5f::root::c_0",
+            "musique_p_0396fda9879b::root::c_0",
+            "musique_p_d51c7f2209b4::root::c_0",
+            "musique_p_af40206efce8::root::c_0",
+            "musique_p_5e669b0766b3::root::c_0",
+            "musique_p_67db78050bda::root::c_0",
+            "musique_p_fc15eeaae965::root::c_0",
+            "musique_p_32fd284f0967::root::c_0",
+            "musique_p_432497a32414::root::c_0",
+            "musique_p_c7cf112cdd5f::root::c_0"
+          ],
+          "timing_ms": 3735.78
+        }
+      ],
+      "llmTokenTurns": [
+        {
+          "turn_index": 0,
+          "input": 2896,
+          "output": 145,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 3041
+        },
+        {
+          "turn_index": 1,
+          "input": 4735,
+          "output": 263,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 4998
+        },
+        {
+          "turn_index": 2,
+          "input": 5310,
+          "output": 348,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 5658
+        },
+        {
+          "turn_index": 3,
+          "input": 5934,
+          "output": 193,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 6127
+        },
+        {
+          "turn_index": 4,
+          "input": 8344,
+          "output": 313,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 8657
+        },
+        {
+          "turn_index": 5,
+          "input": 603,
+          "output": 317,
+          "cache_read": 8320,
+          "cache_write": 0,
+          "total_tokens": 9240
+        }
+      ]
+    },
+    "issued_receipts": [
+      {
+        "receipt_id": "rcpt_4dd619060643",
+        "corpus_version": "snap_musique_8711e53adf",
+        "doc_id": "musique_p_32fd284f0967",
+        "doc_version": "dv_cef4324115",
+        "section_id": "musique_p_32fd284f0967::root",
+        "read_scope": "SECTION_FULL_SUBTREE",
+        "actual_read_ranges": [
+          [
+            0,
+            235
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "cef4324115d1"
+      },
+      {
+        "receipt_id": "rcpt_32a7fd04565c",
+        "corpus_version": "snap_musique_8711e53adf",
+        "doc_id": "musique_p_c7594f9ae0f2",
+        "doc_version": "dv_6f3d339f21",
+        "section_id": "musique_p_c7594f9ae0f2::root",
+        "read_scope": "SECTION_FULL_SUBTREE",
+        "actual_read_ranges": [
+          [
+            0,
+            437
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "6f3d339f21f0"
+      },
+      {
+        "receipt_id": "rcpt_350cec097e7a",
+        "corpus_version": "snap_musique_8711e53adf",
+        "doc_id": "musique_p_af40206efce8",
+        "doc_version": "dv_6df754f2c2",
+        "section_id": "musique_p_af40206efce8::root",
+        "read_scope": "SECTION_FULL_SUBTREE",
+        "actual_read_ranges": [
+          [
+            0,
+            203
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "6df754f2c207"
+      },
+      {
+        "receipt_id": "rcpt_fc3f2c5febe5",
+        "corpus_version": "snap_musique_8711e53adf",
+        "doc_id": "musique_p_55702f36dc5f",
+        "doc_version": "dv_eef4c852ac",
+        "section_id": "musique_p_55702f36dc5f::root",
+        "read_scope": "SECTION_FULL_SUBTREE",
+        "actual_read_ranges": [
+          [
+            0,
+            247
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "eef4c852ac9a"
+      }
+    ],
+    "messages_summary": [
+      {
+        "role": "system"
+      },
+      {
+        "role": "user"
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_aa4818a49cdb4711bf8d9f59",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_aa4818a49cdb4711bf8d9f59",
+          "toolName": "bm25_search",
+          "isError": false,
+          "retrievedDocids": [
+            "musique_p_32fd284f0967",
+            "musique_p_c7594f9ae0f2",
+            "musique_p_c7cf112cdd5f",
+            "musique_p_d068b3007482",
+            "musique_p_0c6b16bdb507",
+            "musique_p_aa82d988132e",
+            "musique_p_430861aa1376",
+            "musique_p_ed4820bd27d8"
+          ],
+          "receiptIds": [],
+          "textPreview": "[bm25_search | snapshot=snap_musique_8711e53adf | profile=statistical_bm25_v1 | hits=8 | 1006.47ms]\n\n#1 [rrf=0.016393 | lex=17.2252 | cond=c1(MODERATE) | qi=q1]\n   doc=musique_p_32fd284f0967 \"Jim Wilson (first baseman)\" | section=musique_p_32fd284f0967::root (Jim Wilson (first baseman))\n   chunk=mus"
+        }
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_7f023494ed7540d6a6157f37",
+            "name": "read_node",
+            "docId": "musique_p_32fd284f0967",
+            "action": "READ_SECTION_SUBTREE"
+          },
+          {
+            "id": "call_516377f3ef124cd78bc5d531",
+            "name": "read_node",
+            "docId": "musique_p_c7594f9ae0f2",
+            "action": "READ_SECTION_SUBTREE"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_7f023494ed7540d6a6157f37",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "musique_p_32fd284f0967"
+          ],
+          "receiptIds": [
+            "rcpt_4dd619060643"
+          ],
+          "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_32fd284f0967 \"Jim Wilson (first baseman)\" | path=\"Jim Wilson (first baseman)\"]\n[ReadReceipt: rcpt_4dd619060643 | ranges=[[0,235]] | bytes=235 | sha256=cef4324115d1 | truncated=false]\n---\nHe was released by the Indians following the 1986 season. After a"
+        }
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_516377f3ef124cd78bc5d531",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "musique_p_c7594f9ae0f2"
+          ],
+          "receiptIds": [
+            "rcpt_32a7fd04565c"
+          ],
+          "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_c7594f9ae0f2 \"Philadelphia Union\" | path=\"Philadelphia Union\"]\n[ReadReceipt: rcpt_32a7fd04565c | ranges=[[0,437]] | bytes=437 | sha256=6f3d339f21f0 | truncated=false]\n---\nThe Philadelphia Union is an American professional soccer team based in Chester, "
+        }
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_2fb394cb712a422da9d963cd",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_2fb394cb712a422da9d963cd",
+          "toolName": "bm25_search",
+          "isError": true,
+          "retrievedDocids": [],
+          "receiptIds": [],
+          "textPreview": "Validation failed for tool \"bm25_search\":\n  - sub_queries.0.conditions.0.strictness_tier: missing\n  - sub_queries.1.conditions.0.strictness_tier: missing\n\nReceived arguments:\n{\n  \"reason\": \"Find Jim Wilson disambiguation and documents about opening day of MLB/other league\",\n  \"sub_queries\": [\n    {\n"
+        }
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_e09b66a7399341b09aa6fd32",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_e09b66a7399341b09aa6fd32",
+          "toolName": "bm25_search",
+          "isError": false,
+          "retrievedDocids": [
+            "musique_p_55702f36dc5f",
+            "musique_p_0396fda9879b",
+            "musique_p_d51c7f2209b4",
+            "musique_p_af40206efce8",
+            "musique_p_5e669b0766b3",
+            "musique_p_67db78050bda",
+            "musique_p_fc15eeaae965",
+            "musique_p_32fd284f0967",
+            "musique_p_432497a32414",
+            "musique_p_c7cf112cdd5f"
+          ],
+          "receiptIds": [],
+          "textPreview": "[bm25_search | snapshot=snap_musique_8711e53adf | profile=statistical_bm25_v1 | hits=10 | 3735.78ms]\n\n#1 [rrf=0.02901 | lex=23.6971 | cond=c2(MODERATE) | qi=q1,q2]\n   doc=musique_p_55702f36dc5f \"2018 Major League Baseball season\" | section=musique_p_55702f36dc5f::root (2018 Major League Baseball sea"
+        }
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_0ddfebe3624349b3bd5c24a1",
+            "name": "read_node",
+            "docId": "musique_p_af40206efce8",
+            "action": "READ_SECTION_SUBTREE"
+          },
+          {
+            "id": "call_4058f06d915a4c2b872ee5d0",
+            "name": "read_node",
+            "docId": "musique_p_55702f36dc5f",
+            "action": "READ_SECTION_SUBTREE"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_0ddfebe3624349b3bd5c24a1",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "musique_p_af40206efce8"
+          ],
+          "receiptIds": [
+            "rcpt_350cec097e7a"
+          ],
+          "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_af40206efce8 \"Opening Day\" | path=\"Opening Day\"]\n[ReadReceipt: rcpt_350cec097e7a | ranges=[[0,203]] | bytes=203 | sha256=6df754f2c207 | truncated=false]\n---\nOpening Day is the day on which professional baseball leagues begin their regular season. For M"
+        }
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_4058f06d915a4c2b872ee5d0",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "musique_p_55702f36dc5f"
+          ],
+          "receiptIds": [
+            "rcpt_fc3f2c5febe5"
+          ],
+          "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_55702f36dc5f \"2018 Major League Baseball season\" | path=\"2018 Major League Baseball season\"]\n[ReadReceipt: rcpt_fc3f2c5febe5 | ranges=[[0,247]] | bytes=247 | sha256=eef4c852ac9a | truncated=false]\n---\nThe 2018 Major League Baseball season began on Marc"
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "**Answer: March 29, 2018** (for the 2018 season).\n\nEvidence chain:\n1. Jim Wilson is a Major League Baseball first baseman who signed as a free agent with the Seattle Mariners on March 1, 1988, playing five games for them in 1989 [musique_p_32fd284f0967:musique_p_32fd284f0967::root:musique_p_32fd284f0967::root::c_0@0-235].\n2. MLB's Opening Day is the day professional baseball leagues begin their regular season [musique_p_af40206efce8:musique_p_af40206efce8::root:musique_p_af40206efce8::root::c_0@0-203].\n3. The 2018 MLB season began on **March 29, 2018** [musique_p_55702f36dc5f:musique_p_55702f3"
+      }
+    ]
+  }
+}

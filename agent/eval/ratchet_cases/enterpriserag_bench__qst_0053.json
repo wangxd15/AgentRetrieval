@@ -1,0 +1,385 @@
+{
+  "schema_version": "1.5.0",
+  "case_id": "enterpriserag_bench__qst_0053",
+  "benchmark_id": "enterpriserag_bench",
+  "ratchet_mode": "LOCKED_PASS",
+  "baseline_v0_verdict": "FAIL_OUTCOME_GT",
+  "expected_v1_verdict": "PASS",
+  "created_at": "2026-11-14T17:50:20.450Z",
+  "notes": "Regression lock from V1_MVP_SKILL (snap_enterpriserag_bench_41c71a1e70)",
+  "query": {
+    "benchmark_id": "enterpriserag_bench",
+    "split": "dev",
+    "query_id": "qst_0053",
+    "question": "What metric label allowlist and caps did the SRE team decide for v1 shadow traffic metrics to prevent high-cardinality issues (including limits for route and experiment labels)?",
+    "eval_track": "HYBRID",
+    "is_unanswerable": false,
+    "gold_answers": [
+      "For v1 shadow traffic *metrics* (time-series), the team set this metric-label allowlist:\n\n**A) Always allowed (low-cardinality):** deployment_mode, region, model_id, quant_profile, rubric_version, metric_name (from a fixed bundle), variant (control|shadow), outcome_class.\n\n**B) Allowed only with guardrails (capped/bucketed):**\n- route_id: only top **50 routes per tenant per day**, otherwise route_id=\"__other__\" (and can be dropped entirely under cardinality protection mode)\n- rollout_id: limited to active rollouts\n- experiment_id: max **10 active experiments per tenant**, otherwise experiment_id=\"__inactive__\"\n- prompt_tokens_bucket: coarse buckets.\n\n**C) Explicitly forbidden as metric labels (event-only):** tenant/customer identifiers, request_fingerprint/request_id/trace_id, prompt_id/prompt_hash, headers/custom tags, raw error strings, and model_version/build IDs."
+    ],
+    "gold_evidence": [
+      {
+        "doc_id": "dsid_87ef890a0795443bb74815e8a6378405",
+        "evidence_role": "DIRECT_ANSWER",
+        "required_for_full_recall": true
+      }
+    ],
+    "gold_nuggets": [
+      "For v1 shadow traffic time-series metrics, the SRE team defined a metric-label allowlist to prevent high-cardinality issues.",
+      "Always-allowed low-cardinality labels were: deployment_mode, region, model_id, quant_profile, rubric_version, metric_name (from a fixed bundle), variant (control or shadow), and outcome_class.",
+      "route_id was allowed only with guardrails: keep only the top 50 routes per tenant per day, otherwise set route_id to __other__ (and route_id can be dropped entirely under cardinality protection mode).",
+      "rollout_id was allowed only with guardrails: limited to active rollouts.",
+      "experiment_id was allowed only with guardrails: maximum 10 active experiments per tenant, otherwise set experiment_id to __inactive__.",
+      "prompt_tokens_bucket was allowed only with guardrails: use coarse buckets.",
+      "Explicitly forbidden as metric labels (event-only) were: tenant or customer identifiers, request_fingerprint/request_id/trace_id, prompt_id/prompt_hash, headers or custom tags, raw error strings, and model_version/build IDs."
+    ]
+  },
+  "session": {
+    "schema_version": "1.5.0",
+    "benchmark_id": "enterpriserag_bench",
+    "corpus_version": "snap_enterpriserag_bench_41c71a1e70",
+    "stage_preset": "V1_MVP_SKILL",
+    "lexical_profile": "statistical_bm25_v1",
+    "snapshot_dir": "var/snapshots/enterpriserag_bench/current",
+    "query_id": "qst_0053",
+    "eval_track": "HYBRID",
+    "question": "What metric label allowlist and caps did the SRE team decide for v1 shadow traffic metrics to prevent high-cardinality issues (including limits for route and experiment labels)?",
+    "final_answer_text": "## SRE v1 shadow traffic metrics: label allowlist & cardinality caps\n\nThe decision was made in the `eng-sre` thread (Allison Grant's \"final for v1\" list, blessed by SRE/telemetry/security/routing/science) and later codified in the ADR **\"Shadow Traffic Telemetry Data Model + Cardinality Guardrails (v1)\"**.\n\n### Final v1 metric label allowlist (`eng-sre` thread)\n- **A) Always allowed:** `deployment_mode`, `region`, `model_id`, `quant_profile`, `rubric_version`, `metric_name` (fixed bundle), `variant` (control|shadow), `outcome_class` [dsid_87ef890a0795443bb74815e8a6378405::root::root::c_2@5717-8874]\n- **B) Allowed with guardrails:** `route_id` (top 50 per tenant/day, else `__other__`), `rollout_id` (bounded by active rollouts), `experiment_id` (**max 10 active per tenant**, else `__inactive__`), `prompt_tokens_bucket` (coarse) [dsid_87ef890a0795443bb74815e8a6378405::root::root::c_2@5717-8874]\n- **C) Event-only / forbidden in metrics:** `tenant_id`/`customer_id`, `request_fingerprint`/`request_id`/`trace_id`, `prompt_id`/`prompt_hash`, headers/custom tags, raw errors, `model_version`/build id [dsid_87ef890a0795443bb74815e8a6378405::root::root::c_2@5717-8874]\n\nKey negotiation points: `tenant_id` + `prompt_id` + `request_fingerprint` were rejected immediately as metric labels (quasi-identifiers and cardinality bombs); `route_id` capped at **N=50** top routes per tenant per day (\"some tenants create routes like candy\"); `experiment_id` was called \"death by a thousand experiments\" — roll up to `rollout_id`/`shadow_policy_id` or cap at 10 active experiments. If caps trip, the emitter enters \"cardinality protection mode\" and emits `shadow_cardinality_dropped_total{reason=...}` [dsid_87ef890a0795443bb74815e8a6378405::root::root::c_1@2867-5957].\n\n### ADR codification (`Dimension Allowlist (Labels) and Cardinality Limits`)\n- **Allowlist (metrics + dashboards):** `tenant_id`, `deployment_mode`, `region`, `route_id`, `request_type`, `streaming`, `experiment_id`, `control_variant_id`, `shadow_variant_id`, `control_model_id`, `shadow_model_id`, `shadow_dispatch_outcome`, `shadow_result_outcome`, `control_result_outcome`, `scoring_outcome`, `rubric_id`, `rubric_version`. Explicitly forbidden: `pair_id`, `req_fp`, `trace_id`, request/user/session IDs, raw prompts/responses or prompt hashes, customer metadata (unless promoted to a bounded enum), `*_model_build` (filter-only) [dsid_0f7de237f25e42c98c53c0924606161d::sec_11::dsid_0f7de237f25e42c98c53c0924606161d::sec_11::c_0@7302-8076]\n- **Series budgets (per tenant per region, rolling 1h):** target ≤ 5,000 active series; hard limit 20,000 — beyond this the exporter drops least-important label combos and emits `shadow.telemetry.dropped_series_total` [dsid_0f7de237f25e42c98c53c0924606161d::sec_12::dsid_0f7de237f25e42c98c53c0924606161d::sec_12::c_0@8076-8565]\n- **Value constraints:** max label length 64 chars (truncate + `~`), charset `[a-zA-Z0-9._:-]`; max distinct values per label per tenant per 10 min: `experiment_id` = **50**, `route_id` = **500**, `shadow_variant_id` = 20, `rubric_version` = 20, `*_model_id` = 200. Exceeding limits maps the metric value to `_other` and increments `shadow.telemetry.cardinality_limit_hit_total{label_name=...}`; analytics events are still stored but high-card fields become filter-only [dsid_0f7de237f25e42c98c53c0924606161d::sec_13::dsid_0f7de237f25e42c98c53c0924606161d::sec_13::c_0@8565-9175]\n\n**Note on the route cap discrepancy:** the SRE thread set \"top 50 routes per tenant/day\" as the beta default, while the ADR allows up to 500 distinct `route_id` values per tenant per 10 minutes — the ADR number is the enforced exporter limit, the thread's N=50 was the proposed beta emission policy.",
+    "wall_clock_ms": 42943,
+    "aborted_or_timed_out": false,
+    "turn_count": 4,
+    "budget_ledger": {
+      "max_llm_input_tokens": 120000,
+      "used_llm_input_tokens": 44746,
+      "max_llm_output_tokens": 16000,
+      "used_llm_output_tokens": 2326,
+      "max_search_calls": 8,
+      "used_search_calls": 1,
+      "max_read_bytes": 65536,
+      "used_read_bytes": 13277,
+      "max_jev_calls": 12,
+      "used_jev_calls": 1,
+      "max_subagent_spawns": 0,
+      "used_subagent_spawns": 0,
+      "max_wall_clock_ms": 150000,
+      "elapsed_wall_clock_ms": 42948
+    },
+    "telemetry": {
+      "duplicateQueryBlocks": 0,
+      "budgetBlocks": 0,
+      "controllerBlocks": 0,
+      "sandboxReadJailBlocks": 0,
+      "scopeBlocks": 0,
+      "schemaOrPairingErrors": 0,
+      "settleRepairCount": 0,
+      "compactionEvents": 0,
+      "toolExecutionErrors": [],
+      "searchTraces": [
+        {
+          "turn_index": 0,
+          "reason": "Find SRE decision on v1 shadow traffic metric label allowlist and cardinality caps",
+          "sub_queries": [
+            {
+              "qi_id": "q1",
+              "target_slot_id": "?q0_root",
+              "qi_text": "SRE v1 shadow traffic metrics label allowlist cardinality caps route experiment"
+            }
+          ],
+          "hit_doc_ids": [
+            "dsid_87ef890a0795443bb74815e8a6378405",
+            "dsid_0f7de237f25e42c98c53c0924606161d",
+            "dsid_0f7de237f25e42c98c53c0924606161d",
+            "dsid_0f7de237f25e42c98c53c0924606161d",
+            "dsid_0f7de237f25e42c98c53c0924606161d",
+            "dsid_1653d1ed11a1403ca8e44bef03a610a9",
+            "dsid_0f7de237f25e42c98c53c0924606161d",
+            "dsid_c59bf84ca3dd4a01bd754b39683a777b",
+            "dsid_ac19aec588004fb8805388cc92c6a667",
+            "dsid_ac19aec588004fb8805388cc92c6a667"
+          ],
+          "hit_chunk_ids": [
+            "dsid_87ef890a0795443bb74815e8a6378405::root::c_1",
+            "dsid_0f7de237f25e42c98c53c0924606161d::sec_13::c_0",
+            "dsid_0f7de237f25e42c98c53c0924606161d::sec_11::c_0",
+            "dsid_0f7de237f25e42c98c53c0924606161d::sec_12::c_0",
+            "dsid_0f7de237f25e42c98c53c0924606161d::sec_10::c_0",
+            "dsid_1653d1ed11a1403ca8e44bef03a610a9::root::c_0",
+            "dsid_0f7de237f25e42c98c53c0924606161d::sec_22::c_0",
+            "dsid_c59bf84ca3dd4a01bd754b39683a777b::sec_47::c_0",
+            "dsid_ac19aec588004fb8805388cc92c6a667::sec_2::c_0",
+            "dsid_ac19aec588004fb8805388cc92c6a667::sec_2::c_2"
+          ],
+          "retrieved_count": 10,
+          "jev_reranked": true,
+          "total_candidates": 45,
+          "layer2_hits": 30,
+          "timing_ms": 2213.69
+        }
+      ],
+      "readTraces": [
+        {
+          "turn_index": 1,
+          "action": "READ_SECTION_SUBTREE",
+          "doc_id": "dsid_0f7de237f25e42c98c53c0924606161d",
+          "section_id": "dsid_0f7de237f25e42c98c53c0924606161d::sec_10",
+          "receipt_id": "rcpt_8192ea64b17b",
+          "bytes_read": 1928,
+          "found": true
+        },
+        {
+          "turn_index": 1,
+          "action": "READ_MERGED_NEIGHBORS",
+          "doc_id": "dsid_87ef890a0795443bb74815e8a6378405",
+          "chunk_id": "dsid_87ef890a0795443bb74815e8a6378405::root::c_1",
+          "section_id": "dsid_87ef890a0795443bb74815e8a6378405::root",
+          "receipt_id": "rcpt_911a2598f7f7",
+          "bytes_read": 8192,
+          "found": true
+        },
+        {
+          "turn_index": 2,
+          "action": "READ_NEXT_CHUNK",
+          "doc_id": "dsid_87ef890a0795443bb74815e8a6378405",
+          "chunk_id": "dsid_87ef890a0795443bb74815e8a6378405::root::c_1",
+          "section_id": "dsid_87ef890a0795443bb74815e8a6378405::root",
+          "receipt_id": "rcpt_902f44dd0ca0",
+          "bytes_read": 3157,
+          "found": true
+        }
+      ],
+      "m3SearchTraces": [
+        {
+          "reason": "Find SRE decision on v1 shadow traffic metric label allowlist and cardinality caps",
+          "sub_query_count": 1,
+          "jev_reranked": true,
+          "total_candidates": 45,
+          "layer2_hits": 30,
+          "hit_doc_ids": [
+            "dsid_87ef890a0795443bb74815e8a6378405",
+            "dsid_0f7de237f25e42c98c53c0924606161d",
+            "dsid_0f7de237f25e42c98c53c0924606161d",
+            "dsid_0f7de237f25e42c98c53c0924606161d",
+            "dsid_0f7de237f25e42c98c53c0924606161d",
+            "dsid_1653d1ed11a1403ca8e44bef03a610a9",
+            "dsid_0f7de237f25e42c98c53c0924606161d",
+            "dsid_c59bf84ca3dd4a01bd754b39683a777b",
+            "dsid_ac19aec588004fb8805388cc92c6a667",
+            "dsid_ac19aec588004fb8805388cc92c6a667"
+          ],
+          "hit_chunk_ids": [
+            "dsid_87ef890a0795443bb74815e8a6378405::root::c_1",
+            "dsid_0f7de237f25e42c98c53c0924606161d::sec_13::c_0",
+            "dsid_0f7de237f25e42c98c53c0924606161d::sec_11::c_0",
+            "dsid_0f7de237f25e42c98c53c0924606161d::sec_12::c_0",
+            "dsid_0f7de237f25e42c98c53c0924606161d::sec_10::c_0",
+            "dsid_1653d1ed11a1403ca8e44bef03a610a9::root::c_0",
+            "dsid_0f7de237f25e42c98c53c0924606161d::sec_22::c_0",
+            "dsid_c59bf84ca3dd4a01bd754b39683a777b::sec_47::c_0",
+            "dsid_ac19aec588004fb8805388cc92c6a667::sec_2::c_0",
+            "dsid_ac19aec588004fb8805388cc92c6a667::sec_2::c_2"
+          ],
+          "timing_ms": 2213.69
+        }
+      ],
+      "llmTokenTurns": [
+        {
+          "turn_index": 0,
+          "input": 2923,
+          "output": 227,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 3150
+        },
+        {
+          "turn_index": 1,
+          "input": 11606,
+          "output": 322,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 11928
+        },
+        {
+          "turn_index": 2,
+          "input": 3011,
+          "output": 172,
+          "cache_read": 11584,
+          "cache_write": 0,
+          "total_tokens": 14767
+        },
+        {
+          "turn_index": 3,
+          "input": 1030,
+          "output": 1605,
+          "cache_read": 14592,
+          "cache_write": 0,
+          "total_tokens": 17227
+        }
+      ]
+    },
+    "issued_receipts": [
+      {
+        "receipt_id": "rcpt_8192ea64b17b",
+        "corpus_version": "snap_enterpriserag_bench_41c71a1e70",
+        "doc_id": "dsid_0f7de237f25e42c98c53c0924606161d",
+        "doc_version": "dv_9081bf3c56",
+        "section_id": "dsid_0f7de237f25e42c98c53c0924606161d::sec_10",
+        "read_scope": "SECTION_FULL_SUBTREE",
+        "actual_read_ranges": [
+          [
+            7247,
+            9175
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "2bccdcd54751"
+      },
+      {
+        "receipt_id": "rcpt_911a2598f7f7",
+        "corpus_version": "snap_enterpriserag_bench_41c71a1e70",
+        "doc_id": "dsid_87ef890a0795443bb74815e8a6378405",
+        "doc_version": "dv_23584286cd",
+        "section_id": "dsid_87ef890a0795443bb74815e8a6378405::root",
+        "read_scope": "MERGED_NEIGHBOR_WINDOW",
+        "actual_read_ranges": [
+          [
+            0,
+            8192
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": true,
+        "sha256_prefix": "cbb0284ddce6"
+      },
+      {
+        "receipt_id": "rcpt_902f44dd0ca0",
+        "corpus_version": "snap_enterpriserag_bench_41c71a1e70",
+        "doc_id": "dsid_87ef890a0795443bb74815e8a6378405",
+        "doc_version": "dv_23584286cd",
+        "section_id": "dsid_87ef890a0795443bb74815e8a6378405::root",
+        "read_scope": "ADJACENT_CHUNK",
+        "actual_read_ranges": [
+          [
+            5717,
+            8874
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "08cff713c63b"
+      }
+    ],
+    "messages_summary": [
+      {
+        "role": "system"
+      },
+      {
+        "role": "user"
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_a515b4f6356843eca403547f",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_a515b4f6356843eca403547f",
+          "toolName": "bm25_search",
+          "isError": false,
+          "retrievedDocids": [
+            "dsid_87ef890a0795443bb74815e8a6378405",
+            "dsid_0f7de237f25e42c98c53c0924606161d",
+            "dsid_1653d1ed11a1403ca8e44bef03a610a9",
+            "dsid_c59bf84ca3dd4a01bd754b39683a777b",
+            "dsid_ac19aec588004fb8805388cc92c6a667"
+          ],
+          "receiptIds": [],
+          "textPreview": "[bm25_search | snapshot=snap_enterpriserag_bench_41c71a1e70 | profile=statistical_bm25_v1 | hits=10 | 2213.69ms]\n\n#1 [rrf=0.015873 | lex=23.3599 | cond=c2(LOOSE_REGEX) | qi=q1]\n   doc=dsid_87ef890a0795443bb74815e8a6378405 \"eng-sre\" | section=dsid_87ef890a0795443bb74815e8a6378405::root (eng-sre)\n   c"
+        }
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_84c5a5a619cb4a729bd1cd92",
+            "name": "read_node",
+            "docId": "dsid_0f7de237f25e42c98c53c0924606161d",
+            "action": "READ_SECTION_SUBTREE"
+          },
+          {
+            "id": "call_8ce23744c6754c71a90dea44",
+            "name": "read_node",
+            "docId": "dsid_87ef890a0795443bb74815e8a6378405",
+            "action": "READ_MERGED_NEIGHBORS"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_84c5a5a619cb4a729bd1cd92",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "dsid_0f7de237f25e42c98c53c0924606161d"
+          ],
+          "receiptIds": [
+            "rcpt_8192ea64b17b"
+          ],
+          "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_0f7de237f25e42c98c53c0924606161d \"ADR: Shadow Traffic Telemetry Data Model + Cardinality Guardrails (v1)\" | path=\"ADR: Shadow Traffic Telemetry Data Model + Cardinality Guardrails (v1) > Dimension Allowlist (Labels) and Cardinality Limits\"]\n[ReadReceipt: rc"
+        }
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_8ce23744c6754c71a90dea44",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "dsid_87ef890a0795443bb74815e8a6378405"
+          ],
+          "receiptIds": [
+            "rcpt_911a2598f7f7"
+          ],
+          "textPreview": "[read_node READ_MERGED_NEIGHBORS | doc=dsid_87ef890a0795443bb74815e8a6378405 \"eng-sre\" | path=\"eng-sre\"]\n[ReadReceipt: rcpt_911a2598f7f7 | ranges=[[0,8192]] | bytes=8192 | sha256=cbb0284ddce6 | truncated=true]\n---\nAllison Grant: jumping in w/ quick cardinality risk review for shadow traffic dims bef"
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "The SRE discussion was truncated mid-list; let me read the remainder to capture the final caps.",
+        "toolCalls": [
+          {
+            "id": "call_b1f2d695fc624f8cb8e7755d",
+            "name": "read_node",
+            "docId": "dsid_87ef890a0795443bb74815e8a6378405",
+            "action": "READ_NEXT_CHUNK"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_b1f2d695fc624f8cb8e7755d",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "dsid_87ef890a0795443bb74815e8a6378405"
+          ],
+          "receiptIds": [
+            "rcpt_902f44dd0ca0"
+          ],
+          "textPreview": "[read_node READ_NEXT_CHUNK | doc=dsid_87ef890a0795443bb74815e8a6378405 \"eng-sre\" | path=\"eng-sre\"]\n[ReadReceipt: rcpt_902f44dd0ca0 | ranges=[[5717,8874]] | bytes=3157 | sha256=08cff713c63b | truncated=false]\n---\nersion in metrics, it must be bucketed to the versions currently receiving traffic (top "
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "## SRE v1 shadow traffic metrics: label allowlist & cardinality caps\n\nThe decision was made in the `eng-sre` thread (Allison Grant's \"final for v1\" list, blessed by SRE/telemetry/security/routing/science) and later codified in the ADR **\"Shadow Traffic Telemetry Data Model + Cardinality Guardrails (v1)\"**.\n\n### Final v1 metric label allowlist (`eng-sre` thread)\n- **A) Always allowed:** `deployment_mode`, `region`, `model_id`, `quant_profile`, `rubric_version`, `metric_name` (fixed bundle), `variant` (control|shadow), `outcome_class` [dsid_87ef890a0795443bb74815e8a6378405::root::root::c_2@5717-"
+      }
+    ]
+  }
+}

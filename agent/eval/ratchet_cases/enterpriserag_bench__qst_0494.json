@@ -1,0 +1,434 @@
+{
+  "schema_version": "1.5.0",
+  "case_id": "enterpriserag_bench__qst_0494",
+  "benchmark_id": "enterpriserag_bench",
+  "ratchet_mode": "LOCKED_PASS",
+  "baseline_v0_verdict": "PASS",
+  "expected_v1_verdict": "PASS",
+  "created_at": "2026-11-14T17:50:20.450Z",
+  "notes": "Regression lock from V1_MVP_SKILL (snap_enterpriserag_bench_41c71a1e70)",
+  "query": {
+    "benchmark_id": "enterpriserag_bench",
+    "split": "dev",
+    "query_id": "qst_0494",
+    "question": "In the runtime telemetry sampling/cost-aware profiling policy, what are the exact TEU (trace-equivalent-unit) weight multipliers for full-span traces vs kernel-level detailed traces vs payload captures, and where are those numeric constants defined in the sampling policy repo?",
+    "eval_track": "HYBRID",
+    "is_unanswerable": true,
+    "gold_answers": [],
+    "gold_evidence": [],
+    "gold_nuggets": [
+      "The answer must state at some point that the query is not fully answerable from available documents or caveat the provided information with why it does not fully address the query. The answer may present relevant and related information to be helpful to the user however it must clearly also mention that at least some aspects are not found or answered. The answer may also simply state that the query is not answerable from the documents, this is perfectly acceptable."
+    ]
+  },
+  "session": {
+    "schema_version": "1.5.0",
+    "benchmark_id": "enterpriserag_bench",
+    "corpus_version": "snap_enterpriserag_bench_41c71a1e70",
+    "stage_preset": "V1_MVP_SKILL",
+    "lexical_profile": "statistical_bm25_v1",
+    "snapshot_dir": "var/snapshots/enterpriserag_bench/current",
+    "query_id": "qst_0494",
+    "eval_track": "HYBRID",
+    "question": "In the runtime telemetry sampling/cost-aware profiling policy, what are the exact TEU (trace-equivalent-unit) weight multipliers for full-span traces vs kernel-level detailed traces vs payload captures, and where are those numeric constants defined in the sampling policy repo?",
+    "final_answer_text": "**The exact numeric TEU weight multipliers are not specified in the corpus** — I cannot provide those constants.\n\nWhat the corpus does establish:\n\n1. **TEU is defined but its weights are not given.** The policy document \"Runtime telemetry sampling and cost-aware profiling policy\" defines the concept only qualitatively: *\"each runtime cluster (per-region) has a monthly ingestion budget measured in 'trace-equivalent-units' (TEUs). TEU is defined as a weighted unit that normalizes traces, kernel traces, and payload captures\"* — with no numeric multipliers for full-span traces vs. kernel-level detailed traces vs. payload captures [dsid_72f9a72f30184cb8b1093389c0c6a8d4::root@5437-5197 range, \"Adaptive, cost-aware throttling\" section, chunk c_1/c_2 @bytes 2612-8376].\n\n2. **Where the constants would live (per the doc):** The policy states that the sampling policy is a declarative feature-flag config: *\"Sampling policy lives in a declarative feature flag repo: repo: infra/observability/sampling-policies, file: runtime-defaults.yaml\"* [dsid_72f9a72f30184cb8b1093389c0c6a8d4::root::c_2@5197-8376]. The excerpt of `runtime-defaults.yaml` shown in the doc only covers route-level sample rates (e.g., `default_trace_sample: 0.005`) and upsample rules — no TEU weight keys appear.\n\n3. **What the corpus does give numerically (not TEU weights):**\n   - Base sampling rates: full-span traces 1-in-200 (0.5%), kernel-level detailed tracing 1-in-10,000 (0.01%), heavy payload capture 1-in-500 (0.2%) [dsid_72f9a72f30184cb8b1093389c0c6a8d4::root::c_0@0-2852].\n   - TEU throttling thresholds: 60% projected weekly consumption → cut non-essential sampling 30%; 85% → only high-priority deterministic sampling remains [dsid_72f9a72f30184cb8b1093389c0c6a8d4::root::c_1@2612-5437].\n   - A related doc gives rough cost ratios (~8–12KB payload, ~1.4x ingestion CPU for kernel capture, ~10x storage for full request captures vs. aggregates), but these are cost/benchmark figures, not TEU weights [dsid_854e61af309d428c813a3767239887b6::root::c_1@2712-5782].\n\nA follow-up lexical/regex sweep for patterns like `teu_weight`, `teu.weight`, `weight_mult` across the corpus returned no document containing numeric TEU weight constants. The actual multiplier values reside in the external repo `infra/observability/sampling-policies/runtime-defaults.yaml`, which is not part of this corpus, so the requested numbers **cannot be verified from the available documents**.",
+    "wall_clock_ms": 37532,
+    "aborted_or_timed_out": false,
+    "turn_count": 5,
+    "budget_ledger": {
+      "max_llm_input_tokens": 120000,
+      "used_llm_input_tokens": 41300,
+      "max_llm_output_tokens": 16000,
+      "used_llm_output_tokens": 1622,
+      "max_search_calls": 8,
+      "used_search_calls": 2,
+      "max_read_bytes": 65536,
+      "used_read_bytes": 11446,
+      "max_jev_calls": 12,
+      "used_jev_calls": 2,
+      "max_subagent_spawns": 0,
+      "used_subagent_spawns": 0,
+      "max_wall_clock_ms": 150000,
+      "elapsed_wall_clock_ms": 37552
+    },
+    "telemetry": {
+      "duplicateQueryBlocks": 0,
+      "budgetBlocks": 0,
+      "controllerBlocks": 0,
+      "sandboxReadJailBlocks": 0,
+      "scopeBlocks": 0,
+      "schemaOrPairingErrors": 0,
+      "settleRepairCount": 0,
+      "compactionEvents": 0,
+      "toolExecutionErrors": [],
+      "searchTraces": [
+        {
+          "turn_index": 0,
+          "reason": "Locate TEU trace-equivalent-unit weight multipliers for full-span, kernel, and payload traces in sampling policy",
+          "sub_queries": [
+            {
+              "qi_id": "q1",
+              "target_slot_id": "?q0_root",
+              "qi_text": "TEU trace-equivalent-unit weight multiplier full-span trace kernel payload capture sampling policy"
+            }
+          ],
+          "hit_doc_ids": [
+            "dsid_72f9a72f30184cb8b1093389c0c6a8d4",
+            "dsid_72f9a72f30184cb8b1093389c0c6a8d4",
+            "dsid_72f9a72f30184cb8b1093389c0c6a8d4",
+            "dsid_d404bf5b4fbd4ba0adff58e37cb68bf4",
+            "dsid_0658d7e3a7224804be12788c0fbf924e",
+            "dsid_8375d8fd2288485ebb2409f76d677b31",
+            "dsid_b1634da2dc9b44a585598f80e6d7f339",
+            "dsid_61ad0d28ec824db386ea5b3e60a477ad",
+            "dsid_f97a7db5537a4fccbc3e578d9acd6f76",
+            "dsid_30861f9d22e8454fa00afb5801d55806"
+          ],
+          "hit_chunk_ids": [
+            "dsid_72f9a72f30184cb8b1093389c0c6a8d4::root::c_2",
+            "dsid_72f9a72f30184cb8b1093389c0c6a8d4::root::c_1",
+            "dsid_72f9a72f30184cb8b1093389c0c6a8d4::root::c_0",
+            "dsid_d404bf5b4fbd4ba0adff58e37cb68bf4::root::c_1",
+            "dsid_0658d7e3a7224804be12788c0fbf924e::sec_2::c_1",
+            "dsid_8375d8fd2288485ebb2409f76d677b31::root::c_1",
+            "dsid_b1634da2dc9b44a585598f80e6d7f339::root::c_3",
+            "dsid_61ad0d28ec824db386ea5b3e60a477ad::root::c_2",
+            "dsid_f97a7db5537a4fccbc3e578d9acd6f76::sec_8::c_0",
+            "dsid_30861f9d22e8454fa00afb5801d55806::root::c_2"
+          ],
+          "retrieved_count": 10,
+          "jev_reranked": true,
+          "total_candidates": 14,
+          "layer2_hits": 0,
+          "timing_ms": 1990.12
+        },
+        {
+          "turn_index": 2,
+          "reason": "Check whether any corpus doc contains the actual numeric TEU weight constants (e.g. teu_weight, teu_weights)",
+          "sub_queries": [
+            {
+              "qi_id": "q2",
+              "target_slot_id": "?q0_root",
+              "qi_text": "numeric TEU weight constants teu_weight runtime-defaults.yaml"
+            }
+          ],
+          "hit_doc_ids": [
+            "dsid_72f9a72f30184cb8b1093389c0c6a8d4",
+            "dsid_72f9a72f30184cb8b1093389c0c6a8d4",
+            "dsid_854e61af309d428c813a3767239887b6",
+            "dsid_559a01fdce7646b6938b9917992434c3",
+            "dsid_61ad0d28ec824db386ea5b3e60a477ad",
+            "dsid_cb9ee11a6d4b40afa7f996f0f06cc46e",
+            "dsid_da85bdf3020d41ea9d29597562101f03",
+            "dsid_cb9ee11a6d4b40afa7f996f0f06cc46e",
+            "dsid_085bfdd8b61c4ffc9c22d54bfc972563",
+            "dsid_fba2659f2d094b7698175eaaac9fe125"
+          ],
+          "hit_chunk_ids": [
+            "dsid_72f9a72f30184cb8b1093389c0c6a8d4::root::c_2",
+            "dsid_72f9a72f30184cb8b1093389c0c6a8d4::root::c_1",
+            "dsid_854e61af309d428c813a3767239887b6::root::c_1",
+            "dsid_559a01fdce7646b6938b9917992434c3::root::c_1",
+            "dsid_61ad0d28ec824db386ea5b3e60a477ad::root::c_2",
+            "dsid_cb9ee11a6d4b40afa7f996f0f06cc46e::root::c_2",
+            "dsid_da85bdf3020d41ea9d29597562101f03::root::c_1",
+            "dsid_cb9ee11a6d4b40afa7f996f0f06cc46e::root::c_1",
+            "dsid_085bfdd8b61c4ffc9c22d54bfc972563::sec_1::c_0",
+            "dsid_fba2659f2d094b7698175eaaac9fe125::root::c_2"
+          ],
+          "retrieved_count": 10,
+          "jev_reranked": true,
+          "total_candidates": 10,
+          "layer2_hits": 0,
+          "timing_ms": 1313.17
+        }
+      ],
+      "readTraces": [
+        {
+          "turn_index": 1,
+          "action": "READ_SECTION_SELF",
+          "doc_id": "dsid_72f9a72f30184cb8b1093389c0c6a8d4",
+          "section_id": "dsid_72f9a72f30184cb8b1093389c0c6a8d4::root",
+          "receipt_id": "rcpt_d5e835648388",
+          "bytes_read": 8376,
+          "found": true
+        },
+        {
+          "turn_index": 3,
+          "action": "READ_CHUNK",
+          "doc_id": "dsid_854e61af309d428c813a3767239887b6",
+          "chunk_id": "dsid_854e61af309d428c813a3767239887b6::root::c_1",
+          "section_id": "dsid_854e61af309d428c813a3767239887b6::root",
+          "receipt_id": "rcpt_f85be8ba191f",
+          "bytes_read": 3070,
+          "found": true
+        }
+      ],
+      "m3SearchTraces": [
+        {
+          "reason": "Locate TEU trace-equivalent-unit weight multipliers for full-span, kernel, and payload traces in sampling policy",
+          "sub_query_count": 1,
+          "jev_reranked": true,
+          "total_candidates": 14,
+          "layer2_hits": 0,
+          "hit_doc_ids": [
+            "dsid_72f9a72f30184cb8b1093389c0c6a8d4",
+            "dsid_72f9a72f30184cb8b1093389c0c6a8d4",
+            "dsid_72f9a72f30184cb8b1093389c0c6a8d4",
+            "dsid_d404bf5b4fbd4ba0adff58e37cb68bf4",
+            "dsid_0658d7e3a7224804be12788c0fbf924e",
+            "dsid_8375d8fd2288485ebb2409f76d677b31",
+            "dsid_b1634da2dc9b44a585598f80e6d7f339",
+            "dsid_61ad0d28ec824db386ea5b3e60a477ad",
+            "dsid_f97a7db5537a4fccbc3e578d9acd6f76",
+            "dsid_30861f9d22e8454fa00afb5801d55806"
+          ],
+          "hit_chunk_ids": [
+            "dsid_72f9a72f30184cb8b1093389c0c6a8d4::root::c_2",
+            "dsid_72f9a72f30184cb8b1093389c0c6a8d4::root::c_1",
+            "dsid_72f9a72f30184cb8b1093389c0c6a8d4::root::c_0",
+            "dsid_d404bf5b4fbd4ba0adff58e37cb68bf4::root::c_1",
+            "dsid_0658d7e3a7224804be12788c0fbf924e::sec_2::c_1",
+            "dsid_8375d8fd2288485ebb2409f76d677b31::root::c_1",
+            "dsid_b1634da2dc9b44a585598f80e6d7f339::root::c_3",
+            "dsid_61ad0d28ec824db386ea5b3e60a477ad::root::c_2",
+            "dsid_f97a7db5537a4fccbc3e578d9acd6f76::sec_8::c_0",
+            "dsid_30861f9d22e8454fa00afb5801d55806::root::c_2"
+          ],
+          "timing_ms": 1990.12
+        },
+        {
+          "reason": "Check whether any corpus doc contains the actual numeric TEU weight constants (e.g. teu_weight, teu_weights)",
+          "sub_query_count": 1,
+          "jev_reranked": true,
+          "total_candidates": 10,
+          "layer2_hits": 0,
+          "hit_doc_ids": [
+            "dsid_72f9a72f30184cb8b1093389c0c6a8d4",
+            "dsid_72f9a72f30184cb8b1093389c0c6a8d4",
+            "dsid_854e61af309d428c813a3767239887b6",
+            "dsid_559a01fdce7646b6938b9917992434c3",
+            "dsid_61ad0d28ec824db386ea5b3e60a477ad",
+            "dsid_cb9ee11a6d4b40afa7f996f0f06cc46e",
+            "dsid_da85bdf3020d41ea9d29597562101f03",
+            "dsid_cb9ee11a6d4b40afa7f996f0f06cc46e",
+            "dsid_085bfdd8b61c4ffc9c22d54bfc972563",
+            "dsid_fba2659f2d094b7698175eaaac9fe125"
+          ],
+          "hit_chunk_ids": [
+            "dsid_72f9a72f30184cb8b1093389c0c6a8d4::root::c_2",
+            "dsid_72f9a72f30184cb8b1093389c0c6a8d4::root::c_1",
+            "dsid_854e61af309d428c813a3767239887b6::root::c_1",
+            "dsid_559a01fdce7646b6938b9917992434c3::root::c_1",
+            "dsid_61ad0d28ec824db386ea5b3e60a477ad::root::c_2",
+            "dsid_cb9ee11a6d4b40afa7f996f0f06cc46e::root::c_2",
+            "dsid_da85bdf3020d41ea9d29597562101f03::root::c_1",
+            "dsid_cb9ee11a6d4b40afa7f996f0f06cc46e::root::c_1",
+            "dsid_085bfdd8b61c4ffc9c22d54bfc972563::sec_1::c_0",
+            "dsid_fba2659f2d094b7698175eaaac9fe125::root::c_2"
+          ],
+          "timing_ms": 1313.17
+        }
+      ],
+      "llmTokenTurns": [
+        {
+          "turn_index": 0,
+          "input": 2935,
+          "output": 208,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 3143
+        },
+        {
+          "turn_index": 1,
+          "input": 6092,
+          "output": 163,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 6255
+        },
+        {
+          "turn_index": 2,
+          "input": 6230,
+          "output": 247,
+          "cache_read": 1920,
+          "cache_write": 0,
+          "total_tokens": 8397
+        },
+        {
+          "turn_index": 3,
+          "input": 3422,
+          "output": 221,
+          "cache_read": 8128,
+          "cache_write": 0,
+          "total_tokens": 11771
+        },
+        {
+          "turn_index": 4,
+          "input": 1053,
+          "output": 783,
+          "cache_read": 11520,
+          "cache_write": 0,
+          "total_tokens": 13356
+        }
+      ]
+    },
+    "issued_receipts": [
+      {
+        "receipt_id": "rcpt_d5e835648388",
+        "corpus_version": "snap_enterpriserag_bench_41c71a1e70",
+        "doc_id": "dsid_72f9a72f30184cb8b1093389c0c6a8d4",
+        "doc_version": "dv_915652086d",
+        "section_id": "dsid_72f9a72f30184cb8b1093389c0c6a8d4::root",
+        "read_scope": "SECTION_SELF_INTRO",
+        "actual_read_ranges": [
+          [
+            0,
+            8376
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "915652086d06"
+      },
+      {
+        "receipt_id": "rcpt_f85be8ba191f",
+        "corpus_version": "snap_enterpriserag_bench_41c71a1e70",
+        "doc_id": "dsid_854e61af309d428c813a3767239887b6",
+        "doc_version": "dv_eddf210c72",
+        "section_id": "dsid_854e61af309d428c813a3767239887b6::root",
+        "read_scope": "CHUNK",
+        "actual_read_ranges": [
+          [
+            2712,
+            5782
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "cc636c99e762"
+      }
+    ],
+    "messages_summary": [
+      {
+        "role": "system"
+      },
+      {
+        "role": "user"
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_94cf57b829a043579443bd58",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_94cf57b829a043579443bd58",
+          "toolName": "bm25_search",
+          "isError": false,
+          "retrievedDocids": [
+            "dsid_72f9a72f30184cb8b1093389c0c6a8d4",
+            "dsid_d404bf5b4fbd4ba0adff58e37cb68bf4",
+            "dsid_0658d7e3a7224804be12788c0fbf924e",
+            "dsid_8375d8fd2288485ebb2409f76d677b31",
+            "dsid_b1634da2dc9b44a585598f80e6d7f339",
+            "dsid_61ad0d28ec824db386ea5b3e60a477ad",
+            "dsid_f97a7db5537a4fccbc3e578d9acd6f76",
+            "dsid_30861f9d22e8454fa00afb5801d55806"
+          ],
+          "receiptIds": [],
+          "textPreview": "[bm25_search | snapshot=snap_enterpriserag_bench_41c71a1e70 | profile=statistical_bm25_v1 | hits=10 | 1990.12ms]\n\n#1 [rrf=0.016129 | lex=30.1777 | cond=c1(STRICT) | qi=q1]\n   doc=dsid_72f9a72f30184cb8b1093389c0c6a8d4 \"Runtime telemetry sampling and cost-aware profiling policy\" | section=dsid_72f9a72"
+        }
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_3d4e8c9afc804917a8f9084f",
+            "name": "read_node",
+            "docId": "dsid_72f9a72f30184cb8b1093389c0c6a8d4",
+            "action": "READ_SECTION_SELF"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_3d4e8c9afc804917a8f9084f",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "dsid_72f9a72f30184cb8b1093389c0c6a8d4"
+          ],
+          "receiptIds": [
+            "rcpt_d5e835648388"
+          ],
+          "textPreview": "[read_node READ_SECTION_SELF | doc=dsid_72f9a72f30184cb8b1093389c0c6a8d4 \"Runtime telemetry sampling and cost-aware profiling policy\" | path=\"Runtime telemetry sampling and cost-aware profiling policy\"]\n[ReadReceipt: rcpt_d5e835648388 | ranges=[[0,8376]] | bytes=8376 | sha256=915652086d06 | truncate"
+        }
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_2c145d548a784e7e8b67e091",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_2c145d548a784e7e8b67e091",
+          "toolName": "bm25_search",
+          "isError": false,
+          "retrievedDocids": [
+            "dsid_72f9a72f30184cb8b1093389c0c6a8d4",
+            "dsid_854e61af309d428c813a3767239887b6",
+            "dsid_559a01fdce7646b6938b9917992434c3",
+            "dsid_61ad0d28ec824db386ea5b3e60a477ad",
+            "dsid_cb9ee11a6d4b40afa7f996f0f06cc46e",
+            "dsid_da85bdf3020d41ea9d29597562101f03",
+            "dsid_085bfdd8b61c4ffc9c22d54bfc972563",
+            "dsid_fba2659f2d094b7698175eaaac9fe125"
+          ],
+          "receiptIds": [],
+          "textPreview": "[bm25_search | snapshot=snap_enterpriserag_bench_41c71a1e70 | profile=statistical_bm25_v1 | hits=10 | 1313.17ms]\n\n#1 [rrf=0.016129 | lex=25.6664 | cond=c1(LOOSE_REGEX) | qi=q2]\n   doc=dsid_72f9a72f30184cb8b1093389c0c6a8d4 \"Runtime telemetry sampling and cost-aware profiling policy\" | section=dsid_72"
+        }
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_f8294e4596bf4c75a1aaae2b",
+            "name": "read_node",
+            "docId": "dsid_854e61af309d428c813a3767239887b6",
+            "action": "READ_CHUNK"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_f8294e4596bf4c75a1aaae2b",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "dsid_854e61af309d428c813a3767239887b6"
+          ],
+          "receiptIds": [
+            "rcpt_f85be8ba191f"
+          ],
+          "textPreview": "[read_node READ_CHUNK | doc=dsid_854e61af309d428c813a3767239887b6 \"Execution Telemetry Quorum and Sampling Policy\" | path=\"Execution Telemetry Quorum and Sampling Policy\"]\n[ReadReceipt: rcpt_f85be8ba191f | ranges=[[2712,5782]] | bytes=3070 | sha256=cc636c99e762 | truncated=false]\n---\nations. Retenti"
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "**The exact numeric TEU weight multipliers are not specified in the corpus** — I cannot provide those constants.\n\nWhat the corpus does establish:\n\n1. **TEU is defined but its weights are not given.** The policy document \"Runtime telemetry sampling and cost-aware profiling policy\" defines the concept only qualitatively: *\"each runtime cluster (per-region) has a monthly ingestion budget measured in 'trace-equivalent-units' (TEUs). TEU is defined as a weighted unit that normalizes traces, kernel traces, and payload captures\"* — with no numeric multipliers for full-span traces vs. kernel-level det"
+      }
+    ]
+  }
+}

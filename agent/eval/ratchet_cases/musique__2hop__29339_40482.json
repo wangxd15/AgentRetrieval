@@ -1,0 +1,282 @@
+{
+  "schema_version": "1.5.0",
+  "case_id": "musique__2hop__29339_40482",
+  "benchmark_id": "musique",
+  "ratchet_mode": "LOCKED_PASS",
+  "baseline_v0_verdict": "PASS",
+  "expected_v1_verdict": "PASS",
+  "created_at": "2026-11-14T17:50:17.103Z",
+  "notes": "Regression lock from V1_MVP_SKILL (snap_musique_8711e53adf)",
+  "query": {
+    "benchmark_id": "musique",
+    "split": "dev",
+    "query_id": "2hop__29339_40482",
+    "question": "Who did the Huguenots in the state primary Edwards won outside of Georgia buy land from?",
+    "eval_track": "ACCURACY_EXACT",
+    "is_unanswerable": false,
+    "gold_answers": [
+      "Edmund Bellinger"
+    ],
+    "gold_evidence": [
+      {
+        "doc_id": "musique_p_fd6b90e3c792",
+        "evidence_role": "DIRECT_ANSWER",
+        "required_for_full_recall": true
+      },
+      {
+        "doc_id": "musique_p_96b9f9d94f0d",
+        "evidence_role": "BRIDGE_CLUE",
+        "required_for_full_recall": true
+      }
+    ]
+  },
+  "session": {
+    "schema_version": "1.5.0",
+    "benchmark_id": "musique",
+    "corpus_version": "snap_musique_8711e53adf",
+    "stage_preset": "V1_MVP_SKILL",
+    "lexical_profile": "statistical_bm25_v1",
+    "snapshot_dir": "var/snapshots/musique/current",
+    "query_id": "2hop__29339_40482",
+    "eval_track": "ACCURACY_EXACT",
+    "question": "Who did the Huguenots in the state primary Edwards won outside of Georgia buy land from?",
+    "final_answer_text": "**They purchased the land from the British Landgrave Edmund Bellinger.**\n\nReasoning chain:\n1. **Hop 1 — the state primary:** John Edwards won the South Carolina primary in the 2004 Democratic race (South Carolina being outside of Georgia) [musique_p_f4f8b0fcd715:musique_p_f4f8b0fcd715::root:musique_p_f4f8b0fcd715::root::c_0@0-577].\n2. **Hop 2 — Huguenots in that state:** Huguenots settled in the Charleston, South Carolina area, and after petitioning the British Crown in 1697, \"they prospered as slave owners on the Cooper, Ashepoo, Ashley and Santee River plantations they purchased from the British Landgrave Edmund Bellinger\" [musique_p_fd6b90e3c792:musique_p_fd6b90e3c792::root:musique_p_fd6b90e3c792::root::c_0@0-1095].",
+    "wall_clock_ms": 18733,
+    "aborted_or_timed_out": false,
+    "turn_count": 3,
+    "budget_ledger": {
+      "max_llm_input_tokens": 120000,
+      "used_llm_input_tokens": 14733,
+      "max_llm_output_tokens": 16000,
+      "used_llm_output_tokens": 848,
+      "max_search_calls": 8,
+      "used_search_calls": 1,
+      "max_read_bytes": 65536,
+      "used_read_bytes": 1095,
+      "max_jev_calls": 12,
+      "used_jev_calls": 1,
+      "max_subagent_spawns": 0,
+      "used_subagent_spawns": 0,
+      "max_wall_clock_ms": 150000,
+      "elapsed_wall_clock_ms": 18742
+    },
+    "telemetry": {
+      "duplicateQueryBlocks": 0,
+      "budgetBlocks": 0,
+      "controllerBlocks": 0,
+      "sandboxReadJailBlocks": 0,
+      "scopeBlocks": 0,
+      "schemaOrPairingErrors": 0,
+      "settleRepairCount": 0,
+      "compactionEvents": 0,
+      "toolExecutionErrors": [],
+      "searchTraces": [
+        {
+          "turn_index": 0,
+          "reason": "Multi-hop: identify the state primary Edwards won outside Georgia, then find whom Huguenots in that state bought land from",
+          "sub_queries": [
+            {
+              "qi_id": "q1",
+              "target_slot_id": "?q0_root",
+              "qi_text": "Edwards won the state primary outside of Georgia"
+            },
+            {
+              "qi_id": "q2",
+              "target_slot_id": "?q1",
+              "qi_text": "Huguenots bought land from whom"
+            }
+          ],
+          "hit_doc_ids": [
+            "musique_p_fd6b90e3c792",
+            "musique_p_96b9f9d94f0d",
+            "musique_p_b7642c17f406",
+            "musique_p_f4f8b0fcd715",
+            "musique_p_906b3b11946f",
+            "musique_p_eb467ab27905",
+            "musique_p_2d72a51426f7",
+            "musique_p_97593494adcc",
+            "musique_p_5db008472e38",
+            "musique_p_4d31b8bca95e"
+          ],
+          "hit_chunk_ids": [
+            "musique_p_fd6b90e3c792::root::c_0",
+            "musique_p_96b9f9d94f0d::root::c_0",
+            "musique_p_b7642c17f406::root::c_0",
+            "musique_p_f4f8b0fcd715::root::c_0",
+            "musique_p_906b3b11946f::root::c_0",
+            "musique_p_eb467ab27905::root::c_0",
+            "musique_p_2d72a51426f7::root::c_0",
+            "musique_p_97593494adcc::root::c_0",
+            "musique_p_5db008472e38::root::c_0",
+            "musique_p_4d31b8bca95e::root::c_0"
+          ],
+          "retrieved_count": 10,
+          "jev_reranked": true,
+          "total_candidates": 19,
+          "layer2_hits": 7,
+          "timing_ms": 1117.08
+        }
+      ],
+      "readTraces": [
+        {
+          "turn_index": 1,
+          "action": "READ_CHUNK",
+          "doc_id": "musique_p_fd6b90e3c792",
+          "chunk_id": "musique_p_fd6b90e3c792::root::c_0",
+          "section_id": "musique_p_fd6b90e3c792::root",
+          "receipt_id": "rcpt_39a42d298474",
+          "bytes_read": 1095,
+          "found": true
+        }
+      ],
+      "m3SearchTraces": [
+        {
+          "reason": "Multi-hop: identify the state primary Edwards won outside Georgia, then find whom Huguenots in that state bought land from",
+          "sub_query_count": 2,
+          "jev_reranked": true,
+          "total_candidates": 19,
+          "layer2_hits": 7,
+          "hit_doc_ids": [
+            "musique_p_fd6b90e3c792",
+            "musique_p_96b9f9d94f0d",
+            "musique_p_b7642c17f406",
+            "musique_p_f4f8b0fcd715",
+            "musique_p_906b3b11946f",
+            "musique_p_eb467ab27905",
+            "musique_p_2d72a51426f7",
+            "musique_p_97593494adcc",
+            "musique_p_5db008472e38",
+            "musique_p_4d31b8bca95e"
+          ],
+          "hit_chunk_ids": [
+            "musique_p_fd6b90e3c792::root::c_0",
+            "musique_p_96b9f9d94f0d::root::c_0",
+            "musique_p_b7642c17f406::root::c_0",
+            "musique_p_f4f8b0fcd715::root::c_0",
+            "musique_p_906b3b11946f::root::c_0",
+            "musique_p_eb467ab27905::root::c_0",
+            "musique_p_2d72a51426f7::root::c_0",
+            "musique_p_97593494adcc::root::c_0",
+            "musique_p_5db008472e38::root::c_0",
+            "musique_p_4d31b8bca95e::root::c_0"
+          ],
+          "timing_ms": 1117.08
+        }
+      ],
+      "llmTokenTurns": [
+        {
+          "turn_index": 0,
+          "input": 2902,
+          "output": 406,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 3308
+        },
+        {
+          "turn_index": 1,
+          "input": 5679,
+          "output": 143,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 5822
+        },
+        {
+          "turn_index": 2,
+          "input": 520,
+          "output": 299,
+          "cache_read": 5632,
+          "cache_write": 0,
+          "total_tokens": 6451
+        }
+      ]
+    },
+    "issued_receipts": [
+      {
+        "receipt_id": "rcpt_39a42d298474",
+        "corpus_version": "snap_musique_8711e53adf",
+        "doc_id": "musique_p_fd6b90e3c792",
+        "doc_version": "dv_7f50192eb7",
+        "section_id": "musique_p_fd6b90e3c792::root",
+        "read_scope": "CHUNK",
+        "actual_read_ranges": [
+          [
+            0,
+            1095
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "7f50192eb7a5"
+      }
+    ],
+    "messages_summary": [
+      {
+        "role": "system"
+      },
+      {
+        "role": "user"
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_ec4928ed31c842208345ca2b",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_ec4928ed31c842208345ca2b",
+          "toolName": "bm25_search",
+          "isError": false,
+          "retrievedDocids": [
+            "musique_p_fd6b90e3c792",
+            "musique_p_96b9f9d94f0d",
+            "musique_p_b7642c17f406",
+            "musique_p_f4f8b0fcd715",
+            "musique_p_906b3b11946f",
+            "musique_p_eb467ab27905",
+            "musique_p_2d72a51426f7",
+            "musique_p_97593494adcc",
+            "musique_p_5db008472e38",
+            "musique_p_4d31b8bca95e"
+          ],
+          "receiptIds": [],
+          "textPreview": "[bm25_search | snapshot=snap_musique_8711e53adf | profile=statistical_bm25_v1 | hits=10 | 1117.08ms]\n\n#1 [rrf=0.015873 | lex=15.869 | cond=c3(LOOSE_REGEX) | qi=q2]\n   doc=musique_p_fd6b90e3c792 \"Huguenots\" | section=musique_p_fd6b90e3c792::root (Huguenots)\n   chunk=musique_p_fd6b90e3c792::root::c_0 "
+        }
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_4a328880e8cc466ea2d9014c",
+            "name": "read_node",
+            "docId": "musique_p_fd6b90e3c792",
+            "action": "READ_CHUNK"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_4a328880e8cc466ea2d9014c",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "musique_p_fd6b90e3c792"
+          ],
+          "receiptIds": [
+            "rcpt_39a42d298474"
+          ],
+          "textPreview": "[read_node READ_CHUNK | doc=musique_p_fd6b90e3c792 \"Huguenots\" | path=\"Huguenots\"]\n[ReadReceipt: rcpt_39a42d298474 | ranges=[[0,1095]] | bytes=1095 | sha256=7f50192eb7a5 | truncated=false]\n---\nIn the early years, many Huguenots also settled in the area of present-day Charleston, South Carolina. In 1"
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "**They purchased the land from the British Landgrave Edmund Bellinger.**\n\nReasoning chain:\n1. **Hop 1 — the state primary:** John Edwards won the South Carolina primary in the 2004 Democratic race (South Carolina being outside of Georgia) [musique_p_f4f8b0fcd715:musique_p_f4f8b0fcd715::root:musique_p_f4f8b0fcd715::root::c_0@0-577].\n2. **Hop 2 — Huguenots in that state:** Huguenots settled in the Charleston, South Carolina area, and after petitioning the British Crown in 1697, \"they prospered as slave owners on the Cooper, Ashepoo, Ashley and Santee River plantations they purchased from the Bri"
+      }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "_about": "GLM (Z.ai / bigmodel.cn) API list prices in USD per 1M tokens, for Usage.cost_usd and RunManifest.config. Same field layout as deepseek_prices.json so the cost guard is provider-agnostic. GLM publishes no off-peak rate, so off_peak_* fields are null rather than a guess. No cache-write rate is published either; input_cache_write_usd_per_1m is null and a reply that reports cache-write tokens leaves Usage.cost_usd null instead of estimating.",
+  "currency": "USD",
+  "unit": "per_1m_tokens",
+  "source": {
+    "url": "https://z.ai/model-api",
+    "title": "Z.ai API Platform: GLM-5.3 pricing",
+    "retrieved_utc": "2026-11-10"
+  },
+  "models": {
+    "glm-5.3": {
+      "provider_model": "GLM-5.3",
+      "input_miss_usd_per_1m": 1.4,
+      "input_cache_hit_usd_per_1m": 0.26,
+      "input_cache_write_usd_per_1m": null,
+      "output_usd_per_1m": 4.4,
+      "off_peak_usd_per_1m": null
+    }
+  },
+  "notes": [
+    "Prices read 2026-11-10 from Z.ai's published rate card; resellers (OpenRouter, Lyceum) quote the same numbers.",
+    "glm-5.3-flash is deliberately absent: the project does not authorize it (user directive 2026-11-10).",
+    "A model with no entry here cannot be priced, so CostGuard refuses the call before paying."
+  ]
+}

@@ -1,0 +1,312 @@
+{
+  "schema_version": "1.5.0",
+  "case_id": "musique__2hop__123545_47134",
+  "benchmark_id": "musique",
+  "ratchet_mode": "FRONTIER_DIAGNOSTIC",
+  "baseline_v0_verdict": "FAIL_OUTCOME_GT",
+  "expected_v1_verdict": "FAIL_OUTCOME_GT",
+  "created_at": "2026-11-14T17:50:17.103Z",
+  "notes": "Frontier diagnostic bucket=F4_SYNTHESIS_OMISSION",
+  "query": {
+    "benchmark_id": "musique",
+    "split": "dev",
+    "query_id": "2hop__123545_47134",
+    "question": "Who is the mascot of the university related to Randy Conrads?",
+    "eval_track": "ACCURACY_EXACT",
+    "is_unanswerable": true,
+    "gold_answers": [],
+    "gold_evidence": []
+  },
+  "session": {
+    "schema_version": "1.5.0",
+    "benchmark_id": "musique",
+    "corpus_version": "snap_musique_8711e53adf",
+    "stage_preset": "V1_MVP_SKILL",
+    "lexical_profile": "statistical_bm25_v1",
+    "snapshot_dir": "var/snapshots/musique/current",
+    "query_id": "2hop__123545_47134",
+    "eval_track": "ACCURACY_EXACT",
+    "question": "Who is the mascot of the university related to Randy Conrads?",
+    "final_answer_text": "The mascot is **Benny Beaver**.\n\nReasoning chain:\n- Randy Conrads attended **Oregon State University** [musique_p_c8f8a5022eeb:musique_p_c8f8a5022eeb::root:musique_p_c8f8a5022eeb::root::c_0@0-462]\n- Benny Beaver is the official mascot of Oregon State University [musique_p_dc28676d76a8:musique_p_dc28676d76a8::root:musique_p_dc28676d76a8::root::c_0@0-306]",
+    "wall_clock_ms": 21970,
+    "aborted_or_timed_out": false,
+    "turn_count": 3,
+    "budget_ledger": {
+      "max_llm_input_tokens": 120000,
+      "used_llm_input_tokens": 14153,
+      "max_llm_output_tokens": 16000,
+      "used_llm_output_tokens": 555,
+      "max_search_calls": 8,
+      "used_search_calls": 1,
+      "max_read_bytes": 65536,
+      "used_read_bytes": 768,
+      "max_jev_calls": 12,
+      "used_jev_calls": 1,
+      "max_subagent_spawns": 0,
+      "used_subagent_spawns": 0,
+      "max_wall_clock_ms": 150000,
+      "elapsed_wall_clock_ms": 21990
+    },
+    "telemetry": {
+      "duplicateQueryBlocks": 0,
+      "budgetBlocks": 0,
+      "controllerBlocks": 0,
+      "sandboxReadJailBlocks": 0,
+      "scopeBlocks": 0,
+      "schemaOrPairingErrors": 0,
+      "settleRepairCount": 0,
+      "compactionEvents": 0,
+      "toolExecutionErrors": [],
+      "searchTraces": [
+        {
+          "turn_index": 0,
+          "reason": "Find who Randy Conrads is and which university he is related to, then determine that university's mascot",
+          "sub_queries": [
+            {
+              "qi_id": "q1",
+              "target_slot_id": "?q0_root",
+              "qi_text": "Randy Conrads university mascot"
+            }
+          ],
+          "hit_doc_ids": [
+            "musique_p_c8f8a5022eeb",
+            "musique_p_99c8473c6513",
+            "musique_p_dc28676d76a8",
+            "musique_p_b92b7d041dce",
+            "musique_p_b19b96b0442d",
+            "musique_p_053e68797bc4",
+            "musique_p_45adc6b9ba07",
+            "musique_p_557c9a9ba40d",
+            "musique_p_7d8d9d137639",
+            "musique_p_1e9514091d35"
+          ],
+          "hit_chunk_ids": [
+            "musique_p_c8f8a5022eeb::root::c_0",
+            "musique_p_99c8473c6513::root::c_0",
+            "musique_p_dc28676d76a8::root::c_0",
+            "musique_p_b92b7d041dce::root::c_0",
+            "musique_p_b19b96b0442d::root::c_0",
+            "musique_p_053e68797bc4::root::c_0",
+            "musique_p_45adc6b9ba07::root::c_0",
+            "musique_p_557c9a9ba40d::root::c_0",
+            "musique_p_7d8d9d137639::root::c_0",
+            "musique_p_1e9514091d35::root::c_0"
+          ],
+          "retrieved_count": 10,
+          "jev_reranked": true,
+          "total_candidates": 43,
+          "layer2_hits": 31,
+          "timing_ms": 1131.19
+        }
+      ],
+      "readTraces": [
+        {
+          "turn_index": 1,
+          "action": "READ_CHUNK",
+          "doc_id": "musique_p_c8f8a5022eeb",
+          "chunk_id": "musique_p_c8f8a5022eeb::root::c_0",
+          "section_id": "musique_p_c8f8a5022eeb::root",
+          "receipt_id": "rcpt_c669aa1947e1",
+          "bytes_read": 462,
+          "found": true
+        },
+        {
+          "turn_index": 1,
+          "action": "READ_CHUNK",
+          "doc_id": "musique_p_dc28676d76a8",
+          "chunk_id": "musique_p_dc28676d76a8::root::c_0",
+          "section_id": "musique_p_dc28676d76a8::root",
+          "receipt_id": "rcpt_597c018f2a29",
+          "bytes_read": 306,
+          "found": true
+        }
+      ],
+      "m3SearchTraces": [
+        {
+          "reason": "Find who Randy Conrads is and which university he is related to, then determine that university's mascot",
+          "sub_query_count": 1,
+          "jev_reranked": true,
+          "total_candidates": 43,
+          "layer2_hits": 31,
+          "hit_doc_ids": [
+            "musique_p_c8f8a5022eeb",
+            "musique_p_99c8473c6513",
+            "musique_p_dc28676d76a8",
+            "musique_p_b92b7d041dce",
+            "musique_p_b19b96b0442d",
+            "musique_p_053e68797bc4",
+            "musique_p_45adc6b9ba07",
+            "musique_p_557c9a9ba40d",
+            "musique_p_7d8d9d137639",
+            "musique_p_1e9514091d35"
+          ],
+          "hit_chunk_ids": [
+            "musique_p_c8f8a5022eeb::root::c_0",
+            "musique_p_99c8473c6513::root::c_0",
+            "musique_p_dc28676d76a8::root::c_0",
+            "musique_p_b92b7d041dce::root::c_0",
+            "musique_p_b19b96b0442d::root::c_0",
+            "musique_p_053e68797bc4::root::c_0",
+            "musique_p_45adc6b9ba07::root::c_0",
+            "musique_p_557c9a9ba40d::root::c_0",
+            "musique_p_7d8d9d137639::root::c_0",
+            "musique_p_1e9514091d35::root::c_0"
+          ],
+          "timing_ms": 1131.19
+        }
+      ],
+      "llmTokenTurns": [
+        {
+          "turn_index": 0,
+          "input": 2899,
+          "output": 256,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 3155
+        },
+        {
+          "turn_index": 1,
+          "input": 5380,
+          "output": 157,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 5537
+        },
+        {
+          "turn_index": 2,
+          "input": 5874,
+          "output": 142,
+          "cache_read": 0,
+          "cache_write": 0,
+          "total_tokens": 6016
+        }
+      ]
+    },
+    "issued_receipts": [
+      {
+        "receipt_id": "rcpt_c669aa1947e1",
+        "corpus_version": "snap_musique_8711e53adf",
+        "doc_id": "musique_p_c8f8a5022eeb",
+        "doc_version": "dv_b8f2d022b6",
+        "section_id": "musique_p_c8f8a5022eeb::root",
+        "read_scope": "CHUNK",
+        "actual_read_ranges": [
+          [
+            0,
+            462
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "b8f2d022b6ca"
+      },
+      {
+        "receipt_id": "rcpt_597c018f2a29",
+        "corpus_version": "snap_musique_8711e53adf",
+        "doc_id": "musique_p_dc28676d76a8",
+        "doc_version": "dv_51d686b2c4",
+        "section_id": "musique_p_dc28676d76a8::root",
+        "read_scope": "CHUNK",
+        "actual_read_ranges": [
+          [
+            0,
+            306
+          ]
+        ],
+        "unread_child_section_ids": [],
+        "is_truncated": false,
+        "sha256_prefix": "51d686b2c4b8"
+      }
+    ],
+    "messages_summary": [
+      {
+        "role": "system"
+      },
+      {
+        "role": "user"
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_bc0d32ad7ce24778883c7b55",
+            "name": "bm25_search"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_bc0d32ad7ce24778883c7b55",
+          "toolName": "bm25_search",
+          "isError": false,
+          "retrievedDocids": [
+            "musique_p_c8f8a5022eeb",
+            "musique_p_99c8473c6513",
+            "musique_p_dc28676d76a8",
+            "musique_p_b92b7d041dce",
+            "musique_p_b19b96b0442d",
+            "musique_p_053e68797bc4",
+            "musique_p_45adc6b9ba07",
+            "musique_p_557c9a9ba40d",
+            "musique_p_7d8d9d137639",
+            "musique_p_1e9514091d35"
+          ],
+          "receiptIds": [],
+          "textPreview": "[bm25_search | snapshot=snap_musique_8711e53adf | profile=statistical_bm25_v1 | hits=10 | 1131.19ms]\n\n#1 [rrf=0.016393 | lex=27.8841 | cond=c1(MODERATE) | qi=q1]\n   doc=musique_p_c8f8a5022eeb \"Randy Conrads\" | section=musique_p_c8f8a5022eeb::root (Randy Conrads)\n   chunk=musique_p_c8f8a5022eeb::root"
+        }
+      },
+      {
+        "role": "assistant",
+        "toolCalls": [
+          {
+            "id": "call_4946a37a3d0b443dbe946884",
+            "name": "read_node",
+            "docId": "musique_p_c8f8a5022eeb",
+            "action": "READ_CHUNK"
+          },
+          {
+            "id": "call_c6ffee9bbd2f493d98efe88f",
+            "name": "read_node",
+            "docId": "musique_p_dc28676d76a8",
+            "action": "READ_CHUNK"
+          }
+        ]
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_4946a37a3d0b443dbe946884",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "musique_p_c8f8a5022eeb"
+          ],
+          "receiptIds": [
+            "rcpt_c669aa1947e1"
+          ],
+          "textPreview": "[read_node READ_CHUNK | doc=musique_p_c8f8a5022eeb \"Randy Conrads\" | path=\"Randy Conrads\"]\n[ReadReceipt: rcpt_c669aa1947e1 | ranges=[[0,462]] | bytes=462 | sha256=b8f2d022b6ca | truncated=false]\n---\nRandy Conrads attended Oregon State University, graduating in 1972 with a bachelor's degree in indust"
+        }
+      },
+      {
+        "role": "toolResult",
+        "toolResult": {
+          "toolCallId": "call_c6ffee9bbd2f493d98efe88f",
+          "toolName": "read_node",
+          "isError": false,
+          "retrievedDocids": [
+            "musique_p_dc28676d76a8"
+          ],
+          "receiptIds": [
+            "rcpt_597c018f2a29"
+          ],
+          "textPreview": "[read_node READ_CHUNK | doc=musique_p_dc28676d76a8 \"Benny Beaver\" | path=\"Benny Beaver\"]\n[ReadReceipt: rcpt_597c018f2a29 | ranges=[[0,306]] | bytes=306 | sha256=51d686b2c4b8 | truncated=false]\n---\nBenny Beaver is the official mascot of Oregon State University and winner of the 2011 Capital One Masco"
+        }
+      },
+      {
+        "role": "assistant",
+        "textPreview": "The mascot is **Benny Beaver**.\n\nReasoning chain:\n- Randy Conrads attended **Oregon State University** [musique_p_c8f8a5022eeb:musique_p_c8f8a5022eeb::root:musique_p_c8f8a5022eeb::root::c_0@0-462]\n- Benny Beaver is the official mascot of Oregon State University [musique_p_dc28676d76a8:musique_p_dc28676d76a8::root:musique_p_dc28676d76a8::root::c_0@0-306]"
+      }
+    ]
+  }
+}

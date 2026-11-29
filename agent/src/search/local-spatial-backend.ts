@@ -1246,7 +1246,7 @@ export class LocalSpatialZvecBackend implements PiSearchBackend {
 
   private buildByteSafePreviewSnippet(entry: IndexedChunkEntry, anchors: string[]): string {
     const rawBuf = Buffer.from(entry.chunk.raw_utf8_text, "utf-8");
-    const safeEnd = alignUtf8Floor(rawBuf, Math.min(rawBuf.length, 280), 0);
+    const safeEnd = alignUtf8Floor(rawBuf, Math.min(rawBuf.length, 480), 0);
     let snippet = rawBuf.subarray(0, safeEnd).toString("utf-8").replace(/\s+/g, " ").trim();
     if (safeEnd < rawBuf.length) snippet += " ...";
 

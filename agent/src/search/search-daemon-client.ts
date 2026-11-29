@@ -21,6 +21,7 @@ import {
   type ValidateSlotGraphRequest,
   type ValidateSlotGraphResponse,
 } from "../contracts/core-schemas.ts";
+import { TsSearchEngine } from "../retrieval/ts-search-engine.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_REPO_ROOT = path.resolve(__dirname, "../../..");
@@ -167,8 +168,26 @@ export interface M3ExtractEntitiesResult {
   persisted_count: number;
 }
 
+export type SearchEngineBackend = "ts" | "python";
+
+function resolveSearchEngineBackend(
+  explicitEngine: SearchEngineBackend | undefined,
+  customEnv: Record<string, string | undefined> | undefined,
+): SearchEngineBackend {
+  if (explicitEngine === "ts" || explicitEngine === "python") {
+    return explicitEngine;
+  }
+  const raw = (customEnv?.AR_SEARCH_ENGINE ?? process.env.AR_SEARCH_ENGINE ?? "python")
+    .trim()
+    .toLowerCase();
+  if (!raw || raw === "python") return "python";
+  if (raw === "ts") return "ts";
+  throw new Error(`Unsupported AR_SEARCH_ENGINE='${raw}'; expected 'ts' or 'python'.`);
+}
+
 export interface M3BridgeClientOptions {
   repoRoot?: string;
+  engine?: SearchEngineBackend;
   command?: string;
   args?: string[];
   env?: Record<string, string | undefined>;
@@ -185,6 +204,7 @@ interface PendingRpcCall {
 
 export class M3BridgeClient {
   readonly repoRoot: string;
+  readonly engineMode: SearchEngineBackend;
   private readonly command?: string;
   private readonly args?: string[];
   private readonly customEnv?: Record<string, string | undefined>;
@@ -192,6 +212,7 @@ export class M3BridgeClient {
   private readonly maxStderrLines: number;
 
   private proc: ChildProcessWithoutNullStreams | null = null;
+  private tsEngine: TsSearchEngine | null = null;
   private startPromise: Promise<void> | null = null;
   private closed = false;
   private nextSeq = 1;
@@ -201,9 +222,10 @@ export class M3BridgeClient {
 
   constructor(options: M3BridgeClientOptions = {}) {
     this.repoRoot = options.repoRoot ?? DEFAULT_REPO_ROOT;
+    this.customEnv = options.env;
+    this.engineMode = resolveSearchEngineBackend(options.engine, this.customEnv);
     this.command = options.command;
     this.args = options.args;
-    this.customEnv = options.env;
     this.timeouts = {
       ...DEFAULT_TIMEOUTS_MS,
       ...(options.defaultTimeoutsMs ?? {}),
@@ -212,7 +234,11 @@ export class M3BridgeClient {
   }
 
   get isRunning(): boolean {
-    return this.proc !== null && this.proc.exitCode === null && !this.closed;
+    if (this.closed) return false;
+    if (this.engineMode === "ts") {
+      return this.tsEngine !== null;
+    }
+    return this.proc !== null && this.proc.exitCode === null;
   }
 
   getRecentStderr(): string[] {
@@ -245,6 +271,13 @@ export class M3BridgeClient {
       throw new Error("M3BridgeClient has been closed.");
     }
     if (this.isRunning) {
+      return;
+    }
+    if (this.engineMode === "ts") {
+      this.tsEngine = new TsSearchEngine({
+        repoRoot: this.repoRoot,
+        env: this.customEnv,
+      });
       return;
     }
     if (this.startPromise) {
@@ -372,10 +405,6 @@ export class M3BridgeClient {
     if (!options.skipEnsure) {
       await this.ensureStarted();
     }
-    const child = this.proc;
-    if (!child || child.killed || child.exitCode !== null) {
-      throw new Error(`M3 daemon process unavailable for '${method}'.`);
-    }
 
     const requestId = `m3_${method}_${this.nextSeq++}`;
     const payload = {
@@ -386,6 +415,19 @@ export class M3BridgeClient {
     };
     if (!Value.Check(M3BridgeRpcRequestSchema, payload)) {
       throw new Error(`Invalid M3 RPC request frame for method '${method}'.`);
+    }
+
+    if (this.engineMode === "ts") {
+      if (this.closed || !this.tsEngine) {
+        throw new Error(`M3 TS engine unavailable for '${method}'.`);
+      }
+      const timeoutMs = options.timeoutMs ?? this.timeouts[method];
+      return this.dispatchTsRpc<TResult>(method, params, timeoutMs, options.signal);
+    }
+
+    const child = this.proc;
+    if (!child || child.killed || child.exitCode !== null) {
+      throw new Error(`M3 daemon process unavailable for '${method}'.`);
     }
 
     const timeoutMs = options.timeoutMs ?? this.timeouts[method];
@@ -433,6 +475,88 @@ export class M3BridgeClient {
     });
   }
 
+  private async dispatchTsRpc<TResult>(
+    method: M3BridgeRpcMethod,
+    params: Record<string, unknown>,
+    timeoutMs: number,
+    signal?: AbortSignal,
+  ): Promise<TResult> {
+    const engine = this.tsEngine;
+    if (!engine || this.closed) {
+      throw new Error(`M3 TS engine unavailable for '${method}'.`);
+    }
+
+    const runPromise = (async (): Promise<unknown> => {
+      switch (method) {
+        case "ping":
+          return engine.ping();
+        case "open_snapshot":
+          return engine.openSnapshot(params as Parameters<TsSearchEngine["openSnapshot"]>[0]);
+        case "multi_condition_search":
+          return engine.multiConditionSearch(params, signal);
+        case "jev_score_sections":
+          return engine.jevScoreSections(
+            params as Parameters<TsSearchEngine["jevScoreSections"]>[0],
+            signal,
+          );
+        case "encode_neural_sparse":
+          return engine.encodeNeuralSparse(
+            params as Parameters<TsSearchEngine["encodeNeuralSparse"]>[0],
+          );
+        case "extract_entities":
+          return engine.extractEntities(params);
+        case "validate_slot_graph":
+          return engine.validateSlotGraph(params);
+      }
+    })();
+
+    return new Promise<TResult>((resolve, reject) => {
+      let settled = false;
+      const cleanup = () => {
+        clearTimeout(timer);
+        removeAbortListener?.();
+      };
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        removeAbortListener?.();
+        reject(new Error(`M3 RPC '${method}' timed out after ${timeoutMs}ms.`));
+      }, timeoutMs);
+
+      let removeAbortListener: (() => void) | undefined;
+      if (signal) {
+        const onAbort = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          removeAbortListener?.();
+          reject(new Error(`M3 RPC '${method}' aborted via AbortSignal.`));
+        };
+        if (signal.aborted) {
+          onAbort();
+          return;
+        }
+        signal.addEventListener("abort", onAbort, { once: true });
+        removeAbortListener = () => signal.removeEventListener("abort", onAbort);
+      }
+
+      runPromise.then(
+        (val) => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          resolve(val as TResult);
+        },
+        (err) => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(err instanceof Error ? err : new Error(String(err)));
+        },
+      );
+    });
+  }
+
   async ping(signal?: AbortSignal): Promise<M3PingResult> {
     return this.callRpc<M3PingResult>("ping", {}, { signal });
   }
@@ -454,7 +578,7 @@ export class M3BridgeClient {
   async multiConditionSearch(
     params: ConcurrentSearchRequest & {
       snapshot_dir?: string;
-      profile?: LexicalProfileId | "hybrid";
+      profile?: LexicalProfileId | "hybrid" | "adaptive_hybrid";
       top_k?: number;
       per_qi_quota?: number;
       enable_jev_rerank?: boolean;
@@ -557,6 +681,10 @@ export class M3BridgeClient {
   async close(): Promise<void> {
     if (this.closed) return;
     this.closed = true;
+    if (this.tsEngine) {
+      this.tsEngine.close();
+      this.tsEngine = null;
+    }
     const child = this.proc;
     this.proc = null;
     this.failAllPending(new Error("M3BridgeClient closed."));

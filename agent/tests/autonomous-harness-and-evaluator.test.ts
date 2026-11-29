@@ -1055,3 +1055,107 @@ test("[W20] Inline Compact Batch Preview (K=20, readBatchSize=8) & stale inline 
     rigInline.cleanup();
   }
 });
+
+test("[v2.0] Pre-abstention unread Top-5 guard, abstention REVISE wording & 512-char inline preview", async () => {
+  const longText = `${"Alpha evidence header. ".repeat(10)}${"middle context ".repeat(14)}Tail fact at offset 460: TargetEntity.`;
+  assert.ok(longText.length > 430 && longText.length <= 512, `len=${longText.length}`);
+  const docs: NormalizedCorpusDoc[] = [
+    {
+      doc_id: "doc_top1",
+      title: "Top 1 Unread Record",
+      raw_utf8_text: longText,
+    },
+    {
+      doc_id: "doc_top2",
+      title: "Top 2 Read Record",
+      raw_utf8_text: "Partial background fact only.",
+    },
+  ];
+
+  let evalCalls = 0;
+  const rig = createM3Rig(docs, {
+    budgetOverrides: { max_wall_clock_ms: 210_000 },
+    inlineSearchPreviewHits: 20,
+    readBatchSize: 8,
+    enablePreDeliveryEvaluator: true,
+    preDeliveryEvaluatorFn: () => {
+      evalCalls += 1;
+      return {
+        verdict: "REVISE",
+        rationale: "Read docs close via functional equivalence.",
+        actionableGuidance: "Replace the abstention with \\boxed{TargetEntity}.",
+        targetDocIds: [],
+      };
+    },
+  });
+
+  try {
+    const startHook = rig.handlers.get("before_agent_start")![0]!;
+    const settleHook = rig.handlers.get("agent_before_settle")![0]!;
+    await startHook(
+      { type: "before_agent_start", messageType: "user", prompt: "What is the target entity?", systemPrompt: "sys" },
+      rig.fakeCtx,
+    );
+
+    const srchRes = await rig.tools.get("bm25_search")!.execute(
+      "tc_s_prev512",
+      {
+        reason: "Check 512-char preview",
+        sub_queries: [
+          {
+            qi_id: "q1",
+            target_slot_id: "t1",
+            qi_text: "TargetEntity Alpha",
+            conditions: [{ strictness_tier: "MODERATE", lexical_chunk_query: "Alpha" }],
+          },
+        ],
+      },
+      undefined,
+      undefined,
+      rig.fakeCtx as any,
+    );
+    const outText = String((srchRes.content as Array<{ text?: string }>)[0]?.text ?? "");
+    assert.ok(outText.includes("TargetEntity"), "512-char inline preview must not clip at 360");
+
+    // Read only doc_top2 (if it was #2) or whichever single doc wasn't doc_top1, leaving an unread Top-5 candidate
+    await rig.tools.get("read_node")!.execute(
+      "tc_r_2",
+      { action: "READ_SECTION_SUBTREE", doc_id: "doc_top2" },
+      undefined,
+      undefined,
+      rig.fakeCtx as any,
+    );
+
+    // 1st abstention draft must trigger pre-abstention-unread-top5 BEFORE calling PreDeliveryEvaluator
+    const settle1 = await settleHook(
+      { outcome: "completed", context: { contextMessages: [{ role: "assistant", content: [{ type: "text", text: "\\boxed{Insufficient evidence}" }] }] } },
+      rig.fakeCtx,
+    );
+    assert.equal(settle1?.continue, true);
+    assert.equal(settle1?.entries?.[0]?.customType, "pre-abstention-unread-top5");
+    assert.match(String(settle1?.entries?.[0]?.content ?? ""), /doc_top1/);
+    assert.equal(evalCalls, 0);
+
+    // Read doc_top1 so all Top-5 docs are now read
+    await rig.tools.get("read_node")!.execute(
+      "tc_r_1",
+      { action: "READ_SECTION_SUBTREE", doc_id: "doc_top1" },
+      undefined,
+      undefined,
+      rig.fakeCtx as any,
+    );
+
+    // 2nd abstention draft reaches PreDeliveryEvaluator and emits abstention-aware guidance
+    const settle2 = await settleHook(
+      { outcome: "completed", context: { contextMessages: [{ role: "assistant", content: [{ type: "text", text: "\\boxed{Insufficient evidence}" }] }] } },
+      rig.fakeCtx,
+    );
+    assert.equal(settle2?.continue, true);
+    assert.equal(settle2?.entries?.[0]?.customType, "pre-delivery-rubric-repair");
+    assert.match(String(settle2?.entries?.[0]?.content ?? ""), /Your draft abstained/);
+    assert.match(String(settle2?.entries?.[0]?.content ?? ""), /already-read primary sources/i);
+    assert.equal(evalCalls, 1);
+  } finally {
+    rig.cleanup();
+  }
+});

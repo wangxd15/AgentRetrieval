@@ -597,7 +597,7 @@ def _build_preview_snippet(
         )
     )
 
-    if len(norm_text) <= 300:
+    if len(norm_text) <= 512:
         return _highlight_preview_terms(norm_text, cand_terms[:6])
 
     windows: list[tuple[int, int, str]] = []
@@ -621,9 +621,9 @@ def _build_preview_snippet(
 
     if not windows:
         raw = handle.read_bytes(
-            meta.raw_bin_offset + meta.start_byte, min(max(0, meta.end_byte - meta.start_byte), 400)
+            meta.raw_bin_offset + meta.start_byte, min(max(0, meta.end_byte - meta.start_byte), 560)
         )
-        prefix, truncated = _align_utf8_preview(raw, 280)
+        prefix, truncated = _align_utf8_preview(raw, 480)
         snippet = " ".join(prefix.split())
         if truncated or (meta.end_byte - meta.start_byte) > len(raw):
             snippet = f"{snippet} ..."
@@ -654,8 +654,8 @@ def _build_preview_snippet(
     snippet = " ... ".join(parts)
     if merged[-1][1] < len(norm_text):
         snippet = f"{snippet} ..."
-    if len(snippet) > 420:
-        snippet = f"{snippet[:415].rsplit(' ', 1)[0]} ..."
+    if len(snippet) > 512:
+        snippet = f"{snippet[:507].rsplit(' ', 1)[0]} ..."
     return _highlight_preview_terms(snippet, list(dict.fromkeys([*covered_terms, *cand_terms[:6]])))
 
 

@@ -1,0 +1,26 @@
+CXX := g++
+CXX_FLAGS := -O3 -mavx2 -mfma -mf16c -fopenmp -std=c++17 -fPIC -Wall -Wextra
+INCLUDES := -Iinclude -Isrc -I/usr/include/x86_64-linux-gnu/openblas-pthread
+LDFLAGS := -L/usr/lib/x86_64-linux-gnu/openblas-pthread -Wl,-rpath,/usr/lib/x86_64-linux-gnu/openblas-pthread -lopenblas -fopenmp -lpthread -lm
+
+BUILD_DIR := build_cpu
+LIB_OUT := libsparse_cpu_engine.so
+
+.PHONY: all clean
+
+all: $(LIB_OUT)
+
+$(BUILD_DIR):
+	mkdir -p $(BUILD_DIR)
+
+$(BUILD_DIR)/safetensors_loader.o: src/safetensors_loader.cpp src/safetensors_loader.hpp | $(BUILD_DIR)
+	$(CXX) $(CXX_FLAGS) $(INCLUDES) -c $< -o $@
+
+$(BUILD_DIR)/sparse_cpu_engine.o: src/sparse_cpu_engine.cpp include/sparse_cuda_engine.h src/safetensors_loader.hpp | $(BUILD_DIR)
+	$(CXX) $(CXX_FLAGS) $(INCLUDES) -c $< -o $@
+
+$(LIB_OUT): $(BUILD_DIR)/safetensors_loader.o $(BUILD_DIR)/sparse_cpu_engine.o
+	$(CXX) -shared $^ $(LDFLAGS) -o $@
+
+clean:
+	rm -rf $(BUILD_DIR) $(LIB_OUT)

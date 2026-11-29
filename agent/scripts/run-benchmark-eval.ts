@@ -36,6 +36,7 @@ import {
 import { M3BridgeClient } from "../src/search/search-daemon-client.ts";
 import { SqliteSpatialSnapshotStore } from "../src/storage/sqlite-spatial-snapshot.ts";
 import { createRetrievalAgentSession } from "../session-runner.ts";
+import { PRODUCTION_AUTONOMOUS_CONFIG } from "../src/harness/runtime-config.ts";
 import {
   computeExactMatchAndTokenF1,
   evaluateOutcomeAndFunnelGate,
@@ -1104,6 +1105,8 @@ async function runSingleAgentQuery(params: {
   sag2MaxHops: number;
   disableLocalWindow: boolean;
   useLegacyFlagshipW5: boolean;
+  inlinePreviewK: number;
+  readBatchSize?: number;
 }): Promise<RecordedQuerySession> {
   const {
     benchmark,
@@ -1124,6 +1127,8 @@ async function runSingleAgentQuery(params: {
     sag2MaxHops,
     disableLocalWindow,
     useLegacyFlagshipW5,
+    inlinePreviewK,
+    readBatchSize,
   } = params;
 
   const sandboxHash = createHash("sha256")
@@ -1140,6 +1145,8 @@ async function runSingleAgentQuery(params: {
     useAutonomousW14: !useLegacyFlagshipW5,
     useFlagshipW5: useLegacyFlagshipW5,
     disableLocalWindow,
+    inlineSearchPreviewHits: inlinePreviewK,
+    ...(readBatchSize !== undefined ? { readBatchSize } : {}),
     enableJevClassifier: true,
     flagOverrides: {
       lexical_profile: lexicalProfile,
@@ -1543,6 +1550,8 @@ async function runAgentMode(params: {
   thinkingLevel?: GlmThinkingLevel;
   disableLocalWindow?: boolean;
   useLegacyFlagshipW5?: boolean;
+  inlinePreviewK?: number;
+  readBatchSize?: number;
 }): Promise<void> {
   const {
     varDir,
@@ -1569,6 +1578,12 @@ async function runAgentMode(params: {
     thinkingLevel = "medium",
     disableLocalWindow = false,
     useLegacyFlagshipW5 = false,
+    inlinePreviewK = useLegacyFlagshipW5
+      ? 0
+      : (PRODUCTION_AUTONOMOUS_CONFIG.inlineSearchPreviewHits ?? 20),
+    readBatchSize = useLegacyFlagshipW5
+      ? undefined
+      : PRODUCTION_AUTONOMOUS_CONFIG.readBatchSize,
   } = params;
 
   const resolvedGlmModelId =
@@ -1684,6 +1699,8 @@ async function runAgentMode(params: {
         corpus_version: corpusVersion,
         seed,
         ...(disableLocalWindow ? { disable_local_window: true } : {}),
+        ...(inlinePreviewK > 0 ? { inline_preview_k: inlinePreviewK } : {}),
+        ...(readBatchSize !== undefined ? { read_batch_size: readBatchSize } : {}),
         created_at: new Date().toISOString(),
       };
       fs.writeFileSync(path.join(runDir, "run_manifest.json"), JSON.stringify(manifest, null, 2), "utf-8");
@@ -1692,7 +1709,7 @@ async function runAgentMode(params: {
       let completed = 0;
       let consecutiveFatalErrors = 0;
       console.log(
-        `[w5-agent] starting ${benchmark} (${lexicalProfile}) n=${sampledQueries.length} concurrency=${effectiveConcurrency} localWindow=${disableLocalWindow ? "OFF" : "ON"} sharedM3=1 -> ${runDir}`,
+        `[w5-agent] starting ${benchmark} (${lexicalProfile}) n=${sampledQueries.length} concurrency=${effectiveConcurrency} localWindow=${disableLocalWindow ? "OFF" : "ON"} inlinePreviewK=${inlinePreviewK} readBatchSize=${readBatchSize ?? "auto"} sharedM3=1 -> ${runDir}`,
       );
 
       await Promise.all(
@@ -1748,6 +1765,8 @@ async function runAgentMode(params: {
                 sag2MaxHops: benchSag2MaxHops,
                 disableLocalWindow,
                 useLegacyFlagshipW5,
+                inlinePreviewK,
+                readBatchSize,
               });
               const isEarlySocketHangTimeout =
                 sessionRecord.aborted_or_timed_out &&
@@ -1959,6 +1978,20 @@ async function main(): Promise<void> {
     : hasDisableLocalWindowFlag
       ? true
       : !useLegacyFlagshipW5;
+  const inlinePreviewKRaw = parseArgValue(args, "--inline-preview-k");
+  const inlinePreviewK =
+    inlinePreviewKRaw !== undefined
+      ? Math.max(0, Number.parseInt(inlinePreviewKRaw, 10) || 0)
+      : useLegacyFlagshipW5
+        ? 0
+        : (PRODUCTION_AUTONOMOUS_CONFIG.inlineSearchPreviewHits ?? 20);
+  const readBatchSizeRaw = parseArgValue(args, "--read-batch-size");
+  const readBatchSize =
+    readBatchSizeRaw !== undefined
+      ? Math.max(1, Number.parseInt(readBatchSizeRaw, 10) || 1)
+      : useLegacyFlagshipW5
+        ? undefined
+        : PRODUCTION_AUTONOMOUS_CONFIG.readBatchSize;
   const excludeSessionsRaw = parseArgValue(args, "--exclude-sessions-dir") ?? "";
   const excludeSessionsDirs = excludeSessionsRaw
     .split(",")
@@ -2037,6 +2070,8 @@ async function main(): Promise<void> {
       thinkingLevel,
       disableLocalWindow,
       useLegacyFlagshipW5,
+      inlinePreviewK,
+      readBatchSize,
     });
   }
 }

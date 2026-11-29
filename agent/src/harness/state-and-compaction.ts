@@ -1650,6 +1650,26 @@ export function compactContextMessages(
           }
         }
 
+        if (toolMsg.toolName === "bm25_search" && firstText.includes("inline_batch_preview=") && enablePruning) {
+          const firstLine = firstText.split(/\r?\n/, 1)[0] ?? "[bm25_search | inline_batch_preview]";
+          const bufPath =
+            typeof toolMsg.details.search_buffer_path === "string"
+              ? toolMsg.details.search_buffer_path
+              : undefined;
+          const fileHint = bufPath
+            ? `full list saved in ${bufPath}`
+            : "earlier batch already inspected";
+          return {
+            ...toolMsg,
+            content: [
+              {
+                type: "text",
+                text: `[Stale Inline Batch Preview Folded: ${firstLine} | ${fileHint}]`,
+              },
+            ],
+          } as AgentMessage;
+        }
+
         if (toolMsg.toolName === "bm25_search" && Array.isArray(toolMsg.details.hits)) {
           const hits = toolMsg.details.hits as Array<{ doc_id?: unknown }>;
           const hitDocIds = [

@@ -130,6 +130,8 @@ export interface RunManifest {
   corpus_version: string;
   seed?: number;
   disable_local_window?: boolean;
+  inline_preview_k?: number;
+  read_batch_size?: number;
   created_at: string;
 }
 

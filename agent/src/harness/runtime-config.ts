@@ -67,8 +67,8 @@ export const LEGACY_FLAGSHIP_CONFIG: LegacyFlagshipConfig = {
 /**
  * Production autonomous configuration: removes weak JEV online exit veto, heavy
  * SlotGraph/reflection bureaucracy, ProvenanceGuard regex locks, and hard WrapUp
- * lockouts while retaining pure file-based progressive disclosure (`AGENTS.md`),
- * stateless same-tier `PreDeliveryEvaluator`, and `compute_helper`.
+ * lockouts while enabling inline compact batch preview & batch read (`K=20, M=8`)
+ * by default, alongside stateless same-tier `PreDeliveryEvaluator` and `compute_helper`.
  */
 export interface ProductionAutonomousConfig {
   readonly stage: HarnessStagePreset;
@@ -82,6 +82,8 @@ export interface ProductionAutonomousConfig {
   readonly enableProvenanceGuard: boolean;
   readonly enableLegacyWrapUpBlock: boolean;
   readonly disableLocalWindow: boolean;
+  readonly inlineSearchPreviewHits?: number;
+  readonly readBatchSize?: number;
   readonly allowedSkills: readonly string[];
   readonly calibratedAt: string;
 }
@@ -107,6 +109,8 @@ export const PRODUCTION_AUTONOMOUS_CONFIG: ProductionAutonomousConfig = {
   enableProvenanceGuard: false,
   enableLegacyWrapUpBlock: false,
   disableLocalWindow: true,
+  inlineSearchPreviewHits: 20,
+  readBatchSize: 8,
   allowedSkills: [],
-  calibratedAt: "2026-11-24",
+  calibratedAt: "2026-11-29",
 };

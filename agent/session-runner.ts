@@ -81,6 +81,8 @@ export interface CreateRetrievalSessionOptions {
   enableProvenanceGuard?: boolean;
   enableLegacyWrapUpBlock?: boolean;
   disableLocalWindow?: boolean;
+  inlineSearchPreviewHits?: number;
+  readBatchSize?: number;
   jevRuntime?: ModelRuntime;
   jevModel?: ClassifierModel<ClassifierApi>;
   llmClassifyFn?: DefaultJevSemanticVerifierOptions["llmClassifyFn"];
@@ -205,6 +207,10 @@ export async function createRetrievalAgentSession(
       : undefined;
   const effectiveDisableLocalWindow =
     options.disableLocalWindow ?? (autonomous ? autonomous.disableLocalWindow : false);
+  const effectiveInlineSearchPreviewHits =
+    options.inlineSearchPreviewHits ?? (autonomous?.inlineSearchPreviewHits ?? 0);
+  const effectiveReadBatchSize =
+    options.readBatchSize ?? autonomous?.readBatchSize;
   const effectiveBackendOptions = activePreset
     ? {
         m3ChannelMode: activePreset.m3ChannelMode,
@@ -360,6 +366,8 @@ export async function createRetrievalAgentSession(
         enableLegacyWrapUpBlock:
           options.enableLegacyWrapUpBlock ?? Boolean(flagship && !autonomous),
         disableLocalWindow: effectiveDisableLocalWindow,
+        inlineSearchPreviewHits: effectiveInlineSearchPreviewHits,
+        ...(effectiveReadBatchSize !== undefined ? { readBatchSize: effectiveReadBatchSize } : {}),
         jevRuntime: effectiveJevRuntime,
         jevModel: effectiveJevModel,
         llmClassifyFn: options.llmClassifyFn,

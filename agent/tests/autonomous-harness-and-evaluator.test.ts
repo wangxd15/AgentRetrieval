@@ -38,6 +38,7 @@ import {
 import { evaluateTrajectoryAndReceiptGate } from "../eval/gates/b-trajectory-and-receipt-gate.ts";
 import { createRetrievalAgentSession } from "../session-runner.ts";
 import { resolveHarnessFeatureFlags, type NormalizedCorpusDoc } from "../src/contracts/core-schemas.ts";
+import { compactContextMessages, RevocableBeliefLedger } from "../src/harness/state-and-compaction.ts";
 import { PRODUCTION_AUTONOMOUS_CONFIG } from "../src/harness/runtime-config.ts";
 import type { PreDeliveryEvaluatorInput } from "../src/llm/provider-setup.ts";
 import { ByteExactSpatialStore } from "../src/storage/byte-tree-store.ts";
@@ -106,6 +107,8 @@ test("[W14.M3.1] PRODUCTION_AUTONOMOUS_CONFIG removes bureaucracy, loads clean A
   assert.equal(PRODUCTION_AUTONOMOUS_CONFIG.enableProvenanceGuard, false);
   assert.equal(PRODUCTION_AUTONOMOUS_CONFIG.enableLegacyWrapUpBlock, false);
   assert.equal(PRODUCTION_AUTONOMOUS_CONFIG.disableLocalWindow, true);
+  assert.equal(PRODUCTION_AUTONOMOUS_CONFIG.inlineSearchPreviewHits, 20);
+  assert.equal(PRODUCTION_AUTONOMOUS_CONFIG.readBatchSize, 8);
 
   const agentsText = fs.readFileSync(path.join(SKELETON_ROOT, "AGENTS.md"), "utf-8");
   assert.equal(/[\u4e00-\u9fff\u3400-\u4dbf]/.test(agentsText), false, "AGENTS.md must be 100% English");
@@ -278,7 +281,7 @@ test("[W14.M3.1] PRODUCTION_AUTONOMOUS_CONFIG removes bureaucracy, loads clean A
       assert.equal(assembled.runtime.telemetry.semanticVerifierRejections, 0);
       assert.equal(jevClassifyCount, 0, "Online JEV exit classifier must NOT be invoked in useAutonomousW14");
       assert.match(capturedSystemPrompt, /6-Stage Investigation Workflow/);
-      assert.match(capturedSystemPrompt, /Pure File-Based Progressive Disclosure/);
+      assert.match(capturedSystemPrompt, /Inline Compact Batch Preview & Batch Read/);
       assert.match(capturedSystemPrompt, /Pre-Delivery Rubric Check/);
       assert.equal(capturedSystemPrompt.includes("update_slot_graph"), false);
       assert.equal(capturedSystemPrompt.includes("submit_reflection"), false);
@@ -950,5 +953,103 @@ test("[W17.H1] PreDeliveryEvaluator prioritizes deep cited lines (>1,500B) ahead
     assert.match(sessExc.excerpt, /L19:.*Little Women/, "Deep cited line L19 (>1500B) must appear in evaluator excerpt");
   } finally {
     rig.cleanup();
+  }
+});
+
+test("[W20] Inline Compact Batch Preview (K=20, readBatchSize=8) & stale inline folding preserve K=0 default", async () => {
+  const manyDocs: NormalizedCorpusDoc[] = Array.from({ length: 24 }, (_, idx) => ({
+    benchmark_id: "wixqa",
+    doc_id: `doc_batch_${String(idx + 1).padStart(2, "0")}`,
+    source_uri: `wixqa://doc/${idx + 1}`,
+    doc_type: "MARKDOWN",
+    title: `Service Billing Article ${idx + 1}`,
+    raw_utf8_text: `Service billing discount tier ${idx + 1} applies to recurring membership plans.`,
+  }));
+
+  // 1. Default inlineSearchPreviewHits=0 retains pure file manifest behavior
+  const rigDefault = createM3Rig(manyDocs, {
+    inlineSearchPreviewHits: 0,
+    backendOptions: { maxTotalHits: 24 },
+  });
+  try {
+    const startRes0 = await rigDefault.handlers.get("before_agent_start")![0]!(
+      { type: "before_agent_start", messageType: "user", prompt: "membership discount", systemPrompt: "sys" },
+      rigDefault.fakeCtx,
+    );
+    assert.match(String(startRes0?.systemPrompt ?? ""), /Pure File-Based Progressive Disclosure/);
+    const srch0 = await rigDefault.tools.get("bm25_search")!.execute(
+      "tc_default_srch",
+      { reason: "default manifest", sub_queries: [{ qi_id: "q1", target_slot_id: "s1", qi_text: "membership discount", top_k_per_condition: 24, conditions: [{ strictness_tier: "MODERATE", lexical_chunk_query: "membership discount" }] }] },
+      undefined,
+      undefined,
+      rigDefault.fakeCtx as any,
+    );
+    const out0 = String((srch0.content as Array<{ text?: string }>)[0]?.text ?? "");
+    assert.match(out0, /\[Search File Manifest/);
+    assert.equal(out0.includes("inline_batch_preview="), false);
+  } finally {
+    rigDefault.cleanup();
+  }
+
+  // 2. inlineSearchPreviewHits=20, readBatchSize=8 renders Top-20 compact cards inline + spills #21..#24
+  const rigInline = createM3Rig(manyDocs, {
+    inlineSearchPreviewHits: 20,
+    readBatchSize: 8,
+    backendOptions: { maxTotalHits: 24 },
+  });
+  try {
+    const startRes = await rigInline.handlers.get("before_agent_start")![0]!(
+      { type: "before_agent_start", messageType: "user", prompt: "membership discount", systemPrompt: "sys" },
+      rigInline.fakeCtx,
+    );
+    const sysText = String(startRes?.systemPrompt ?? "");
+    assert.match(sysText, /Inline Compact Batch Preview & Batch Read/);
+    assert.match(sysText, /up to 8 distinct docs per batch/);
+
+    const srchRes = await rigInline.tools.get("bm25_search")!.execute(
+      "tc_inline_srch",
+      { reason: "batch preview", sub_queries: [{ qi_id: "q1", target_slot_id: "s1", qi_text: "membership discount", top_k_per_condition: 24, conditions: [{ strictness_tier: "MODERATE", lexical_chunk_query: "membership discount" }] }] },
+      undefined,
+      undefined,
+      rigInline.fakeCtx as any,
+    );
+    const outText = String((srchRes.content as Array<{ text?: string }>)[0]?.text ?? "");
+    assert.match(outText, /^\[bm25_search \| inline_batch_preview=Top-20\/24/);
+    assert.match(outText, /\| section=doc_batch_01::/);
+    assert.match(outText, /INSPECT_DOC_CARD/);
+    assert.match(outText, /\[Inline Compact Batch Previews: Top 20 of 24 distinct docs\]/);
+    assert.match(outText, /\[Overflow Pool: #21\.\.#24 \(4 more docs\) saved to .*srch_1\.md/);
+    assert.match(outText, /do NOT call `read\(.*srch_1\.md\)` for #1\.\.#20/);
+    assert.match(outText, /up to 8 docs at once/);
+    assert.ok((srchRes.details as { search_buffer_path?: string }).search_buffer_path?.endsWith("srch_1.md"));
+
+    // 3. Stale inline batch preview folding in compactContextMessages
+    const ledger = new RevocableBeliefLedger();
+    const fakeMsgs: any[] = [
+      { role: "user", content: "q" },
+      {
+        role: "toolResult",
+        toolName: "bm25_search",
+        content: [{ type: "text", text: outText }],
+        details: srchRes.details,
+      },
+      { role: "assistant", content: "reading" },
+      { role: "toolResult", toolName: "read_node", content: [{ type: "text", text: "primary doc" }], details: { doc_id: "doc_batch_01" } },
+      { role: "assistant", content: "step 2" },
+      { role: "assistant", content: "step 3" },
+      { role: "assistant", content: "step 4" },
+      { role: "assistant", content: "step 5" },
+      { role: "assistant", content: "step 6" },
+    ];
+    const compacted = compactContextMessages(fakeMsgs, ledger, {
+      preserveRecentMessages: 6,
+      enableJevPruning: true,
+    });
+    const foldedText = String((compacted[1] as { content: Array<{ text?: string }> }).content[0]?.text ?? "");
+    assert.match(foldedText, /^\[Stale Inline Batch Preview Folded:/);
+    assert.match(foldedText, /srch_1\.md/);
+    assert.equal(String((compacted[3] as { content: Array<{ text?: string }> }).content[0]?.text ?? ""), "primary doc");
+  } finally {
+    rigInline.cleanup();
   }
 });

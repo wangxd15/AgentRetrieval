@@ -1908,6 +1908,7 @@ export interface RetrievalHarnessExtensionOptions {
   budgetOverrides?: Partial<GlobalBudgetLedger>;
   compactEveryNTurns?: number;
   inlineSearchPreviewHits?: number;
+  readBatchSize?: number;
   includeInlineOutlineMap?: boolean;
   blindSandboxRoot?: string;
   implicitDocIdScope?: Set<string> | string[];
@@ -1990,6 +1991,10 @@ export function createRetrievalHarnessExtension(
       options.blindSandboxRoot ? join(options.blindSandboxRoot, ".spill") : undefined,
     );
     const inlineSearchPreviewHits = Math.max(0, options.inlineSearchPreviewHits ?? 0);
+    const readBatchSize =
+      options.readBatchSize !== undefined
+        ? Math.max(1, Math.trunc(options.readBatchSize))
+        : undefined;
     const subagentManager = new BreakthroughSubagentManager(store, budget);
     const compactEveryNTurns = options.compactEveryNTurns ?? 8;
     const implicitScopeSet = options.implicitDocIdScope
@@ -2333,7 +2338,11 @@ export function createRetrievalHarnessExtension(
               `- Pure File-Based Progressive Disclosure (grep -> read -> read_node): \`bm25_search\` writes all matched Entity Wiki / Disambiguation navigation leads (Section 1) and Distinct Candidate Documents Overview + ranked raw hits #1..N with BM25/KWIC \`PreviewWindow\` snippets (Section 2) to \`search_results/srch_<N>.md\` and returns a compact file manifest with exact line ranges. Call \`read(path="search_results/srch_<N>.md", offset=1, limit=180)\` (paginating further if \`total_lines > 180\`) to inspect Wiki leads and candidate docs. When Section 1 lists a relevant \`wiki_entity::*\` / \`wiki_disambig::*\` card, call \`read_node(doc_id="wiki_...", action="READ_SECTION_SUBTREE")\` for its full timeline and source pointers, and ALWAYS call \`read_node(...)\` on Rank #1 plus ALL relevant distinct sessions/threads/articles (following \`next=...\` on Slack/session replies) for authoritative \`ReadReceipt\` citations.`,
             ]
           : [
-              `- Progressive Document & File-First Inspection: Top unread hits appear inline and all ranked candidates (#1..N) are written to \`search_results/srch_<N>.md\`; inspect lower ranks via \`read(path="search_results/srch_<N>.md", offset=..., limit=60)\` or call \`read_node(action="INSPECT_DOC_CARD")\` (~450-550 bytes) before reading sections. Note: \`AI_Nav_Hint\`, entity timelines, and \`wiki_*\` cards are non-authoritative 3rd-party navigation aids that may omit or misstate nuances — verify raw text across top-2~3 co-relevant candidate sessions/articles and adjacent turns before answering.`,
+              `- Inline Compact Batch Preview & ${readBatchSize === 1 ? "Sequential" : "Batch"} Read (Overrides \`AGENTS.md\` srch_N manifest rule): \`bm25_search\` ALREADY returns Section 1 Entity Wiki leads AND Top-${inlineSearchPreviewHits} deduplicated distinct-doc compact \`Preview\` cards directly inline in its output — do NOT call \`read(search_results/srch_<N>.md)\` for ranks #1..#${inlineSearchPreviewHits}. Jointly inspect all inline candidates first, verify relevant \`wiki_*\` timelines via \`read_node\`, and ${
+                readBatchSize === 1
+                  ? "read relevant primary docs sequentially via `read_node` (1 doc per turn)"
+                  : `issue parallel \`read_node\` calls in a SINGLE batch turn (up to ${readBatchSize ?? 8} distinct docs per batch)`
+              } to verify Rank #1 plus ALL complementary/multi-event candidates; call \`read(path="search_results/srch_<N>.md", offset=..., limit=180)\` ONLY if checking overflow ranks >#${inlineSearchPreviewHits}.`,
             ]),
         `- Search Schema Reminder: Every \`bm25_search\` sub-query requires \`qi_id\`, \`target_slot_id\`, \`qi_text\`, and \`conditions: [{ condition_id, strictness_tier: "MODERATE"|"STRICT"|"LOOSE_REGEX", lexical_chunk_query }]\` (and optional \`ripgrep_pattern\`, \`active_hop_window_logic\`, \`channel_preference: "auto"|"bm25"|"sparse"|"hybrid"\`). Optionally pass \`confirmed_facts\`, \`missing_gaps\`, and \`superseded_or_reopened\` on \`bm25_search\` to track verified findings and temporal updates cleanly without extra turns.`,
         slotGraphEnabled
@@ -2357,7 +2366,9 @@ export function createRetrievalHarnessExtension(
     // ------------------------------------------------------------------------
     pi.on("context", async (event) => {
       const enableEvidencePruning = flags.enable_jev_compaction && ledger.turnCount >= compactEveryNTurns;
-      const enableSearchBufferFolding = inlineSearchPreviewHits === 0 && ledger.turnCount >= compactEveryNTurns;
+      const enableSearchBufferFolding =
+        (inlineSearchPreviewHits === 0 && ledger.turnCount >= compactEveryNTurns) ||
+        (inlineSearchPreviewHits > 0 && telemetry.searchTraces.length >= 2);
       if (!enableEvidencePruning && !enableSearchBufferFolding && ledger.getMaterializedSkills().size === 0) {
         return;
       }
@@ -3373,7 +3384,17 @@ export function createRetrievalHarnessExtension(
           : [
               "On noisy large corpora, entity-less prompts, or multi-constraint intersections, pass `active_hop_window_logic` using CNF `must_cooccur_groups` (`[[syn1..15], [syn2..15], ...]`): split into 2-3 orthogonal facets and expand EACH group into 5-15 synonyms, jargon, abbreviations, or regexes (plus `must_exclude` for falsified distractors), paired with a broad no-window fallback condition in the same `bm25_search` call. Inspect `[LocalWindow Explain]` counts to tighten saturated groups or widen 0-hit groups.",
             ]),
-        "When `bm25_search` returns `search_results/srch_<N>.md`, inspect it on demand via `read(path=\"search_results/srch_<N>.md\", offset=1, limit=180)` to examine Section 1 (Entity Wiki/Disambiguation leads) and Section 2 (Distinct Candidate Documents Overview + ranked BM25/KWIC previews); call `read_node` on relevant `wiki_*` timelines AND all relevant distinct raw documents before concluding; use `LOOSE_REGEX` `ripgrep_pattern` for exact identifiers or regex patterns.",
+        ...(inlineSearchPreviewHits === 0
+          ? [
+              "When `bm25_search` returns `search_results/srch_<N>.md`, inspect it on demand via `read(path=\"search_results/srch_<N>.md\", offset=1, limit=180)` to examine Section 1 (Entity Wiki/Disambiguation leads) and Section 2 (Distinct Candidate Documents Overview + ranked BM25/KWIC previews); call `read_node` on relevant `wiki_*` timelines AND all relevant distinct raw documents before concluding; use `LOOSE_REGEX` `ripgrep_pattern` for exact identifiers or regex patterns.",
+            ]
+          : [
+              `When \`bm25_search\` returns inline Top-${inlineSearchPreviewHits} Batch Previews, read them directly from the tool output (do NOT call \`read(search_results/srch_<N>.md)\` for ranks #1..#${inlineSearchPreviewHits}); jointly pick relevant \`wiki_*\` cards and raw docs and ${
+                readBatchSize === 1
+                  ? "read 1 doc per turn via `read_node`"
+                  : `batch-call \`read_node\` in parallel (up to ${readBatchSize ?? 8} docs per turn)`
+              }. Only call \`read(search_results/srch_<N>.md)\` if exploring overflow ranks >#${inlineSearchPreviewHits}; use \`LOOSE_REGEX\` \`ripgrep_pattern\` for exact identifiers.`,
+            ]),
       ],
       parameters: disableLocalWindow ? Bm25SearchToolNoLwInputSchema : Bm25SearchToolInputSchema,
       async execute(toolCallId, rawParams, signal) {
@@ -3817,38 +3838,74 @@ export function createRetrievalHarnessExtension(
             ...(gentleSearchTimeNotice ? [gentleSearchTimeNotice] : []),
           ].join("\n\n");
         } else {
-          const inlineHits: string[] = [];
-          let shownUnreadCount = 0;
-          let firstHiddenIdx = res.hits.length;
+          // Inline Compact Batch Preview mode (`inlineSearchPreviewHits > 0`):
+          // Deduplicate by distinct doc_id preserving first-appearance rank, show Top-N inline,
+          // and spill the full list to srch_<N>.md only for overflow inspection (>N).
+          const uniqueInlineDocs: Array<{
+            doc_id: string;
+            title: string;
+            bestRank: number;
+            chunkCount: number;
+            hitIdx: number;
+            hit: (typeof res.hits)[number];
+            hitSectionIds: string[];
+            loadedMarker: boolean;
+            metaBadge?: string;
+            navHint?: string;
+          }> = [];
+          const uniqueInlineById = new Map<string, (typeof uniqueInlineDocs)[number]>();
           for (let i = 0; i < res.hits.length; i += 1) {
-            if (shownUnreadCount >= inlineSearchPreviewHits) {
-              firstHiddenIdx = i;
-              break;
-            }
             const h = res.hits[i]!;
-            if (loadedStates[i]) {
-              inlineHits.push(
-                `#${i + 1} [已在上下文中加载过的片段 / Loaded in Context (matched again): ${h.doc_id}#${h.chunk_id}@${h.byte_range[0]}..${h.byte_range[1]}] (other unread sections/chunks of ${h.doc_id} remain available via read_node)`,
-              );
-            } else {
-              inlineHits.push(formatHitBlock(h, i, { loadedMarker: false, compactPreview: true }));
-              shownUnreadCount += 1;
+            const existingDoc = uniqueInlineById.get(h.doc_id);
+            if (existingDoc) {
+              existingDoc.chunkCount += 1;
+              if (h.section_id && !existingDoc.hitSectionIds.includes(h.section_id)) {
+                existingDoc.hitSectionIds.push(h.section_id);
+              }
+              if (loadedStates[i]) existingDoc.loadedMarker = true;
+              continue;
             }
+            const cleanTitle = String(h.doc_title ?? "").replace(/\s+/g, " ").trim().slice(0, 72);
+            const s1Info = store.getDocumentStage1Info?.(h.doc_id);
+            const metaBadge = s1Info?.canonical_metadata?.badge_line?.replace(/\s+/g, " ").trim().slice(0, 100);
+            const cleanNav = s1Info?.summary
+              ? String(s1Info.summary).replace(/\s+/g, " ").trim().slice(0, 110)
+              : undefined;
+            const entry = {
+              doc_id: h.doc_id,
+              title: cleanTitle || h.doc_id,
+              bestRank: uniqueInlineDocs.length + 1,
+              chunkCount: 1,
+              hitIdx: i,
+              hit: h,
+              hitSectionIds: h.section_id ? [h.section_id] : [],
+              loadedMarker: Boolean(loadedStates[i]),
+              ...(metaBadge ? { metaBadge } : {}),
+              ...(cleanNav ? { navHint: cleanNav } : {}),
+            };
+            uniqueInlineById.set(h.doc_id, entry);
+            uniqueInlineDocs.push(entry);
           }
-          const hasOverflow = firstHiddenIdx < res.hits.length;
-          const writeSearchFile = res.hits.length > 0 && hasOverflow;
+
+          const shownDocs = uniqueInlineDocs.slice(0, inlineSearchPreviewHits);
+          const overflowDocs = uniqueInlineDocs.slice(inlineSearchPreviewHits);
+          const overflowStartDocId = overflowDocs[0]?.doc_id;
+          const writeSearchFile = res.hits.length > 0 && overflowDocs.length > 0;
           if (writeSearchFile) {
             const bufferLines: string[] = [
-              `# Search Batch #${searchBatchSeq} (snapshot=${res.corpus_version}, profile=${res.lexical_profile}, total_ranked=${res.hits.length})`,
+              `# Search Batch #${searchBatchSeq} (snapshot=${res.corpus_version}, profile=${res.lexical_profile}, wiki_leads=${matchedWikiCards.length}, raw_hits=${res.hits.length}, distinct_docs=${uniqueInlineDocs.length})`,
               `Reason: ${params.reason}`,
               `Ranking Mode: ${res.threshold_applied ? "THRESHOLD_ON" : "SORT_ONLY"} | jev_reranked=${Boolean(res.jev_reranked)} | total_candidates=${res.total_candidates ?? res.hits.length}`,
               "",
             ];
+            let markedOverflow = false;
             for (let i = 0; i < res.hits.length; i += 1) {
-              if (i === firstHiddenIdx) {
+              const h = res.hits[i]!;
+              if (!markedOverflow && overflowStartDocId && h.doc_id === overflowStartDocId) {
                 overflowStartLine = bufferLines.length + 1;
+                markedOverflow = true;
               }
-              const fileHitBlock = formatHitBlock(res.hits[i]!, i, {
+              const fileHitBlock = formatHitBlock(h, i, {
                 loadedMarker: Boolean(loadedStates[i]),
                 compactPreview: true,
               });
@@ -3857,62 +3914,81 @@ export function createRetrievalHarnessExtension(
             bufferDisplayPath = writeSearchBufferFile(bufferLines.join("\n"));
           }
 
-          const formattedHits =
-            inlineHits.length === 0
-              ? "(0 hits matched — relax active_hop_window_logic, add synonyms in MODERATE tier, or try LOOSE_REGEX ripgrep_pattern)"
-              : inlineHits.join("\n\n");
-
-          const bufferNotice = hasOverflow
-            ? [
-                `[Qualified Search Buffer | total_ranked=${res.hits.length} | inline_shown=${inlineHits.length} (unread=${shownUnreadCount}) | remaining=#${firstHiddenIdx + 1}..#${res.hits.length} (${res.hits.length - firstHiddenIdx} hidden)]`,
-                `- Full ranked list (#1..#${res.hits.length}) saved to: ${bufferDisplayPath} (Rank #${firstHiddenIdx + 1} starts at line ${overflowStartLine}).`,
-                `- Inspect sequentially without wasting a bm25_search call: call \`read(path="${bufferDisplayPath}", offset=${overflowStartLine}, limit=60)\` to inspect Rank #${firstHiddenIdx + 1}..#${Math.min(res.hits.length, 20)}, then call \`read_node(...)\` on promising doc/chunk/section IDs.`,
-                `- Tail Decay Guidance: Relevance decays rapidly past Rank ~#20. Prioritize checking up to Rank #20 if #1..#${firstHiddenIdx} lack the needed answer/mechanism; NEVER blindly scan all ${res.hits.length} hits — if inspecting through ~#15-#20 still lacks the bridge or failure mechanism, reformulate your next \`bm25_search\` using clues discovered so far.`,
-              ].join("\n")
-            : useProgressiveBuffer
-              ? `[Qualified Hits: ${res.hits.length} passed unified relevance/BM25 threshold (0 remaining hidden)]` +
-                (bufferDisplayPath ? ` (Full ranked list saved to: ${bufferDisplayPath})` : "")
-              : bufferDisplayPath
-                ? `[Search Results File | total_hits=${res.hits.length} (0 remaining hidden)] Full ranked list saved to: ${bufferDisplayPath}`
-                : undefined;
-
-          const readDocIdsForMap = new Set(store.getIssuedReceipts().map((rec) => rec.doc_id));
-          const inducedMapBlock =
-            (options.includeInlineOutlineMap ??
-              (flags.stage_preset === "V4_SELECTIVE_ENHANCEMENTS" ||
-                flags.stage_preset === "V5_RSI_EVOLUTION"))
-              ? buildInducedDocumentSectionMap({
-                  sectionOutlinesByDoc: res.section_outlines_by_doc,
-                  hits: res.hits,
-                  store,
-                  readDocIds: readDocIdsForMap,
-                  implicitScopeSet,
-                  maxDocs: 2,
-                  maxSectionsPerDoc: 8,
-                })
+          const inlineCards: string[] = shownDocs.map((d) => {
+            const h = d.hit;
+            if (d.loadedMarker) {
+              return `#${d.bestRank} [Loaded in Context: ${h.doc_id}#${h.chunk_id}@${h.byte_range[0]}..${h.byte_range[1]}] "${d.title}"`;
+            }
+            const cleanHeading = String(h.heading_path ?? "").replace(/\s+/g, " ").trim().slice(0, 72);
+            const extraSecs = d.hitSectionIds.slice(1, 3);
+            const secPart = h.section_id
+              ? ` | section=${h.section_id}${cleanHeading && cleanHeading !== d.title ? ` (${cleanHeading})` : ""}${extraSecs.length > 0 ? ` [+sec:${extraSecs.join(",")}]` : ""}`
               : "";
+            const metaPart = d.metaBadge ? ` | Meta=[${d.metaBadge}]` : "";
+            const navPart = d.navHint ? `Nav="${d.navHint}" | ` : "";
+            const rawPrev = String(h.preview_snippet ?? "").replace(/\s+/g, " ").trim();
+            const prevOut = rawPrev.length > 360 ? `${rawPrev.slice(0, 357)}...` : rawPrev;
+            return (
+              `#${d.bestRank} doc=${d.doc_id} "${d.title}" | chunks=${d.chunkCount}${secPart} | cite=[${h.doc_id}#${h.chunk_id} | bytes=${h.byte_range[0]}..${h.byte_range[1]}]${metaPart}\n` +
+              `   ${navPart}Preview: ${prevOut || "(empty)"}`
+            );
+          });
 
-          const distinctDocsSummary = buildDistinctTopDocumentsSummary(
-            res.hits,
-            useProgressiveBuffer ? 12 : 8,
-            store,
-          );
+          const formattedHits =
+            inlineCards.length === 0
+              ? "(0 hits matched — relax active_hop_window_logic, add synonyms in MODERATE tier, or try LOOSE_REGEX ripgrep_pattern)"
+              : `[Inline Compact Batch Previews: Top ${shownDocs.length} of ${uniqueInlineDocs.length} distinct docs]\n${inlineCards.join("\n")}`;
+
+          const overflowNotice =
+            overflowDocs.length > 0 && bufferDisplayPath
+              ? [
+                  `[Overflow Pool: #${shownDocs.length + 1}..#${uniqueInlineDocs.length} (${overflowDocs.length} more docs) saved to ${bufferDisplayPath} @ line ${overflowStartLine}]`,
+                  `- Overflow titles (#${shownDocs.length + 1}..#${Math.min(uniqueInlineDocs.length, shownDocs.length + 10)}): ${overflowDocs
+                    .slice(0, 10)
+                    .map((d) => `#${d.bestRank} ${d.doc_id} "${d.title.slice(0, 48)}"`)
+                    .join("; ")}`,
+                  `- Inspect overflow ONLY if Top-${shownDocs.length} lack the answer: call \`read(path="${bufferDisplayPath}", offset=${overflowStartLine}, limit=180)\`.`,
+                ].join("\n")
+              : undefined;
 
           const matchedWikiCardsBlock =
             matchedWikiCards.length > 0
               ? [
-                  "[Matched Entity / Disambiguation / Issue Wiki Cards (Navigation Index Only — Verify in Primary Docs)]",
-                  ...matchedWikiCards.map(
-                    (c, idx) =>
-                      `W${idx + 1}. doc=${c.doc_id} | type=${c.wiki_card_type} | linked=${JSON.stringify(c.linked_doc_ids)}\n   ${c.preview}`,
-                  ),
+                  "[Section 1: Entity Wiki / Disambiguation Leads (Navigation Only — Verify Raw Docs)]",
+                  ...matchedWikiCards.map((c, idx) => {
+                    const ws1 = store.getDocumentStage1Info?.(c.doc_id);
+                    const digest = ws1?.kg_timeline_summary?.summary_line
+                      ? ` | Timeline=${ws1.kg_timeline_summary.summary_line.slice(0, 140)}`
+                      : "";
+                    const cleanPrev = String(c.preview ?? "").replace(/\s+/g, " ").trim().slice(0, 220);
+                    return (
+                      `W${idx + 1}. doc=${c.doc_id} "${c.doc_title ?? c.doc_id}" | type=${c.wiki_card_type} | linked=${JSON.stringify(c.linked_doc_ids.slice(0, 8))}${digest}\n` +
+                      `   Preview: ${cleanPrev}`
+                    );
+                  }),
+                ].join("\n")
+              : undefined;
+
+          const effBatchCap = readBatchSize ?? 8;
+          const nextActionHook =
+            uniqueInlineDocs.length > 0 || matchedWikiCards.length > 0
+              ? [
+                  "[Next Action Hook (Inline Batch Preview -> Batch Read)]",
+                  `- Top-${shownDocs.length} previews are ALREADY inline above — do NOT call \`read(${bufferDisplayPath ?? "search_results/srch_N.md"})\` for #1..#${shownDocs.length}.`,
+                  effBatchCap === 1
+                    ? `- Sequential mode (batch=1): read the single highest-priority relevant doc (or \`wiki_*\` timeline) via \`read_node\` on this turn.`
+                    : `- Jointly select ALL relevant complementary doc_ids (plus matching \`wiki_*\` leads) and issue parallel \`read_node\` calls in a SINGLE turn (up to ${effBatchCap} docs at once) to collect primary-source \`ReadReceipt\`s.`,
+                  `- Prefer \`read_node(action="READ_SECTION_SUBTREE", doc_id=..., section_id=...)\` directly using the inline \`section=\` ID (avoid spending a turn on \`INSPECT_DOC_CARD\` when \`section=\` is already provided).`,
+                  ...(effBatchCap > 1
+                    ? [
+                        `- Read all distinct relevant candidate docs together in one parallel batch turn so cross-doc details, conditions, and quantitative metrics are synthesized completely without extra serial hops.`,
+                      ]
+                    : []),
                 ].join("\n")
               : undefined;
 
           const searchStatusLine =
-            useProgressiveBuffer || hasOverflow
-              ? `[bm25_search | snapshot=${res.corpus_version} | profile=${res.lexical_profile} | qualified_hits=${res.hits.length} (inline=${inlineHits.length}, remaining=${Math.max(0, res.hits.length - firstHiddenIdx)}) | mode=${res.threshold_applied ? "THRESHOLD" : "SORT_ONLY"} | jev_reranked=${Boolean(res.jev_reranked)} | ${res.timing_ms}ms]`
-              : `[bm25_search | snapshot=${res.corpus_version} | profile=${res.lexical_profile} | hits=${res.hits.length} | mode=${res.threshold_applied ? "THRESHOLD" : "SORT_ONLY"} | ${res.timing_ms}ms]`;
+            `[bm25_search | inline_batch_preview=Top-${shownDocs.length}/${uniqueInlineDocs.length} | snapshot=${res.corpus_version} | profile=${res.lexical_profile} | raw_hits=${res.hits.length} (pool=${res.total_candidates ?? res.hits.length}) | mode=${res.threshold_applied ? "THRESHOLD" : "SORT_ONLY"} | jev_reranked=${Boolean(res.jev_reranked)} | ${res.timing_ms}ms]`;
 
           rawOutput = [
             searchStatusLine,
@@ -3920,10 +3996,9 @@ export function createRetrievalHarnessExtension(
             ...(searchDiagnosticLine ? [searchDiagnosticLine] : []),
             ...(slotSubNotice ? [slotSubNotice] : []),
             ...(matchedWikiCardsBlock ? [matchedWikiCardsBlock] : []),
-            ...(distinctDocsSummary ? [distinctDocsSummary] : []),
             formattedHits,
-            ...(bufferNotice ? [bufferNotice] : []),
-            ...(inducedMapBlock ? [inducedMapBlock] : []),
+            ...(overflowNotice ? [overflowNotice] : []),
+            ...(nextActionHook ? [nextActionHook] : []),
             ...(fsmProgress.stall_notice ? [fsmProgress.stall_notice] : []),
             ...(pivotNotice ? [pivotNotice] : []),
             ...(stopLossWarning ? [stopLossWarning] : []),
@@ -3936,6 +4011,12 @@ export function createRetrievalHarnessExtension(
           rawOutput,
           `${toolCallId}.json`,
           res,
+          pureFileDisclosure
+            ? undefined
+            : {
+                maxBytes: Math.max(65_536, inlineSearchPreviewHits * 1_600),
+                maxLines: Math.max(400, inlineSearchPreviewHits * 12),
+              },
         );
 
         const details: PiikaToolResultDetails & {

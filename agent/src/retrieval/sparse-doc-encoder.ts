@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { SparseQueryEncoder } from "./sparse-query-encoder.ts";
 
 export type SparseDocumentVector = Record<number, number>;
 
@@ -18,6 +19,7 @@ export type NativeSparseBackendKind = "cuda" | "mlx" | "cpu" | "custom";
 export interface SparseDocEncodeOptions {
   topKTerms?: number;
   maxLength?: number;
+  microBatchTokens?: number;
 }
 
 export interface SparseDocEncoderCapabilities {
@@ -42,13 +44,45 @@ export interface SparseDocumentEncoderBackend {
 export interface NativeDocEncoderLibraryConfig {
   modelDir: string;
   addonOrSharedLibPath?: string;
-  preferredBackend?: NativeSparseBackendKind;
+  preferredBackend?: "auto" | NativeSparseBackendKind;
   deviceId?: number;
+  tokenizer?: SparseQueryEncoder;
+}
+
+interface NativePackedTopKResult {
+  termIds: Uint32Array;
+  weights: Float32Array;
+  counts: Int32Array;
+  stats?: {
+    h2d_ms?: number;
+    embedding_ms?: number;
+    bert_12l_ms?: number;
+    mlm_pool_topk_ms?: number;
+    d2h_ms?: number;
+    total_gpu_ms?: number;
+    total_vram_bytes?: number;
+  };
 }
 
 interface NativeCudaNapiAddon {
-  createEngine(modelDir: string, options?: { libPath?: string; deviceId?: number }): unknown;
-  encodeDocumentsBatch(
+  createEngine(
+    modelDir: string,
+    options?: {
+      libPath?: string;
+      cpuLibPath?: string;
+      backend?: string;
+      deviceId?: number;
+    },
+  ): unknown;
+  encodePackedTopK?(
+    engine: unknown,
+    tokenIds: Int32Array,
+    cuSeqlens: Int32Array,
+    maxSeqlen: number,
+    topK: number,
+    microBatchTokens?: number,
+  ): NativePackedTopKResult;
+  encodeDocumentsBatch?(
     engine: unknown,
     texts: readonly string[],
     topKTerms: number,
@@ -78,7 +112,7 @@ function resolveRepoRoot(startDir: string): string {
 export function resolveNativeSparseDocLibraryPaths(config: {
   explicitPath?: string;
   repoRoot?: string;
-}): { sharedLibPath: string | null; napiAddonPath: string | null } {
+}): { sharedLibPath: string | null; cpuLibPath: string | null; napiAddonPath: string | null } {
   const root = config.repoRoot ?? resolveRepoRoot(import.meta.dirname);
   const envLib = process.env.AR_SPARSE_CUDA_LIB?.trim();
   const ext = process.platform === "darwin" ? "dylib" : "so";
@@ -90,6 +124,12 @@ export function resolveNativeSparseDocLibraryPaths(config: {
     path.join(root, "native", "sparse_cuda_engine", `libsparse_cuda_engine.${ext}`),
   ].filter((p): p is string => Boolean(p));
 
+  const cpuCandidates = [
+    process.env.AR_SPARSE_CPU_LIB?.trim(),
+    path.join(root, "native", "sparse_cuda_engine", "build", `libsparse_cpu_engine.${ext}`),
+    path.join(root, "native", "sparse_cuda_engine", `libsparse_cpu_engine.${ext}`),
+  ].filter((p): p is string => Boolean(p));
+
   const napiCandidates = [
     process.env.AR_SPARSE_CUDA_NAPI?.trim(),
     path.join(root, "native", "sparse_cuda_engine", "build", "sparse_cuda_napi.node"),
@@ -97,8 +137,9 @@ export function resolveNativeSparseDocLibraryPaths(config: {
   ].filter((p): p is string => Boolean(p));
 
   const sharedLibPath = sharedCandidates.find((p) => fs.existsSync(p)) ?? null;
+  const cpuLibPath = cpuCandidates.find((p) => fs.existsSync(p)) ?? null;
   const napiAddonPath = napiCandidates.find((p) => fs.existsSync(p)) ?? null;
-  return { sharedLibPath, napiAddonPath };
+  return { sharedLibPath, cpuLibPath, napiAddonPath };
 }
 
 /**
@@ -107,27 +148,48 @@ export function resolveNativeSparseDocLibraryPaths(config: {
 export class NativeAddonSparseDocEncoder implements SparseDocumentEncoderBackend {
   readonly capabilities: SparseDocEncoderCapabilities;
   private readonly addon: NativeCudaNapiAddon;
+  private readonly modelDir: string;
+  private tokenizer: SparseQueryEncoder | null;
   private handle: unknown | null;
 
   constructor(
     addon: NativeCudaNapiAddon,
     modelDir: string,
-    options: { libPath?: string; deviceId?: number; vocabSize?: number; maxLength?: number } = {},
+    options: {
+      libPath?: string;
+      cpuLibPath?: string;
+      backend?: string;
+      deviceId?: number;
+      vocabSize?: number;
+      maxLength?: number;
+      tokenizer?: SparseQueryEncoder;
+    } = {},
   ) {
     this.addon = addon;
-    this.handle = addon.createEngine(path.resolve(modelDir), {
+    this.modelDir = path.resolve(modelDir);
+    this.tokenizer = options.tokenizer ?? null;
+    this.handle = addon.createEngine(this.modelDir, {
       libPath: options.libPath,
+      cpuLibPath: options.cpuLibPath,
+      backend: options.backend,
       deviceId: options.deviceId,
     });
     const probed = addon.capabilities?.(this.handle) ?? {};
     this.capabilities = {
       backend: probed.backend ?? "cuda",
       device: probed.device ?? (process.platform === "darwin" ? "mps/mlx" : "cuda:0"),
-      modelRef: probed.modelRef ?? `native-sparse-doc-v1:${path.resolve(modelDir)}`,
+      modelRef: probed.modelRef ?? `native-sparse-doc-v1:${this.modelDir}`,
       vocabSize: probed.vocabSize ?? options.vocabSize ?? 105_879,
       maxLength: probed.maxLength ?? options.maxLength ?? 512,
       supportsBatch: true,
     };
+  }
+
+  private getTokenizer(): SparseQueryEncoder {
+    if (this.tokenizer === null) {
+      this.tokenizer = new SparseQueryEncoder(this.modelDir);
+    }
+    return this.tokenizer;
   }
 
   async encodeDocument(
@@ -150,17 +212,74 @@ export class NativeAddonSparseDocEncoder implements SparseDocumentEncoderBackend
     }
     const topKTerms = Math.max(1, options.topKTerms ?? 256);
     const maxLength = Math.max(2, Math.min(options.maxLength ?? this.capabilities.maxLength, 512));
-    const raw = this.addon.encodeDocumentsBatch(this.handle, texts, topKTerms, maxLength);
-    return raw.map((entry) => {
-      const vec: SparseDocumentVector = {};
-      for (let i = 0; i < entry.termIds.length; i++) {
-        const w = entry.weights[i]!;
-        if (w > 0) {
-          vec[entry.termIds[i]!] = w;
+
+    if (typeof this.addon.encodePackedTopK === "function") {
+      const tok = this.getTokenizer();
+      const B = texts.length;
+      const cuSeqlens = new Int32Array(B + 1);
+      const perDocIds: number[][] = new Array(B);
+      let totalTokens = 0;
+      let actualMaxSeqlen = 0;
+      for (let b = 0; b < B; b++) {
+        let ids = tok.encodeIds(texts[b] ?? "");
+        if (ids.length > maxLength && maxLength >= 2) {
+          ids = [...ids.slice(0, maxLength - 1), ids[ids.length - 1]!];
         }
+        perDocIds[b] = ids;
+        cuSeqlens[b] = totalTokens;
+        totalTokens += ids.length;
+        if (ids.length > actualMaxSeqlen) actualMaxSeqlen = ids.length;
       }
-      return vec;
-    });
+      cuSeqlens[B] = totalTokens;
+
+      const packedIds = new Int32Array(totalTokens);
+      let offset = 0;
+      for (let b = 0; b < B; b++) {
+        const ids = perDocIds[b]!;
+        packedIds.set(ids, offset);
+        offset += ids.length;
+      }
+
+      const microBatchTokens = options.microBatchTokens ?? 0;
+      const res = this.addon.encodePackedTopK(
+        this.handle,
+        packedIds,
+        cuSeqlens,
+        Math.max(1, actualMaxSeqlen),
+        topKTerms,
+        microBatchTokens,
+      );
+      const out: SparseDocumentVector[] = new Array(B);
+      for (let b = 0; b < B; b++) {
+        const cnt = res.counts[b] ?? 0;
+        const base = b * topKTerms;
+        const vec: SparseDocumentVector = {};
+        for (let j = 0; j < cnt; j++) {
+          const w = res.weights[base + j]!;
+          if (w > 0) {
+            vec[res.termIds[base + j]!] = w;
+          }
+        }
+        out[b] = vec;
+      }
+      return out;
+    }
+
+    if (typeof this.addon.encodeDocumentsBatch === "function") {
+      const raw = this.addon.encodeDocumentsBatch(this.handle, texts, topKTerms, maxLength);
+      return raw.map((entry) => {
+        const vec: SparseDocumentVector = {};
+        for (let i = 0; i < entry.termIds.length; i++) {
+          const w = entry.weights[i]!;
+          if (w > 0) {
+            vec[entry.termIds[i]!] = w;
+          }
+        }
+        return vec;
+      });
+    }
+
+    throw new Error("Native addon implements neither encodePackedTopK nor encodeDocumentsBatch.");
   }
 
   dispose(): void {
@@ -173,21 +292,22 @@ export class NativeAddonSparseDocEncoder implements SparseDocumentEncoderBackend
 
 /**
  * Probe and construct a native document sparse encoder if `sparse_cuda_napi.node` (backed by
- * `libsparse_cuda_engine.so`) is installed; otherwise returns `null` with a clear diagnostic reason.
+ * `libsparse_cuda_engine.so` or `libsparse_cpu_engine.so`) is installed; otherwise returns `null` with a clear diagnostic reason.
  */
 export function tryCreateNativeSparseDocEncoder(config: NativeDocEncoderLibraryConfig): {
   encoder: SparseDocumentEncoderBackend | null;
   reason?: string;
 } {
-  const { sharedLibPath, napiAddonPath } = resolveNativeSparseDocLibraryPaths({
+  const { sharedLibPath, cpuLibPath, napiAddonPath } = resolveNativeSparseDocLibraryPaths({
     explicitPath: config.addonOrSharedLibPath,
   });
   if (!napiAddonPath) {
     return {
       encoder: null,
-      reason: sharedLibPath
-        ? `Found native library ${sharedLibPath}, but N-API bridge sparse_cuda_napi.node is not yet built.`
-        : "Native V3.5 document sparse encoder library (libsparse_cuda_engine + sparse_cuda_napi.node) not built.",
+      reason:
+        sharedLibPath || cpuLibPath
+          ? `Found native library ${sharedLibPath ?? cpuLibPath}, but N-API bridge sparse_cuda_napi.node is not yet built.`
+          : "Native V3.5 document sparse encoder library (libsparse_cuda_engine + sparse_cuda_napi.node) not built.",
     };
   }
   const require = createRequire(import.meta.url);
@@ -195,7 +315,10 @@ export function tryCreateNativeSparseDocEncoder(config: NativeDocEncoderLibraryC
   return {
     encoder: new NativeAddonSparseDocEncoder(addon, config.modelDir, {
       libPath: sharedLibPath ?? undefined,
+      cpuLibPath: cpuLibPath ?? undefined,
+      backend: config.preferredBackend ?? "auto",
       deviceId: config.deviceId,
+      tokenizer: config.tokenizer,
     }),
   };
 }

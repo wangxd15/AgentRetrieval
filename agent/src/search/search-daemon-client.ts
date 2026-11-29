@@ -169,20 +169,37 @@ export interface M3ExtractEntitiesResult {
 }
 
 export type SearchEngineBackend = "ts" | "python";
+export type SearchEnginePreference = "auto" | SearchEngineBackend;
+
+function hasBuiltArspinvAddon(repoRoot: string): boolean {
+  const candidates = [
+    process.env.AR_ARSPINV_NAPI_PATH?.trim(),
+    path.join(repoRoot, "native", "arspinv_napi", "build", "arspinv_napi.node"),
+  ].filter((p): p is string => Boolean(p));
+  return candidates.some((p) => fs.existsSync(p));
+}
 
 function resolveSearchEngineBackend(
   explicitEngine: SearchEngineBackend | undefined,
   customEnv: Record<string, string | undefined> | undefined,
+  repoRoot: string,
+  hasExplicitCommand: boolean,
 ): SearchEngineBackend {
   if (explicitEngine === "ts" || explicitEngine === "python") {
     return explicitEngine;
   }
-  const raw = (customEnv?.AR_SEARCH_ENGINE ?? process.env.AR_SEARCH_ENGINE ?? "python")
+  if (hasExplicitCommand) {
+    return "python";
+  }
+  const raw = (customEnv?.AR_SEARCH_ENGINE ?? process.env.AR_SEARCH_ENGINE ?? "auto")
     .trim()
     .toLowerCase();
-  if (!raw || raw === "python") return "python";
+  if (raw === "python") return "python";
   if (raw === "ts") return "ts";
-  throw new Error(`Unsupported AR_SEARCH_ENGINE='${raw}'; expected 'ts' or 'python'.`);
+  if (!raw || raw === "auto") {
+    return hasBuiltArspinvAddon(repoRoot) ? "ts" : "python";
+  }
+  throw new Error(`Unsupported AR_SEARCH_ENGINE='${raw}'; expected 'auto', 'ts', or 'python'.`);
 }
 
 export interface M3BridgeClientOptions {
@@ -223,9 +240,14 @@ export class M3BridgeClient {
   constructor(options: M3BridgeClientOptions = {}) {
     this.repoRoot = options.repoRoot ?? DEFAULT_REPO_ROOT;
     this.customEnv = options.env;
-    this.engineMode = resolveSearchEngineBackend(options.engine, this.customEnv);
     this.command = options.command;
     this.args = options.args;
+    this.engineMode = resolveSearchEngineBackend(
+      options.engine,
+      this.customEnv,
+      this.repoRoot,
+      Boolean(this.command),
+    );
     this.timeouts = {
       ...DEFAULT_TIMEOUTS_MS,
       ...(options.defaultTimeoutsMs ?? {}),

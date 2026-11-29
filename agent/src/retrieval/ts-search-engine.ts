@@ -3375,7 +3375,10 @@ export class TsSearchEngine {
 
     if (this.sparseDocEncoder === null) {
       const modelDir = this.resolveSparseModelDir();
-      const probed = tryCreateNativeSparseDocEncoder({ modelDir });
+      const probed = tryCreateNativeSparseDocEncoder({
+        modelDir,
+        tokenizer: this.getSparseEncoder(),
+      });
       if (!probed.encoder) {
         throw new Error(
           probed.reason ??

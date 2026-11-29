@@ -1,6 +1,6 @@
 {
   "name": "agent-retrieval-runtime",
-  "version": "1.0.0",
+  "version": "2.1.0",
   "license": "MIT",
   "type": "module",
   "private": true,
@@ -8,6 +8,9 @@
     "smoke": "./scripts/with-node.sh node --experimental-strip-types session-runner.ts --stage V4_SELECTIVE_ENHANCEMENTS",
     "test": "./scripts/with-node.sh node --experimental-strip-types --test tests/*.test.ts",
     "build:native": "../native/arspinv_napi/build.sh",
+    "build:sparse-napi": "../native/sparse_cuda_engine/build_napi.sh",
+    "build:sparse-cuda": "make -C ../native/sparse_cuda_engine all && ../native/sparse_cuda_engine/build_napi.sh",
+    "build:sparse-cpu": "make -C ../native/sparse_cuda_engine -f Makefile.cpu all && ../native/sparse_cuda_engine/build_napi.sh",
     "preflight": "./scripts/with-node.sh node --experimental-strip-types eval/cli/retrieval-eval.ts preflight --json",
     "module-gate": "./scripts/with-node.sh node --experimental-strip-types eval/cli/retrieval-eval.ts module-gate --module ALL --json",
     "ratchet:verify": "./scripts/with-node.sh node --experimental-strip-types eval/cli/retrieval-eval.ts ratchet --verify-all --json"

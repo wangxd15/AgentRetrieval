@@ -28,6 +28,8 @@ import {
 } from "../src/retrieval/sag2-analyzer.ts";
 import {
   NativeAddonSparseDocEncoder,
+  resolveNativeSparseDocLibraryPaths,
+  tryCreateNativeSparseDocEncoder,
   type SparseDocumentEncoderBackend,
 } from "../src/retrieval/sparse-doc-encoder.ts";
 import { SparseQueryEncoder } from "../src/retrieval/sparse-query-encoder.ts";
@@ -1040,9 +1042,24 @@ test("[V3.4] Full M3 RPC & multi_condition_search Top-15 parity + startup speedu
 });
 
 test("[V3.5] M3BridgeClient AR_SEARCH_ENGINE switching & V3.5 SparseDocumentEncoderBackend contract", async () => {
+  const hasNativeArspinv = fs.existsSync(
+    path.join(REPO_ROOT, "native", "arspinv_napi", "build", "arspinv_napi.node"),
+  );
   const defaultClient = new M3BridgeClient();
-  assert.equal(defaultClient.engineMode, "python");
+  assert.equal(defaultClient.engineMode, hasNativeArspinv ? "ts" : "python");
   await defaultClient.close();
+
+  const autoClient = new M3BridgeClient({ env: { AR_SEARCH_ENGINE: "auto" } });
+  assert.equal(autoClient.engineMode, hasNativeArspinv ? "ts" : "python");
+  await autoClient.close();
+
+  const pyCmdClient = new M3BridgeClient({ command: "python3" });
+  assert.equal(pyCmdClient.engineMode, "python");
+  await pyCmdClient.close();
+
+  const pyEnvClient = new M3BridgeClient({ env: { AR_SEARCH_ENGINE: "python" } });
+  assert.equal(pyEnvClient.engineMode, "python");
+  await pyEnvClient.close();
 
   const tsEnvClient = new M3BridgeClient({ env: { AR_SEARCH_ENGINE: "ts" } });
   assert.equal(tsEnvClient.engineMode, "ts");
@@ -1114,6 +1131,47 @@ test("[V3.5] M3BridgeClient AR_SEARCH_ENGINE switching & V3.5 SparseDocumentEnco
     assert.equal(docVecs.device, "cuda:0");
     assert.equal(docVecs.vectors.length, 1);
     assert.ok(Math.abs(docVecs.vectors[0]!["101"]! - 0.85) < 1e-6);
+  } finally {
+    engine.close();
+  }
+});
+
+test("[V3.5b] Live native sparse_cuda_napi.node document encoding bridge", async (t) => {
+  if (!SPARSE_MODEL_DIR) {
+    t.skip("SPARSE_MODEL_DIR not mounted (set AR_SPARSE_MODEL_DIR)");
+    return;
+  }
+  const paths = resolveNativeSparseDocLibraryPaths({ repoRoot: REPO_ROOT });
+  if (!paths.napiAddonPath || (!paths.sharedLibPath && !paths.cpuLibPath)) {
+    t.skip("Native sparse_cuda_napi.node or libsparse_*_engine.so not built");
+    return;
+  }
+
+  const probed = tryCreateNativeSparseDocEncoder({ modelDir: SPARSE_MODEL_DIR });
+  assert.ok(probed.encoder, probed.reason ?? "Expected live native sparse document encoder");
+  const engine = new TsSearchEngine({
+    env: { AR_SPARSE_MODEL_DIR: SPARSE_MODEL_DIR },
+    sparseDocEncoder: probed.encoder,
+  });
+  try {
+    const res = await engine.encodeNeuralSparse({
+      texts: [
+        "Emergency safety valve V-9 shuts down Primary Loop A at 710 Celsius.",
+        "海马体实体索引精确锚定原文 UTF-8 字节偏移坐标。",
+      ],
+      mode: "document",
+      top_k_terms: 64,
+      max_length: 128,
+    });
+    assert.equal(res.mode, "document");
+    assert.equal(res.vectors.length, 2);
+    for (const vec of res.vectors) {
+      const keys = Object.keys(vec);
+      assert.ok(keys.length >= 8 && keys.length <= 64, `Expected 8..64 sparse terms, got ${keys.length}`);
+      for (const k of keys) {
+        assert.ok(Number.isFinite(vec[k]) && vec[k]! > 0);
+      }
+    }
   } finally {
     engine.close();
   }

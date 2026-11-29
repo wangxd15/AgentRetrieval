@@ -1025,6 +1025,7 @@ test("[W20] Inline Compact Batch Preview (K=20, readBatchSize=8) & stale inline 
 
     // 3. Stale inline batch preview folding in compactContextMessages
     const ledger = new RevocableBeliefLedger();
+    ledger.recordDocumentEvidence("doc_batch_01", "IRRELEVANT", "test probe");
     const fakeMsgs: any[] = [
       { role: "user", content: "q" },
       {
@@ -1043,7 +1044,8 @@ test("[W20] Inline Compact Batch Preview (K=20, readBatchSize=8) & stale inline 
     ];
     const compacted = compactContextMessages(fakeMsgs, ledger, {
       preserveRecentMessages: 6,
-      enableJevPruning: true,
+      enableJevPruning: false,
+      enableSearchFolding: true,
     });
     const foldedText = String((compacted[1] as { content: Array<{ text?: string }> }).content[0]?.text ?? "");
     assert.match(foldedText, /^\[Stale Inline Batch Preview Folded:/);

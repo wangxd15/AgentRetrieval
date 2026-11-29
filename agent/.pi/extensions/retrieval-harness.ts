@@ -2374,7 +2374,8 @@ export function createRetrievalHarnessExtension(
       }
       const compacted = compactContextMessages(event.messages, ledger, {
         preserveRecentMessages: 6,
-        enableJevPruning: enableEvidencePruning || enableSearchBufferFolding,
+        enableJevPruning: enableEvidencePruning,
+        enableSearchFolding: enableSearchBufferFolding,
         enableSkillFolding: true,
       });
       let anyChanged = false;
@@ -2383,7 +2384,7 @@ export function createRetrievalHarnessExtension(
         if (compacted[idx] !== event.messages[idx]) {
           anyChanged = true;
           const origToolName = (event.messages[idx] as { toolName?: string } | undefined)?.toolName;
-          if (origToolName !== "read") {
+          if (origToolName !== "read" && origToolName !== "bm25_search") {
             nonReadChanged = true;
           }
         }

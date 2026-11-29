@@ -1550,6 +1550,7 @@ export class GlobalBudgetController {
 export interface ContextCompactionOptions {
   preserveRecentMessages?: number;
   enableJevPruning?: boolean;
+  enableSearchFolding?: boolean;
   enableSkillFolding?: boolean;
 }
 
@@ -1568,6 +1569,7 @@ export function compactContextMessages(
 ): AgentMessage[] {
   const preserveRecent = options.preserveRecentMessages ?? 6;
   const enablePruning = options.enableJevPruning ?? true;
+  const enableSearchFolding = options.enableSearchFolding ?? enablePruning;
   const enableSkillFolding = options.enableSkillFolding ?? true;
 
   if (messages.length <= preserveRecent) {
@@ -1614,7 +1616,7 @@ export function compactContextMessages(
           }
         }
         if (
-          enablePruning &&
+          enableSearchFolding &&
           (firstText.includes("# Search Batch #") ||
             firstText.includes("## 2. Ranked Raw Documents / Conversations") ||
             firstText.includes("PreviewWindow:"))
@@ -1629,6 +1631,26 @@ export function compactContextMessages(
             ],
           } as AgentMessage;
         }
+      }
+
+      if (enableSearchFolding && toolMsg.toolName === "bm25_search" && firstText.includes("inline_batch_preview=")) {
+        const firstLine = firstText.split(/\r?\n/, 1)[0] ?? "[bm25_search | inline_batch_preview]";
+        const bufPath =
+          typeof toolMsg.details?.search_buffer_path === "string"
+            ? toolMsg.details.search_buffer_path
+            : undefined;
+        const fileHint = bufPath
+          ? `full list saved in ${bufPath}`
+          : "earlier batch already inspected";
+        return {
+          ...toolMsg,
+          content: [
+            {
+              type: "text",
+              text: `[Stale Inline Batch Preview Folded: ${firstLine} | ${fileHint}]`,
+            },
+          ],
+        } as AgentMessage;
       }
 
       // 2. 4-Class Evidence Role Compaction: ONLY tombstone `IRRELEVANT`; protect `BRIDGE_CLUE` & `COUNTER_EVIDENCE`!
@@ -1648,26 +1670,6 @@ export function compactContextMessages(
               ],
             } as AgentMessage;
           }
-        }
-
-        if (toolMsg.toolName === "bm25_search" && firstText.includes("inline_batch_preview=") && enablePruning) {
-          const firstLine = firstText.split(/\r?\n/, 1)[0] ?? "[bm25_search | inline_batch_preview]";
-          const bufPath =
-            typeof toolMsg.details.search_buffer_path === "string"
-              ? toolMsg.details.search_buffer_path
-              : undefined;
-          const fileHint = bufPath
-            ? `full list saved in ${bufPath}`
-            : "earlier batch already inspected";
-          return {
-            ...toolMsg,
-            content: [
-              {
-                type: "text",
-                text: `[Stale Inline Batch Preview Folded: ${firstLine} | ${fileHint}]`,
-              },
-            ],
-          } as AgentMessage;
         }
 
         if (toolMsg.toolName === "bm25_search" && Array.isArray(toolMsg.details.hits)) {

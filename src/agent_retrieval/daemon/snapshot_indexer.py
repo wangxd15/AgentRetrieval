@@ -31,7 +31,7 @@ os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 
 from agent_retrieval.config.settings import REPO_ROOT, Settings
 from agent_retrieval.contracts import canonical_scalar_json
-from agent_retrieval.storage import sidecar, zvec_index
+from agent_retrieval.storage import sidecar, sparse_inverted_index, zvec_index
 from agent_retrieval.storage.analyzer import sag2_v1
 
 DEFAULT_VAR_DIR = REPO_ROOT / "var"
@@ -522,6 +522,11 @@ def _build_sparse_index(
     finally:
         ro.close()
 
+    inv_path = snapshot_dir / "neural_sparse.inv"
+    inv_telemetry = sparse_inverted_index.build_from_zvec(
+        sparse_dir, inv_path, vocab_size=len(encoder.vocabulary)
+    )
+
     elapsed = max(1e-6, time.perf_counter() - started)
     max_vram_mb = (
         round(torch.cuda.max_memory_allocated() / (1024 * 1024), 2)
@@ -545,6 +550,8 @@ def _build_sparse_index(
         "chunks_per_sec": round(chunk_count / elapsed, 1),
         "elapsed_s": round(elapsed, 3),
         "index_bytes": _dir_size_bytes(sparse_dir),
+        "inv_bytes": int(inv_telemetry["inv_bytes"]),
+        "inv_build_s": float(inv_telemetry["elapsed_s"]),
         "max_vram_mb": max_vram_mb,
     }
     _write_json_atomic(snapshot_dir / "sparse_build_telemetry.json", telemetry)
@@ -1006,7 +1013,10 @@ def build_snapshot_indexes(
         bm25_profile["vocab_checksum"] = sag2_v1.STOPWORDS_SHA256[:12]
 
     sparse_profile = profiles.setdefault("neural_sparse_opensearch_v1", {})
-    sparse_profile["ready"] = (snapshot_dir / "neural_sparse.zvec").exists()
+    sparse_profile["ready"] = (
+        (snapshot_dir / "neural_sparse.inv").is_file()
+        or (snapshot_dir / "neural_sparse.zvec").exists()
+    )
     if sparse_telemetry is not None:
         sparse_profile["vocab_checksum"] = sparse_telemetry["vocab_checksum"]
 

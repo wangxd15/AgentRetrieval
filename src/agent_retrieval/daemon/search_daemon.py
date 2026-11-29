@@ -50,7 +50,7 @@ from agent_retrieval.compiler import patterns as entity_patterns
 from agent_retrieval.compiler import schema as entity_schema
 from agent_retrieval.judge import judge as run_jev_judge
 from agent_retrieval.storage import phrase as phrase_storage
-from agent_retrieval.storage import sidecar, zvec_index
+from agent_retrieval.storage import sidecar, sparse_inverted_index, zvec_index
 from agent_retrieval.storage.analyzer import get_analyzer, sag2_v1
 from agent_retrieval.storage.rg_adapter import RG_BASE_FLAGS, RG_EXECUTABLE
 from agent_retrieval.strategy import decompose, expand, jev_config as jev
@@ -365,6 +365,7 @@ class SnapshotHandle:
     term_stats_path: Path | None = None
     bm25_col: Any | None = None
     sparse_col: Any | None = None
+    sparse_inv: sparse_inverted_index.SparseInvertedIndex | None = None
     _raw_fd: int | None = field(default=None, repr=False)
     _fd_lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
     _raw_fallback_file: Any | None = field(default=None, repr=False)
@@ -482,7 +483,7 @@ class SnapshotHandle:
         return doc.chunk_ords[0]
 
     def close(self) -> None:
-        for attr in ("bm25_col", "sparse_col"):
+        for attr in ("bm25_col", "sparse_col", "sparse_inv"):
             col = getattr(self, attr, None)
             if col is not None:
                 with contextlib.suppress(Exception):
@@ -886,6 +887,12 @@ class M3DaemonState:
             self.snapshots.clear()
             self.active_snapshot_key = None
 
+    @staticmethod
+    def _has_sparse_index(snapshot_dir: Path) -> bool:
+        return (snapshot_dir / "neural_sparse.inv").is_file() or (
+            snapshot_dir / "neural_sparse.zvec"
+        ).exists()
+
     def _get_sparse_encoder(self) -> Any:
         with self._sparse_lock:
             if self._sparse_encoder is not None:
@@ -965,10 +972,20 @@ class M3DaemonState:
                 self.snapshots[key] = handle
 
             self.active_snapshot_key = key
+            inv_path = snapshot_dir / "neural_sparse.inv"
             sparse_dir = snapshot_dir / "neural_sparse.zvec"
-            if open_sparse and handle.sparse_col is None and sparse_dir.exists():
-                with self._maybe_redirect_stdout():
-                    handle.sparse_col = zvec_index.open_read_only(sparse_dir)
+            if open_sparse:
+                if handle.sparse_inv is None and inv_path.is_file():
+                    handle.sparse_inv = sparse_inverted_index.SparseInvertedIndex.open_read_only(
+                        inv_path
+                    )
+                elif (
+                    handle.sparse_inv is None
+                    and handle.sparse_col is None
+                    and sparse_dir.exists()
+                ):
+                    with self._maybe_redirect_stdout():
+                        handle.sparse_col = zvec_index.open_read_only(sparse_dir)
         if preload_sparse:
             self._get_sparse_encoder()
 
@@ -978,7 +995,9 @@ class M3DaemonState:
             "doc_count": len(handle.docs),
             "chunk_count": len(handle.chunks),
             "bm25_ready": handle.bm25_col is not None,
-            "neural_sparse_ready": handle.sparse_col is not None,
+            "neural_sparse_ready": (
+                handle.sparse_inv is not None or handle.sparse_col is not None
+            ),
             "rg_docs_ready": handle.rg_docs_dir is not None,
             "term_stats_ready": (
                 handle.term_stats_path is not None
@@ -1095,10 +1114,15 @@ class M3DaemonState:
             with self._maybe_redirect_stdout():
                 bm25_col = zvec_index.open_read_only(snapshot_dir / "bm25.zvec")
 
+        sparse_inv = None
         sparse_col = None
-        if open_sparse and (snapshot_dir / "neural_sparse.zvec").exists():
-            with self._maybe_redirect_stdout():
-                sparse_col = zvec_index.open_read_only(snapshot_dir / "neural_sparse.zvec")
+        if open_sparse:
+            inv_path = snapshot_dir / "neural_sparse.inv"
+            if inv_path.is_file():
+                sparse_inv = sparse_inverted_index.SparseInvertedIndex.open_read_only(inv_path)
+            elif (snapshot_dir / "neural_sparse.zvec").exists():
+                with self._maybe_redirect_stdout():
+                    sparse_col = zvec_index.open_read_only(snapshot_dir / "neural_sparse.zvec")
 
         term_stats_file = snapshot_dir / "term_stats.sqlite"
         term_stats_path = term_stats_file if term_stats_file.is_file() else None
@@ -1119,6 +1143,7 @@ class M3DaemonState:
             term_stats_path=term_stats_path,
             bm25_col=bm25_col,
             sparse_col=sparse_col,
+            sparse_inv=sparse_inv,
         )
 
     def _resolve_snapshot(self, params: dict[str, Any]) -> SnapshotHandle:
@@ -2804,15 +2829,21 @@ class M3DaemonState:
 
         if profile == "neural_sparse_opensearch_v1":
             with self._snapshot_lock:
-                if handle.sparse_col is None:
+                inv_path = handle.snapshot_dir / "neural_sparse.inv"
+                if handle.sparse_inv is None and inv_path.is_file():
+                    handle.sparse_inv = sparse_inverted_index.SparseInvertedIndex.open_read_only(
+                        inv_path
+                    )
+                if handle.sparse_inv is None and handle.sparse_col is None:
                     sparse_dir = handle.snapshot_dir / "neural_sparse.zvec"
                     if not sparse_dir.exists():
                         raise ValueError(
-                            f"neural_sparse.zvec not built for {handle.corpus_version}; "
+                            f"neural_sparse index not built for {handle.corpus_version}; "
                             "run snapshot_indexer --build-sparse"
                         )
                     with self._maybe_redirect_stdout():
                         handle.sparse_col = zvec_index.open_read_only(sparse_dir)
+                sparse_inv = handle.sparse_inv
                 sparse_col = handle.sparse_col
             clean_query = sanitize_neural_sparse_query(query_text)
             if not clean_query:
@@ -2829,6 +2860,12 @@ class M3DaemonState:
                         self._sparse_query_cache.popitem(last=False)
             if not q_vec:
                 return []
+            if sparse_inv is not None:
+                return sparse_inv.query(
+                    q_vec,
+                    topk=topk,
+                    allowed_chunk_ords=allowed_chunk_ords,
+                )
             hits = zvec_index.query_sparse(
                 sparse_col,
                 q_vec,
@@ -3013,6 +3050,64 @@ class M3DaemonState:
         small_scope_ph_q = ",".join("?" for _ in small_scope_ords) if small_scope_ords is not None else ""
         has_term_stats_db = handle.open_term_stats() is not None
 
+        shared_overfetch = min(zvec_index.MAX_TOPK, max(max(r1_depth * 4, 400) * 25, 2000))
+        ext_bm25_topk = min(zvec_index.MAX_TOPK, r1_depth + len(seen_ords))
+        shared_bm25_topk = max(shared_overfetch, ext_bm25_topk)
+
+        # Pre-fetch df_body once so unfiltered high-DF word terms (> 2048 + len(seen_ords))
+        # avoid full SQLite term scans and reuse the single shared ranking_text Zvec query.
+        df_by_tok: dict[str, int] = {}
+        if has_term_stats_db and allowed_chunk_ords is None:
+            word_toks = list(
+                dict.fromkeys(
+                    et.tokens[0]
+                    for et in expanded_objs
+                    if et.kind == "word" and et.tokens
+                )
+            )
+            ts_conn = handle.open_term_stats()
+            if word_toks and ts_conn is not None:
+                df_ph = ",".join("?" for _ in word_toks)
+                with contextlib.suppress(sqlite3.OperationalError):
+                    for term_val, df_val in ts_conn.execute(
+                        f"SELECT term, df_body FROM term WHERE term IN ({df_ph})",
+                        tuple(word_toks),
+                    ).fetchall():
+                        df_by_tok[str(term_val)] = int(df_val)
+
+        fast_high_df_indices: list[tuple[int, str]] = []
+        other_expanded_indices: list[tuple[int, Any]] = []
+        high_df_cutoff = 2048 + len(seen_ords)
+        for idx, et in enumerate(expanded_objs):
+            if (
+                has_term_stats_db
+                and allowed_chunk_ords is None
+                and et.kind == "word"
+                and et.tokens
+                and df_by_tok.get(et.tokens[0], 0) > high_df_cutoff
+            ):
+                fast_high_df_indices.append((idx, et.tokens[0]))
+            else:
+                other_expanded_indices.append((idx, et))
+
+        needs_shared_ranking = has_term_stats_db and (
+            allowed_chunk_ords is None or bool(other_expanded_indices)
+        )
+        shared_ranking_fut = (
+            self._query_pool.submit(
+                self._query_zvec_channel,
+                handle,
+                profile="statistical_bm25_v1",
+                query_text=ranking_text,
+                strictness_tier="MODERATE",
+                allowed_chunk_ords=None,
+                allowed_zvec_filter=None,
+                topk=shared_bm25_topk,
+            )
+            if needs_shared_ranking
+            else None
+        )
+
         def _discover_for_expanded_obj(et: Any) -> list[zvec_index.ZvecHit]:
             worker_conn = handle.open_term_stats() if has_term_stats_db else None
             if worker_conn is not None:
@@ -3078,6 +3173,8 @@ class M3DaemonState:
                             allowed_zvec_filter=self._build_zvec_ord_filter(term_cands),
                             topk=r1_depth,
                         )
+                    elif shared_ranking_fut is not None:
+                        zh = shared_ranking_fut.result()[:shared_overfetch]
                     else:
                         zh = self._query_zvec_channel(
                             handle,
@@ -3102,16 +3199,25 @@ class M3DaemonState:
             )
             return [h for h in zh if h.pk not in seen_ords][:r1_depth]
 
-        sparse_exists_for_hop = use_sparse and (handle.snapshot_dir / "neural_sparse.zvec").exists()
-        ext_bm25_fut = self._query_pool.submit(
-            self._query_zvec_channel,
-            handle,
-            profile="statistical_bm25_v1",
-            query_text=ranking_text,
-            strictness_tier="MODERATE",
-            allowed_chunk_ords=allowed_chunk_ords,
-            allowed_zvec_filter=allowed_zvec_filter,
-            topk=min(zvec_index.MAX_TOPK, r1_depth + len(seen_ords)),
+        sparse_exists_for_hop = use_sparse and self._has_sparse_index(handle.snapshot_dir)
+        reuse_shared_for_ext_bm25 = (
+            shared_ranking_fut is not None
+            and allowed_chunk_ords is None
+            and ext_bm25_topk >= 3
+        )
+        ext_bm25_fut = (
+            None
+            if reuse_shared_for_ext_bm25
+            else self._query_pool.submit(
+                self._query_zvec_channel,
+                handle,
+                profile="statistical_bm25_v1",
+                query_text=ranking_text,
+                strictness_tier="MODERATE",
+                allowed_chunk_ords=allowed_chunk_ords,
+                allowed_zvec_filter=allowed_zvec_filter,
+                topk=ext_bm25_topk,
+            )
         )
         ext_sparse_fut = (
             self._query_pool.submit(
@@ -3122,20 +3228,69 @@ class M3DaemonState:
                 strictness_tier="MODERATE",
                 allowed_chunk_ords=allowed_chunk_ords,
                 allowed_zvec_filter=allowed_zvec_filter,
-                topk=min(zvec_index.MAX_TOPK, r1_depth + len(seen_ords)),
+                topk=ext_bm25_topk,
             )
             if sparse_exists_for_hop
             else None
         )
 
-        # Fast parallel per-term candidate discovery strictly via statistical_bm25_v1 + term_stats.sqlite
-        if len(expanded_objs) > 1:
-            term_futs = [self._query_pool.submit(_discover_for_expanded_obj, et) for et in expanded_objs]
-            per_term_lists: list[list[zvec_index.ZvecHit]] = [f.result() for f in term_futs]
-        else:
-            per_term_lists = [_discover_for_expanded_obj(et) for et in expanded_objs]
+        # Launch rare-word / phrase / scoped discovery concurrently with shared_ranking_fut.
+        other_futs = [
+            (idx, self._query_pool.submit(_discover_for_expanded_obj, et))
+            for idx, et in other_expanded_indices
+        ]
 
-        ext_bm25 = ext_bm25_fut.result()
+        results_by_idx: list[list[zvec_index.ZvecHit]] = [[] for _ in expanded_objs]
+
+        if fast_high_df_indices and shared_ranking_fut is not None:
+            shared_hits = shared_ranking_fut.result()[:shared_overfetch]
+            cand_hits = [h for h in shared_hits if h.pk not in seen_ords]
+            unique_fast_toks = list(dict.fromkeys(tok for _, tok in fast_high_df_indices))
+            hits_by_tok: dict[str, list[zvec_index.ZvecHit]] = {tok: [] for tok in unique_fast_toks}
+            ts_conn = handle.open_term_stats()
+            if ts_conn is not None and cand_hits:
+                offset = 0
+                batch_sizes = (128, 256, 512)
+                b_idx = 0
+                total_cand = len(cand_hits)
+                while offset < total_cand:
+                    rem_toks = [t for t in unique_fast_toks if len(hits_by_tok[t]) < r1_depth]
+                    if not rem_toks:
+                        break
+                    step = batch_sizes[b_idx] if b_idx < len(batch_sizes) else 512
+                    b_idx += 1
+                    batch = cand_hits[offset : offset + step]
+                    offset += step
+                    ph_o = ",".join("?" for _ in batch)
+                    ph_t = ",".join("?" for _ in rem_toks)
+                    matched_by_ord: dict[int, set[str]] = {}
+                    for cord_val, term_val in ts_conn.execute(
+                        f"SELECT chunk_ord, term FROM tf "
+                        f"WHERE chunk_ord IN ({ph_o}) AND term IN ({ph_t}) "
+                        "AND (tf_title > 0 OR tf_body > 0)",
+                        (*[h.pk for h in batch], *rem_toks),
+                    ).fetchall():
+                        matched_by_ord.setdefault(int(cord_val), set()).add(str(term_val))
+                    for h in batch:
+                        matched_terms = matched_by_ord.get(h.pk)
+                        if not matched_terms:
+                            continue
+                        for tok in rem_toks:
+                            if tok in matched_terms and len(hits_by_tok[tok]) < r1_depth:
+                                hits_by_tok[tok].append(h)
+            for idx, tok in fast_high_df_indices:
+                results_by_idx[idx] = list(hits_by_tok[tok])
+
+        for idx, fut in other_futs:
+            results_by_idx[idx] = fut.result()
+
+        per_term_lists: list[list[zvec_index.ZvecHit]] = results_by_idx
+
+        ext_bm25 = (
+            shared_ranking_fut.result()[:ext_bm25_topk]
+            if reuse_shared_for_ext_bm25 and shared_ranking_fut is not None
+            else ext_bm25_fut.result()  # type: ignore[union-attr]
+        )
         per_term_lists.append([h for h in ext_bm25 if h.pk not in seen_ords][:r1_depth])
 
         if ext_sparse_fut is not None:
@@ -4074,7 +4229,7 @@ class M3DaemonState:
                     self.matched_condition_id = cond_id
                 self.best_score = max(self.best_score, score)
 
-        sparse_available = (handle.snapshot_dir / "neural_sparse.zvec").exists()
+        sparse_available = self._has_sparse_index(handle.snapshot_dir)
         if profile == "hybrid":
             profiles_to_run: tuple[str, ...] = (
                 ("statistical_bm25_v1", "neural_sparse_opensearch_v1")

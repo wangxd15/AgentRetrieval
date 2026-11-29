@@ -867,6 +867,9 @@ class M3DaemonState:
         self._sparse_lock = threading.Lock()
         self._jev_cache_lock = threading.Lock()
         self._concurrent_mode = False
+        self._query_pool = concurrent.futures.ThreadPoolExecutor(
+            max_workers=8, thread_name_prefix="m3-q"
+        )
 
     def _maybe_redirect_stdout(self) -> contextlib.AbstractContextManager[Any]:
         if self._concurrent_mode or sys.stdout is sys.stderr:
@@ -874,6 +877,9 @@ class M3DaemonState:
         return contextlib.redirect_stdout(sys.stderr)
 
     def close(self) -> None:
+        pool = getattr(self, "_query_pool", None)
+        if pool is not None:
+            pool.shutdown(wait=True)
         with self._snapshot_lock:
             for snap in list(self.snapshots.values()):
                 snap.close()
@@ -2981,7 +2987,6 @@ class M3DaemonState:
         ranking_text = " ".join(ranking_tokens) if ranking_tokens else cleaned_orig_for_rank
         combined_sparse_query = f"{cleaned_orig_for_rank} {' '.join(expanded_terms[:10])}".strip()
 
-        ts_conn = handle.open_term_stats()
         small_scope_ords = (
             sorted(allowed_chunk_ords)
             if allowed_chunk_ords is not None and len(allowed_chunk_ords) <= 512
@@ -3000,24 +3005,28 @@ class M3DaemonState:
             if allowed_chunk_ords is not None and len(allowed_chunk_ords) <= 1024
             else list(handle.docs.values())
         )
+        allowed_doc_ids_for_title = (
+            {d.doc_id for d in scoped_docs_for_r1}
+            if allowed_chunk_ords is not None and len(allowed_chunk_ords) <= 1024
+            else None
+        )
+        small_scope_ph_q = ",".join("?" for _ in small_scope_ords) if small_scope_ords is not None else ""
+        has_term_stats_db = handle.open_term_stats() is not None
 
-        # Fast per-term candidate discovery strictly via statistical_bm25_v1 + term_stats.sqlite
-        per_term_lists: list[list[zvec_index.ZvecHit]] = []
-        for et in expanded_objs:
-            fresh: list[zvec_index.ZvecHit] = []
-            if ts_conn is not None:
+        def _discover_for_expanded_obj(et: Any) -> list[zvec_index.ZvecHit]:
+            worker_conn = handle.open_term_stats() if has_term_stats_db else None
+            if worker_conn is not None:
                 if et.kind == "word" and et.tokens:
                     tok = et.tokens[0]
                     if small_scope_ords is not None:
-                        ph_q = ",".join("?" for _ in small_scope_ords)
-                        cand_rows = ts_conn.execute(
+                        cand_rows = worker_conn.execute(
                             "SELECT DISTINCT chunk_ord FROM tf "
                             "WHERE term = ? AND (tf_title > 0 OR tf_body > 0) "
-                            f"AND chunk_ord IN ({ph_q})",
+                            f"AND chunk_ord IN ({small_scope_ph_q})",
                             (tok, *small_scope_ords),
                         ).fetchall()
                     else:
-                        cand_rows = ts_conn.execute(
+                        cand_rows = worker_conn.execute(
                             "SELECT DISTINCT chunk_ord FROM tf "
                             "WHERE term = ? AND (tf_title > 0 OR tf_body > 0)",
                             (tok,),
@@ -3026,9 +3035,9 @@ class M3DaemonState:
                 else:
                     tok_tuple = tuple(et.tokens)
                     term_cands = set(
-                        self._sql_phrase_body_candidates(ts_conn, tok_tuple)
+                        self._sql_phrase_body_candidates(worker_conn, tok_tuple)
                         if len(handle.chunks) > 20_000
-                        else phrase_storage._body_candidates(ts_conn, tok_tuple)
+                        else phrase_storage._body_candidates(worker_conn, tok_tuple)
                     )
                     if allowed_chunk_ords is not None:
                         term_cands &= allowed_chunk_ords
@@ -3043,11 +3052,7 @@ class M3DaemonState:
                         handle,
                         tok_tuple,
                         is_regex=False,
-                        allowed_doc_ids=(
-                            {d.doc_id for d in scoped_docs_for_r1}
-                            if allowed_chunk_ords is not None and len(allowed_chunk_ords) <= 1024
-                            else None
-                        ),
+                        allowed_doc_ids=allowed_doc_ids_for_title,
                     )
                     title_docs_iter = (
                         [handle.docs[d] for d in title_cands if d in handle.docs]
@@ -3083,22 +3088,23 @@ class M3DaemonState:
                             allowed_zvec_filter=None,
                             topk=min(zvec_index.MAX_TOPK, max(r1_depth * 4, 400)),
                         )
-                    fresh = [h for h in zh if h.pk in term_cands][:r1_depth]
-            else:
-                zh = self._query_zvec_channel(
-                    handle,
-                    profile="statistical_bm25_v1",
-                    query_text=" ".join(et.tokens) or et.term,
-                    strictness_tier="MODERATE",
-                    allowed_chunk_ords=allowed_chunk_ords,
-                    allowed_zvec_filter=allowed_zvec_filter,
-                    topk=min(zvec_index.MAX_TOPK, r1_depth + len(seen_ords)),
-                )
-                fresh = [h for h in zh if h.pk not in seen_ords][:r1_depth]
-            per_term_lists.append(fresh)
+                    return [h for h in zh if h.pk in term_cands][:r1_depth]
+                return []
 
-        # One combined BM25 extended query + at most ONE combined cached Neural Sparse query
-        ext_bm25 = self._query_zvec_channel(
+            zh = self._query_zvec_channel(
+                handle,
+                profile="statistical_bm25_v1",
+                query_text=" ".join(et.tokens) or et.term,
+                strictness_tier="MODERATE",
+                allowed_chunk_ords=allowed_chunk_ords,
+                allowed_zvec_filter=allowed_zvec_filter,
+                topk=min(zvec_index.MAX_TOPK, r1_depth + len(seen_ords)),
+            )
+            return [h for h in zh if h.pk not in seen_ords][:r1_depth]
+
+        sparse_exists_for_hop = use_sparse and (handle.snapshot_dir / "neural_sparse.zvec").exists()
+        ext_bm25_fut = self._query_pool.submit(
+            self._query_zvec_channel,
             handle,
             profile="statistical_bm25_v1",
             query_text=ranking_text,
@@ -3107,10 +3113,9 @@ class M3DaemonState:
             allowed_zvec_filter=allowed_zvec_filter,
             topk=min(zvec_index.MAX_TOPK, r1_depth + len(seen_ords)),
         )
-        per_term_lists.append([h for h in ext_bm25 if h.pk not in seen_ords][:r1_depth])
-
-        if use_sparse and (handle.snapshot_dir / "neural_sparse.zvec").exists():
-            ext_sparse = self._query_zvec_channel(
+        ext_sparse_fut = (
+            self._query_pool.submit(
+                self._query_zvec_channel,
                 handle,
                 profile="neural_sparse_opensearch_v1",
                 query_text=combined_sparse_query,
@@ -3119,6 +3124,22 @@ class M3DaemonState:
                 allowed_zvec_filter=allowed_zvec_filter,
                 topk=min(zvec_index.MAX_TOPK, r1_depth + len(seen_ords)),
             )
+            if sparse_exists_for_hop
+            else None
+        )
+
+        # Fast parallel per-term candidate discovery strictly via statistical_bm25_v1 + term_stats.sqlite
+        if len(expanded_objs) > 1:
+            term_futs = [self._query_pool.submit(_discover_for_expanded_obj, et) for et in expanded_objs]
+            per_term_lists: list[list[zvec_index.ZvecHit]] = [f.result() for f in term_futs]
+        else:
+            per_term_lists = [_discover_for_expanded_obj(et) for et in expanded_objs]
+
+        ext_bm25 = ext_bm25_fut.result()
+        per_term_lists.append([h for h in ext_bm25 if h.pk not in seen_ords][:r1_depth])
+
+        if ext_sparse_fut is not None:
+            ext_sparse = ext_sparse_fut.result()
             per_term_lists.append([h for h in ext_sparse if h.pk not in seen_ords][:r1_depth])
 
         taken_hop: set[int] = set(seen_ords)
@@ -3208,7 +3229,7 @@ class M3DaemonState:
         agg_by_ord: dict[int, Any],
         top_k: int,
     ) -> list[int]:
-        """Greedy DPP / document-diverse selection preserving doc-diverse head."""
+        """Greedy DPP / document-diverse selection preserving doc-diverse head (incremental Jaccard)."""
         eff_head = (
             self._select_doc_diverse_ords(
                 handle, protected_head, min(top_k, len(protected_head))
@@ -3230,7 +3251,10 @@ class M3DaemonState:
             key=lambda c: (-rel_scores.get(c, 0.0), -agg_by_ord[c].rrf_score, c),
         )[: max(60, top_k * 5)]
 
+        # Run sag2_v1.tokens sequentially (GIL + jieba makes multi-threading 13x slower here).
         tok_cache = {c: self._build_chunk_token_set(handle, c) for c in candidates}
+        tok_len = {c: len(t) for c, t in tok_cache.items()}
+
         head_diverse_slots = (
             min(
                 4,
@@ -3246,6 +3270,24 @@ class M3DaemonState:
             if not protected_head
             else 0
         )
+
+        # Maintain max Jaccard against all selected chunks incrementally per candidate
+        max_jacc_by_cord: dict[int, float] = {}
+        for cord in candidates:
+            c_toks = tok_cache[cord]
+            c_len = tok_len[cord]
+            max_jacc = 0.0
+            if c_toks:
+                for s_toks in selected_tokens:
+                    if not s_toks:
+                        continue
+                    inter = len(c_toks & s_toks)
+                    if inter > 0:
+                        jacc = inter / float(c_len + len(s_toks) - inter)
+                        if jacc > max_jacc:
+                            max_jacc = jacc
+            max_jacc_by_cord[cord] = max_jacc
+
         chosen: list[int] = []
         remaining = list(candidates)
         for _ in range(rem_k):
@@ -3264,17 +3306,7 @@ class M3DaemonState:
                     doc_penalty = 0.75
                 else:
                     doc_penalty = 0.20**cnt
-                c_toks = tok_cache[cord]
-                max_jacc = 0.0
-                if c_toks:
-                    for s_toks in selected_tokens:
-                        if not s_toks:
-                            continue
-                        inter = len(c_toks & s_toks)
-                        if inter > 0:
-                            jacc = inter / float(len(c_toks | s_toks))
-                            if jacc > max_jacc:
-                                max_jacc = jacc
+                max_jacc = max_jacc_by_cord[cord]
                 util = rel_scores.get(cord, 0.0) * doc_penalty * (1.0 - 0.15 * max_jacc)
                 key = (util, float(agg_by_ord[cord].rrf_score), -cord)
                 if best_key is None or key > best_key:
@@ -3286,7 +3318,18 @@ class M3DaemonState:
             remaining.remove(best_c)
             best_did = handle.chunks[best_c].doc_id
             doc_counts[best_did] = doc_counts.get(best_did, 0) + 1
-            selected_tokens.append(tok_cache[best_c])
+            best_toks = tok_cache[best_c]
+            if best_toks:
+                best_len = tok_len[best_c]
+                for cord in remaining:
+                    c_toks = tok_cache[cord]
+                    if not c_toks:
+                        continue
+                    inter = len(c_toks & best_toks)
+                    if inter > 0:
+                        jacc = inter / float(tok_len[cord] + best_len - inter)
+                        if jacc > max_jacc_by_cord[cord]:
+                            max_jacc_by_cord[cord] = jacc
 
         return [*eff_head, *chosen][:top_k]
 
@@ -4335,8 +4378,20 @@ class M3DaemonState:
                 anchor_tokens = sag2_v1.tokens(lex_query)[:6]
 
                 if profile == "adaptive_hybrid":
-                    bm25_hits = (
-                        self._query_zvec_channel(
+                    run_bm25 = chan_pref != "sparse"
+                    run_sparse = sparse_available and chan_pref != "bm25"
+                    if run_bm25 and run_sparse:
+                        sparse_fut = self._query_pool.submit(
+                            self._query_zvec_channel,
+                            handle,
+                            profile="neural_sparse_opensearch_v1",
+                            query_text=lex_query,
+                            strictness_tier=tier,
+                            allowed_chunk_ords=cond_allowed_ords,
+                            allowed_zvec_filter=cond_zvec_filter,
+                            topk=eff_cond_k,
+                        )
+                        bm25_hits = self._query_zvec_channel(
                             handle,
                             profile="statistical_bm25_v1",
                             query_text=lex_query,
@@ -4345,19 +4400,33 @@ class M3DaemonState:
                             allowed_zvec_filter=cond_zvec_filter,
                             topk=eff_cond_k,
                         )
-                        if chan_pref != "sparse"
-                        else []
-                    )
-                    sparse_hits: list[zvec_index.ZvecHit] = []
-                    if sparse_available and chan_pref != "bm25":
-                        sparse_hits = self._query_zvec_channel(
-                            handle,
-                            profile="neural_sparse_opensearch_v1",
-                            query_text=lex_query,
-                            strictness_tier=tier,
-                            allowed_chunk_ords=cond_allowed_ords,
-                            allowed_zvec_filter=cond_zvec_filter,
-                            topk=eff_cond_k,
+                        sparse_hits = sparse_fut.result()
+                    else:
+                        bm25_hits = (
+                            self._query_zvec_channel(
+                                handle,
+                                profile="statistical_bm25_v1",
+                                query_text=lex_query,
+                                strictness_tier=tier,
+                                allowed_chunk_ords=cond_allowed_ords,
+                                allowed_zvec_filter=cond_zvec_filter,
+                                topk=eff_cond_k,
+                            )
+                            if run_bm25
+                            else []
+                        )
+                        sparse_hits = (
+                            self._query_zvec_channel(
+                                handle,
+                                profile="neural_sparse_opensearch_v1",
+                                query_text=lex_query,
+                                strictness_tier=tier,
+                                allowed_chunk_ords=cond_allowed_ords,
+                                allowed_zvec_filter=cond_zvec_filter,
+                                topk=eff_cond_k,
+                            )
+                            if run_sparse
+                            else []
                         )
                     clean_for_shatter = sanitize_neural_sparse_query(lex_query or qi_text)
                     wp_shatter = (

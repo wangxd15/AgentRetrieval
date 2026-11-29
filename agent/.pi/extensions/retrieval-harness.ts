@@ -2101,6 +2101,7 @@ export function createRetrievalHarnessExtension(
     const seenSlotPointers = new Set<string>();
     let settleRepairAttempts = 0;
     let jevVerifierRepairAttempts = 0;
+    let preAbstentionUnreadGuardAttempts = 0;
     let preDeliveryEvalAttempts = 0;
     let zeroPrimaryReceiptWarned = false;
     let inFlightSearchCalls = 0;
@@ -2294,6 +2295,7 @@ export function createRetrievalHarnessExtension(
       }
       settleRepairAttempts = 0;
       jevVerifierRepairAttempts = 0;
+      preAbstentionUnreadGuardAttempts = 0;
       preDeliveryEvalAttempts = 0;
       zeroPrimaryReceiptWarned = false;
       computedValuesLog.length = 0;
@@ -3133,9 +3135,39 @@ export function createRetrievalHarnessExtension(
         }
       }
 
-      // Layer 2c: Independent Same-Tier GLM-5.3 Pre-Delivery Rubric Evaluator (Max 1 Round, Zero Abstention Coercion)
       budget.refreshWallClock();
       const evalRemainingMs = budget.ledger.max_wall_clock_ms - budget.ledger.elapsed_wall_clock_ms;
+      const draftIsAbstention = abstentionRe.test(assistantText);
+
+      // Layer 2b.5: Pre-Abstention Unread Top-5 Guard (read high-ranked primary hits before concluding insufficient evidence)
+      if (
+        draftIsAbstention &&
+        preAbstentionUnreadGuardAttempts < 1 &&
+        settleRepairAttempts < 2 &&
+        (budget.ledger.max_wall_clock_ms < 90_000 || evalRemainingMs >= 25_000) &&
+        telemetry.searchTraces.length > 0
+      ) {
+        const readDocIdsForGuard = new Set<string>([
+          ...store.getIssuedReceipts().map((r) => r.doc_id),
+          ...telemetry.readTraces.filter((rt) => rt.found).map((rt) => rt.doc_id),
+        ]);
+        const unreadTop5 = [...surfacedCandidatesMap.values()]
+          .filter((c) => c.best_rank <= 5 && !readDocIdsForGuard.has(c.doc_id))
+          .sort((a, b) => a.best_rank - b.best_rank)
+          .slice(0, 5);
+        if (unreadTop5.length > 0) {
+          preAbstentionUnreadGuardAttempts += 1;
+          const unreadList = unreadTop5
+            .map((c) => `  - #${c.best_rank} doc=${c.doc_id} "${c.title}"`)
+            .join("\n");
+          return buildRepair(
+            "pre-abstention-unread-top5",
+            `[Pre-Abstention Unread Guard] Before concluding Insufficient evidence, high-ranked surfaced candidate document(s) remain unread via \`read_node\`:\n${unreadList}\nCall \`read_node\` in parallel on the relevant unread Top-5 document(s) above to inspect their full primary text before deciding whether evidence is genuinely insufficient.`,
+          );
+        }
+      }
+
+      // Layer 2c: Independent Same-Tier GLM-5.3 Pre-Delivery Rubric Evaluator (Max 1 Round, Zero Abstention Coercion)
       if (
         effectivePreDeliveryEvaluatorFn &&
         preDeliveryEvalAttempts < 1 &&
@@ -3341,10 +3373,10 @@ export function createRetrievalHarnessExtension(
             if (evalRes.verdict === "REVISE" && evalRes.actionableGuidance?.trim()) {
               telemetry.preDeliveryEvaluatorRevisions =
                 (telemetry.preDeliveryEvaluatorRevisions ?? 0) + 1;
-              return buildRepair(
-                "pre-delivery-rubric-repair",
-                `[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\n${evalRes.actionableGuidance.trim()}\nInspect any named unread document(s)/lead(s) via \`read_node\` (or run 1 targeted \`bm25_search\` if >30s remain), verify primary text, and write a COMPLETE standalone final answer preserving \`[doc_id#Lstart-Lend]\` citations and any requested \`\\boxed{...}\` format (using plain ASCII spacing). If follow-up checks uncover missing list items, compound reasons, superseding updates, or missing branches, include ALL of them cleanly in your final answer; if follow-up checks confirm the prior entity/value is already grounded via corpus functional equivalence or persona likelihood, KEEP it cleanly in \`\\boxed{...}\` (retract only when primary text proves Speaker-B substitution, an unverified defining hop, or outside-memory guessing without corpus support).`,
-              );
+              const repairGuidance = draftIsAbstention
+                ? `[Pre-Delivery Rubric Evaluator] Your draft abstained, while quality verification identified grounded evidence or unread primary lead(s):\n${evalRes.actionableGuidance.trim()}\nIf specific unread doc_id(s) are named above, read them via \`read_node\` first. Otherwise, if the checkpoint confirms your ALREADY-READ primary sources answer the question via direct or close functional/biographical equivalence (without needing a redundant re-search), replace \`Insufficient evidence\` with that grounded answer inside \`\\boxed{...}\`, preserve \`[doc_id#Lstart-Lend]\` citations, and note any exact wording nuance concisely outside \`\\boxed{...}\`. Only keep \`\\boxed{Insufficient evidence}\` if primary text truly lacks the entity/hop or contradicts the premise.`
+                : `[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\n${evalRes.actionableGuidance.trim()}\nInspect any named unread document(s)/lead(s) via \`read_node\` (or run 1 targeted \`bm25_search\` if >30s remain), verify primary text, and write a COMPLETE standalone final answer preserving \`[doc_id#Lstart-Lend]\` citations and any requested \`\\boxed{...}\` format (using plain ASCII spacing). If follow-up checks uncover missing list items, compound reasons, superseding updates, or missing branches, include ALL of them cleanly in your final answer; if follow-up checks confirm the prior entity/value is already grounded via corpus functional equivalence or persona likelihood, KEEP it cleanly in \`\\boxed{...}\` (retract only when primary text proves Speaker-B substitution, an unverified defining hop, or outside-memory guessing without corpus support).`;
+              return buildRepair("pre-delivery-rubric-repair", repairGuidance);
             }
           } catch {
             // Fail open on evaluator transport or runtime error
@@ -3928,7 +3960,7 @@ export function createRetrievalHarnessExtension(
             const metaPart = d.metaBadge ? ` | Meta=[${d.metaBadge}]` : "";
             const navPart = d.navHint ? `Nav="${d.navHint}" | ` : "";
             const rawPrev = String(h.preview_snippet ?? "").replace(/\s+/g, " ").trim();
-            const prevOut = rawPrev.length > 360 ? `${rawPrev.slice(0, 357)}...` : rawPrev;
+            const prevOut = rawPrev.length > 512 ? `${rawPrev.slice(0, 509)}...` : rawPrev;
             return (
               `#${d.bestRank} doc=${d.doc_id} "${d.title}" | chunks=${d.chunkCount}${secPart} | cite=[${h.doc_id}#${h.chunk_id} | bytes=${h.byte_range[0]}..${h.byte_range[1]}]${metaPart}\n` +
               `   ${navPart}Preview: ${prevOut || "(empty)"}`

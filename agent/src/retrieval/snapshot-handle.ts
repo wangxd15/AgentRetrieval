@@ -948,7 +948,7 @@ export function buildPreviewSnippet(
     return b.length - a.length;
   });
 
-  if (normText.length <= 300) {
+  if (normText.length <= 512) {
     return highlightPreviewTerms(normText, candTerms.slice(0, 6));
   }
 
@@ -974,9 +974,9 @@ export function buildPreviewSnippet(
   if (windows.length === 0) {
     const raw = handle.readBytes(
       meta.raw_bin_offset + meta.start_byte,
-      Math.min(Math.max(0, meta.end_byte - meta.start_byte), 400),
+      Math.min(Math.max(0, meta.end_byte - meta.start_byte), 560),
     );
-    const { text: prefix, truncated } = alignUtf8Preview(raw, 280);
+    const { text: prefix, truncated } = alignUtf8Preview(raw, 480);
     let snippet = prefix.trim().split(/\s+/).filter(Boolean).join(" ");
     if (truncated || meta.end_byte - meta.start_byte > raw.byteLength) {
       snippet = `${snippet} ...`;
@@ -1012,8 +1012,8 @@ export function buildPreviewSnippet(
   if (merged[merged.length - 1]![1] < normText.length) {
     snippet = `${snippet} ...`;
   }
-  if (snippet.length > 420) {
-    const head = snippet.slice(0, 415);
+  if (snippet.length > 512) {
+    const head = snippet.slice(0, 507);
     const sp = head.lastIndexOf(" ");
     snippet = `${sp >= 0 ? head.slice(0, sp) : head} ...`;
   }

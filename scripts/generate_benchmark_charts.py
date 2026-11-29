@@ -29,11 +29,11 @@ def generate_benchmark_sota_svg(out_path: Path) -> None:
     """Render high-density 2x3 grouped-bar chart (1 Ours + 5 baselines per panel)."""
     panels = [
         {
-            "title": "EnterpriseRAG-Bench (n=150, 512K docs)",
+            "title": "EnterpriseRAG-Bench (n=200, 512K docs)",
             "metric": "Official Overall Score (sum C_i*P_i / N)",
-            "sub": "511,958 docs · LLM Acc 90.7% · 0 timeouts",
+            "sub": "511,958 docs · OffLLM 87.5% · Pass 89.0% · -36% tok",
             "bars": [
-                ("Ours", "Dense-Free", 86.97, "ours"),
+                ("Ours", "Dense-Free", 83.28, "ours"),
                 ("PipesHub", "OSS KG", 93.24, "oss"),
                 ("Neurond", "Closed", 92.74, "closed"),
                 ("HydraDB", "Closed", 88.70, "closed"),
@@ -42,11 +42,11 @@ def generate_benchmark_sota_svg(out_path: Path) -> None:
             ],
         },
         {
-            "title": "LoCoMo (n=100, Unseen Holdout)",
+            "title": "LoCoMo (n=150, Unseen Holdout)",
             "metric": "Audited Cat 1-4 J-Score (%)",
-            "sub": "LoCoMo_refined clean · All-5 97.0% · Cat-5 100%",
+            "sub": "LoCoMo_refined (n=146): All-5 91.1% · 100Q 91.3%",
             "bars": [
-                ("Ours", "Dense-Free", 95.65, "ours"),
+                ("Ours", "Dense-Free", 89.11, "ours"),
                 ("Linger", "OSS", 95.00, "oss"),
                 ("Zep", "Closed", 94.70, "closed"),
                 ("EverOS", "OSS", 94.61, "oss"),
@@ -55,11 +55,11 @@ def generate_benchmark_sota_svg(out_path: Path) -> None:
             ],
         },
         {
-            "title": "HERB (n=100, Unseen)",
+            "title": "HERB (n=150, Unseen)",
             "metric": "Content Quality Score (0-100)",
-            "sub": "Gate-A 88.0% · Official LLM 85.0% · Nugget 87.8%",
+            "sub": "Pass 90.7% · OffLLM 84.7% · Nugget Rec 90.3%",
             "bars": [
-                ("Ours", "Dense-Free", 75.74, "ours"),
+                ("Ours", "Dense-Free", 77.36, "ours"),
                 ("Gem-2.5F", "Closed LC", 76.55, "closed"),
                 ("CM (Top)", "Closed", 69.97, "closed"),
                 ("Oracle", "Gold Ref", 66.90, "ref"),
@@ -68,11 +68,11 @@ def generate_benchmark_sota_svg(out_path: Path) -> None:
             ],
         },
         {
-            "title": "WixQA (n=100, Unseen)",
+            "title": "WixQA (n=150, Unseen)",
             "metric": "LLM-as-a-Judge Accuracy / Factuality (%)",
-            "sub": "Expert 95.1% · Sim 81.4% · Disc Recall 95.0%",
+            "sub": "Expert 95.8% · Sim 83.5% · CorpusMap Quality 71.7",
             "bars": [
-                ("Ours", "Dense-Free", 87.00, "ours"),
+                ("Ours", "Dense-Free", 89.33, "ours"),
                 ("E5+4o", "Exp Dense", 85.00, "closed"),
                 ("BM25+4o", "Exp OSS", 83.00, "oss"),
                 ("E5+4o", "Sim Dense", 77.00, "closed"),
@@ -81,9 +81,9 @@ def generate_benchmark_sota_svg(out_path: Path) -> None:
             ],
         },
         {
-            "title": "LongMemEval-S (n=100, Unseen)",
+            "title": "LongMemEval-S (n=150, Unseen)",
             "metric": "Overall QA Accuracy (%)",
-            "sub": "Cleaned holdout · 0-Wiki · Disc Recall 100%",
+            "sub": "Cleaned holdout · Pass 86.7% · Disc Recall 100%",
             "bars": [
                 ("Ours", "Dense-Free", 88.00, "ours"),
                 ("Hindsight", "OSS KG", 94.60, "oss"),
@@ -94,11 +94,11 @@ def generate_benchmark_sota_svg(out_path: Path) -> None:
             ],
         },
         {
-            "title": "MuSiQue (n=80, dev)",
+            "title": "MuSiQue (n=150, v2.0.0 TS Engine)",
             "metric": "Answer F1 (0-100, LLM-Wiki Table 1)",
-            "sub": "EM 70.97 · Disc Recall 97.5% vs SAG2 95.4%",
+            "sub": "150Q: F1 71.4 / Acc 82.0% · 80Q: F1 77.4 / EM 69.4",
             "bars": [
-                ("Ours", "Dense-Free", 79.93, "ours"),
+                ("Ours", "Dense-Free", 71.40, "ours"),
                 ("LLM-Wiki", "OSS Wiki", 73.90, "oss"),
                 ("LightRAG", "OSS Graph", 65.90, "oss"),
                 ("HippoRAG2", "OSS Graph", 62.40, "oss"),
@@ -135,7 +135,7 @@ def generate_benchmark_sota_svg(out_path: Path) -> None:
         "  </defs>",
         f'  <rect x="0" y="0" width="{width}" height="{height}" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>',
         '  <text x="30" y="34" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#0f172a">AgentRetrieval vs. Open-Source &amp; Closed SOTA Baselines</text>',
-        '  <text x="30" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13" fill="#475569">One universal Dense-Free agent (gpt-6.1-terra + adaptive_hybrid + jev-1.14.0) vs. 5 published SOTA baselines per benchmark</text>',
+        '  <text x="30" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13" fill="#475569">One universal Dense-Free agent (950Q: gpt-6.1-terra + adaptive_hybrid + jev-1.14.0) vs. 5 published SOTA baselines per benchmark</text>',
         # Clean 4-item high-contrast legend at y=69..79
         '  <rect x="30" y="69" width="12" height="12" rx="3" fill="url(#arOursGrad)"/>',
         '  <text x="48" y="79" font-family="Inter, -apple-system, sans-serif" font-size="12.2" font-weight="700" fill="#0369a1">Ours (Dense-Free Agent)</text>',
@@ -216,7 +216,7 @@ def generate_benchmark_sota_svg(out_path: Path) -> None:
             )
 
     parts.append(
-        f'  <text x="{width - 30}" y="{height - 14}" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="10" fill="#64748b">Reference only (non-authoritative): Ours runs gpt-6.1-terra on sampled subsets (n=150/100/80); baselines differ in full splits, subsets, and models (e.g. GPT-4o, GPT-4.1-mini, GPT-5.5).</text>'
+        f'  <text x="{width - 30}" y="{height - 14}" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="10" fill="#64748b">Reference only (non-authoritative): Ours runs gpt-6.1-terra on n=950 subsets (150x5 + 200 EnterpriseRAG); baselines differ in full splits, subsets, and models (e.g. GPT-4o, GPT-4.1-mini, GPT-5.5).</text>'
     )
     parts.append("</svg>\n")
     out_path.write_text("\n".join(parts), encoding="utf-8")

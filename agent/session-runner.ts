@@ -80,6 +80,7 @@ export interface CreateRetrievalSessionOptions {
   preDeliveryEvaluatorFn?: RetrievalHarnessExtensionOptions["preDeliveryEvaluatorFn"];
   enableProvenanceGuard?: boolean;
   enableLegacyWrapUpBlock?: boolean;
+  disableLocalWindow?: boolean;
   jevRuntime?: ModelRuntime;
   jevModel?: ClassifierModel<ClassifierApi>;
   llmClassifyFn?: DefaultJevSemanticVerifierOptions["llmClassifyFn"];
@@ -202,13 +203,25 @@ export async function createRetrievalAgentSession(
           applyScoreThreshold: false,
         }
       : undefined;
+  const effectiveDisableLocalWindow =
+    options.disableLocalWindow ?? (autonomous ? autonomous.disableLocalWindow : false);
   const effectiveBackendOptions = activePreset
     ? {
         m3ChannelMode: activePreset.m3ChannelMode,
         ...hybridBackendDefaults,
         ...options.backendOptions,
+        ...(effectiveDisableLocalWindow ? { disableLocalWindow: true } : {}),
       }
-    : options.backendOptions;
+    : options.backendOptions
+      ? {
+          ...options.backendOptions,
+          ...(options.disableLocalWindow !== undefined
+            ? { disableLocalWindow: options.disableLocalWindow }
+            : {}),
+        }
+      : effectiveDisableLocalWindow
+        ? { disableLocalWindow: true }
+        : undefined;
   const effectiveCompactEveryNTurns =
     options.compactEveryNTurns ?? (autonomous ?? flagship)?.compactEveryNTurns;
   const effectiveSlotGraphFsm =
@@ -346,6 +359,7 @@ export async function createRetrievalAgentSession(
           options.enableProvenanceGuard ?? Boolean(flagship && !autonomous),
         enableLegacyWrapUpBlock:
           options.enableLegacyWrapUpBlock ?? Boolean(flagship && !autonomous),
+        disableLocalWindow: effectiveDisableLocalWindow,
         jevRuntime: effectiveJevRuntime,
         jevModel: effectiveJevModel,
         llmClassifyFn: options.llmClassifyFn,

@@ -1102,6 +1102,7 @@ async function runSingleAgentQuery(params: {
   enableJevRerank: boolean;
   enableSag2: boolean;
   sag2MaxHops: number;
+  disableLocalWindow: boolean;
   useLegacyFlagshipW5: boolean;
 }): Promise<RecordedQuerySession> {
   const {
@@ -1121,6 +1122,7 @@ async function runSingleAgentQuery(params: {
     enableJevRerank,
     enableSag2,
     sag2MaxHops,
+    disableLocalWindow,
     useLegacyFlagshipW5,
   } = params;
 
@@ -1137,6 +1139,7 @@ async function runSingleAgentQuery(params: {
   const assembled = await createRetrievalAgentSession({
     useAutonomousW14: !useLegacyFlagshipW5,
     useFlagshipW5: useLegacyFlagshipW5,
+    disableLocalWindow,
     enableJevClassifier: true,
     flagOverrides: {
       lexical_profile: lexicalProfile,
@@ -1538,6 +1541,7 @@ async function runAgentMode(params: {
   splitMode?: SplitMode;
   glmModelId?: string;
   thinkingLevel?: GlmThinkingLevel;
+  disableLocalWindow?: boolean;
   useLegacyFlagshipW5?: boolean;
 }): Promise<void> {
   const {
@@ -1563,6 +1567,7 @@ async function runAgentMode(params: {
     splitMode = "dev",
     glmModelId,
     thinkingLevel = "medium",
+    disableLocalWindow = false,
     useLegacyFlagshipW5 = false,
   } = params;
 
@@ -1678,6 +1683,7 @@ async function runAgentMode(params: {
         queries_jsonl_path: queriesPath,
         corpus_version: corpusVersion,
         seed,
+        ...(disableLocalWindow ? { disable_local_window: true } : {}),
         created_at: new Date().toISOString(),
       };
       fs.writeFileSync(path.join(runDir, "run_manifest.json"), JSON.stringify(manifest, null, 2), "utf-8");
@@ -1686,7 +1692,7 @@ async function runAgentMode(params: {
       let completed = 0;
       let consecutiveFatalErrors = 0;
       console.log(
-        `[w5-agent] starting ${benchmark} (${lexicalProfile}) n=${sampledQueries.length} concurrency=${effectiveConcurrency} sharedM3=1 -> ${runDir}`,
+        `[w5-agent] starting ${benchmark} (${lexicalProfile}) n=${sampledQueries.length} concurrency=${effectiveConcurrency} localWindow=${disableLocalWindow ? "OFF" : "ON"} sharedM3=1 -> ${runDir}`,
       );
 
       await Promise.all(
@@ -1740,6 +1746,7 @@ async function runAgentMode(params: {
                 enableJevRerank: benchEnableJev,
                 enableSag2,
                 sag2MaxHops: benchSag2MaxHops,
+                disableLocalWindow,
                 useLegacyFlagshipW5,
               });
               const isEarlySocketHangTimeout =
@@ -1944,7 +1951,14 @@ async function main(): Promise<void> {
   }
   const splitMode: SplitMode = splitRaw;
   const resume = args.includes("--resume");
+  const hasEnableLocalWindowFlag = args.includes("--enable-local-window");
+  const hasDisableLocalWindowFlag = args.includes("--disable-local-window");
   const useLegacyFlagshipW5 = args.includes("--legacy-flagship-w5");
+  const disableLocalWindow = hasEnableLocalWindowFlag
+    ? false
+    : hasDisableLocalWindowFlag
+      ? true
+      : !useLegacyFlagshipW5;
   const excludeSessionsRaw = parseArgValue(args, "--exclude-sessions-dir") ?? "";
   const excludeSessionsDirs = excludeSessionsRaw
     .split(",")
@@ -2021,6 +2035,7 @@ async function main(): Promise<void> {
       splitMode,
       glmModelId,
       thinkingLevel,
+      disableLocalWindow,
       useLegacyFlagshipW5,
     });
   }

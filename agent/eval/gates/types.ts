@@ -129,6 +129,7 @@ export interface RunManifest {
   queries_jsonl_path: string;
   corpus_version: string;
   seed?: number;
+  disable_local_window?: boolean;
   created_at: string;
 }
 

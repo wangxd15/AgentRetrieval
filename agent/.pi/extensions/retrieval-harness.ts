@@ -89,38 +89,48 @@ export const DispatchBreakthroughSubagentSchema = Type.Object({
 });
 export type DispatchBreakthroughSubagentInput = Static<typeof DispatchBreakthroughSubagentSchema>;
 
-const Bm25ConditionInputSchema = Type.Object({
+const bm25ConditionBaseFields = {
   condition_id: Type.Optional(Type.String()),
   strictness_tier: Type.Optional(StringEnum(["STRICT", "MODERATE", "LOOSE_REGEX"] as const)),
   lexical_chunk_query: Type.Optional(Type.String()),
   title_terms: Type.Optional(Type.Array(Type.String())),
   must_not_contain: Type.Optional(Type.Array(Type.String())),
   ripgrep_pattern: Type.Optional(Type.String()),
+};
+
+const Bm25ConditionInputSchema = Type.Object({
+  ...bm25ConditionBaseFields,
   active_hop_window_logic: Type.Optional(LocalWindowLogicSchema),
 });
 
-const Bm25SubQueryInputSchema = Type.Object({
-  qi_id: Type.Optional(Type.String()),
-  target_slot_id: Type.Optional(Type.String()),
-  qi_text: Type.Optional(Type.String()),
-  channel_preference: Type.Optional(StringEnum(["auto", "bm25", "sparse", "hybrid"] as const)),
-  conditions: Type.Optional(Type.Array(Bm25ConditionInputSchema, { minItems: 1, maxItems: 10 })),
-  top_k_per_condition: Type.Optional(Type.Integer({ minimum: 1, maximum: 20 })),
-});
+const Bm25ConditionNoLwInputSchema = Type.Object(bm25ConditionBaseFields);
 
-export const Bm25SearchToolInputSchema = Type.Object({
-  reason: Type.String({ maxLength: 360 }),
-  hard_scope_filter: ConcurrentSearchRequestSchema.properties.hard_scope_filter,
-  ranking_boost_terms: ConcurrentSearchRequestSchema.properties.ranking_boost_terms,
-  sub_queries: Type.Array(Bm25SubQueryInputSchema, { minItems: 1, maxItems: 6 }),
-  multi_qi_merge_policy: ConcurrentSearchRequestSchema.properties.multi_qi_merge_policy,
-  enable_entity_expansion: ConcurrentSearchRequestSchema.properties.enable_entity_expansion,
-  confirmed_facts: Type.Optional(Type.Array(Type.String({ maxLength: 240 }), { maxItems: 10 })),
-  missing_gaps: Type.Optional(Type.Array(Type.String({ maxLength: 240 }), { maxItems: 10 })),
-  superseded_or_reopened: Type.Optional(
-    Type.Array(Type.String({ maxLength: 240 }), { maxItems: 6 }),
-  ),
-});
+function makeBm25SearchToolInputSchema(conditionSchema: typeof Bm25ConditionInputSchema | typeof Bm25ConditionNoLwInputSchema) {
+  const subQuerySchema = Type.Object({
+    qi_id: Type.Optional(Type.String()),
+    target_slot_id: Type.Optional(Type.String()),
+    qi_text: Type.Optional(Type.String()),
+    channel_preference: Type.Optional(StringEnum(["auto", "bm25", "sparse", "hybrid"] as const)),
+    conditions: Type.Optional(Type.Array(conditionSchema, { minItems: 1, maxItems: 10 })),
+    top_k_per_condition: Type.Optional(Type.Integer({ minimum: 1, maximum: 20 })),
+  });
+  return Type.Object({
+    reason: Type.String({ maxLength: 360 }),
+    hard_scope_filter: ConcurrentSearchRequestSchema.properties.hard_scope_filter,
+    ranking_boost_terms: ConcurrentSearchRequestSchema.properties.ranking_boost_terms,
+    sub_queries: Type.Array(subQuerySchema, { minItems: 1, maxItems: 6 }),
+    multi_qi_merge_policy: ConcurrentSearchRequestSchema.properties.multi_qi_merge_policy,
+    enable_entity_expansion: ConcurrentSearchRequestSchema.properties.enable_entity_expansion,
+    confirmed_facts: Type.Optional(Type.Array(Type.String({ maxLength: 240 }), { maxItems: 10 })),
+    missing_gaps: Type.Optional(Type.Array(Type.String({ maxLength: 240 }), { maxItems: 10 })),
+    superseded_or_reopened: Type.Optional(
+      Type.Array(Type.String({ maxLength: 240 }), { maxItems: 6 }),
+    ),
+  });
+}
+
+export const Bm25SearchToolInputSchema = makeBm25SearchToolInputSchema(Bm25ConditionInputSchema);
+export const Bm25SearchToolNoLwInputSchema = makeBm25SearchToolInputSchema(Bm25ConditionNoLwInputSchema);
 export type Bm25SearchToolInput = Static<typeof Bm25SearchToolInputSchema>;
 
 const UpdateSlotGraphNodeInputSchema = Type.Object(
@@ -1906,6 +1916,7 @@ export interface RetrievalHarnessExtensionOptions {
   enablePreDeliveryEvaluator?: boolean;
   enableProvenanceGuard?: boolean;
   enableLegacyWrapUpBlock?: boolean;
+  disableLocalWindow?: boolean;
   preDeliveryEvaluatorFn?: (
     input: PreDeliveryEvaluatorInput,
   ) => Promise<PreDeliveryEvaluatorResult> | PreDeliveryEvaluatorResult;
@@ -2051,12 +2062,16 @@ export function createRetrievalHarnessExtension(
     };
 
     let initialQuestionText: string | undefined;
+    const disableLocalWindow = Boolean(
+      options.disableLocalWindow ?? options.backendOptions?.disableLocalWindow,
+    );
 
     const backend =
       options.backend ??
       new LocalSpatialZvecBackend(store, {
         lexicalProfile: flags.lexical_profile,
         ...options.backendOptions,
+        disableLocalWindow,
         m3Client: options.m3Client,
         snapshotDir: options.snapshotDir,
         implicitDocIdScope: implicitScopeSet,
@@ -3339,18 +3354,28 @@ export function createRetrievalHarnessExtension(
     // ========================================================================
     pi.registerTool({
       name: "bm25_search",
-      label: "Multi-Condition Spatial BM25 & Ripgrep Search",
-      description:
-        "Execute coarse-to-fine multi-condition retrieval across UTF-8 spatial chunks (clean lexical BM25/NeuralSparse + ripgrep byte-offset regex + LocalWindow co-occurrence + tri-state metadata filter + fair RRF per-Qi quota).",
-      promptSnippet:
-        "Supply reason first, optional hard_scope_filter and ranking_boost_terms, and 1..6 sub_queries with strict-to-loose conditions.",
+      label: disableLocalWindow
+        ? "Multi-Condition Spatial BM25 & Ripgrep Search"
+        : "Multi-Condition Spatial BM25, Ripgrep & LogicalRAG LocalWindow Search",
+      description: disableLocalWindow
+        ? "Execute coarse-to-fine multi-condition retrieval across UTF-8 spatial chunks (clean lexical BM25/NeuralSparse + ripgrep byte-offset regex + tri-state metadata filter + fair RRF per-Qi quota)."
+        : "Execute coarse-to-fine multi-condition retrieval across UTF-8 spatial chunks (clean lexical BM25/NeuralSparse + ripgrep byte-offset regex + LogicalRAG CNF LocalWindow co-occurrence + tri-state metadata filter + fair RRF per-Qi quota).",
+      promptSnippet: disableLocalWindow
+        ? "Supply reason first, optional hard_scope_filter and ranking_boost_terms, and 1..6 sub_queries with strict-to-loose conditions."
+        : "Supply reason first, optional hard_scope_filter and ranking_boost_terms, and 1..6 sub_queries pairing LogicalRAG CNF active_hop_window_logic.must_cooccur_groups with a broad fallback condition.",
       promptGuidelines: [
         "Keep `qi_text`/`lexical_chunk_query` clean (keywords/entities only, NO 'Find docs mentioning...', omit filler prepositions like 'under'/'within'); put intent in `reason`.",
         "Pass global Q0' terms in `ranking_boost_terms` (soft boost only) so Hop-2 bridge documents are never excluded.",
-        "Combine `active_hop_window_logic` for entities/terms expected to co-occur in the current hop's section, and add a strict-to-loose fallback condition (or `title_terms`/`must_not_contain`, which accepts both falsified distractor entity names and `doc_id`s to exclude look-alike docs on follow-up searches) when terms may be polysemous or jargon-encoded.",
+        ...(disableLocalWindow
+          ? [
+              "Pair strict-to-loose conditions with `title_terms`/`must_not_contain` (which accepts both falsified distractor entity names and `doc_id`s to exclude look-alike docs on follow-up searches) when terms may be polysemous or jargon-encoded.",
+            ]
+          : [
+              "On noisy large corpora, entity-less prompts, or multi-constraint intersections, pass `active_hop_window_logic` using CNF `must_cooccur_groups` (`[[syn1..15], [syn2..15], ...]`): split into 2-3 orthogonal facets and expand EACH group into 5-15 synonyms, jargon, abbreviations, or regexes (plus `must_exclude` for falsified distractors), paired with a broad no-window fallback condition in the same `bm25_search` call. Inspect `[LocalWindow Explain]` counts to tighten saturated groups or widen 0-hit groups.",
+            ]),
         "When `bm25_search` returns `search_results/srch_<N>.md`, inspect it on demand via `read(path=\"search_results/srch_<N>.md\", offset=1, limit=180)` to examine Section 1 (Entity Wiki/Disambiguation leads) and Section 2 (Distinct Candidate Documents Overview + ranked BM25/KWIC previews); call `read_node` on relevant `wiki_*` timelines AND all relevant distinct raw documents before concluding; use `LOOSE_REGEX` `ripgrep_pattern` for exact identifiers or regex patterns.",
       ],
-      parameters: Bm25SearchToolInputSchema,
+      parameters: disableLocalWindow ? Bm25SearchToolNoLwInputSchema : Bm25SearchToolInputSchema,
       async execute(toolCallId, rawParams, signal) {
         if (signal?.aborted) {
           throw new Error("bm25_search aborted via AbortSignal.");
@@ -3586,6 +3611,10 @@ export function createRetrievalHarnessExtension(
 
         const band = res.jev_band_counts;
         const distinctDocCount = new Set(res.hits.map((h) => h.doc_id)).size;
+        const localWindowExplainLine =
+          Array.isArray(res.local_window_explain) && res.local_window_explain.length > 0
+            ? `[LocalWindow Explain: ${res.local_window_explain.join(" || ")}]`
+            : undefined;
         const searchDiagnosticLine =
           res.hits.length >= 25
             ? `[Search Diagnostic: BROAD_FANOUT | matched_hits=${res.hits.length} | distinct_docs=${distinctDocCount} | candidate_pool=${res.total_candidates ?? res.hits.length} | Advice: Hits span many candidates — narrow by specific entity/scope or inspect top ranks carefully.]`
@@ -3670,6 +3699,7 @@ export function createRetrievalHarnessExtension(
               `# Search Batch #${searchBatchSeq} (snapshot=${res.corpus_version}, profile=${res.lexical_profile}, wiki_leads=${matchedWikiCards.length}, raw_hits=${res.hits.length}, distinct_docs=${uniqueDocs.length}, candidate_pool=${res.total_candidates ?? res.hits.length})`,
               `Reason: ${params.reason}`,
               `Ranking Mode: ${res.threshold_applied ? "THRESHOLD_ON" : "SORT_ONLY"} | jev_reranked=${Boolean(res.jev_reranked)} | total_candidates=${res.total_candidates ?? res.hits.length}`,
+              ...(localWindowExplainLine ? [localWindowExplainLine] : []),
               "",
             ];
             wikiSectionStartLine = bufferLines.length + 1;
@@ -3776,6 +3806,7 @@ export function createRetrievalHarnessExtension(
 
           rawOutput = [
             searchStatusLine,
+            ...(localWindowExplainLine ? [localWindowExplainLine] : []),
             ...(searchDiagnosticLine ? [searchDiagnosticLine] : []),
             ...(slotSubNotice ? [slotSubNotice] : []),
             manifestBlock,
@@ -3885,6 +3916,7 @@ export function createRetrievalHarnessExtension(
 
           rawOutput = [
             searchStatusLine,
+            ...(localWindowExplainLine ? [localWindowExplainLine] : []),
             ...(searchDiagnosticLine ? [searchDiagnosticLine] : []),
             ...(slotSubNotice ? [slotSubNotice] : []),
             ...(matchedWikiCardsBlock ? [matchedWikiCardsBlock] : []),

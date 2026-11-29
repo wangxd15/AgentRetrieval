@@ -100,6 +100,8 @@ export interface M3MultiConditionSearchResult {
   top_k: number;
   total_candidates: number;
   layer2_hits: number;
+  local_window_hits?: number;
+  local_window_explain?: string[];
   jev_reranked: boolean;
   threshold_applied?: boolean;
   qualified_candidates?: number;
@@ -463,6 +465,7 @@ export class M3BridgeClient {
       min_raw_lexical_score?: number;
       enable_sag2?: boolean;
       sag2_max_hops?: number;
+      disable_local_window?: boolean;
       original_query?: string;
       is_followup_search?: boolean;
       mock_jev_scores?: Record<string, number>;

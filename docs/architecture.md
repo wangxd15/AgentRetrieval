@@ -82,7 +82,7 @@ sequenceDiagram
 ```
 
 1. **L1 Scope & Tri-State Metadata Filtering**: Hard document/corpus isolation plus strict `all()` checking on `matched_wiki_cards`.
-2. **L2 Deterministic `ripgrep` & `LocalWindow`**: Narrowing via `term_stats.sqlite` with automatic multi-format date regex expansion and section/sliding-window co-occurrence.
+2. **L2 Deterministic `ripgrep` & Optional `LocalWindow`**: Narrowing via `term_stats.sqlite` with automatic `ripgrep` multi-format date regex expansion, plus an opt-in LogicalRAG-style (`arXiv:2605.27123`) CNF `LocalWindow` co-occurrence verifier (`must_cooccur_groups`, Wiki-linked canonical alias bridging, quorum fallback, and `[LocalWindow Explain]` diagnostics). In autonomous mode (`PRODUCTION_AUTONOMOUS_CONFIG`), `LocalWindow` defaults to OFF (`disableLocalWindow: true`) and can be enabled on demand via `--enable-local-window`.
 3. **L3 Adaptive Hybrid Scoring (`adaptive_hybrid`)**: Dynamically balances `BM25` and `OpenSearch Neural Sparse` using lexical score sharpness (`top1 / top10`) and WordPiece tokenization shatter rate.
 4. **L4 Per-Condition Quota RRF, Follow-up `Q0` Decoupling & 2-Hop Wiki Pooling**:
    - Retains lightweight `_q0_anchor` only on single-subquery first turns when lexical coverage is low;

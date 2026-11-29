@@ -36,11 +36,13 @@ cp .env.example .env
 
 ## 2. TypeScript Harness Presets (`agent/src/harness/runtime-config.ts`)
 
-| Preset Constant | Stage | `useSlotGraphFsm` | `enableJevSemanticVerifier` | `enablePreDeliveryEvaluator` | `compactEveryNTurns` | Role |
-| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| **`PRODUCTION_AUTONOMOUS_CONFIG`** *(Default)* | `V4_SELECTIVE_ENHANCEMENTS` | `false` | `false` | `true` | `4` | Current production profile: pure `AGENTS.md` + inline search tracking + stateless `PreDeliveryEvaluator`. |
-| `LEGACY_FLAGSHIP_CONFIG` | `V4_SELECTIVE_ENHANCEMENTS` | `true` | `true` | `false` | `6` | Legacy SlotGraph FSM + JEV exit veto profile. |
-| `BASELINE_MVP_CONFIG` | `V1_MVP_SKILL` | `false` | `false` | `false` | N/A | Minimal BM25 + `rg` baseline without hybrid reranking or entity wiki. |
+| Preset Constant | Stage | `useSlotGraphFsm` | `enableJevSemanticVerifier` | `enablePreDeliveryEvaluator` | `disableLocalWindow` | `compactEveryNTurns` | Role |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **`PRODUCTION_AUTONOMOUS_CONFIG`** *(Default)* | `V4_SELECTIVE_ENHANCEMENTS` | `false` | `false` | `true` | `true` | `4` | Current production profile: pure `AGENTS.md` + inline search tracking + stateless `PreDeliveryEvaluator`. |
+| `LEGACY_FLAGSHIP_CONFIG` | `V4_SELECTIVE_ENHANCEMENTS` | `true` | `true` | `false` | `false` | `6` | Legacy SlotGraph FSM + JEV exit veto profile. |
+| `BASELINE_MVP_CONFIG` | `V1_MVP_SKILL` | `false` | `false` | `false` | `false` | N/A | Minimal BM25 + `rg` baseline without hybrid reranking or entity wiki. |
+
+> **CLI Toggle (`LocalWindow`)**: `agent/scripts/run-benchmark-eval.ts` defaults to `LocalWindow = OFF` (`disableLocalWindow: true`) in autonomous mode and supports explicit overrides via `--enable-local-window` and `--disable-local-window`.
 
 ---
 

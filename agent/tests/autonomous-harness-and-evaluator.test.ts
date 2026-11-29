@@ -105,6 +105,7 @@ test("[W14.M3.1] PRODUCTION_AUTONOMOUS_CONFIG removes bureaucracy, loads clean A
   assert.equal(PRODUCTION_AUTONOMOUS_CONFIG.enableJevSemanticVerifier, false);
   assert.equal(PRODUCTION_AUTONOMOUS_CONFIG.enableProvenanceGuard, false);
   assert.equal(PRODUCTION_AUTONOMOUS_CONFIG.enableLegacyWrapUpBlock, false);
+  assert.equal(PRODUCTION_AUTONOMOUS_CONFIG.disableLocalWindow, true);
 
   const agentsText = fs.readFileSync(path.join(SKELETON_ROOT, "AGENTS.md"), "utf-8");
   assert.equal(/[\u4e00-\u9fff\u3400-\u4dbf]/.test(agentsText), false, "AGENTS.md must be 100% English");

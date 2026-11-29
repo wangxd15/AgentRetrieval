@@ -81,6 +81,7 @@ export interface ProductionAutonomousConfig {
   readonly enablePreDeliveryEvaluator: boolean;
   readonly enableProvenanceGuard: boolean;
   readonly enableLegacyWrapUpBlock: boolean;
+  readonly disableLocalWindow: boolean;
   readonly allowedSkills: readonly string[];
   readonly calibratedAt: string;
 }
@@ -105,6 +106,7 @@ export const PRODUCTION_AUTONOMOUS_CONFIG: ProductionAutonomousConfig = {
   enablePreDeliveryEvaluator: true,
   enableProvenanceGuard: false,
   enableLegacyWrapUpBlock: false,
+  disableLocalWindow: true,
   allowedSkills: [],
   calibratedAt: "2026-11-24",
 };

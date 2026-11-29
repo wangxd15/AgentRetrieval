@@ -668,3 +668,86 @@ test("[CONTRACTS] Extension hooks wire context_with_system sections, reopen-awar
   }
 });
 
+test("[M3] LogicalRAG CNF must_cooccur_groups and disableLocalWindow switch (in-memory + harness schema)", async () => {
+  const matDir = mkdtempSync(join(tmpdir(), "pi-cnf-lw-"));
+  const tools = new Map<string, ToolDefinition<any, any>>();
+  const fakePi = {
+    on() {
+      return () => {};
+    },
+    registerTool(tool: ToolDefinition<any, any>) {
+      tools.set(tool.name, tool);
+    },
+    appendEntry() {},
+  } as unknown as ExtensionAPI;
+
+  try {
+    const store = new ByteExactSpatialStore(DEFAULT_MINI_CORPUS_DOCS, { materializeDir: matDir });
+    const cnfBackend = new LocalSpatialZvecBackend(store, { lexicalProfile: "statistical_bm25_v1" });
+    const cnfRes = await cnfBackend.executeMultiConditionSearch({
+      reason: "Test CNF synonym groups + regex in-memory LocalWindow",
+      sub_queries: [
+        {
+          qi_id: "q_cnf",
+          target_slot_id: "?cause",
+          qi_text: "INC-42 mutex deadlock",
+          conditions: [
+            {
+              condition_id: "c_cnf",
+              strictness_tier: "MODERATE",
+              lexical_chunk_query: "INC-42 mutex deadlock",
+              active_hop_window_logic: {
+                window_unit: "DOC",
+                must_cooccur_groups: [
+                  ["INC-42", "incident-42"],
+                  [String.raw`互斥锁|deadlock`, "lock contention"],
+                ],
+                include_linked_wiki_aliases: true,
+              },
+            },
+          ],
+        },
+      ],
+    });
+    assert.ok(cnfRes.retrieved_docids.includes("DOC_INC_42"));
+    assert.equal(cnfRes.retrieved_docids.includes("DOC_STAGING_NOISE"), false);
+
+    // disableLocalWindow=true must bypass even an impossible must_cooccur_all constraint
+    const offBackend = new LocalSpatialZvecBackend(store, {
+      lexicalProfile: "statistical_bm25_v1",
+      disableLocalWindow: true,
+    });
+    const offRes = await offBackend.executeMultiConditionSearch({
+      reason: "Verify disableLocalWindow ignores window filter",
+      sub_queries: [
+        {
+          qi_id: "q_off",
+          target_slot_id: "?cause",
+          qi_text: "INC-42",
+          conditions: [
+            {
+              condition_id: "c_off",
+              strictness_tier: "MODERATE",
+              lexical_chunk_query: "INC-42",
+              active_hop_window_logic: {
+                window_unit: "DOC",
+                must_cooccur_all: ["NON_EXISTENT_TERM_999"],
+              },
+            },
+          ],
+        },
+      ],
+    });
+    assert.ok(offRes.retrieved_docids.includes("DOC_INC_42"));
+
+    // Extension schema omits active_hop_window_logic when disableLocalWindow=true
+    const extOff = createRetrievalHarnessExtension({ store, disableLocalWindow: true });
+    extOff(fakePi);
+    const bm25Tool = tools.get("bm25_search")!;
+    const serializedSchema = JSON.stringify(bm25Tool.parameters);
+    assert.equal(serializedSchema.includes("active_hop_window_logic"), false);
+  } finally {
+    rmSync(matDir, { recursive: true, force: true });
+  }
+});
+

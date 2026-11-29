@@ -33,6 +33,7 @@ See [references-and-acknowledgments.md](references-and-acknowledgments.md) for f
 ### 2.1 `EnterpriseRAG-Bench`: `50K -> 512K` (`10.24x`) (`n=150 dev`)
 - **Corpus Scale**: `50,000 -> 511,958` documents (`109,750 -> 1,109,912` chunks).
 - **Stage-2 512K Unified (`n=150`)**: `Official Overall = 86.97` (vs. `50K`: `88.31`, `-1.34`), `Official LLM Correctness = 90.67%` (`136/150`), `Gate-A = 92.00%` (`138/150`), `Process Compliance = 100.0%` (`0` timeouts), `Document Recall@k = 92.90%`, `Abstention = 100%` (`6/6`).
+- **Default-OFF `LocalWindow` Verification (`n=150`, same queries)**: Setting `disableLocalWindow: true` maintains `Gate-A = 92.00%` (`138/150`), improves `Discovered / Read Recall = 93.26% / 92.61%` (`+0.36 / +0.95 pp`), and eliminates `F3_PRUNED_EARLY` (`2 -> 0`) with `Official Overall = 85.20`; CNF `LocalWindow` remains retained as opt-in (`--enable-local-window`).
 
 ### 2.2 Unseen `100`-Query Breakdowns (`0` Overlap with `dev`)
 - **LoCoMo (`n=100` unseen `holdout`, noise filtered via `dial481` & `LoCoMo_refined`)**: `cat_1` `90.91%`, `cat_2` `100%`, `cat_3` `100%`, `cat_4` `94.59%`, `cat_5_adversarial` `100%` (`Evidence Recall = 99.51%`).

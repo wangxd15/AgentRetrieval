@@ -965,3 +965,248 @@ def test_validate_slot_graph_rpc_contract_and_dag_checks() -> None:
         assert natural_resp["result"]["active_slot_id"] == "s2"
     finally:
         daemon.close()
+
+
+def test_logicalrag_cnf_groups_quorum_fallback_wiki_aliases_and_disable_switch(
+    tmp_path: Path,
+) -> None:
+    """Verify LogicalRAG CNF must_cooccur_groups, quorum(2/3) Pigeonhole rescue, Wiki aliases, and disable switch."""
+    docs: list[dict[str, Any]] = []
+    for i in range(510):
+        docs.append(
+            {
+                "doc_id": f"bg_{i:04d}",
+                "title": f"Routine Service Note {i}",
+                "chunks": [
+                    (
+                        f"bg_{i:04d}::s0::c_0",
+                        f"bg_{i:04d}::s0",
+                        f"Routine Service Note {i}",
+                        f"Quarterly maintenance checklist completed for host node {i}.",
+                    )
+                ],
+            }
+        )
+
+    docs.extend(
+        [
+            {
+                "doc_id": "doc_cnf_target",
+                "title": "Mid-market Tenant Load Report",
+                "chunks": [
+                    (
+                        "doc_cnf_target::s0::c_0",
+                        "doc_cnf_target::s0",
+                        "Mid-market Tenant Load Report",
+                        "Our B2B SaaS tenant hit a p99 SLA breach on Dec 28 during skewed prompt bursts.",
+                    )
+                ],
+            },
+            {
+                "doc_id": "doc_partial_only",
+                "title": "Other SaaS Report",
+                "chunks": [
+                    (
+                        "doc_partial_only::s0::c_0",
+                        "doc_partial_only::s0",
+                        "Other SaaS Report",
+                        "A B2B SaaS account updated billing cycles in November.",
+                    )
+                ],
+            },
+            {
+                "doc_id": "wiki_entity::caroline",
+                "title": "Caroline (LGBTQ Support Activist)",
+                "native_metadata": {
+                    "doc_kind": "wiki_card",
+                    "wiki_card_type": "wiki_entity",
+                    "linked_doc_ids": ["doc_conv_01"],
+                },
+                "chunks": [
+                    (
+                        "wiki_entity::caroline::s0::c_0",
+                        "wiki_entity::caroline::s0",
+                        "Caroline",
+                        "Caroline attended the LGBTQ community support group.",
+                    )
+                ],
+            },
+            {
+                "doc_id": "doc_conv_01",
+                "title": "Session 4 Conversation",
+                "chunks": [
+                    (
+                        "doc_conv_01::s0::c_0",
+                        "doc_conv_01::s0",
+                        "Session 4 Conversation",
+                        "I attended the community support group meetup Tuesday and felt really welcomed.",
+                    )
+                ],
+            },
+        ]
+    )
+
+    snap_dir = _create_synthetic_snapshot(tmp_path, docs, name="snap_cnf_514")
+    snapshot_indexer.build_snapshot_indexes(snap_dir, build_bm25=True, build_rg=True)
+    daemon = m3_daemon.M3DaemonState()
+    try:
+        daemon.open_snapshot({"snapshot_dir": str(snap_dir)})
+        # 1) Strict 3-group CNF with jargon/synonyms + regex rescues doc_cnf_target
+        resp = daemon.dispatch(
+            {
+                "rpc_version": m3_daemon.RPC_VERSION,
+                "request_id": "cnf_1",
+                "method": "multi_condition_search",
+                "params": {
+                    "snapshot_dir": str(snap_dir),
+                    "profile": "statistical_bm25_v1",
+                    "top_k": 5,
+                    "sub_queries": [
+                        {
+                            "qi_id": "qi_cnf",
+                            "qi_text": "subscription software tail latency December",
+                            "conditions": [
+                                {
+                                    "condition_id": "c_cnf",
+                                    "strictness_tier": "MODERATE",
+                                    "lexical_chunk_query": "SaaS p99 SLA Dec 28",
+                                    "active_hop_window_logic": {
+                                        "window_unit": "DOC",
+                                        "must_cooccur_groups": [
+                                            ["SaaS", "subscription", "B2B"],
+                                            ["p99", "tail latency", "SLA"],
+                                            [r"Dec(?:ember)?\s*2[0-9]"],
+                                        ],
+                                    },
+                                }
+                            ],
+                        }
+                    ],
+                },
+            }
+        )
+        assert resp["ok"] is True
+        res = resp["result"]
+        hit_docs = [h["doc_id"] for h in res["results"]]
+        assert "doc_cnf_target" in hit_docs
+        assert "doc_partial_only" not in hit_docs
+        assert res["local_window_hits"] >= 1
+        assert any("pass=1 docs" in ex for ex in res.get("local_window_explain", []))
+
+        # 2) Quorum fallback (2/3) when g0 is missing everywhere: Pigeonhole MUST rescue doc_cnf_target via g1 ∩ g2
+        resp_q = daemon.dispatch(
+            {
+                "rpc_version": m3_daemon.RPC_VERSION,
+                "request_id": "cnf_quorum",
+                "method": "multi_condition_search",
+                "params": {
+                    "snapshot_dir": str(snap_dir),
+                    "profile": "statistical_bm25_v1",
+                    "top_k": 5,
+                    "sub_queries": [
+                        {
+                            "qi_id": "qi_q",
+                            "qi_text": "p99 SLA Dec 28",
+                            "conditions": [
+                                {
+                                    "condition_id": "c_q",
+                                    "strictness_tier": "MODERATE",
+                                    "lexical_chunk_query": "p99 SLA Dec 28",
+                                    "active_hop_window_logic": {
+                                        "window_unit": "DOC",
+                                        "must_cooccur_groups": [
+                                            ["NonExistentZebraToken"],
+                                            ["p99", "SLA"],
+                                            [r"Dec(?:ember)?\s*2[0-9]"],
+                                        ],
+                                    },
+                                }
+                            ],
+                        }
+                    ],
+                },
+            }
+        )
+        assert resp_q["ok"] is True
+        res_q = resp_q["result"]
+        assert "doc_cnf_target" in [h["doc_id"] for h in res_q["results"]]
+        assert any("fallback=quorum(2/3)" in ex for ex in res_q.get("local_window_explain", []))
+
+        # 3) Wiki-linked canonical alias bridging for colloquial doc_conv_01
+        resp_w = daemon.dispatch(
+            {
+                "rpc_version": m3_daemon.RPC_VERSION,
+                "request_id": "cnf_wiki",
+                "method": "multi_condition_search",
+                "params": {
+                    "snapshot_dir": str(snap_dir),
+                    "profile": "statistical_bm25_v1",
+                    "top_k": 5,
+                    "sub_queries": [
+                        {
+                            "qi_id": "qi_w",
+                            "qi_text": "Caroline LGBTQ support group meetup",
+                            "conditions": [
+                                {
+                                    "condition_id": "c_w",
+                                    "strictness_tier": "MODERATE",
+                                    "lexical_chunk_query": "support group meetup",
+                                    "active_hop_window_logic": {
+                                        "window_unit": "DOC",
+                                        "include_linked_wiki_aliases": True,
+                                        "must_cooccur_groups": [
+                                            ["Caroline", "LGBTQ"],
+                                            ["support group", "meetup"],
+                                        ],
+                                    },
+                                }
+                            ],
+                        }
+                    ],
+                },
+            }
+        )
+        assert resp_w["ok"] is True
+        res_w = resp_w["result"]
+        hit_docs_w = [h["doc_id"] for h in res_w["results"]]
+        assert "doc_conv_01" in hit_docs_w
+        assert "wiki_entity::caroline" not in hit_docs_w
+
+        # 4) disable_local_window=True bypasses LocalWindow completely
+        resp_off = daemon.dispatch(
+            {
+                "rpc_version": m3_daemon.RPC_VERSION,
+                "request_id": "cnf_off",
+                "method": "multi_condition_search",
+                "params": {
+                    "snapshot_dir": str(snap_dir),
+                    "profile": "statistical_bm25_v1",
+                    "top_k": 5,
+                    "disable_local_window": True,
+                    "sub_queries": [
+                        {
+                            "qi_id": "qi_off",
+                            "qi_text": "SaaS billing November",
+                            "conditions": [
+                                {
+                                    "condition_id": "c_off",
+                                    "strictness_tier": "MODERATE",
+                                    "lexical_chunk_query": "SaaS billing November",
+                                    "active_hop_window_logic": {
+                                        "window_unit": "DOC",
+                                        "must_cooccur_groups": [["ImpossibleTokenXYZ"]],
+                                    },
+                                }
+                            ],
+                        }
+                    ],
+                },
+            }
+        )
+        assert resp_off["ok"] is True
+        res_off = resp_off["result"]
+        assert res_off["local_window_hits"] == 0
+        assert "local_window_explain" not in res_off
+        assert "doc_partial_only" in [h["doc_id"] for h in res_off["results"]]
+    finally:
+        daemon.close()

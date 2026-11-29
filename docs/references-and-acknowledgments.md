@@ -53,6 +53,8 @@ Every baseline, paper, benchmark, code derivation, and community audit cited in 
     - Inspired Pass-1 3-mode (episodic / semantic / procedural) extraction taxonomy.
 18. **HtmlRAG** (*"HtmlRAG: HTML is Better Than Plain Text for Modeling Retrieved Knowledge in RAG Systems"*, Tan et al., `arXiv:2411.02959`) — <https://arxiv.org/abs/2411.02959>
     - Inspired structural `axtree` HTML parsing preserving exact UTF-8 byte offsets.
+19. **LogicalRAG** (*"Rethinking Agentic RAG: Toward LLM-Driven Logical Retrieval Beyond Embeddings"*, `arXiv:2605.27123`) — <https://arxiv.org/abs/2605.27123>
+    - Inspired our opt-in CNF `must_cooccur_groups` boolean `LocalWindow` filter (`--enable-local-window`) and future convergence-gated pre-filter exploration.
 
 ---
 

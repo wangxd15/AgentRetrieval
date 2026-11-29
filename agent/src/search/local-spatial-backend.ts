@@ -162,6 +162,7 @@ export interface MultiConditionSearchResult {
   total_candidates?: number;
   layer2_hits?: number;
   local_window_hits?: number;
+  local_window_explain?: string[];
   sag2_used?: boolean;
   sag2_hops_executed?: number;
   expanded_terms?: string[];
@@ -177,6 +178,7 @@ export interface M3SearchTraceEvent {
   total_candidates: number;
   layer2_hits: number;
   local_window_hits?: number;
+  local_window_explain?: string[];
   sag2_used?: boolean;
   sag2_hops_executed?: number;
   expanded_terms?: string[];
@@ -232,6 +234,7 @@ export interface LocalSpatialZvecBackendOptions {
   originalQueryResolver?: () => string | undefined;
   mockJevScores?: Record<string, number>;
   m3ChannelMode?: M3ChannelMode;
+  disableLocalWindow?: boolean;
   implicitDocIdScope?: Set<string> | string[];
   shouldAllowJevRerank?: () => boolean;
   onM3SearchTrace?: (trace: M3SearchTraceEvent) => void;
@@ -268,6 +271,7 @@ export class LocalSpatialZvecBackend implements PiSearchBackend {
   private readonly originalQueryResolver?: () => string | undefined;
   private readonly mockJevScores?: Record<string, number>;
   private readonly m3ChannelMode?: M3ChannelMode;
+  private readonly disableLocalWindow: boolean;
   private readonly implicitDocIdScope?: Set<string>;
   private readonly shouldAllowJevRerank?: () => boolean;
   private readonly onM3SearchTrace?: (trace: M3SearchTraceEvent) => void;
@@ -303,6 +307,7 @@ export class LocalSpatialZvecBackend implements PiSearchBackend {
     this.originalQueryResolver = options.originalQueryResolver;
     this.mockJevScores = options.mockJevScores;
     this.m3ChannelMode = options.m3ChannelMode;
+    this.disableLocalWindow = Boolean(options.disableLocalWindow);
     this.implicitDocIdScope = options.implicitDocIdScope
       ? new Set(options.implicitDocIdScope)
       : undefined;
@@ -465,16 +470,16 @@ export class LocalSpatialZvecBackend implements PiSearchBackend {
           : this.m3ChannelMode === "neural_sparse"
             ? "neural_sparse_opensearch_v1"
             : (request.lexical_profile ?? this.lexicalProfile);
-    const effectiveSubQueries =
-      this.m3ChannelMode === "bm25_plus_rg"
-        ? request.sub_queries.map((sq) => ({
-            ...sq,
-            conditions: sq.conditions.map((c) => {
-              const { active_hop_window_logic: _omitted, ...rest } = c;
-              return rest;
-            }),
-          }))
-        : request.sub_queries;
+    const lwDisabled = this.disableLocalWindow || this.m3ChannelMode === "bm25_plus_rg";
+    const effectiveSubQueries = lwDisabled
+      ? request.sub_queries.map((sq) => ({
+          ...sq,
+          conditions: sq.conditions.map((c) => {
+            const { active_hop_window_logic: _omitted, ...rest } = c;
+            return rest;
+          }),
+        }))
+      : request.sub_queries;
 
     if (this.snapshotDir && !this.m3SnapshotOpened) {
       await client.openSnapshot(
@@ -512,6 +517,7 @@ export class LocalSpatialZvecBackend implements PiSearchBackend {
           : {}),
         ...(this.enableSag2 !== undefined ? { enable_sag2: this.enableSag2 } : {}),
         ...(this.sag2MaxHops !== undefined ? { sag2_max_hops: this.sag2MaxHops } : {}),
+        ...(lwDisabled ? { disable_local_window: true } : {}),
         ...(effectiveOriginalQuery !== undefined ? { original_query: effectiveOriginalQuery } : {}),
         ...(extraOptions?.isFollowupSearch ? { is_followup_search: true } : {}),
         ...(this.mockJevScores !== undefined ? { mock_jev_scores: this.mockJevScores } : {}),
@@ -566,6 +572,7 @@ export class LocalSpatialZvecBackend implements PiSearchBackend {
       expanded_terms?: string[];
       protected_seed_doc_ids?: string[];
       local_window_hits?: number;
+      local_window_explain?: string[];
       lexical_profile_id?: string;
       threshold_applied?: boolean;
       qualified_candidates?: number;
@@ -588,6 +595,9 @@ export class LocalSpatialZvecBackend implements PiSearchBackend {
       layer2_hits: rpcRes.layer2_hits ?? 0,
       ...(extRes.local_window_hits !== undefined
         ? { local_window_hits: extRes.local_window_hits }
+        : {}),
+      ...(Array.isArray(extRes.local_window_explain) && extRes.local_window_explain.length > 0
+        ? { local_window_explain: extRes.local_window_explain }
         : {}),
       ...(extRes.sag2_used !== undefined ? { sag2_used: extRes.sag2_used } : {}),
       ...(extRes.sag2_hops_executed !== undefined
@@ -619,6 +629,9 @@ export class LocalSpatialZvecBackend implements PiSearchBackend {
       layer2_hits: rpcRes.layer2_hits ?? 0,
       ...(extRes.local_window_hits !== undefined
         ? { local_window_hits: extRes.local_window_hits }
+        : {}),
+      ...(Array.isArray(extRes.local_window_explain) && extRes.local_window_explain.length > 0
+        ? { local_window_explain: extRes.local_window_explain }
         : {}),
       ...(extRes.sag2_used !== undefined ? { sag2_used: extRes.sag2_used } : {}),
       ...(extRes.sag2_hops_executed !== undefined
@@ -716,7 +729,9 @@ export class LocalSpatialZvecBackend implements PiSearchBackend {
               }
             }
             // Layer 2b: Deterministic LocalWindow co-occurrence check (`DOC` | `SECTION` | `SLIDING_3_CHUNKS`)
+            const lwEnabled = !this.disableLocalWindow && this.m3ChannelMode !== "bm25_plus_rg";
             if (
+              lwEnabled &&
               cond.active_hop_window_logic &&
               !this.passesLocalWindow(storedDoc, entry, cond.active_hop_window_logic)
             ) {
@@ -874,21 +889,38 @@ export class LocalSpatialZvecBackend implements PiSearchBackend {
     return allowed;
   }
 
+  private matchesWindowTerm(windowText: string, windowTextLower: string, rawTerm: string): boolean {
+    const term = rawTerm.trim();
+    if (!term) return false;
+    const isPrefixed = term.startsWith("re:");
+    const pat = isPrefixed ? term.slice(3).trim() : term;
+    if (!pat) return false;
+    const hasRegexMeta = isPrefixed || /(\.\*|\.\+|\[[^\]]+\]|\\[dwsb]|\\b|\([^)]*\|[^)]*\)|\S\|\S)/i.test(pat);
+    if (hasRegexMeta) {
+      try {
+        return new RegExp(pat, "i").test(windowText);
+      } catch {
+        // Fall back to literal substring check on invalid regex syntax
+      }
+    }
+    return windowTextLower.includes(pat.toLowerCase());
+  }
+
   private passesLocalWindow(
     stored: StoredCorpusDocument,
     entry: IndexedChunkEntry,
     logic: LocalWindowLogic,
   ): boolean {
-    let windowTextLower: string;
+    let windowText: string;
     if (logic.window_unit === "DOC") {
-      windowTextLower = stored.doc.raw_utf8_text.toLowerCase();
+      windowText = stored.doc.raw_utf8_text;
     } else if (logic.window_unit === "SECTION") {
       const secNode = stored.nodes.get(entry.chunk.section_id);
       if (secNode) {
         const [s, e] = secNode.full_subtree_byte_range;
-        windowTextLower = stored.rawBuffer.subarray(s, e).toString("utf-8").toLowerCase();
+        windowText = stored.rawBuffer.subarray(s, e).toString("utf-8");
       } else {
-        windowTextLower = entry.chunk.raw_utf8_text.toLowerCase();
+        windowText = entry.chunk.raw_utf8_text;
       }
     } else {
       // SLIDING_3_CHUNKS
@@ -904,24 +936,42 @@ export class LocalSpatialZvecBackend implements PiSearchBackend {
           : []),
       ];
       const merged = mergeByteRanges(ranges);
-      windowTextLower = merged
+      windowText = merged
         .map(([s, e]) => stored.rawBuffer.subarray(s, e).toString("utf-8"))
-        .join("\n")
-        .toLowerCase();
+        .join("\n");
     }
+    const windowTextLower = windowText.toLowerCase();
 
     if (logic.must_cooccur_all && logic.must_cooccur_all.length > 0) {
       for (const kw of logic.must_cooccur_all) {
-        if (!windowTextLower.includes(kw.toLowerCase())) return false;
+        if (!this.matchesWindowTerm(windowText, windowTextLower, kw)) return false;
       }
     }
     if (logic.must_cooccur_any && logic.must_cooccur_any.length > 0) {
-      const anyHit = logic.must_cooccur_any.some((kw) => windowTextLower.includes(kw.toLowerCase()));
+      const anyHit = logic.must_cooccur_any.some((kw) =>
+        this.matchesWindowTerm(windowText, windowTextLower, kw),
+      );
       if (!anyHit) return false;
+    }
+    if (logic.must_cooccur_groups && logic.must_cooccur_groups.length > 0) {
+      const validGroups = logic.must_cooccur_groups.filter((g) => Array.isArray(g) && g.length > 0);
+      if (validGroups.length > 0) {
+        let matchedGroups = 0;
+        for (const group of validGroups) {
+          if (group.some((kw) => this.matchesWindowTerm(windowText, windowTextLower, kw))) {
+            matchedGroups += 1;
+          }
+        }
+        const required = Math.max(
+          1,
+          Math.min(validGroups.length, logic.min_groups_matched ?? validGroups.length),
+        );
+        if (matchedGroups < required) return false;
+      }
     }
     if (logic.must_exclude && logic.must_exclude.length > 0) {
       for (const kw of logic.must_exclude) {
-        if (windowTextLower.includes(kw.toLowerCase())) return false;
+        if (this.matchesWindowTerm(windowText, windowTextLower, kw)) return false;
       }
     }
     return true;

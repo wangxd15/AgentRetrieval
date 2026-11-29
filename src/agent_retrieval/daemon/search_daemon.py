@@ -376,6 +376,7 @@ class SnapshotHandle:
     _doc_spans_cache: dict[str, list[tuple[int, int, str]]] = field(
         default_factory=dict, repr=False
     )
+    _wiki_aliases_by_doc: dict[str, str] | None = field(default=None, repr=False)
 
     def get_chunk_tokens(self, cord: int) -> tuple[str, ...]:
         cached = self._chunk_tokens_cache.get(cord)
@@ -729,29 +730,120 @@ def _matches_tri_state_filter(
     return True
 
 
-def _window_passes_logic(text: str, logic: dict[str, Any]) -> list[str] | None:
+_WINDOW_PIPE_RE = re.compile(r"[^\s|]\s*\|\s*[^\s|]")
+
+
+def _is_window_regex_term(term: str) -> tuple[bool, str]:
+    raw = str(term).strip()
+    if not raw:
+        return False, ""
+    if raw.startswith("re:"):
+        pat = raw[3:].strip()
+        return (True, pat) if pat else (False, "")
+    if _REGEX_META_RE.search(raw) or _WINDOW_PIPE_RE.search(raw):
+        return True, raw
+    return False, raw
+
+
+def _window_term_matches(
+    text: str,
+    text_lower: str,
+    term: str,
+    *,
+    compiled_cache: dict[str, re.Pattern[str] | None] | None = None,
+) -> bool:
+    is_re, pat = _is_window_regex_term(term)
+    if not pat:
+        return False
+    if is_re:
+        if compiled_cache is not None and pat in compiled_cache:
+            cre = compiled_cache[pat]
+        else:
+            try:
+                cre = re.compile(pat, re.IGNORECASE)
+            except re.error:
+                cre = None
+            if compiled_cache is not None:
+                compiled_cache[pat] = cre
+        if cre is not None:
+            return bool(cre.search(text))
+    return pat.lower() in text_lower
+
+
+def _window_passes_logic_scored(
+    text: str,
+    logic: dict[str, Any],
+    *,
+    min_groups_override: int | None = None,
+    extra_doc_context: str = "",
+    compiled_cache: dict[str, re.Pattern[str] | None] | None = None,
+) -> tuple[list[str], int] | None:
     lower = text.lower()
     matched: list[str] = []
     must_all = logic.get("must_cooccur_all") or []
     for term in must_all:
-        term_str = str(term)
-        if term_str.lower() not in lower:
+        term_str = str(term).strip()
+        if not term_str or not _window_term_matches(
+            text, lower, term_str, compiled_cache=compiled_cache
+        ):
             return None
         matched.append(term_str)
 
     must_any = logic.get("must_cooccur_any") or []
     if must_any:
-        any_hits = [str(t) for t in must_any if str(t).lower() in lower]
+        any_hits = [
+            str(t).strip()
+            for t in must_any
+            if str(t).strip()
+            and _window_term_matches(text, lower, str(t).strip(), compiled_cache=compiled_cache)
+        ]
         if not any_hits:
             return None
         matched.extend(any_hits)
 
-    must_exclude = logic.get("must_exclude") or []
-    for term in must_exclude:
-        if str(term).lower() in lower:
+    groups_matched = 0
+    raw_groups = [
+        [str(t).strip() for t in g if str(t).strip()]
+        for g in (logic.get("must_cooccur_groups") or [])
+        if isinstance(g, list)
+    ]
+    raw_groups = [g for g in raw_groups if g]
+    if raw_groups:
+        if extra_doc_context:
+            group_text = f"{text}\n{extra_doc_context}"
+            group_lower = group_text.lower()
+        else:
+            group_text = text
+            group_lower = lower
+        for group in raw_groups:
+            for term_str in group:
+                if _window_term_matches(
+                    group_text, group_lower, term_str, compiled_cache=compiled_cache
+                ):
+                    groups_matched += 1
+                    matched.append(term_str)
+                    break
+        raw_req = (
+            min_groups_override
+            if min_groups_override is not None
+            else (logic.get("min_groups_matched") or len(raw_groups))
+        )
+        required = max(1, min(len(raw_groups), int(raw_req)))
+        if groups_matched < required:
             return None
 
-    return matched
+    must_exclude = logic.get("must_exclude") or []
+    for term in must_exclude:
+        term_str = str(term).strip()
+        if term_str and _window_term_matches(text, lower, term_str, compiled_cache=compiled_cache):
+            return None
+
+    return matched, groups_matched
+
+
+def _window_passes_logic(text: str, logic: dict[str, Any]) -> list[str] | None:
+    res = _window_passes_logic_scored(text, logic)
+    return res[0] if res is not None else None
 
 
 class M3DaemonState:
@@ -1457,6 +1549,170 @@ class M3DaemonState:
             return bool(compiled_re.search(text))
         return pattern.lower() in text.lower()
 
+    def _get_wiki_aliases_by_doc(self, handle: SnapshotHandle) -> dict[str, str]:
+        """Cache canonical entity/alias text from linked wiki_entity cards per raw doc_id."""
+        if handle._wiki_aliases_by_doc is not None:
+            return handle._wiki_aliases_by_doc
+        with handle._cache_lock:
+            if handle._wiki_aliases_by_doc is not None:
+                return handle._wiki_aliases_by_doc
+            aliases_by_doc: dict[str, list[str]] = {}
+            for doc in handle.docs.values():
+                nm = doc.native_metadata
+                if not (nm.get("wiki_card_type") or nm.get("doc_kind") == "wiki_card"):
+                    continue
+                linked_ids = self._parse_linked_doc_ids(nm)
+                if not linked_ids:
+                    continue
+                parts: list[str] = []
+                if doc.title:
+                    parts.append(doc.title)
+                for key in ("canonical_name", "entity_name", "aliases", "aliases_json"):
+                    val = nm.get(key)
+                    if isinstance(val, list):
+                        parts.extend(str(v).strip() for v in val if str(v).strip())
+                    elif isinstance(val, str) and val.strip():
+                        parts.append(val.strip())
+                if doc.chunk_ords:
+                    parts.append(handle.read_chunk_text(handle.chunks[doc.chunk_ords[0]])[:360])
+                card_text = " | ".join(dict.fromkeys(parts))[:600]
+                if not card_text:
+                    continue
+                for lid in linked_ids:
+                    bucket = aliases_by_doc.setdefault(lid, [])
+                    if len(bucket) < 4:
+                        bucket.append(card_text)
+            handle._wiki_aliases_by_doc = {
+                lid: "\n".join(vals)[:1200] for lid, vals in aliases_by_doc.items()
+            }
+            return handle._wiki_aliases_by_doc
+
+    @staticmethod
+    def _split_top_level_regex_alts(pattern: str) -> list[str]:
+        branches: list[str] = []
+        buf: list[str] = []
+        paren_depth = 0
+        in_bracket = False
+        escaped = False
+        for ch in pattern:
+            if escaped:
+                buf.append(ch)
+                escaped = False
+                continue
+            if ch == "\\":
+                buf.append(ch)
+                escaped = True
+                continue
+            if ch == "[" and not in_bracket:
+                in_bracket = True
+                buf.append(ch)
+                continue
+            if ch == "]" and in_bracket:
+                in_bracket = False
+                buf.append(ch)
+                continue
+            if not in_bracket:
+                if ch == "(":
+                    paren_depth += 1
+                elif ch == ")" and paren_depth > 0:
+                    paren_depth -= 1
+                elif ch == "|" and paren_depth == 0:
+                    branches.append("".join(buf).strip())
+                    buf = []
+                    continue
+            buf.append(ch)
+        branches.append("".join(buf).strip())
+        return [b for b in branches if b]
+
+    @classmethod
+    def _extract_group_subterms(cls, term: str) -> tuple[bool, list[tuple[str, ...]]]:
+        """Extract indexable token tuples per literal/regex branch for fast SQLite pruning."""
+        is_re, pat = _is_window_regex_term(term)
+        if not pat:
+            return True, []
+        if not is_re:
+            toks = tuple(dict.fromkeys(t for t in sag2_v1.tokens(pat) if len(t) >= 2))
+            return (True, [toks]) if toks else (False, [])
+        branches = cls._split_top_level_regex_alts(pat)
+        branch_tuples: list[tuple[str, ...]] = []
+        all_indexable = True
+        for branch in branches:
+            lit_runs = _extract_safe_regex_literals(branch)
+            raw_toks: list[str] = []
+            for run in lit_runs:
+                raw_toks.extend(sag2_v1.tokens(run))
+            toks = tuple(dict.fromkeys(t for t in raw_toks if len(t) >= 2))
+            if toks:
+                branch_tuples.append(toks)
+            else:
+                all_indexable = False
+        return all_indexable, branch_tuples
+
+    def _query_group_docs_sqlite(
+        self,
+        handle: SnapshotHandle,
+        conn: sqlite3.Connection,
+        token_tuples: list[tuple[str, ...]],
+        df_map: dict[str, int],
+        *,
+        restrict_doc_ids: set[str] | None,
+        include_wiki_aliases: bool,
+    ) -> set[str]:
+        """Fetch doc_ids matching ANY token_tuple in the group via term_stats.sqlite."""
+        out_docs: set[str] = set()
+        n_chunks = len(handle.chunks)
+        for toks in token_tuples:
+            if not toks or any(df_map.get(t, 0) == 0 for t in toks):
+                continue
+            ordered = sorted(toks, key=lambda t: (df_map.get(t, 0), -len(t), t))
+            if (
+                restrict_doc_ids is not None
+                and len(restrict_doc_ids) <= 1_500
+                and df_map.get(ordered[0], 0) > 40_000
+            ):
+                # Defer exact matching of high-DF terms to fast in-memory pread verification
+                out_docs |= restrict_doc_ids
+                continue
+            cand_for_phrase: set[str] | None = None
+            for tok in ordered[:2]:
+                rows = conn.execute(
+                    "SELECT DISTINCT chunk_ord FROM tf WHERE term = ? AND (tf_title > 0 OR tf_body > 0)",
+                    (tok,),
+                ).fetchall()
+                tok_docs: set[str] = set()
+                for row in rows:
+                    cord = int(row[0])
+                    if 0 <= cord < n_chunks:
+                        did = handle.chunks[cord].doc_id
+                        if restrict_doc_ids is not None and did not in restrict_doc_ids:
+                            # Still check if it's a wiki card linking into restrict_doc_ids
+                            if include_wiki_aliases and did in handle.docs:
+                                dnm = handle.docs[did].native_metadata
+                                if dnm.get("wiki_card_type") or dnm.get("doc_kind") == "wiki_card":
+                                    tok_docs.add(did)
+                            continue
+                        tok_docs.add(did)
+                if include_wiki_aliases and tok_docs:
+                    expanded_wiki_links: set[str] = set()
+                    for did in tok_docs:
+                        dmeta = handle.docs.get(did)
+                        if dmeta is None:
+                            continue
+                        nm = dmeta.native_metadata
+                        if nm.get("wiki_card_type") or nm.get("doc_kind") == "wiki_card":
+                            for lid in self._parse_linked_doc_ids(nm):
+                                if restrict_doc_ids is None or lid in restrict_doc_ids:
+                                    expanded_wiki_links.add(lid)
+                    tok_docs |= expanded_wiki_links
+                if restrict_doc_ids is not None:
+                    tok_docs = {d for d in tok_docs if d in restrict_doc_ids}
+                cand_for_phrase = tok_docs if cand_for_phrase is None else (cand_for_phrase & tok_docs)
+                if not cand_for_phrase:
+                    break
+            if cand_for_phrase:
+                out_docs |= cand_for_phrase
+        return out_docs
+
     def _run_layer2_local_window(
         self,
         handle: SnapshotHandle,
@@ -1466,6 +1722,8 @@ class M3DaemonState:
         allowed_doc_ids: set[str] | None,
         window_logic: dict[str, Any] | None,
         limit: int = 120,
+        explain_out: list[str] | None = None,
+        rank_query: str = "",
     ) -> tuple[list[tuple[int, float, list[str]]], set[int] | None]:
         """Full-corpus Layer 2 pattern & LocalWindow search without alphabetical truncation.
 
@@ -1549,12 +1807,22 @@ class M3DaemonState:
             return ordered, None
 
         # Case B: LocalWindow co-occurrence / exclusion across FULL corpus
+        lw_started = time.perf_counter()
         must_all = [
             str(t).strip() for t in (window_logic.get("must_cooccur_all") or []) if str(t).strip()
         ]
         must_any = [
             str(t).strip() for t in (window_logic.get("must_cooccur_any") or []) if str(t).strip()
         ]
+        must_groups = [
+            [str(t).strip() for t in g if str(t).strip()]
+            for g in (window_logic.get("must_cooccur_groups") or [])
+            if isinstance(g, list)
+        ]
+        must_groups = [g for g in must_groups if g]
+        include_wiki_aliases = bool(window_logic.get("include_linked_wiki_aliases", True))
+        explicit_min_groups = window_logic.get("min_groups_matched")
+
         candidate_docs: set[str] | None = (
             set(allowed_doc_ids) if allowed_doc_ids is not None else None
         )
@@ -1564,6 +1832,8 @@ class M3DaemonState:
                 handle, pattern, is_regex=is_regex, candidate_doc_ids=candidate_docs
             )
             if not candidate_docs:
+                if explain_out is not None:
+                    explain_out.append(f"total={len(handle.docs)} | pattern_miss='{pattern}' -> pass=0 docs")
                 return [], set()
 
         if must_all:
@@ -1573,41 +1843,207 @@ class M3DaemonState:
                 key=lambda t: (df_map.get(t, 10**9), -len(t), t),
             )
             for term in ordered_must_all:
+                is_t_re, t_pat = _is_window_regex_term(term)
                 candidate_docs = self._find_docs_with_term(
-                    handle, term, is_regex=False, candidate_doc_ids=candidate_docs
+                    handle, t_pat, is_regex=is_t_re, candidate_doc_ids=candidate_docs
                 )
                 if not candidate_docs:
+                    if explain_out is not None:
+                        explain_out.append(
+                            f"total={len(handle.docs)} | must_cooccur_all='{term}' -> pass=0 docs"
+                        )
                     return [], set()
 
         if must_any:
             any_union: set[str] = set()
             for term in must_any:
+                is_t_re, t_pat = _is_window_regex_term(term)
                 any_union |= self._find_docs_with_term(
-                    handle, term, is_regex=False, candidate_doc_ids=candidate_docs
+                    handle, t_pat, is_regex=is_t_re, candidate_doc_ids=candidate_docs
                 )
             candidate_docs = any_union
             if not candidate_docs:
+                if explain_out is not None:
+                    explain_out.append(f"total={len(handle.docs)} | must_cooccur_any -> pass=0 docs")
                 return [], set()
+
+        # LogicalRAG CNF multi-group pruning & lazy quorum fallback tracking
+        group_explain_parts: list[str] = []
+        fallback_note = "none"
+        group_doc_sets: dict[int, set[str]] = {}
+        unrestricted_group_sets: dict[int, set[str]] = {}
+        sqlite_ctx: tuple[
+            sqlite3.Connection,
+            set[str] | None,
+            list[tuple[int, bool, list[tuple[str, ...]]]],
+            dict[str, int],
+        ] | None = None
+        fallback_mem_pool: set[str] | None = None
+
+        if must_groups:
+            conn = handle.open_term_stats() if len(handle.docs) > 500 else None
+            base_docs = candidate_docs
+            if conn is not None:
+                parsed_groups: list[tuple[int, bool, list[tuple[str, ...]]]] = []
+                all_tokens: list[str] = []
+                for gi, grp in enumerate(must_groups):
+                    grp_indexable = True
+                    grp_tuples: list[tuple[str, ...]] = []
+                    for t in grp:
+                        t_idx, t_tups = self._extract_group_subterms(t)
+                        if not t_idx:
+                            grp_indexable = False
+                        for tup in t_tups:
+                            grp_tuples.append(tup)
+                            all_tokens.extend(tup)
+                    parsed_groups.append((gi, grp_indexable, grp_tuples))
+
+                df_map_all: dict[str, int] = {}
+                uniq_toks = list(dict.fromkeys(all_tokens))
+                if uniq_toks:
+                    for off in range(0, len(uniq_toks), 400):
+                        batch = uniq_toks[off : off + 400]
+                        ph = ",".join("?" for _ in batch)
+                        for t_name, t_df in conn.execute(
+                            f"SELECT term, df_all FROM term WHERE term IN ({ph})", batch
+                        ).fetchall():
+                            df_map_all[str(t_name)] = int(t_df)
+
+                def _est_group_df(item: tuple[int, bool, list[tuple[str, ...]]]) -> int:
+                    _gi, is_idx, tups = item
+                    if not is_idx:
+                        return 10**12
+                    return sum(
+                        min((df_map_all.get(tok, 0) for tok in tup), default=0)
+                        for tup in tups
+                        if all(df_map_all.get(tok, 0) > 0 for tok in tup)
+                    )
+
+                sorted_groups = sorted(parsed_groups, key=_est_group_df)
+                est_by_gi = {gi: _est_group_df((gi, idx, tups)) for gi, idx, tups in parsed_groups}
+                req_k = (
+                    max(1, min(len(must_groups), int(explicit_min_groups)))
+                    if explicit_min_groups is not None
+                    else len(must_groups)
+                )
+                sqlite_ctx = (conn, base_docs, sorted_groups, df_map_all)
+
+                n_fetch = (
+                    len(sorted_groups)
+                    if req_k == len(must_groups)
+                    else min(len(sorted_groups), max(1, len(must_groups) - req_k + 1))
+                )
+                for rank_pos, (gi, is_idx, tups) in enumerate(sorted_groups):
+                    if not is_idx:
+                        group_explain_parts.append(f"g{gi}~regex")
+                        continue
+                    should_query = (
+                        rank_pos < n_fetch
+                        and (
+                            req_k < len(must_groups)
+                            or candidate_docs is None
+                            or len(candidate_docs) > 0
+                        )
+                        and (rank_pos == 0 or est_by_gi[gi] <= 35_000)
+                    )
+                    if should_query:
+                        restrict = (
+                            candidate_docs
+                            if (req_k == len(must_groups) and rank_pos > 0)
+                            else base_docs
+                        )
+                        g_docs = self._query_group_docs_sqlite(
+                            handle,
+                            conn,
+                            tups,
+                            df_map_all,
+                            restrict_doc_ids=restrict,
+                            include_wiki_aliases=include_wiki_aliases,
+                        )
+                        group_doc_sets[gi] = g_docs
+                        if restrict is base_docs:
+                            unrestricted_group_sets[gi] = g_docs
+                        group_explain_parts.append(f"g{gi}={len(g_docs)}")
+                        if req_k == len(must_groups):
+                            candidate_docs = (
+                                g_docs if candidate_docs is None else (candidate_docs & g_docs)
+                            )
+                    else:
+                        group_explain_parts.append(f"g{gi}~df({est_by_gi[gi]})")
+
+                explain_map = {
+                    p.split("=")[0].split("~")[0]: p for p in group_explain_parts
+                }
+                group_explain_parts = [
+                    explain_map[f"g{i}"]
+                    for i in range(len(must_groups))
+                    if f"g{i}" in explain_map
+                ]
+
+                if req_k < len(must_groups):
+                    doc_counts: dict[str, int] = {}
+                    for gset in group_doc_sets.values():
+                        for d in gset:
+                            doc_counts[d] = doc_counts.get(d, 0) + 1
+                    candidate_docs = set(
+                        sorted(doc_counts.keys(), key=lambda d: (-doc_counts[d], d))[:800]
+                    )
+            else:
+                all_pool = set(handle.docs.keys()) if base_docs is None else set(base_docs)
+                group_explain_parts = [f"g{i}(mem)" for i in range(len(must_groups))]
+                candidate_docs = all_pool
+                if explicit_min_groups is None and len(must_groups) >= 2:
+                    fallback_mem_pool = all_pool
 
         if candidate_docs is None:
             candidate_docs = set(handle.docs.keys())
-        if not candidate_docs:
-            return [], set()
 
         window_unit = str(window_logic.get("window_unit") or "SECTION")
         must_exclude = [
             str(t).strip() for t in (window_logic.get("must_exclude") or []) if str(t).strip()
         ]
-        if must_exclude and window_unit == "DOC":
+        wiki_aliases = (
+            self._get_wiki_aliases_by_doc(handle)
+            if (must_groups and include_wiki_aliases)
+            else {}
+        )
+        compiled_cache: dict[str, re.Pattern[str] | None] = {}
+
+        def _apply_doc_exclude(cands: set[str]) -> set[str]:
+            if not (must_exclude and window_unit == "DOC" and cands):
+                return cands
+            out = set(cands)
             for ex_term in must_exclude:
-                if not candidate_docs:
+                if not out:
                     break
+                is_ex_re, ex_pat = _is_window_regex_term(ex_term)
                 excl_docs = self._find_docs_with_term(
-                    handle, ex_term, is_regex=False, candidate_doc_ids=candidate_docs
+                    handle, ex_pat, is_regex=is_ex_re, candidate_doc_ids=out
                 )
-                candidate_docs -= excl_docs
-            if not candidate_docs:
-                return [], set()
+                out -= excl_docs
+            return out
+
+        def _chunk_direct_anchors(meta: ChunkMeta, doc: DocMeta, *, is_first: bool) -> list[str]:
+            c_txt = handle.read_chunk_text(meta)
+            check_txt = f"{doc.title}\n{c_txt}" if is_first else c_txt
+            check_lower = check_txt.lower()
+            found: list[str] = []
+            if pattern and self._matches_pattern(check_txt, pattern, compiled_re=compiled_re):
+                found.append(pattern)
+            for term in (*must_all, *must_any):
+                if _window_term_matches(check_txt, check_lower, term, compiled_cache=compiled_cache):
+                    if term not in found:
+                        found.append(term)
+            for grp in must_groups:
+                for term in grp:
+                    if _window_term_matches(
+                        check_txt, check_lower, term, compiled_cache=compiled_cache
+                    ):
+                        if term not in found:
+                            found.append(term)
+                        break
+            return found
+
         raw_win_bytes = window_logic.get("window_bytes")
         raw_win_tokens = window_logic.get("window_tokens")
         window_bytes = int(raw_win_bytes) if raw_win_bytes else None
@@ -1618,238 +2054,434 @@ class M3DaemonState:
             or window_unit in {"LOCAL_BYTES", "TOKEN_WINDOW", "BYTES", "TOKENS"}
         )
 
-        passing_chunk_ords: set[int] = set()
-        verified_by_key: dict[tuple[str, str, str], tuple[int, float, list[str]]] = {}
+        broad_cap_info: tuple[int, int] | None = None
 
-        def _chunk_direct_anchors(meta: ChunkMeta, doc: DocMeta, *, is_first: bool) -> list[str]:
-            c_txt = handle.read_chunk_text(meta)
-            check_txt = f"{doc.title}\n{c_txt}" if is_first else c_txt
-            found: list[str] = []
-            if pattern and self._matches_pattern(check_txt, pattern, compiled_re=compiled_re):
-                found.append(pattern)
-            check_lower = check_txt.lower()
-            for term in (*must_all, *must_any):
-                if term.lower() in check_lower and term not in found:
-                    found.append(term)
-            return found
+        def _verify_windows(
+            cand_doc_set: set[str],
+            *,
+            min_groups_override: int | None = None,
+        ) -> tuple[dict[tuple[str, str, str], tuple[int, float, list[str]]], set[int] | None]:
+            nonlocal broad_cap_info
+            eff_cands = _apply_doc_exclude(cand_doc_set)
+            passing: set[int] = set()
+            v_map: dict[tuple[str, str, str], tuple[int, float, list[str]]] = {}
+            if not eff_cands:
+                return v_map, passing
 
-        if use_bounded_span:
-            eff_bytes = max(64, window_bytes or 512)
-            primary_terms = [pattern] if pattern else (must_all[:1] or must_any)
-            for doc_id in sorted(candidate_docs):
-                doc = handle.docs.get(doc_id)
-                if doc is None or not doc.chunk_ords:
-                    continue
-                doc_raw = handle.read_bytes(doc.raw_bin_offset, doc.raw_byte_length)
-                doc_str = doc_raw.decode("utf-8", errors="replace")
-                tok_spans: list[tuple[int, int]] | None = None
-                if window_tokens:
-                    tok_spans = [(m.start(), m.end()) for m in re.finditer(r"\S+", doc_str)]
-                match_spans: list[tuple[int, int]] = []
-                if pattern and compiled_re is not None:
-                    match_spans = [(m.start(), m.end()) for m in compiled_re.finditer(doc_str)]
-                else:
-                    doc_lower = doc_str.lower()
-                    for pt in primary_terms:
-                        pt_l = pt.lower()
-                        pos = 0
-                        while True:
-                            idx = doc_lower.find(pt_l, pos)
-                            if idx < 0:
-                                break
-                            match_spans.append((idx, idx + len(pt_l)))
-                            pos = idx + max(1, len(pt_l))
-                if not match_spans:
-                    match_spans = [(0, min(len(doc_str), 1))]
-
-                seen_doc_spans: list[tuple[int, int, int]] = []
-                is_ascii = len(doc_str) == len(doc_raw)
-                for c_start, c_end in sorted(match_spans):
-                    if window_tokens and tok_spans:
-                        t_starts = [ts[0] for ts in tok_spans]
-                        lo_idx = max(0, bisect.bisect_left(t_starts, c_start) - window_tokens)
-                        hi_idx = min(
-                            len(tok_spans) - 1,
-                            bisect.bisect_right(t_starts, c_end) + window_tokens,
-                        )
-                        w_c_start = tok_spans[lo_idx][0]
-                        w_c_end = tok_spans[hi_idx][1]
-                        if is_ascii:
-                            b_start = w_c_start
-                            b_end = w_c_end
-                            m_b_start = c_start
-                        else:
-                            b_start = len(doc_str[:w_c_start].encode("utf-8"))
-                            b_end = len(doc_str[:w_c_end].encode("utf-8"))
-                            m_b_start = len(doc_str[:c_start].encode("utf-8"))
-                        win_txt = doc_str[w_c_start:w_c_end]
-                    else:
-                        m_b_start = c_start if is_ascii else len(doc_str[:c_start].encode("utf-8"))
-                        m_b_end = c_end if is_ascii else len(doc_str[:c_end].encode("utf-8"))
-                        half = eff_bytes // 2
-                        b_start = max(0, m_b_start - half)
-                        b_end = min(len(doc_raw), m_b_end + half)
-                        win_txt = doc_raw[b_start:b_end].decode("utf-8", errors="replace")
-
-                    full_win_txt = f"{doc.title}\n{win_txt}"
-                    win_anchors = _window_passes_logic(full_win_txt, window_logic)
-                    if win_anchors is None:
-                        continue
-                    if pattern and not self._matches_pattern(
-                        full_win_txt, pattern, compiled_re=compiled_re
-                    ):
-                        continue
-                    cord = handle.find_chunk_for_offset(doc_id, m_b_start)
-                    if cord is None:
-                        cord = doc.chunk_ords[0]
-                    # Skip duplicate windows with heavy overlap in the exact same chunk
-                    if any(
-                        prev_cord == cord
-                        and min(b_end, prev_end) - max(b_start, prev_start)
-                        > 0.75 * max(1, min(b_end - b_start, prev_end - prev_start))
-                        for prev_cord, prev_start, prev_end in seen_doc_spans
-                    ):
-                        continue
-                    seen_doc_spans.append((cord, b_start, b_end))
-                    passing_chunk_ords.add(cord)
-                    meta = handle.chunks[cord]
-                    merged_anchors = list(
-                        dict.fromkeys([*( [pattern] if pattern else [] ), *win_anchors])
-                    )
-                    win_id = f"b:{doc_id}:{cord}:{b_start}-{b_end}"
-                    score = 1.5 + 0.5 * len(merged_anchors)
-                    verified_by_key[(doc_id, meta.chunk_id, win_id)] = (
-                        cord,
-                        score,
-                        merged_anchors,
-                    )
-        elif window_unit == "SLIDING_3_CHUNKS":
-            for doc_id in sorted(candidate_docs):
-                doc = handle.docs.get(doc_id)
-                if doc is None:
-                    continue
-                for cord in doc.chunk_ords:
-                    meta = handle.chunks[cord]
-                    win_text = handle.read_window_text(meta, "SLIDING_3_CHUNKS")
-                    win_anchors = _window_passes_logic(win_text, window_logic)
-                    if win_anchors is None:
-                        continue
-                    if pattern and not self._matches_pattern(
-                        win_text, pattern, compiled_re=compiled_re
-                    ):
-                        continue
-                    passing_chunk_ords.add(cord)
-                    direct = _chunk_direct_anchors(meta, doc, is_first=(cord == doc.chunk_ords[0]))
-                    w_start = (
-                        handle.chunks[handle.chunk_id_to_ord[meta.prev_chunk_id]].start_byte
-                        if meta.prev_chunk_id and meta.prev_chunk_id in handle.chunk_id_to_ord
-                        else meta.start_byte
-                    )
-                    w_end = (
-                        handle.chunks[handle.chunk_id_to_ord[meta.next_chunk_id]].end_byte
-                        if meta.next_chunk_id and meta.next_chunk_id in handle.chunk_id_to_ord
-                        else meta.end_byte
-                    )
-                    win_id = f"s3:{doc_id}:{cord}:{w_start}-{w_end}"
-                    merged_anchors = list(dict.fromkeys([*direct, *win_anchors]))
-                    score = (
-                        (2.0 if direct else 1.1)
-                        + 0.5 * len(merged_anchors)
-                        + 0.25 * len(direct)
-                    )
-                    verified_by_key[(doc_id, meta.chunk_id, win_id)] = (
-                        cord,
-                        score,
-                        merged_anchors,
-                    )
-        elif window_unit == "DOC":
-            for doc_id in sorted(candidate_docs):
-                doc = handle.docs.get(doc_id)
-                if doc is None or not doc.chunk_ords:
-                    continue
-                raw_txt = handle.read_bytes(doc.raw_bin_offset, doc.raw_byte_length).decode(
-                    "utf-8", errors="replace"
+            verify_cands: list[str]
+            is_broad_large = len(handle.docs) > 5_000 and len(eff_cands) > 600
+            if is_broad_large:
+                max_verify_docs = 400
+                broad_cap_info = (max_verify_docs, len(eff_cands))
+                q_text = (
+                    rank_query.strip()
+                    or " ".join(must_all[:4] or must_any[:4] or [t for g in must_groups for t in g[:2]])
                 )
-                doc_text = f"{doc.title}\n{raw_txt}"
-                win_anchors = _window_passes_logic(doc_text, window_logic)
-                if win_anchors is None:
-                    continue
-                if pattern and not self._matches_pattern(
-                    doc_text, pattern, compiled_re=compiled_re
-                ):
-                    continue
-                passing_chunk_ords.update(doc.chunk_ords)
-                emitted_any = False
-                for cord in doc.chunk_ords:
-                    meta = handle.chunks[cord]
-                    direct = _chunk_direct_anchors(meta, doc, is_first=(cord == doc.chunk_ords[0]))
-                    if not direct and len(doc.chunk_ords) > 1:
+                prioritized: list[str] = []
+                seen_p: set[str] = set()
+                if q_text:
+                    with contextlib.suppress(Exception):
+                        z_hits = self._query_zvec_channel(
+                            handle,
+                            profile="statistical_bm25_v1",
+                            query_text=q_text,
+                            strictness_tier="MODERATE",
+                            allowed_chunk_ords=None,
+                            allowed_zvec_filter=None,
+                            topk=min(zvec_index.MAX_TOPK, 2000),
+                        )
+                        for zh in z_hits:
+                            if 0 <= zh.pk < len(handle.chunks):
+                                did = handle.chunks[zh.pk].doc_id
+                                if did in eff_cands and did not in seen_p:
+                                    seen_p.add(did)
+                                    prioritized.append(did)
+                                    if len(prioritized) >= max_verify_docs:
+                                        break
+                if len(prioritized) < max_verify_docs:
+                    for did in sorted(eff_cands):
+                        if did not in seen_p:
+                            prioritized.append(did)
+                            seen_p.add(did)
+                            if len(prioritized) >= max_verify_docs:
+                                break
+                verify_cands = prioritized
+                eff_cands_iter: Any = verify_cands
+            else:
+                eff_cands_iter = sorted(eff_cands)
+
+            if use_bounded_span:
+                eff_bytes = max(64, window_bytes or 512)
+                primary_terms = (
+                    [pattern]
+                    if pattern
+                    else (must_all[:1] or must_any or (must_groups[0][:4] if must_groups else []))
+                )
+                for doc_id in eff_cands_iter:
+                    doc = handle.docs.get(doc_id)
+                    if doc is None or not doc.chunk_ords:
                         continue
-                    emitted_any = True
-                    merged_anchors = list(dict.fromkeys([*direct, *win_anchors]))
-                    win_id = f"doc:{doc_id}:{meta.start_byte}-{meta.end_byte}"
-                    score = 1.0 + 0.5 * len(merged_anchors) + 0.4 * len(direct)
-                    verified_by_key[(doc_id, meta.chunk_id, win_id)] = (
-                        cord,
-                        score,
-                        merged_anchors,
-                    )
-                if not emitted_any:
-                    cord = doc.chunk_ords[0]
-                    meta = handle.chunks[cord]
-                    merged_anchors = list(
-                        dict.fromkeys([*( [pattern] if pattern else [] ), *win_anchors])
-                    )
-                    verified_by_key[(doc_id, meta.chunk_id, f"doc:{doc_id}:c0")] = (
-                        cord,
-                        1.0 + 0.5 * len(merged_anchors),
-                        merged_anchors,
-                    )
-        else:  # SECTION
-            for doc_id in sorted(candidate_docs):
-                doc = handle.docs.get(doc_id)
-                if doc is None:
-                    continue
-                for sec_id, sec_ords in doc.section_chunk_ords.items():
-                    if not sec_ords:
-                        continue
-                    first_meta = handle.chunks[sec_ords[0]]
-                    last_meta = handle.chunks[sec_ords[-1]]
-                    sec_text = handle.read_window_text(first_meta, "SECTION")
-                    win_anchors = _window_passes_logic(sec_text, window_logic)
-                    if win_anchors is None:
-                        continue
-                    if pattern and not self._matches_pattern(
-                        sec_text, pattern, compiled_re=compiled_re
+                    if must_groups and (
+                        doc.native_metadata.get("wiki_card_type")
+                        or doc.native_metadata.get("doc_kind") == "wiki_card"
                     ):
                         continue
-                    passing_chunk_ords.update(sec_ords)
-                    win_id = f"sec:{sec_id}:{first_meta.start_byte}-{last_meta.end_byte}"
-                    emitted_sec = False
-                    for cord in sec_ords:
+                    doc_raw = handle.read_bytes(doc.raw_bin_offset, doc.raw_byte_length)
+                    doc_str = doc_raw.decode("utf-8", errors="replace")
+                    tok_spans: list[tuple[int, int]] | None = None
+                    if window_tokens:
+                        tok_spans = [(m.start(), m.end()) for m in re.finditer(r"\S+", doc_str)]
+                    match_spans: list[tuple[int, int]] = []
+                    if pattern and compiled_re is not None:
+                        match_spans = [(m.start(), m.end()) for m in compiled_re.finditer(doc_str)]
+                    else:
+                        doc_lower = doc_str.lower()
+                        for pt in primary_terms:
+                            pt_is_re, pt_pat = _is_window_regex_term(pt)
+                            if pt_is_re and pt_pat:
+                                with contextlib.suppress(re.error):
+                                    for m in re.finditer(pt_pat, doc_str, re.IGNORECASE):
+                                        match_spans.append((m.start(), m.end()))
+                                continue
+                            pt_l = pt_pat.lower()
+                            if not pt_l:
+                                continue
+                            pos = 0
+                            while True:
+                                idx = doc_lower.find(pt_l, pos)
+                                if idx < 0:
+                                    break
+                                match_spans.append((idx, idx + len(pt_l)))
+                                pos = idx + max(1, len(pt_l))
+                    if not match_spans:
+                        match_spans = [(0, min(len(doc_str), 1))]
+
+                    seen_doc_spans: list[tuple[int, int, int]] = []
+                    is_ascii = len(doc_str) == len(doc_raw)
+                    doc_extra = wiki_aliases.get(doc_id, "")
+                    for c_start, c_end in sorted(match_spans):
+                        if window_tokens and tok_spans:
+                            t_starts = [ts[0] for ts in tok_spans]
+                            lo_idx = max(0, bisect.bisect_left(t_starts, c_start) - window_tokens)
+                            hi_idx = min(
+                                len(tok_spans) - 1,
+                                bisect.bisect_right(t_starts, c_end) + window_tokens,
+                            )
+                            w_c_start = tok_spans[lo_idx][0]
+                            w_c_end = tok_spans[hi_idx][1]
+                            if is_ascii:
+                                b_start = w_c_start
+                                b_end = w_c_end
+                                m_b_start = c_start
+                            else:
+                                b_start = len(doc_str[:w_c_start].encode("utf-8"))
+                                b_end = len(doc_str[:w_c_end].encode("utf-8"))
+                                m_b_start = len(doc_str[:c_start].encode("utf-8"))
+                            win_txt = doc_str[w_c_start:w_c_end]
+                        else:
+                            m_b_start = (
+                                c_start if is_ascii else len(doc_str[:c_start].encode("utf-8"))
+                            )
+                            m_b_end = c_end if is_ascii else len(doc_str[:c_end].encode("utf-8"))
+                            half = eff_bytes // 2
+                            b_start = max(0, m_b_start - half)
+                            b_end = min(len(doc_raw), m_b_end + half)
+                            win_txt = doc_raw[b_start:b_end].decode("utf-8", errors="replace")
+
+                        full_win_txt = f"{doc.title}\n{win_txt}"
+                        win_res = _window_passes_logic_scored(
+                            full_win_txt,
+                            window_logic,
+                            min_groups_override=min_groups_override,
+                            extra_doc_context=doc_extra,
+                            compiled_cache=compiled_cache,
+                        )
+                        if win_res is None:
+                            continue
+                        win_anchors, grp_hits = win_res
+                        if pattern and not self._matches_pattern(
+                            full_win_txt, pattern, compiled_re=compiled_re
+                        ):
+                            continue
+                        cord = handle.find_chunk_for_offset(doc_id, m_b_start)
+                        if cord is None:
+                            cord = doc.chunk_ords[0]
+                        if any(
+                            prev_cord == cord
+                            and min(b_end, prev_end) - max(b_start, prev_start)
+                            > 0.75 * max(1, min(b_end - b_start, prev_end - prev_start))
+                            for prev_cord, prev_start, prev_end in seen_doc_spans
+                        ):
+                            continue
+                        seen_doc_spans.append((cord, b_start, b_end))
+                        passing.add(cord)
+                        meta = handle.chunks[cord]
+                        merged_anchors = list(
+                            dict.fromkeys([*([pattern] if pattern else []), *win_anchors])
+                        )
+                        win_id = f"b:{doc_id}:{cord}:{b_start}-{b_end}"
+                        score = 1.5 + 0.5 * len(merged_anchors) + 0.6 * grp_hits
+                        v_map[(doc_id, meta.chunk_id, win_id)] = (cord, score, merged_anchors)
+            elif window_unit == "SLIDING_3_CHUNKS":
+                for doc_id in eff_cands_iter:
+                    doc = handle.docs.get(doc_id)
+                    if doc is None:
+                        continue
+                    if must_groups and (
+                        doc.native_metadata.get("wiki_card_type")
+                        or doc.native_metadata.get("doc_kind") == "wiki_card"
+                    ):
+                        continue
+                    doc_extra = wiki_aliases.get(doc_id, "")
+                    for cord in doc.chunk_ords:
+                        meta = handle.chunks[cord]
+                        win_text = handle.read_window_text(meta, "SLIDING_3_CHUNKS")
+                        win_res = _window_passes_logic_scored(
+                            win_text,
+                            window_logic,
+                            min_groups_override=min_groups_override,
+                            extra_doc_context=doc_extra,
+                            compiled_cache=compiled_cache,
+                        )
+                        if win_res is None:
+                            continue
+                        win_anchors, grp_hits = win_res
+                        if pattern and not self._matches_pattern(
+                            win_text, pattern, compiled_re=compiled_re
+                        ):
+                            continue
+                        passing.add(cord)
+                        direct = _chunk_direct_anchors(
+                            meta, doc, is_first=(cord == doc.chunk_ords[0])
+                        )
+                        w_start = (
+                            handle.chunks[handle.chunk_id_to_ord[meta.prev_chunk_id]].start_byte
+                            if meta.prev_chunk_id and meta.prev_chunk_id in handle.chunk_id_to_ord
+                            else meta.start_byte
+                        )
+                        w_end = (
+                            handle.chunks[handle.chunk_id_to_ord[meta.next_chunk_id]].end_byte
+                            if meta.next_chunk_id and meta.next_chunk_id in handle.chunk_id_to_ord
+                            else meta.end_byte
+                        )
+                        win_id = f"s3:{doc_id}:{cord}:{w_start}-{w_end}"
+                        merged_anchors = list(dict.fromkeys([*direct, *win_anchors]))
+                        score = (
+                            (2.0 if direct else 1.1)
+                            + 0.5 * len(merged_anchors)
+                            + 0.25 * len(direct)
+                            + 0.6 * grp_hits
+                        )
+                        v_map[(doc_id, meta.chunk_id, win_id)] = (cord, score, merged_anchors)
+            elif window_unit == "DOC":
+                for doc_id in eff_cands_iter:
+                    doc = handle.docs.get(doc_id)
+                    if doc is None or not doc.chunk_ords:
+                        continue
+                    if must_groups and (
+                        doc.native_metadata.get("wiki_card_type")
+                        or doc.native_metadata.get("doc_kind") == "wiki_card"
+                    ):
+                        continue
+                    raw_txt = handle.read_bytes(doc.raw_bin_offset, doc.raw_byte_length).decode(
+                        "utf-8", errors="replace"
+                    )
+                    doc_text = f"{doc.title}\n{raw_txt}"
+                    win_res = _window_passes_logic_scored(
+                        doc_text,
+                        window_logic,
+                        min_groups_override=min_groups_override,
+                        extra_doc_context=wiki_aliases.get(doc_id, ""),
+                        compiled_cache=compiled_cache,
+                    )
+                    if win_res is None:
+                        continue
+                    win_anchors, grp_hits = win_res
+                    if pattern and not self._matches_pattern(
+                        doc_text, pattern, compiled_re=compiled_re
+                    ):
+                        continue
+                    passing.update(doc.chunk_ords)
+                    emitted_any = False
+                    for cord in doc.chunk_ords:
                         meta = handle.chunks[cord]
                         direct = _chunk_direct_anchors(
                             meta, doc, is_first=(cord == doc.chunk_ords[0])
                         )
-                        if not direct and len(sec_ords) > 1:
+                        if not direct and len(doc.chunk_ords) > 1:
                             continue
-                        emitted_sec = True
+                        emitted_any = True
                         merged_anchors = list(dict.fromkeys([*direct, *win_anchors]))
-                        score = 1.1 + 0.5 * len(merged_anchors) + 0.4 * len(direct)
-                        verified_by_key[(doc_id, meta.chunk_id, win_id)] = (
-                            cord,
-                            score,
-                            merged_anchors,
+                        win_id = f"doc:{doc_id}:{meta.start_byte}-{meta.end_byte}"
+                        score = (
+                            1.0 + 0.5 * len(merged_anchors) + 0.4 * len(direct) + 0.6 * grp_hits
                         )
-                    if not emitted_sec:
+                        v_map[(doc_id, meta.chunk_id, win_id)] = (cord, score, merged_anchors)
+                    if not emitted_any:
+                        cord = doc.chunk_ords[0]
+                        meta = handle.chunks[cord]
                         merged_anchors = list(
-                            dict.fromkeys([*( [pattern] if pattern else [] ), *win_anchors])
+                            dict.fromkeys([*([pattern] if pattern else []), *win_anchors])
                         )
-                        verified_by_key[(doc_id, first_meta.chunk_id, win_id)] = (
-                            first_meta.chunk_ord,
-                            1.1 + 0.5 * len(merged_anchors),
+                        v_map[(doc_id, meta.chunk_id, f"doc:{doc_id}:c0")] = (
+                            cord,
+                            1.0 + 0.5 * len(merged_anchors) + 0.6 * grp_hits,
                             merged_anchors,
                         )
+            else:  # SECTION
+                for doc_id in eff_cands_iter:
+                    doc = handle.docs.get(doc_id)
+                    if doc is None:
+                        continue
+                    if must_groups and (
+                        doc.native_metadata.get("wiki_card_type")
+                        or doc.native_metadata.get("doc_kind") == "wiki_card"
+                    ):
+                        continue
+                    doc_extra = wiki_aliases.get(doc_id, "")
+                    for sec_id, sec_ords in doc.section_chunk_ords.items():
+                        if not sec_ords:
+                            continue
+                        first_meta = handle.chunks[sec_ords[0]]
+                        last_meta = handle.chunks[sec_ords[-1]]
+                        sec_text = handle.read_window_text(first_meta, "SECTION")
+                        win_res = _window_passes_logic_scored(
+                            sec_text,
+                            window_logic,
+                            min_groups_override=min_groups_override,
+                            extra_doc_context=doc_extra,
+                            compiled_cache=compiled_cache,
+                        )
+                        if win_res is None:
+                            continue
+                        win_anchors, grp_hits = win_res
+                        if pattern and not self._matches_pattern(
+                            sec_text, pattern, compiled_re=compiled_re
+                        ):
+                            continue
+                        passing.update(sec_ords)
+                        win_id = f"sec:{sec_id}:{first_meta.start_byte}-{last_meta.end_byte}"
+                        emitted_sec = False
+                        for cord in sec_ords:
+                            meta = handle.chunks[cord]
+                            direct = _chunk_direct_anchors(
+                                meta, doc, is_first=(cord == doc.chunk_ords[0])
+                            )
+                            if not direct and len(sec_ords) > 1:
+                                continue
+                            emitted_sec = True
+                            merged_anchors = list(dict.fromkeys([*direct, *win_anchors]))
+                            score = (
+                                1.1
+                                + 0.5 * len(merged_anchors)
+                                + 0.4 * len(direct)
+                                + 0.6 * grp_hits
+                            )
+                            v_map[(doc_id, meta.chunk_id, win_id)] = (cord, score, merged_anchors)
+                        if not emitted_sec:
+                            merged_anchors = list(
+                                dict.fromkeys([*([pattern] if pattern else []), *win_anchors])
+                            )
+                            v_map[(doc_id, first_meta.chunk_id, win_id)] = (
+                                first_meta.chunk_ord,
+                                1.1 + 0.5 * len(merged_anchors) + 0.6 * grp_hits,
+                                merged_anchors,
+                            )
+            if is_broad_large:
+                if window_unit == "DOC" and len(eff_cands) <= 10_000:
+                    broad_passing: set[int] = set(passing)
+                    for did in eff_cands:
+                        dmeta = handle.docs.get(did)
+                        if dmeta and not (
+                            dmeta.native_metadata.get("wiki_card_type")
+                            or dmeta.native_metadata.get("doc_kind") == "wiki_card"
+                        ):
+                            broad_passing.update(dmeta.chunk_ords)
+                    return v_map, broad_passing
+                if len(eff_cands) > 10_000:
+                    return v_map, None
+            return v_map, passing
+
+        verified_by_key, passing_chunk_ords = _verify_windows(candidate_docs)
+
+        # Graceful quorum fallback for LogicalRAG must_cooccur_groups when strict conjunction matches 0 windows
+        if (
+            not passing_chunk_ords
+            and not verified_by_key
+            and must_groups
+            and explicit_min_groups is None
+            and len(must_groups) >= 2
+        ):
+            if sqlite_ctx is not None:
+                fb_conn, fb_base_docs, fb_sorted_groups, fb_df_map = sqlite_ctx
+                for k_try in range(len(must_groups) - 1, 0, -1):
+                    # Pigeonhole guarantee: any doc matching >= k_try of N groups must hit
+                    # at least one of the (N - k_try + 1) smallest unrestricted groups.
+                    needed = min(len(fb_sorted_groups), len(must_groups) - k_try + 1)
+                    for pos in range(needed):
+                        f_gi, f_is_idx, f_tups = fb_sorted_groups[pos]
+                        if f_gi in unrestricted_group_sets or not f_is_idx:
+                            continue
+                        unrestricted_group_sets[f_gi] = self._query_group_docs_sqlite(
+                            handle,
+                            fb_conn,
+                            f_tups,
+                            fb_df_map,
+                            restrict_doc_ids=fb_base_docs,
+                            include_wiki_aliases=include_wiki_aliases,
+                        )
+                    cnt_map: dict[str, int] = {}
+                    for gset in unrestricted_group_sets.values():
+                        for d in gset:
+                            cnt_map[d] = cnt_map.get(d, 0) + 1
+                    if not cnt_map:
+                        continue
+                    quorum_pool = set(
+                        sorted(cnt_map.keys(), key=lambda d: (-cnt_map[d], d))[:800]
+                    )
+                    q_map, q_passing = _verify_windows(quorum_pool, min_groups_override=k_try)
+                    if q_passing:
+                        verified_by_key = q_map
+                        passing_chunk_ords = q_passing
+                        fallback_note = f"quorum({k_try}/{len(must_groups)})"
+                        break
+            elif fallback_mem_pool:
+                for k_try in range(len(must_groups) - 1, 0, -1):
+                    q_map, q_passing = _verify_windows(
+                        fallback_mem_pool, min_groups_override=k_try
+                    )
+                    if q_passing:
+                        verified_by_key = q_map
+                        passing_chunk_ords = q_passing
+                        fallback_note = f"quorum({k_try}/{len(must_groups)})"
+                        break
+
+        passing_docs_count = (
+            len({handle.chunks[c].doc_id for c in passing_chunk_ords})
+            if passing_chunk_ords is not None
+            else (broad_cap_info[1] if broad_cap_info else 0)
+        )
+        passing_chunk_count = len(passing_chunk_ords) if passing_chunk_ords is not None else len(verified_by_key)
+        if explain_out is not None:
+            lw_ms = (time.perf_counter() - lw_started) * 1000.0
+            grp_desc = (
+                " ∩ ".join(group_explain_parts)
+                if group_explain_parts
+                else (
+                    f"all={len(must_all)} any={len(must_any)}"
+                    if (must_all or must_any)
+                    else f"pattern='{pattern}'"
+                )
+            )
+            fb_suffix = f" | fallback={fallback_note}" if fallback_note != "none" else ""
+            if must_groups and not verified_by_key and not passing_chunk_ords:
+                fb_suffix = " | fallback=lexical_passthrough(0 window hits)"
+            elif broad_cap_info is not None:
+                fb_suffix += f" | broad_cap(verified={broad_cap_info[0]}/{broad_cap_info[1]} docs; tighten groups or use SECTION)"
+            explain_out.append(
+                f"unit={window_unit} | total={len(handle.docs)} | {grp_desc} -> "
+                f"pass={passing_docs_count} docs ({passing_chunk_count} chunks, {lw_ms:.1f}ms){fb_suffix}"
+            )
 
         ordered = sorted(
             verified_by_key.values(),
@@ -3422,6 +4054,8 @@ class M3DaemonState:
         l2_channel_ords: list[int] = []
         layer2_total_hits = 0
         local_window_hits = 0
+        local_window_explain: list[str] = []
+        disable_local_window = bool(params.get("disable_local_window", False))
         adaptive_weights_trace: list[dict[str, Any]] = []
         used_sparse_in_r0 = False
         enable_jev_rerank = bool(params.get("enable_jev_rerank", False))
@@ -3601,7 +4235,7 @@ class M3DaemonState:
                 raw_lex_query = str(cond.get("lexical_chunk_query") or qi_text).strip()
                 lex_query = _strip_query_instruction_prefix(raw_lex_query)
                 rg_pat = cond.get("ripgrep_pattern")
-                window_logic = cond.get("active_hop_window_logic")
+                window_logic = None if disable_local_window else cond.get("active_hop_window_logic")
                 must_not_terms = [
                     str(t).strip().lower()
                     for t in (cond.get("must_not_contain") or [])
@@ -3640,6 +4274,7 @@ class M3DaemonState:
 
                 # Layer 2 deterministic full-corpus grep + LocalWindow pushdown
                 if eff_rg_pat or window_logic:
+                    cond_explain: list[str] = []
                     l2_hits, l2_passing_ords = self._run_layer2_local_window(
                         handle,
                         str(eff_rg_pat or ""),
@@ -3647,12 +4282,20 @@ class M3DaemonState:
                         allowed_doc_ids=allowed_doc_ids,
                         window_logic=window_logic,
                         limit=max(per_cond_k * 2, top_k * 2, 120 if large_scale else 60),
+                        explain_out=cond_explain if window_logic else None,
+                        rank_query=lex_query,
                     )
+                    for ex_msg in cond_explain:
+                        local_window_explain.append(f"cond={cond_id or 'c_0'} {ex_msg}")
                     layer2_total_hits += len(l2_hits)
                     if window_logic:
                         local_window_hits += len(l2_hits)
                         l2_weight = 0.65
-                        if l2_passing_ords is not None:
+                        uses_cnf_groups = bool(
+                            isinstance(window_logic, dict)
+                            and window_logic.get("must_cooccur_groups")
+                        )
+                        if l2_passing_ords is not None and (l2_passing_ords or not uses_cnf_groups):
                             cond_allowed_ords = (
                                 allowed_chunk_ords & l2_passing_ords
                                 if allowed_chunk_ords is not None
@@ -4517,6 +5160,11 @@ class M3DaemonState:
             "total_candidates": len(agg_by_ord),
             "layer2_hits": layer2_total_hits,
             "local_window_hits": local_window_hits,
+            **(
+                {"local_window_explain": local_window_explain}
+                if local_window_explain
+                else {}
+            ),
             "jev_reranked": jev_reranked,
             "threshold_applied": apply_score_threshold,
             "qualified_candidates": len(results),

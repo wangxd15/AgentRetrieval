@@ -27,7 +27,7 @@
 - **物理字节指针实锤与统一通用 Harness**：全基准共用同一套工具面、提示词与 SHA-256 `ReadReceipt` 核验门禁，杜绝针对单个数据集魔改分支 Agent。
 
 核心组成：
-1. **常驻热启动 5 层 Dense-Free 检索引擎**（[`search_daemon.py`](src/agent_retrieval/daemon/search_daemon.py)）：融合 `BM25` + `OpenSearch Neural Sparse` + `ripgrep` 节内/滑窗共现（`LocalWindow`）+ 纯正文语料词频统计（`term_stats.sqlite`）+ `SORT_ONLY` 语义重排（`jev-1.14.0`）。
+1. **常驻热启动 5 层 Dense-Free 检索引擎**（[`search_daemon.py`](src/agent_retrieval/daemon/search_daemon.py)）：融合 `BM25` + `OpenSearch Neural Sparse` + `ripgrep` 正则锚定（以及可选开启的类 LogicalRAG CNF `LocalWindow` 滑窗布尔过滤，生产自治模式默认关闭，可通过 `--enable-local-window` 启用）+ 纯正文语料词频统计（`term_stats.sqlite`）+ `SORT_ONLY` 语义重排（`jev-1.14.0`）。
 2. **无损海马体实体 Wiki 编译器与事件账本**（[`hippocampal_compiler.py`](src/agent_retrieval/compiler/hippocampal_compiler.py) + [`enrich_v11.py`](src/agent_retrieval/compiler/enrich_v11.py)）：分区隔离的实体卡、标准 10 字段元数据、死胡同路径追踪及锚定 UTF-8 精确字节坐标的 SQLite `kg_events` 时序账本。
 3. **字节级精确空间存储与防伪回执**（[`sqlite-spatial-snapshot.ts`](agent/src/storage/sqlite-spatial-snapshot.ts)）：依托 SQLite WAL + 连续 `raw_utf8.bin` `pread` 半开切片，签发 SHA-256 `ReadReceipt` 与 `[doc_id#Lstart-Lend]` 精确行号坐标。
 4. **纯文件渐进披露 Harness 与交卷审计**（[`retrieval-harness.ts`](agent/.pi/extensions/retrieval-harness.ts) + [`AGENTS.md`](agent/AGENTS.md)）：`srch_N.md` 展示零数值打分的完整候选概览；交卷前由物理 `ReadReceipt` 核验与无状态 [`PreDeliveryEvaluator`](agent/src/llm/provider-setup.ts) 进行独立终审。
@@ -71,6 +71,10 @@
    - **企业内部黑话与“零词面重叠”同义改写（`EnterpriseRAG-512K`）**：例如 **`qst_0267`** 提问“*preventing switching to a slower attention implementation due to temporary scratch memory growth*”，而原始技术文档通篇使用的是工程黑话 **`per-pool workspace "watermark"`** 与 **`paged-attn kernel fallback`**；又如 **`qst_0184`** 问“*isolated network*”，而邮件里写的是“*private hosting architecture review*”。在没有 Dense 语义近邻向量时，词法与 `105k` 词表 Sparse 仍会漏召此类黑话改写。
    - **高相似旗标/标识符碰撞（`EnterpriseRAG-512K`）**：例如 **`qst_0207`** 询问工具调用开关名但问句未给出标识串，检索被字面更像的旧流式旗标 `ff_obs_streaming` 吸引，遗漏真正的 `obs.route_tags_tool_calls`。
    - **隐式跨会话时间计算与超宽扇出枚举**：`LongMemEval-S` 中 `temporal-reasoning`（`77.8%`）在缺乏离线时间图谱时仍落后于 `Hindsight`/`Zep`；`HERB` 单题证据分散在 `40+` 条 Slack/PR 中，偶发触及单题 `96 KiB` 读取预算上限。
+
+3. **`LocalWindow` 控制变量消融与默认关闭（Opt-in）工程决策**：
+   - 在 `EnterpriseRAG-512K`（`n=150`）受控消融对比中，于 `PRODUCTION_AUTONOMOUS_CONFIG` 将 `LocalWindow` 默认设为 `OFF`（`disableLocalWindow: true`）后，Gate-A 通过率维持在 `92.00%`（`138/150`），阅读文档召回率（Read Recall）从 `91.66%` 提升至 `92.61%`（`+0.95 pp`），发现召回率（Disc Recall）从 `92.90%` 提升至 `93.26%`，且彻底消除了 `F3_PRUNED_EARLY`（`2 -> 0`）；而 `Official Overall`（`85.20` vs. `86.97`）的小幅差异主要源自从未触发 `LocalWindow` 的题目本身的综合表达与裁判波动。
+   - 需要明确指出的是，该结论**并不否定** [LogicalRAG](https://arxiv.org/abs/2605.27123) 的 LLM 驱动布尔逻辑检索方向：在本项目已有的强混合栈（`BM25 + Neural Sparse + ripgrep + JEV`）之上，无条件将未充分收敛的宽泛 CNF 滑窗命中直接送入 RRF 融合反而会引入排序噪声。因此新版框架将其作为**默认关闭的可选增强（Opt-in）**，完整保留升级后的 CNF `LocalWindow` 模块（`must_cooccur_groups`、Wiki 别名桥接、Quorum 回退与 `[LocalWindow Explain]`），可通过 `--enable-local-window` 按需开启并用于后续收敛门控预过滤优化。
 
 完整子类目拆解、延迟数据与 CLI 复现指令请见 [docs/benchmarks.md](docs/benchmarks.md)。
 
@@ -276,6 +280,7 @@ AgentRetrieval 由四个低耦合模块构成（`SearchDaemonClient`、`SqliteSp
   - **Linger**：<https://github.com/simplexai-labs/linger> · **EverOS**：<https://github.com/EverMind-AI/EverOS> · **Mastra Observational Memory**：<https://github.com/mastra-ai/mastra> · **PipesHub**：<https://github.com/pipeshub-ai/pipeshub-ai> · **Onyx**：<https://github.com/onyx-dot-app/onyx> · **HydraDB**：<https://hydradb.com>
   - **EnterpriseRAG-Bench & BM25 Wins at Scale**：*"EnterpriseRAG-Bench: A RAG Benchmark for Company Internal Knowledge"*（`arXiv:2605.05253`，<https://arxiv.org/abs/2605.05253>）与 *"BM25 Wins at Scale: A Scaling Study of Retrieval-Augmented Generation Paradigms"*（`arXiv:2607.26497`，<https://arxiv.org/abs/2607.26497>）
   - **CoALA**：Sumers 等，*"Cognitive Architectures for Language Agents"*（`arXiv:2309.02427`，<https://arxiv.org/abs/2309.02427>）· **HtmlRAG**：Tan 等，*"HtmlRAG: HTML is Better Than Plain Text for Modeling Retrieved Knowledge in RAG Systems"*（`arXiv:2411.02959`，<https://arxiv.org/abs/2411.02959>）
+  - **LogicalRAG**：*"Rethinking Agentic RAG: Toward LLM-Driven Logical Retrieval Beyond Embeddings"*（`arXiv:2605.27123`，<https://arxiv.org/abs/2605.27123>）
 - **基准测试与社区质量审计**：
   - **EnterpriseRAG-Bench**：<https://github.com/onyx-dot-app/EnterpriseRAG-Bench> · [Leaderboard](https://huggingface.co/spaces/onyx-dot-app/EnterpriseRAG-Bench-Leaderboard)
   - **HERB**：*"Benchmarking Deep Search over Heterogeneous Enterprise Data"*（`arXiv:2506.23139`，<https://arxiv.org/abs/2506.23139> · <https://github.com/SalesforceAIResearch/HERB>）

@@ -319,12 +319,41 @@ export type EntityWikiCard = Static<typeof EntityWikiCardSchema>;
 // ============================================================================
 
 export const LocalWindowLogicSchema = Type.Object({
-  window_unit: StringEnum(["DOC", "SECTION", "SLIDING_3_CHUNKS"] as const),
-  must_cooccur_all: Type.Optional(
-    Type.Array(Type.String(), { description: "Deterministic AND within window via ripgrep/positions" }),
+  window_unit: StringEnum(["DOC", "SECTION", "SLIDING_3_CHUNKS"] as const, {
+    description:
+      "Scope where co-occurrence holds: DOC (whole document/thread), SECTION (single section subtree), or SLIDING_3_CHUNKS (tight local neighborhood).",
+  }),
+  must_cooccur_groups: Type.Optional(
+    Type.Array(Type.Array(Type.String(), { minItems: 1, maxItems: 24 }), {
+      maxItems: 6,
+      description:
+        "LogicalRAG CNF filter: AND across groups, OR within each group. Split query into 2-3 orthogonal facets and expand each group with 5-15 synonyms/abbreviations/jargon/regexes (e.g. [['SaaS','subscription','B2B'],['p95','p99','latency','TTFT','SLA']]).",
+    }),
   ),
-  must_cooccur_any: Type.Optional(Type.Array(Type.String(), { description: "Deterministic OR within window" })),
-  must_exclude: Type.Optional(Type.Array(Type.String(), { description: "Deterministic NOT within window" })),
+  min_groups_matched: Type.Optional(
+    Type.Integer({
+      minimum: 1,
+      maximum: 6,
+      description:
+        "Optional k-of-N group quorum. Defaults to all groups with automatic graceful relaxation when 0 docs match.",
+    }),
+  ),
+  include_linked_wiki_aliases: Type.Optional(
+    Type.Boolean({
+      default: true,
+      description:
+        "Include canonical entity/alias text from linked wiki_entity cards when evaluating doc-level co-occurrence (bridges colloquial conversations to canonical entities).",
+    }),
+  ),
+  must_cooccur_all: Type.Optional(
+    Type.Array(Type.String(), { description: "Strict deterministic AND of literal substrings within window" }),
+  ),
+  must_cooccur_any: Type.Optional(
+    Type.Array(Type.String(), { description: "Single OR group within window" }),
+  ),
+  must_exclude: Type.Optional(
+    Type.Array(Type.String(), { description: "Deterministic NOT exclusion terms within window" }),
+  ),
 });
 export type LocalWindowLogic = Static<typeof LocalWindowLogicSchema>;
 

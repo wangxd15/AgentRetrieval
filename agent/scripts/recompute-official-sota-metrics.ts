@@ -87,14 +87,29 @@ async function main(): Promise<void> {
       }
     }
 
-    const qPath = path.join(varDir, "normalized_benchmarks", benchmark, "queries.dev.normalized.jsonl");
-    if (!fs.existsSync(qPath)) continue;
-    const devQueries = fs
-      .readFileSync(qPath, "utf-8")
-      .split(/\r?\n/)
-      .filter((l) => l.trim().length > 0)
-      .map((l) => JSON.parse(l) as NormalizedEvalQuery)
-      .filter((q) => validateContract(NormalizedEvalQuerySchema, q) && sessionsById.has(q.query_id));
+    const splitFiles = [
+      "queries.dev.normalized.jsonl",
+      "queries.holdout.normalized.jsonl",
+      "queries.test.normalized.jsonl",
+    ];
+    const seenQueryIds = new Set<string>();
+    const devQueries: NormalizedEvalQuery[] = [];
+    for (const splitFile of splitFiles) {
+      const qPath = path.join(varDir, "normalized_benchmarks", benchmark, splitFile);
+      if (!fs.existsSync(qPath)) continue;
+      const rows = fs
+        .readFileSync(qPath, "utf-8")
+        .split(/\r?\n/)
+        .filter((l) => l.trim().length > 0)
+        .map((l) => JSON.parse(l) as NormalizedEvalQuery)
+        .filter((q) => validateContract(NormalizedEvalQuerySchema, q) && sessionsById.has(q.query_id));
+      for (const q of rows) {
+        if (seenQueryIds.has(q.query_id)) continue;
+        seenQueryIds.add(q.query_id);
+        devQueries.push(q);
+      }
+    }
+    if (devQueries.length === 0) continue;
 
     const verdictsById = new Map<string, QueryEvaluationVerdict>(
       runCheck.records.map((r) => [r.verdict.query_id, structuredClone(r.verdict)]),

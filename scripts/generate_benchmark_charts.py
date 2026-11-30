@@ -257,8 +257,38 @@ def _common_defs() -> list[str]:
         '      <stop offset="0%" stop-color="#10b981"/>',
         '      <stop offset="100%" stop-color="#059669"/>',
         "    </linearGradient>",
+        '    <marker id="arrowEmerald" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">',
+        '      <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#059669"/>',
+        "    </marker>",
+        '    <marker id="arrowEmeraldSm" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="5.0" markerHeight="5.0" orient="auto-start-reverse">',
+        '      <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#059669"/>',
+        "    </marker>",
         "  </defs>",
     ]
+
+
+def _draw_bar_arrow(
+    parts: list[str],
+    x1: float,
+    y1: float,
+    x2: float,
+    y2: float,
+    cx: float | None = None,
+    cy: float | None = None,
+    stroke: str = "#059669",
+    stroke_width: float = 2.0,
+    small: bool = False,
+    dashed: bool = False,
+) -> None:
+    mid_x = (x1 + x2) / 2.0 if cx is None else cx
+    mid_y = (y1 + y2) / 2.0 if cy is None else cy
+    marker = "arrowEmeraldSm" if small else "arrowEmerald"
+    dash_attr = ' stroke-dasharray="4 3"' if dashed else ""
+    parts.append(
+        f'  <path d="M {x1:.1f} {y1:.1f} Q {mid_x:.1f} {mid_y:.1f} {x2:.1f} {y2:.1f}" '
+        f'fill="none" stroke="{stroke}" stroke-width="{stroke_width:.1f}" '
+        f'stroke-linecap="round"{dash_attr} marker-end="url(#{marker})"/>'
+    )
 
 
 def _pill(
@@ -346,8 +376,24 @@ def _draw_horizontal_before_after_card(
             f'  <text x="{bar_x + ow + 8:.1f}" y="{y_ours + 9:.1f}" font-family="Inter, -apple-system, sans-serif" '
             f'font-size="10.2" font-weight="700" fill="#0369a1">{escape(ours_str)}</text>'
         )
+        # Draw subtle emerald leftward reduction arrow when significant horizontal clearance exists
+        est_ours_end = bar_x + ow + 8 + len(ours_str) * 5.6 + 8
+        bar_end = bar_x + bar_max_w
+        if frac <= 0.45 and bar_end - est_ours_end >= 32.0:
+            _draw_bar_arrow(
+                parts,
+                bar_end - 2.0,
+                y_ours + 5.5,
+                est_ours_end + 4.0,
+                y_ours + 5.5,
+                cy=y_ours + 5.5,
+                stroke="#059669",
+                stroke_width=1.6,
+                small=True,
+                dashed=True,
+            )
         # Speedup / savings pill
-        _pill(parts, pill_cx, y_base + 11.0, gain, w=68.0, h=22.0, font_size=10.5)
+        _pill(parts, pill_cx, y_base + 11.0, gain, w=72.0, h=22.0, font_size=10.2)
 
     if footer:
         parts.append(
@@ -406,12 +452,12 @@ def generate_efficiency_speedup_svg(out_path: Path) -> None:
         parts.append(f'  <text x="{plot_l - 8}" y="{yy + 3.5:.1f}" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="9.8" fill="#94a3b8">{tick}K</text>')
 
     tok_groups = [
-        ("512K (150Q)", 132.7, 88.4, "-33.3%"),
-        ("HERB (100Q)", 159.3, 113.7, "-28.6%"),
-        ("MuSiQue (80Q)", 107.1, 75.8, "-29.2%"),
-        ("LongMem (100Q)", 81.2, 60.1, "-26.0%"),
-        ("LoCoMo (100Q)", 83.2, 62.2, "-25.2%"),
-        ("WixQA (100Q)", 95.3, 76.7, "-19.5%"),
+        ("512K (150Q)", 132.7, 88.4, "↓ 33.3%"),
+        ("HERB (100Q)", 159.3, 113.7, "↓ 28.6%"),
+        ("MuSiQue (80Q)", 107.1, 75.8, "↓ 29.2%"),
+        ("LongMem (100Q)", 81.2, 60.1, "↓ 26.0%"),
+        ("LoCoMo (100Q)", 83.2, 62.2, "↓ 25.2%"),
+        ("WixQA (100Q)", 95.3, 76.7, "↓ 19.5%"),
     ]
     slot_w = (plot_r - plot_l) / len(tok_groups)
     bw = 26.0
@@ -427,7 +473,19 @@ def generate_efficiency_speedup_svg(out_path: Path) -> None:
         parts.append(f'  <text x="{x1 + bw / 2:.1f}" y="{y1 - 4:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="9.0" font-weight="600" fill="#475569">{v11:.1f}K</text>')
         parts.append(f'  <rect x="{x2:.1f}" y="{y2:.1f}" width="{bw:.1f}" height="{base_y - y2:.1f}" rx="4" fill="url(#arOursGrad)"/>')
         parts.append(f'  <text x="{x2 + bw / 2:.1f}" y="{y2 - 4:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="#0369a1">{v20:.1f}K</text>')
-        _pill(parts, xc, min(y1, y2) - 24.0, delta, w=50.0, h=17.0, font_size=9.2)
+        _draw_bar_arrow(
+            parts,
+            x1 + bw + 1.0,
+            y1 + 6.0,
+            x2 + bw / 2.0 + 1.0,
+            y2 - 17.0,
+            cx=x2 + bw / 2.0 + 3.0,
+            cy=y1 + 4.0,
+            stroke="#059669",
+            stroke_width=1.9,
+            small=True,
+        )
+        _pill(parts, xc, min(y1, y2) - 25.0, delta, w=56.0, h=17.0, font_size=9.2)
         parts.append(f'  <text x="{xc:.1f}" y="{base_y + 17:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="10.0" font-weight="700" fill="#0f172a">{escape(lbl)}</text>')
 
     # Panel 2 (Top-Right): EnterpriseRAG-512K Speedup Breakdown
@@ -440,10 +498,10 @@ def generate_efficiency_speedup_svg(out_path: Path) -> None:
         "EnterpriseRAG-512K (1.11M Chunks) Speedup Breakdown",
         "Bottleneck Eliminated: SearchDaemon fell from 68.5% -> 23.0% of E2E wall clock",
         [
-            ("Sparse Index Top-50 (1.11M)", "~510 ms (Zvec)", "10.9 ms (ARSPINV1 C++17)", 10.9 / 510.0, "46.8x"),
-            ("Local 512K Search (no JEV)", "19.07 s (Seq)", "1.13 s (ARSPINV1 + Hoist)", 1.13 / 19.07, "16.9x"),
-            ("Live SearchDaemon (+JEV, n=150)", "65.30 s (v1.1.0)", "13.54 s (13.42s on n=200)", 13.54 / 65.30, "4.82x"),
-            ("E2E Query Wall Clock (n=150)", "95.3 s (v1.1.0)", "63.5 s (58.4s on n=200)", 63.5 / 95.3, "-33.4%"),
+            ("Sparse Index Top-50 (1.11M)", "~510 ms (Zvec)", "10.9 ms (ARSPINV1 C++17)", 10.9 / 510.0, "↑ 46.8×"),
+            ("Local 512K Search (no JEV)", "19.07 s (Seq)", "1.13 s (ARSPINV1 + Hoist)", 1.13 / 19.07, "↑ 16.9×"),
+            ("Live SearchDaemon (+JEV, n=150)", "65.30 s (v1.1.0)", "13.54 s (13.42s on n=200)", 13.54 / 65.30, "↑ 4.82×"),
+            ("E2E Query Wall Clock (n=150)", "95.3 s (v1.1.0)", "63.5 s (58.4s on n=200)", 63.5 / 95.3, "↓ 33.4%"),
         ],
     )
 
@@ -457,9 +515,9 @@ def generate_efficiency_speedup_svg(out_path: Path) -> None:
         "v2.0.0 Native TS + C++17 N-API vs. Python: Cold Startup",
         "Zero Python/PyTorch cold import overhead (~6–7s saved per process start)",
         [
-            ("LoCoMo (4,573 chunks)", "7,561 ms (Python)", "309 ms (TS+N-API)", 309.0 / 7561.0, "24.5x"),
-            ("MuSiQue (15,141 chunks)", "7,819 ms (Python)", "1,459 ms (TS+N-API)", 1459.0 / 7819.0, "5.36x"),
-            ("EnterpriseRAG-512K (1.11M)", "27,973 ms (Python)", "23,643 ms (TS+N-API)", 23643.0 / 27973.0, "1.18x"),
+            ("LoCoMo (4,573 chunks)", "7,561 ms (Python)", "309 ms (TS+N-API)", 309.0 / 7561.0, "↑ 24.5×"),
+            ("MuSiQue (15,141 chunks)", "7,819 ms (Python)", "1,459 ms (TS+N-API)", 1459.0 / 7819.0, "↑ 5.36×"),
+            ("EnterpriseRAG-512K (1.11M)", "27,973 ms (Python)", "23,643 ms (TS+N-API)", 23643.0 / 27973.0, "↑ 1.18×"),
         ],
         footer="Includes open_snapshot(preload_sparse=true); 512K startup is I/O-bound scanning 9.2 GiB spatial.sqlite.",
     )
@@ -474,10 +532,10 @@ def generate_efficiency_speedup_svg(out_path: Path) -> None:
         "v2.0.0 Native TS + C++17 N-API vs. Python: Warm Query Latency",
         "100% parity (125/125 WordPiece & SAG2, 20/20 512K Top-50, 100% Top-15 E2E)",
         [
-            ("MuSiQue Multi-Profile Mean", "447.6 ms (Python)", "78.0 ms (TS+N-API)", 78.0 / 447.6, "5.74x"),
-            ("LoCoMo Multi-Profile Mean", "154.4 ms (Python)", "75.0 ms (TS+N-API)", 75.0 / 154.4, "2.06x"),
-            ("512K Neural Sparse Search", "965.6 ms (Python)", "471.8 ms (TS+N-API)", 471.8 / 965.6, "2.05x"),
-            ("512K Statistical BM25 Search", "767.2 ms (Python)", "661.8 ms (TS+N-API)", 661.8 / 767.2, "1.16x"),
+            ("MuSiQue Multi-Profile Mean", "447.6 ms (Python)", "78.0 ms (TS+N-API)", 78.0 / 447.6, "↑ 5.74×"),
+            ("LoCoMo Multi-Profile Mean", "154.4 ms (Python)", "75.0 ms (TS+N-API)", 75.0 / 154.4, "↑ 2.06×"),
+            ("512K Neural Sparse Search", "965.6 ms (Python)", "471.8 ms (TS+N-API)", 471.8 / 965.6, "↑ 2.05×"),
+            ("512K Statistical BM25 Search", "767.2 ms (Python)", "661.8 ms (TS+N-API)", 661.8 / 767.2, "↑ 1.16×"),
         ],
     )
 
@@ -529,9 +587,9 @@ def generate_v21_sparse_engine_svg(out_path: Path) -> None:
         parts.append(f'  <text x="{p1_l - 8}" y="{yy + 3.5:.1f}" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="9.8" fill="#94a3b8">{tk}ms</text>')
 
     b1_data = [
-        ("L=64 (SOL 0.66ms)", 24.10, 1.76, 1.42, "17.0x GPU / 13.7x E2E"),
-        ("L=256 (SOL 1.18ms)", 18.44, 2.94, 2.17, "8.5x GPU / 6.3x E2E"),
-        ("L=512 (SOL 2.43ms)", 22.27, 5.13, 3.65, "6.1x GPU / 4.3x E2E"),
+        ("L=64 (SOL 0.66ms)", 24.10, 1.76, 1.42, "↑ 17.0× GPU · ↓ 94%"),
+        ("L=256 (SOL 1.18ms)", 18.44, 2.94, 2.17, "↑ 8.5× GPU · ↓ 88%"),
+        ("L=512 (SOL 2.43ms)", 22.27, 5.13, 3.65, "↑ 6.1× GPU · ↓ 84%"),
     ]
     slot1 = (p1_r - p1_l) / len(b1_data)
     bw1 = 36.0
@@ -550,14 +608,28 @@ def generate_v21_sparse_engine_svg(out_path: Path) -> None:
             yy = y_b1(val)
             parts.append(f'  <rect x="{bx:.1f}" y="{yy:.1f}" width="{bw1:.1f}" height="{max(3.0, by0 - yy):.1f}" rx="4" fill="{grad}"/>')
             parts.append(f'  <text x="{bx + bw1/2:.1f}" y="{yy - 4:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="9.5" font-weight="700" fill="{col}">{val:.2f}</text>')
-        _pill(parts, (x_e2e + x_gpu + bw1) / 2.0 + 3.0, min(y_b1(e2e), y_b1(gpu)) - 27.0, pill_txt, w=108.0, h=18.0, font_size=8.6)
+        y_pt = y_b1(pt)
+        y_gpu = y_b1(gpu)
+        arrow_y0 = y_pt + 20.0
+        _draw_bar_arrow(
+            parts,
+            x_pt + bw1 + 3.0,
+            arrow_y0,
+            x_gpu + bw1 / 2.0,
+            y_gpu - 18.0,
+            cx=x_e2e + bw1 / 2.0 + 16.0,
+            cy=arrow_y0 + 4.0,
+            stroke="#059669",
+            stroke_width=2.2,
+        )
+        _pill(parts, (x_e2e + x_gpu + bw1) / 2.0 + 10.0, y_pt + 2.0, pill_txt, w=108.0, h=18.0, font_size=8.6)
         parts.append(f'  <text x="{xc:.1f}" y="{by0 + 18:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">{escape(lbl)}</text>')
 
     # Panel 2 (Top-Right): Batched Throughput E2E (chunks/s, Higher is Better)
     p2x, p2y = start_x + card_w + col_gap, start_y
     parts.append(f'  <rect x="{p2x}" y="{p2y}" width="{card_w}" height="{card_h}" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>')
     parts.append(f'  <text x="{p2x + 22}" y="{p2y + 27}" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">Batched Throughput on RTX 4070 SUPER (chunks/s E2E, Higher is Better)</text>')
-    parts.append(f'  <text x="{p2x + 22}" y="{p2y + 45}" font-family="Inter, -apple-system, sans-serif" font-size="11.2" font-weight="600" fill="#0284c7">Packed Varlen (0% PAD): 3.0x–3.8x faster E2E · GPU up to 763 ch/s (77.6% SOL) · FP32 cos=0.99989</text>')
+    parts.append(f'  <text x="{p2x + 22}" y="{p2y + 45}" font-family="Inter, -apple-system, sans-serif" font-size="11.2" font-weight="600" fill="#0284c7">Packed Varlen (0% PAD): ↑ 3.0×–3.8× E2E · GPU up to 763 ch/s (77.6% SOL) · FP32 cos=0.99989</text>')
 
     p2_l, p2_r, p2_t, p2_b = p2x + 50, p2x + card_w - 22, p2y + 70, p2y + card_h - 38
     p2_h = p2_b - p2_t
@@ -570,13 +642,13 @@ def generate_v21_sparse_engine_svg(out_path: Path) -> None:
         parts.append(f'  <text x="{p2_l - 8}" y="{yy + 3.5:.1f}" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="9.8" fill="#94a3b8">{tk}</text>')
 
     tp_data = [
-        ("B=8", 155.7, 592.9, "3.8x"),
-        ("B=32", 178.1, 589.7, "3.3x"),
-        ("B=64", 179.7, 576.4, "3.2x"),
-        ("B=128", 183.2, 539.2, "3.0x"),
-        ("B=256", 182.2, 542.9, "3.0x"),
-        ("B=512", 163.8, 571.5, "3.5x"),
-        ("B=1024", 0.0, 560.2, "Zero OOM"),
+        ("B=8", 155.7, 592.9, "↑ 3.8×"),
+        ("B=32", 178.1, 589.7, "↑ 3.3×"),
+        ("B=64", 179.7, 576.4, "↑ 3.2×"),
+        ("B=128", 183.2, 539.2, "↑ 3.0×"),
+        ("B=256", 182.2, 542.9, "↑ 3.0×"),
+        ("B=512", 163.8, 571.5, "↑ 3.5×"),
+        ("B=1024", 0.0, 560.2, "↑ Zero OOM"),
     ]
     slot2 = (p2_r - p2_l) / len(tp_data)
     bw2 = 24.0
@@ -586,24 +658,48 @@ def generate_v21_sparse_engine_svg(out_path: Path) -> None:
         xc = p2_l + slot2 * (i + 0.5)
         x1 = xc - bw2 - gap2 / 2.0
         x2 = xc + gap2 / 2.0
+        y2 = y_tp(ours)
         if pt > 0:
             y1 = y_tp(pt)
             parts.append(f'  <rect x="{x1:.1f}" y="{y1:.1f}" width="{bw2:.1f}" height="{by2 - y1:.1f}" rx="4" fill="url(#ossGrad)"/>')
             parts.append(f'  <text x="{x1 + bw2/2:.1f}" y="{y1 - 4:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="8.8" font-weight="600" fill="#475569">{pt:.0f}</text>')
+            _draw_bar_arrow(
+                parts,
+                x1 + bw2 / 2.0 + 1.0,
+                y1 - 16.0,
+                x2 - 2.0,
+                y2 + 16.0,
+                cx=x1 + bw2 / 2.0,
+                cy=y2 + 30.0,
+                stroke="#059669",
+                stroke_width=1.9,
+                small=True,
+            )
         else:
             parts.append(f'  <rect x="{x1:.1f}" y="{by2 - 26:.1f}" width="{bw2:.1f}" height="26" rx="4" fill="#fff7ed" stroke="#ea580c" stroke-width="1" stroke-dasharray="3 2"/>')
             parts.append(f'  <text x="{x1 + bw2/2:.1f}" y="{by2 - 9:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="8.5" font-weight="700" fill="#c2410c">OOM</text>')
-        y2 = y_tp(ours)
+            _draw_bar_arrow(
+                parts,
+                x1 + bw2 / 2.0,
+                by2 - 30.0,
+                x2 - 2.0,
+                y2 + 16.0,
+                cx=x1 + bw2 / 2.0,
+                cy=y2 + 30.0,
+                stroke="#059669",
+                stroke_width=1.9,
+                small=True,
+            )
         parts.append(f'  <rect x="{x2:.1f}" y="{y2:.1f}" width="{bw2:.1f}" height="{by2 - y2:.1f}" rx="4" fill="url(#arOursGrad)"/>')
         parts.append(f'  <text x="{x2 + bw2/2:.1f}" y="{y2 - 4:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="9.0" font-weight="700" fill="#0369a1">{ours:.0f}</text>')
-        _pill(parts, xc, y2 - 22.0, badge, w=(54.0 if badge == "Zero OOM" else 42.0), h=17.0, font_size=9.0)
+        _pill(parts, xc, y2 - 22.0, badge, w=(62.0 if "OOM" in badge else 48.0), h=17.0, font_size=8.8)
         parts.append(f'  <text x="{xc:.1f}" y="{by2 + 17:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="10.0" font-weight="700" fill="#0f172a">{lbl}</text>')
 
     # Panel 3 (Bottom-Left): Peak GPU VRAM Across Batch Sizes (MiB, Lower is Better)
     p3x, p3y = start_x, start_y + card_h + row_gap
     parts.append(f'  <rect x="{p3x}" y="{p3y}" width="{card_w}" height="{card_h}" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>')
     parts.append(f'  <text x="{p3x + 22}" y="{p3y + 27}" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">Peak GPU VRAM Footprint (MiB, Lower is Better)</text>')
-    parts.append(f'  <text x="{p3x + 22}" y="{p3y + 45}" font-family="Inter, -apple-system, sans-serif" font-size="11.2" font-weight="600" fill="#0284c7">L2-Tiled MLM + Online Segment-Max holds VRAM flat at 636 MiB (15.5x less than PyTorch @ B=512)</text>')
+    parts.append(f'  <text x="{p3x + 22}" y="{p3y + 45}" font-family="Inter, -apple-system, sans-serif" font-size="11.2" font-weight="600" fill="#0284c7">L2-Tiled MLM + Online Segment-Max keeps VRAM flat at 636 MiB (↓ 93.6% / 15.5× less @ B=512)</text>')
 
     p3_l, p3_r, p3_t, p3_b = p3x + 56, p3x + card_w - 22, p3y + 72, p3y + card_h - 38
     p3_h = p3_b - p3_t
@@ -641,24 +737,37 @@ def generate_v21_sparse_engine_svg(out_path: Path) -> None:
         y2 = y_vram(float(our_mib))
         parts.append(f'  <rect x="{x2:.1f}" y="{y2:.1f}" width="{bw2:.1f}" height="{by3 - y2:.1f}" rx="4" fill="url(#arOursGrad)"/>')
         parts.append(f'  <text x="{x2 + bw2/2:.1f}" y="{y2 - 4:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="8.8" font-weight="700" fill="#0369a1">636</text>')
+        if lbl in ("B=128", "B=256", "B=512", "B=1024"):
+            _draw_bar_arrow(
+                parts,
+                x1 + bw2 + 2.0,
+                y1 + 12.0,
+                x2 + bw2 / 2.0,
+                y2 - 17.0,
+                cx=x2 + bw2 / 2.0 + 3.0,
+                cy=y1 + 16.0,
+                stroke="#059669",
+                stroke_width=1.9,
+                small=True,
+            )
         parts.append(f'  <text x="{xc:.1f}" y="{by3 + 17:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="10.0" font-weight="700" fill="#0f172a">{lbl}</text>')
 
     # Callout banner in open upper-left empty plot area
-    parts.append(f'  <rect x="{p3_l + 14}" y="{p3_t + 6}" width="318" height="44" rx="8" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.2"/>')
-    parts.append(f'  <text x="{p3_l + 26}" y="{p3_t + 24}" font-family="Inter, -apple-system, sans-serif" font-size="11.5" font-weight="700" fill="#047857">Flat 636 MiB VRAM · 15.5x Less (-93.6% @ B=512)</text>')
+    parts.append(f'  <rect x="{p3_l + 14}" y="{p3_t + 6}" width="326" height="44" rx="8" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.2"/>')
+    parts.append(f'  <text x="{p3_l + 26}" y="{p3_t + 24}" font-family="Inter, -apple-system, sans-serif" font-size="11.3" font-weight="700" fill="#047857">↓ 93.6% VRAM (15.5× Less @ B=512) · Flat 636 MiB</text>')
     parts.append(f'  <text x="{p3_l + 26}" y="{p3_t + 40}" font-family="Inter, -apple-system, sans-serif" font-size="10.2" font-weight="600" fill="#065f46">Runs B=1024 cleanly where PyTorch BF16 OOMs (&gt;9.5 GiB)</text>')
 
     # Panel 4 (Bottom-Right): Zero-GPU Linux CPU Engine (AVX2/FMA/F16C) vs PyTorch CPU
     p4x, p4y = start_x + card_w + col_gap, start_y + card_h + row_gap
     parts.append(f'  <rect x="{p4x}" y="{p4y}" width="{card_w}" height="{card_h}" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>')
     parts.append(f'  <text x="{p4x + 22}" y="{p4y + 27}" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">Zero-GPU Linux CPU Engine (AVX2 / FMA / F16C) vs. PyTorch CPU</text>')
-    parts.append(f'  <text x="{p4x + 22}" y="{p4y + 45}" font-family="Inter, -apple-system, sans-serif" font-size="11.2" font-weight="600" fill="#0284c7">i7-8700K (libsparse_cpu_engine.so): Up to 6.49x faster throughput &amp; 7.70x lower RSS memory</text>')
+    parts.append(f'  <text x="{p4x + 22}" y="{p4y + 45}" font-family="Inter, -apple-system, sans-serif" font-size="11.2" font-weight="600" fill="#0284c7">i7-8700K (libsparse_cpu_engine.so): ↑ 6.49× throughput &amp; ↓ 87.0% (7.70×) lower RSS memory</text>')
 
     cpu_rows = [
         ("PyTorch CPU BF16/FP32 (B=32)", 1.21, "1.21 ch/s", 3285, "3,285 MiB", "1.0x", "base"),
-        ("v2.1.0 FP16-F16C (B=32 · cos=0.99997)", 2.65, "2.65 ch/s", 504, "504 MiB (-84.7%)", "2.19x", "ours"),
-        ("v2.1.0 A13W8 (B=32 · Top20=19.7/20)", 4.53, "4.53 ch/s", 426, "426 MiB (-87.0%)", "3.74x", "ours"),
-        ("v2.1.0 INT8-U7 (B=8 · Max Speed)", 7.42, "7.42 ch/s", 427, "427 MiB (-87.0%)", "6.49x", "ours"),
+        ("v2.1.0 FP16-F16C (B=32 · cos=0.99997)", 2.65, "2.65 ch/s", 504, "504 MiB (↓84.7%)", "↑ 2.19×", "ours"),
+        ("v2.1.0 A13W8 (B=32 · Top20=19.7/20)", 4.53, "4.53 ch/s", 426, "426 MiB (↓87.0%)", "↑ 3.74×", "ours"),
+        ("v2.1.0 INT8-U7 (B=8 · Max Speed)", 7.42, "7.42 ch/s", 427, "427 MiB (↓87.0%)", "↑ 6.49×", "ours"),
     ]
     c_top = p4y + 62
     c_pitch = 56.0
@@ -739,10 +848,10 @@ def generate_cross_system_cost_latency_svg(out_path: Path) -> None:
 
     # 4 bars per benchmark: [Raw/Dense Baseline, Published SOTA (CorpusMap/ReadAgent), Ours v1.1.0, Ours v1.2/v2.0]
     cm_groups = [
-        ("EnterpriseRAG", "0-Wiki vs CM", [("Raw", 206.5), ("CM", 88.1), ("v1.1", 132.7), ("v2.0", 84.5)], "< CorpusMap"),
-        ("WixQA", "Sim/Exp Hybrid", [("Raw", 337.2), ("CM", 74.5), ("v1.1", 95.3), ("v2.0", 79.7)], "-16% vs v1.1"),
-        ("HERB", "Multi-Artifact", [("Raw", 598.4), ("CM", 494.7), ("v1.1", 159.3), ("v2.0", 110.7)], "4.5x < CM"),
-        ("MuSiQue", "2-4 Hop QA", [("NR", 138.9), ("ReadA", 80.0), ("v1.1", 107.1), ("v2.0", 75.1)], "< ReadAgent"),
+        ("EnterpriseRAG", "0-Wiki vs CM", [("Raw", 206.5), ("CM", 88.1), ("v1.1", 132.7), ("v2.0", 84.5)], "↓ 36% vs v1.1", 2),
+        ("WixQA", "Sim/Exp Hybrid", [("Raw", 337.2), ("CM", 74.5), ("v1.1", 95.3), ("v2.0", 79.7)], "↓ 16% vs v1.1", 2),
+        ("HERB", "Multi-Artifact", [("Raw", 598.4), ("CM", 494.7), ("v1.1", 159.3), ("v2.0", 110.7)], "↓ 78% (4.5×<CM)", 1),
+        ("MuSiQue", "2-4 Hop QA", [("NR", 138.9), ("ReadA", 80.0), ("v1.1", 107.1), ("v2.0", 75.1)], "↓ 30% vs v1.1", 2),
     ]
     slot1 = (p1_r - p1_l) / len(cm_groups)
     bw1 = 24.0
@@ -755,21 +864,53 @@ def generate_cross_system_cost_latency_svg(out_path: Path) -> None:
         ("url(#refGrad)", "#64748b"),
         ("url(#arOursGrad)", "#0369a1"),
     ]
-    for g_idx, (title_g, sub_g, bars_g, pill_txt) in enumerate(cm_groups):
+    for g_idx, (title_g, sub_g, bars_g, pill_txt, src_idx) in enumerate(cm_groups):
         xc = p1_l + slot1 * (g_idx + 0.5)
         gx0 = xc - tot_gw / 2.0
-        max_our_y = by1
+        ys_g: list[float] = []
+        xs_g: list[float] = []
         for b_idx, (btag, bval) in enumerate(bars_g):
             bx = gx0 + b_idx * (bw1 + gap1)
             by = y_cm_tok(bval)
+            xs_g.append(bx)
+            ys_g.append(by)
             grad, tcol = bar_styles[b_idx]
             parts.append(f'  <rect x="{bx:.1f}" y="{by:.1f}" width="{bw1:.1f}" height="{max(3.0, by1 - by):.1f}" rx="3.5" fill="{grad}"/>')
             val_lbl = f"{bval:.0f}" if bval >= 100 else f"{bval:.1f}"
             parts.append(f'  <text x="{bx + bw1 / 2:.1f}" y="{by - 4:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="8.2" font-weight="700" fill="{tcol}">{val_lbl}</text>')
             parts.append(f'  <text x="{bx + bw1 / 2:.1f}" y="{by1 + 12:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="7.8" font-weight="600" fill="{tcol}">{escape(btag)}</text>')
-            if b_idx >= 2:
-                max_our_y = min(max_our_y, by)
-        _pill(parts, gx0 + 3 * (bw1 + gap1) + bw1 / 2.0 - 12.0, max_our_y - 24.0, pill_txt, w=70.0, h=16.5, font_size=8.6)
+        x_src, y_src = xs_g[src_idx], ys_g[src_idx]
+        x_dst, y_dst = xs_g[3], ys_g[3]
+        if src_idx == 1:
+            # Tall HERB CM -> Ours v2.0 drop: pill sits cleanly above curve, curve ends cleanly above value label
+            _draw_bar_arrow(
+                parts,
+                x_src + bw1 + 3.0,
+                y_src + 22.0,
+                x_dst + bw1 / 2.0,
+                y_dst - 18.0,
+                cx=x_dst + bw1 / 2.0 + 4.0,
+                cy=y_src + 26.0,
+                stroke="#059669",
+                stroke_width=2.0,
+                small=True,
+            )
+            _pill(parts, (x_src + x_dst + bw1) / 2.0 + 12.0, y_src + 4.0, pill_txt, w=84.0, h=17.0, font_size=8.4)
+        else:
+            # v1.1 -> v2.0 drop: arch smoothly from v1.1 top-right down to just above v2.0 value label
+            _draw_bar_arrow(
+                parts,
+                x_src + bw1 / 2.0 + 6.0,
+                y_src - 12.0,
+                x_dst + bw1 / 2.0 + 1.0,
+                y_dst - 17.0,
+                cx=x_dst + bw1 / 2.0 + 2.0,
+                cy=y_src - 14.0,
+                stroke="#059669",
+                stroke_width=1.9,
+                small=True,
+            )
+            _pill(parts, (x_src + x_dst + bw1) / 2.0 + 2.0, y_src - 25.0, pill_txt, w=74.0, h=16.5, font_size=8.4)
         parts.append(f'  <text x="{xc:.1f}" y="{by1 + 27:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="10.2" font-weight="700" fill="#0f172a">{escape(title_g)}</text>')
 
     # ------------------------------------------------------------------
@@ -860,7 +1001,7 @@ def generate_cross_system_cost_latency_svg(out_path: Path) -> None:
     # (label, p50, p95, p99, pill_or_none, kind)
     p4_rows = [
         ("512K (v1.1.0, n=150)", 74.2, 220.7, 274.5, None, "base"),
-        ("512K (v1.2.0, n=200)", 44.2, 129.2, 218.2, "-41.5% P95", "ours"),
+        ("512K (v1.2.0, n=200)", 44.2, 129.2, 218.2, "↓ 41.5% P95", "ours"),
         ("HERB (n=150)", 64.0, 120.8, 144.3, None, "ours"),
         ("WixQA (n=150)", 61.2, 102.4, 127.5, None, "ours"),
         ("LongMemEval-S (n=150)", 34.2, 85.7, 125.2, None, "ours"),
@@ -891,7 +1032,7 @@ def generate_cross_system_cost_latency_svg(out_path: Path) -> None:
         lbl_str = f"{p50:.1f}s / {p95:.1f}s / {p99:.1f}s"
         parts.append(f'  <text x="{bar_x4 + w99 + 8:.1f}" y="{ry + 14:.1f}" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="{"#475569" if kind=="base" else "#0369a1"}">{lbl_str}</text>')
         if pill:
-            _pill(parts, p4x + card_w - 48, ry + 10.5, pill, w=66.0, h=17.0, font_size=9.0)
+            _pill(parts, p4x + card_w - 48, ry + 10.5, pill, w=72.0, h=17.0, font_size=9.0)
 
     parts.append(f'  <text x="{p4x + 22}" y="{p4y + card_h - 14}" font-family="Inter, -apple-system, sans-serif" font-size="9.8" fill="#64748b">Survey (arXiv:2608.15008): only 21% of 52 memory systems report any efficiency metric; we report full Avg / P50 / P95 / P99.</text>')
 

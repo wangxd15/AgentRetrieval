@@ -35,24 +35,44 @@
 | Version | Focus | Key Engineering Gains |
 | :--- | :--- | :--- |
 | **`v1.1.0`** | Baseline Architecture | 5-layer Dense-Free hybrid (`search_daemon.py`), Hippocampal Entity Wiki, `ReadReceipt` audit (`630Q` baseline) |
-| **`v1.2.0`** | Speed & `950Q` Validation | `ARSPINV1` C++17 mmap sparse kernel (`46.2x`), Hoisted SAG2 (`16.9x` 512K search), Batch Preview/Read (`-19.5%` to `-36.3%` tokens), expanded `950Q` suite |
-| **`v2.0.0`** | Native TS Runtime *(Major)* | In-process TypeScript + C++17 `arspinv_napi.node` (`AR_SEARCH_ENGINE=auto\|ts\|python`), `125/125` WordPiece & SAG2 parity, `20/20` Top-50 512K bit-parity, `512`-char KWIC preview & pre-abstention guard |
+| **`v1.2.0`** | Speed & `950Q` Validation | `ARSPINV1` C++17 mmap sparse kernel (`46.8x`), Hoisted SAG2 (`16.9x` 512K search), Batch Preview/Read (`-19.5%` to `-36.3%` tokens), expanded `950Q` suite |
+| **`v2.0.0`** | Native TS Runtime *(Major)* | In-process TypeScript + C++17 `arspinv_napi.node` (`AR_SEARCH_ENGINE=auto\|ts\|python`), `5.4x–24.5x` cold startup, `125/125` WordPiece & SAG2 parity, `20/20` Top-50 512K bit-parity, `512`-char preview & pre-abstention guard |
 | **`v2.1.0`** | Learned Sparse Accelerator | Zero-PyTorch C++/CUDA (`sm_89`) & Linux CPU (`AVX2/FMA/F16C`) encoder via C ABI (`sparse_cuda_engine.h`) + `sparse_cuda_napi.node` (`v2.2.0` macOS Apple Silicon MLX planned on the same C ABI) |
 
-### Table 1: Exact Apples-to-Apples Regression & Efficiency (`v1.1.0` vs. `v1.2.0 / v2.0.0`, Same `630Q`)
+### Token Savings, 512K Search Speedup & Native TS Acceleration (`v1.1.0` -> `v2.0.0`)
 
-All `630Q` runs use **OpenAI `gpt-6.1-terra`** (`--thinking-level medium`, `adaptive_hybrid + jev-1.14.0 SORT_ONLY`, `seed=20261127`):
+<p align="center">
+  <img src="docs/assets/v11_vs_v20_efficiency_speedup.svg" alt="AgentRetrieval v1.1.0 to v2.0.0 Token Efficiency and Runtime Speedup" width="100%"/>
+</p>
+
+<details>
+<summary><strong>Click to expand exact 630Q (`v1.1.0` vs. `v1.2.0 / v2.0.0`) &amp; 950Q Latency tables</strong></summary>
+
+#### Table 1: Exact Apples-to-Apples (`v1.1.0` vs. `v1.2.0 / v2.0.0`, Same `630Q`, `gpt-6.1-terra`)
 
 | Benchmark (`630Q` Slice) | `n` | Metric | `v1.1.0` | `v1.2.0 / v2.0.0` | Gate-A / OffLLM | Avg Tokens Delta | Local Search / Startup Gain |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| **EnterpriseRAG-512K** | `150` | Official Overall | `86.97` | `82.70` | `88.67%` / `87.33%` | `132,673 -> 88,429` (**`-33.3%`**) | SearchDaemon `65.3s -> 13.54s` (**`4.82x`**), `48.2x` local `ARSPINV1` |
+| **EnterpriseRAG-512K** | `150` | Official Overall | `86.97` | `82.70` | `88.67%` / `87.33%` | `132,673 -> 88,429` (**`-33.3%`**) | SearchDaemon `65.3s -> 13.54s` (**`4.82x`**), `46.8x` local `ARSPINV1` |
 | **LoCoMo** *(refined)* | `100` | Cat 1–4 J-Score | `95.65` | `91.30` | `94.00%` / `92.75%` | `83,160 -> 62,190` (**`-25.2%`**) | `24.47x` cold startup (`v2.0.0` TS) |
-| **HERB** | `100` | Content Quality | `75.74` | **`76.69`** (`+0.95`) | **`91.00%`** (`+3.0pp`) | `159,338 -> 113,705` (**`-28.6%`**) | Wall `36.1s -> 75.1s` *(API RTT)* |
-| **WixQA** | `100` | CorpusMap Quality | `68.79` | **`71.88`** (`+3.09`) | **`72.00%`** (`+7.0pp`) / `86.0%` | `95,280 -> 76,664` (**`-19.5%`**) | Search `5.7s -> 6.2s` |
-| **LongMemEval-S** | `100` | Official Acc | `88.00` | `87.00` | **`86.00%`** (`+1.0pp`) | `81,204 -> 60,121` (**`-26.0%`**) | Search `7.4s -> 6.3s` (**`-15.1%`**) |
+| **HERB** | `100` | Content Quality | `75.74` | **`76.69`** (`+0.95`) | **`91.00%`** (`+3.0pp`) | `159,338 -> 113,705` (**`-28.6%`**) | Search `7.0s -> 6.54s` |
+| **WixQA** | `100` | CorpusMap Quality | `68.79` | **`71.88`** (`+3.09`) | **`72.00%`** (`+7.0pp`) / `86.0%` | `95,280 -> 76,664` (**`-19.5%`**) | Search `5.7s -> 6.22s` |
+| **LongMemEval-S** | `100` | Official Acc | `88.00` | `87.00` | **`86.00%`** (`+1.0pp`) | `81,204 -> 60,121` (**`-26.0%`**) | Search `7.4s -> 6.28s` (**`-15.1%`**) |
 | **MuSiQue** *(on TS `v2.0.0`)* | `80` | Answer F1 *(EM)* | `79.93` | `77.35` (`69.35`) | **`86.25%`** (`SupF1 75.01`) | `107,120 -> 75,823` (**`-29.2%`**) | **`5.36x`** startup, **`5.74x`** steady search (`3.52s` total daemon/q) |
 
-### Table 2: Expanded `950Q` Benchmark vs. Open-Source & Closed SOTA (`v1.2.0 / v2.0.0`)
+#### 950Q Latency Anatomy (`Avg / P50 / P95 / P99`)
+
+| Benchmark (`n`) | Offline Wiki | E2E Avg | P50 | P95 | P99 | SearchDaemon (`BM25+Sparse+rg+JEV`) | Agent LLM + Read + Audit | Avg Tokens | Compliance |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **MuSiQue** (`n=150`, TS) | `0` Wiki | `40.2s` | `35.2s` | `85.4s` | `114.4s` | **`3.50s` (`8.7%`)** | `36.7s` (`91.3%`) | `75,095` | `100.0%` |
+| **LoCoMo** (`n=150`) | Entity Wiki | `38.7s` | `29.8s` | `77.7s` | `126.6s` | `4.94s` (`12.8%`) | `33.7s` (`87.2%`) | `65,437` | `100.0%` |
+| **LongMemEval-S** (`n=150`) | `0` Wiki | `40.3s` | `34.2s` | `85.7s` | `125.2s` | `6.44s` (`16.0%`) | `33.9s` (`84.0%`) | `60,157` | `98.7%` |
+| **WixQA** (`n=150`) | Entity Wiki | `61.3s` | `61.2s` | `102.4s` | `127.5s` | `6.36s` (`10.4%`) | `55.0s` (`89.6%`) | `79,715` | `100.0%` |
+| **HERB** (`n=150`) | Entity Wiki | `70.0s` | `64.0s` | `120.8s` | `144.3s` | `6.60s` (`9.4%`) | `63.4s` (`90.6%`) | `110,704` | `100.0%` |
+| **EnterpriseRAG-512K** (`n=200`) | `0` Wiki (`1.11M` chunks) | `58.4s` | `44.2s` | `129.2s` | `218.2s` | **`13.42s` (`23.0%`)** | `45.0s` (`77.0%`) | `84,504` | `100.0%` |
+
+</details>
+
+### Expanded `950Q` Benchmark vs. Open-Source & Closed SOTA (`v1.2.0 / v2.0.0`)
 
 Expanded without building any additional offline Wiki (`LoCoMo`, `HERB`, `WixQA`, `LongMemEval-S` are unseen `holdout`/`test` queries with `0` overlap against `dev`; `MuSiQue 150Q` evaluated live on `AR_SEARCH_ENGINE=ts`):
 
@@ -65,44 +85,32 @@ Expanded without building any additional offline Wiki (`LoCoMo`, `HERB`, `WixQA`
 | **[LongMemEval-S](https://arxiv.org/abs/2410.10813)** | `n=150` (`Unseen`) | **Overall Accuracy** | **88.00%** *(Pass `86.67%`, Disc `100%`)* | [Hindsight](https://github.com/vectorize-io/hindsight) `94.60%` · [Mem0](https://github.com/mem0ai/mem0) `94.40%` · [EverOS](https://github.com/EverMind-AI/EverOS) `94.00%` · [Mastra OM](https://github.com/mastra-ai/mastra) `84.23%` | [Zep](https://arxiv.org/abs/2501.13956) `90.20%` · Oracle GPT-4o `82.4%` · Full-Ctx GPT-4o `60.2%` |
 | **[MuSiQue](https://arxiv.org/abs/2108.00573)** | `n=150` (`dev`, TS Engine) | **Answer F1** *(EM / Acc)* | **71.40** *(`60.83` / `82.00%`)* | [LLM-Wiki](https://arxiv.org/abs/2605.25480) `73.90` *(`63.40`)* · [LightRAG](https://github.com/HKUDS/LightRAG) `65.90` · [HippoRAG 2](https://github.com/OSU-NLP-Group/HippoRAG) `62.40` · [GraphRAG](https://github.com/microsoft/graphrag) `58.20` · [RAPTOR](https://github.com/parthsarthi03/raptor) `52.20` | `80Q dev` slice: `77.35 F1 / 69.35 EM / 86.25% Acc` *(Rec `96.46%` on `150Q`)* |
 
-> **Evaluation Scope & Reference Disclaimer (For Reference Only — Not Authoritative)**: Published SOTA figures above typically evaluate **full benchmark splits** or specific subsets using different reasoning/judge models (`GPT-4.1-mini`, `GPT-4o`, `GPT-4o-mini`, `GPT-5.5`), whereas we evaluate OpenAI **`gpt-6.1-terra`** on **sampled subsets (`n=950`: `200` on EnterpriseRAG-Bench and `150` each on the other 5)**. On `WixQA` (`71` ExpertWritten + `79` Simulated unseen queries), our **`89.33%`** (`95.77%` Exp / `83.54%` Sim) is **Binary LLM-as-a-Judge (`CORRECT`/`WRONG`)**, while `WixQA`/`CorpusMap` report **1–5 normalized Factuality (`0–100`)** (our internal `CorpusMap Quality` composite is `71.68`). On `LoCoMo`, the raw `n=150` slice (`85.71` Cat 1–4 / `88.67` All-5) contains 3 `dial481` noise items and 4 `LoCoMo_refined`-dropped items in the added `+50` queries; auditing yields `89.11` Cat 1–4 / `91.10` All-5 (`0` `bridge_evidence_dropped_in_compaction` across all `950` queries).
-
-### 950Q Latency Anatomy & SearchDaemon Compression
-
-| Benchmark (`n`) | Offline Wiki | E2E Avg | P50 | P95 | P99 | SearchDaemon (`BM25+Sparse+rg+JEV`) | Agent LLM + Read + Audit | Avg Tokens | Compliance |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **MuSiQue** (`n=150`, TS) | `0` Wiki | `40.2s` | `35.2s` | `85.4s` | `114.4s` | **`3.50s` (`8.7%`)** | `36.7s` (`91.3%`) | `75,095` | `100.0%` |
-| **LoCoMo** (`n=150`) | Entity Wiki | `38.7s` | `29.8s` | `77.7s` | `126.6s` | `4.94s` (`12.8%`) | `33.7s` (`87.2%`) | `65,437` | `100.0%` |
-| **LongMemEval-S** (`n=150`) | `0` Wiki | `40.3s` | `34.2s` | `85.7s` | `125.2s` | `6.44s` (`16.0%`) | `33.9s` (`84.0%`) | `60,157` | `98.7%` |
-| **WixQA** (`n=150`) | Entity Wiki | `61.3s` | `61.2s` | `102.4s` | `127.5s` | `6.36s` (`10.4%`) | `55.0s` (`89.6%`) | `79,715` | `100.0%` |
-| **HERB** (`n=150`) | Entity Wiki | `70.0s` | `64.0s` | `120.8s` | `144.3s` | `6.60s` (`9.4%`) | `63.4s` (`90.6%`) | `110,704` | `100.0%` |
-| **EnterpriseRAG-512K** (`n=200`) | `0` Wiki (`1.11M` chunks) | `58.4s` | `44.2s` | `129.2s` | `218.2s` | **`13.42s` (`23.0%`)** | `45.0s` (`77.0%`) | `84,504` | `100.0%` |
-
-- **Bottleneck Eliminated on `512K`**: `v1.1.0` spent `65.3s` (`68.5%`) per query in `SearchDaemon` at `512K` scale; `v1.2.0` (`ARSPINV1` + Hoisted SAG2) cut `SearchDaemon` time by **`4.87x`** down to **`13.42s` (`23.0%`)**, leaving upstream multi-turn LLM generation (`77%–91%`) as the primary wall-clock factor across all 6 benchmarks.
+> **Evaluation Scope & Reference Disclaimer (For Reference Only — Not Authoritative)**: Published SOTA figures above typically evaluate **full benchmark splits** or specific subsets using different reasoning/judge models (`GPT-4.1-mini`, `GPT-4o`, `GPT-4o-mini`, `GPT-5.5`), whereas we evaluate OpenAI **`gpt-6.1-terra`** on **sampled subsets (`n=950`: `200` on EnterpriseRAG-Bench and `150` each on the other 5)**. On `WixQA` (`71` ExpertWritten + `79` Simulated unseen queries), our **`89.33%`** (`95.77%` Exp / `83.54%` Sim) is **Binary LLM-as-a-Judge (`CORRECT`/`WRONG`)**, while `WixQA`/`CorpusMap` report **1–5 normalized Factuality (`0–100`)** (our internal `CorpusMap Quality` composite is `71.68`). On `LoCoMo`, auditing yields `89.11` Cat 1–4 / `91.10` All-5 (`0` `bridge_evidence_dropped_in_compaction` across all `950` queries).
 
 Full category breakdowns, failure forensics, and CLI reproduction commands are in [docs/benchmarks.md](docs/benchmarks.md).
 
 ---
 
-## Native Runtime (`v2.0.0`) & Learned Sparse Inference Engine (`v2.1.0`)
+## Zero-PyTorch Learned Sparse Engine (`v2.1.0`) & Native Runtime (`v2.0.0`)
 
-### 1. In-Process TypeScript + C++17 Node-API Retrieval (`v2.0.0`)
+<p align="center">
+  <img src="docs/assets/v21_sparse_engine_benchmarks.svg" alt="AgentRetrieval v2.1.0 Zero-PyTorch Learned Sparse Inference Engine Benchmarks" width="100%"/>
+</p>
 
-`M3BridgeClient` (`agent/src/search/search-daemon-client.ts`) defaults to `AR_SEARCH_ENGINE=auto` — automatically running the in-process Node.js `TsSearchEngine` + `arspinv_napi.node` whenever built (falling back cleanly to Python `search_daemon.py` otherwise, or via `AR_SEARCH_ENGINE=python|ts`):
-- **Zero-Python Live Querying & Full Parity**: Pure-TS WordPiece `SparseQueryEncoder` (`125/125` exact token IDs & vectors, `0.54 ms/q`), pure-TS `Sag2Analyzer` (`125/125` + `12/12` expansion parity, `0.21 ms/q`), lock-free C++17 `mmap` `ARSPINV1` kernel (`20/20` bit-identical Top-50 on `1.11M` chunks, `10.88 ms`), and `100%` Top-15 `multi_condition_search` parity across MuSiQue, LoCoMo, and 512K.
-- **Cold Startup & Steady Query Speedups**: `5.36x` (MuSiQue) and `24.47x` (LoCoMo) faster cold startup (eliminating `6–7s` PyTorch import overhead); `5.74x` (MuSiQue), `2.06x` (LoCoMo), and `1.24x` (512K) mean steady query speedup.
-- **Generic Recall & Abstention Polish**: Unified `512`-char KWIC/inline previews (eliminating premature snippet clipping), zero-cost `pre-abstention-unread-top5` guard in `retrieval-harness.ts`, and abstention-aware Layer 2c `PreDeliveryEvaluator` checks.
+- **Zero-PyTorch C++/CUDA (`sm_89`) & AVX2 CPU Engine (`v2.1.0`)**: Under [`native/sparse_cuda_engine/`](native/sparse_cuda_engine/include/sparse_cuda_engine.h), `opensearch-neural-sparse-encoding-multilingual-v1` document encoding loads `model.safetensors` directly via custom Tensor Core FlashAttention (`sm_89`), fused Bias+GELU, cuBLASLt GEMMs, L2-tiled segment-max + Top-256, and `sparse_cuda_napi.node` — delivering **`6.1x–17.0x`** `B=1` GPU speedup (`4.3x–13.7x` E2E), **`3.0x–3.8x`** batched throughput (`B=1024` zero-OOM), flat **`632–636 MiB` VRAM** (**`15.5x` lower** at `B=512`), and **`2.19x–6.49x` Linux CPU speedup** (`6.5x–7.7x` lower RSS), with `v2.2.0` macOS Apple Silicon MLX planned on the exact same C ABI.
+- **In-Process TypeScript + C++17 N-API Engine (`v2.0.0`)**: `M3BridgeClient` (`agent/src/search/search-daemon-client.ts`) defaults to `AR_SEARCH_ENGINE=auto` — running pure-TS WordPiece (`125/125`, `0.54 ms/q`), pure-TS `Sag2Analyzer` (`125/125` + `12/12`), and `arspinv_napi.node` (`20/20` 512K Top-50 bit-parity, `5.36x–24.47x` startup speedup) whenever built, with unified `512`-char previews and zero-cost pre-abstention top-5 verification.
 
-### 2. Zero-PyTorch C++/CUDA & CPU Learned Sparse Document Engine (`v2.1.0`)
+<details>
+<summary><strong>Click to expand v2.1.0 Learned Sparse hardware specifications &amp; numerical equivalence gate</strong></summary>
 
-Under [`native/sparse_cuda_engine/`](native/sparse_cuda_engine/include/sparse_cuda_engine.h), we replace PyTorch for [`opensearch-neural-sparse-encoding-multilingual-v1`](https://huggingface.co/opensearch-project/opensearch-neural-sparse-encoding-multilingual-v1) document encoding via a backend-neutral C ABI + N-API bridge (`sparse_cuda_napi.node`), loading `model.safetensors` directly with custom Tensor Core FlashAttention (`sm_89`), fused Bias+GELU, cuBLASLt GEMMs, and block-level Top-K:
-
-| Backend (`v2.1.0`) | Hardware Target | Single-Sample Latency (`B=1`, `L=64/256/512`) | Batched Throughput (`B=8..512`) | Memory Footprint | FP32 Equivalence (`cos_mean` / `Spearman` / `Top20`) |
+| Backend (`v2.1.0`) | Hardware Target | Single-Sample Latency (`B=1`, `L=64/256/512`) | Batched Throughput (`B=8..1024`) | Memory Footprint | FP32 Equivalence (`cos_mean` / `Spearman` / `Top20`) |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| **`libsparse_cuda_engine.so`** (`FP16`) | NVIDIA Ada (`sm_89`, RTX 4070 SUPER) | **`1.41 / 2.18 / 3.80 ms`** GPU (`6.1x–17.0x` vs PyTorch) | **`575–751 chunks/s`** GPU / **`533–582 chunks/s`** E2E (`3.0x–3.5x` PyTorch) | **`631.6 MiB`** flat VRAM (`9.6x–15.5x` less; supports `B=1024`) | `0.99989` / `0.99975` / `19.95/20` |
-| **`libsparse_cpu_engine.so`** (`FP16+F16C`) | Linux x86_64 (`AVX2 / FMA / F16C`) | — | **`2.19x`** vs PyTorch CPU (`B=32`) | **`503.8 MiB`** RSS (`6.52x` less than PyTorch `3.29 GiB`) | `0.99997` / `—` / `19.95/20` |
-| **`libsparse_cpu_engine.so`** (`A13W8` / `INT8-U7`) | Linux x86_64 (`AVX2 / VPMADDUBSW`) | — | **`3.74x` (`A13W8`) / `6.49x` (`INT8-U7`, `B=8`)** | **`426.4–426.9 MiB`** RSS (`7.69x` less) | `19.70/20` Top-20 (`A13W8`) |
+| **`libsparse_cuda_engine.so`** (`FP16`) | NVIDIA Ada (`sm_89`, RTX 4070 SUPER) | **`1.42 / 2.17 / 3.65 ms`** GPU (`6.1x–17.0x` vs PyTorch) | **`582–763 chunks/s`** GPU / **`539–593 chunks/s`** E2E (`3.0x–3.8x` PyTorch) | **`636 MiB`** flat VRAM @ `B<=1024` (`15.5x` less @ `B=512`) | `0.99989` / `0.99975` / `19.95/20` |
+| **`libsparse_cpu_engine.so`** (`FP16+F16C`) | Linux x86_64 (`AVX2 / FMA / F16C`) | `107 / 413 / 902 ms` | **`2.65 chunks/s` (`2.19x`, `B=32`)** | **`504 MiB`** RSS (`6.52x` less than `3,285 MiB`) | `0.99997` / `0.99976` / `19.95/20` |
+| **`libsparse_cpu_engine.so`** (`A13W8` / `INT8-U7`) | Linux x86_64 (`AVX2 / VPMADDUBSW`) | `55–50 / 272–195 / 506–436 ms` | **`3.74x` (`A13W8`) / `6.49x` (`INT8-U7`, `B=8`)** | **`426–427 MiB`** RSS (`7.70x` less) | `19.70/20` Top-20 (`A13W8`) |
 | **Apple Silicon MLX *(Planned `v2.2.0`)*** | macOS Apple Silicon (`M1–M4`) | Unified `sparse_cuda_engine.h` C ABI | *Pending macOS hardware validation* | Unified Memory | Strict FP32 parity gate |
+
+</details>
 
 ---
 

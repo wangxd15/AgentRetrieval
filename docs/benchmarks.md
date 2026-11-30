@@ -27,6 +27,10 @@ AgentRetrieval is evaluated using **one universal Dense-Free agent** running **O
 
 ## 2. Exact `v1.1.0` vs. `v1.2.0 / v2.0.0` Apples-to-Apples (`630Q`)
 
+<p align="center">
+  <img src="assets/v11_vs_v20_efficiency_speedup.svg" alt="AgentRetrieval v1.1.0 to v2.0.0 Token Efficiency and Runtime Speedup" width="100%"/>
+</p>
+
 | Benchmark (`630Q` Slice) | `n` | Official Metric | `v1.1.0` | `v1.2.0 / v2.0.0` | Pass Rate (`v1.1 -> v2.0`) | Avg Tokens (`v1.1 -> v2.0`) | Speedup (`v1.1 -> v1.2/v2.0`) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
 | **EnterpriseRAG-512K** | `150` | Official Overall | `86.97` | `82.70` *(OffLLM `87.33`)* | `92.00% -> 88.67%` | `132,673 -> 88,429` (**`-33.3%`**) | Daemon **`65.3s -> 13.54s` (`4.82x`)**, Wall `95.3s -> 63.5s` |
@@ -83,6 +87,10 @@ All `3` `dial481` noisy/mis-keyed questions and all `4` `LoCoMo_refined`-dropped
 - Remaining misses concentrate on zero-lexical-overlap engineering jargon (`qst_0267` *"temporary scratch memory growth"* vs *"per-pool workspace watermark"*), look-alike feature flags (`qst_0207`), `LongMemEval-S` ambiguous preference/temporal phrasing, and `40+` Slack/PR fan-out on `HERB`.
 
 ### 4.2 `v2.0.0` Native TS vs. Python Daemon & `v2.1.0` Zero-PyTorch Sparse Engine
+
+<p align="center">
+  <img src="assets/v21_sparse_engine_benchmarks.svg" alt="AgentRetrieval v2.1.0 Zero-PyTorch Learned Sparse Inference Engine Benchmarks" width="100%"/>
+</p>
 
 - **`v2.0.0` `TsSearchEngine` + `arspinv_napi.node` vs. Python `search_daemon.py`**:
   - *Cold Startup + `open_snapshot(preload_sparse=true)`*: MuSiQue `1,459 ms` vs `7,819 ms` (**`5.36x`**), LoCoMo `309 ms` vs `7,561 ms` (**`24.47x`**), EnterpriseRAG-512K `23.64 s` vs `27.97 s` (**`1.18x`**; reads 9.2 GiB `spatial.sqlite` sequentially).

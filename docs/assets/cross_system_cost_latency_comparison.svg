@@ -181,45 +181,52 @@
   <text x="470.7" y="687.0" font-family="Inter, -apple-system, sans-serif" font-size="9.3" font-weight="700" fill="#0369a1">P50 29.8s · P95 77.7s (Daemon 4.9s)</text>
   <text x="52" y="728" font-family="Inter, -apple-system, sans-serif" font-size="9.8" fill="#64748b">Fast-path memory systems shift heavy LLM compute offline (e.g. EverMemOS: 942K tok/conv ≈ 60x raw text); Linger/CorpusMap latency: —.</text>
   <rect x="732" y="430" width="678" height="312" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="754" y="457" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">AgentRetrieval 950Q Tail Latency (P50 / P95 / P99) &amp; 512K Compression</text>
-  <text x="754" y="475" font-family="Inter, -apple-system, sans-serif" font-size="11.1" font-weight="600" fill="#0284c7">Full transparent E2E tail telemetry across all 6 benchmarks (SearchDaemon = 8.7%–23.0% of total)</text>
+  <text x="754" y="457" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">AgentRetrieval 950Q Tail Latency (P50 / P95 / P99) &amp; Bottleneck Split</text>
+  <text x="754" y="475" font-family="Inter, -apple-system, sans-serif" font-size="11.1" font-weight="600" fill="#0284c7">77%–91% of E2E &amp; P95/P99 is upstream LLM + Network RTT (Local SearchDaemon = 8.7%–23.0%)</text>
   <text x="754" y="510.0" font-family="Inter, -apple-system, sans-serif" font-size="10.0" font-weight="700" fill="#475569">512K (v1.1.0, n=150)</text>
-  <rect x="907.0" y="499.0" width="236.6" height="15" rx="3.5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="0.9"/>
-  <rect x="907.0" y="499.0" width="190.3" height="15" rx="3.5" fill="#cbd5e1"/>
-  <rect x="907.0" y="499.0" width="64.0" height="15" rx="3.5" fill="url(#ossHorizGrad)"/>
-  <text x="1151.6" y="510.0" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="#475569">74.2s / 220.7s / 274.5s</text>
+  <rect x="900.0" y="499.0" width="175.1" height="15" rx="3.5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="0.9"/>
+  <rect x="900.0" y="499.0" width="140.8" height="15" rx="3.5" fill="#cbd5e1"/>
+  <rect x="900.0" y="499.0" width="47.3" height="15" rx="3.5" fill="url(#ossHorizGrad)"/>
+  <text x="1082.1" y="510.0" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="#475569">74 / 221 / 274s</text>
+  <text x="1390.0" y="510.0" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="#c2410c">68.5% Daemon</text>
   <text x="754" y="541.0" font-family="Inter, -apple-system, sans-serif" font-size="10.0" font-weight="700" fill="#0f172a">512K (v1.2.0, n=200)</text>
-  <rect x="907.0" y="530.0" width="188.1" height="15" rx="3.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.9"/>
-  <rect x="907.0" y="530.0" width="111.4" height="15" rx="3.5" fill="#7dd3fc"/>
-  <rect x="907.0" y="530.0" width="38.1" height="15" rx="3.5" fill="#0284c7"/>
-  <text x="1103.1" y="541.0" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="#0369a1">44.2s / 129.2s / 218.2s</text>
-  <rect x="1326.0" y="529.0" width="72.0" height="17.0" rx="8.5" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1"/>
-  <text x="1362.0" y="540.6" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="9.0" font-weight="700" fill="#047857">↓ 41.5% P95</text>
+  <rect x="900.0" y="530.0" width="139.2" height="15" rx="3.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.9"/>
+  <rect x="900.0" y="530.0" width="82.4" height="15" rx="3.5" fill="#7dd3fc"/>
+  <rect x="900.0" y="530.0" width="28.2" height="15" rx="3.5" fill="#0284c7"/>
+  <text x="1046.2" y="541.0" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="#0369a1">44 / 129 / 218s</text>
+  <rect x="1233.0" y="529.0" width="70.0" height="17.0" rx="8.5" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1"/>
+  <text x="1268.0" y="540.6" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="8.8" font-weight="700" fill="#047857">↓ 41.5% P95</text>
+  <text x="1390.0" y="541.0" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="#475569">77.0% LLM/Net</text>
   <text x="754" y="572.0" font-family="Inter, -apple-system, sans-serif" font-size="10.0" font-weight="600" fill="#0f172a">HERB (n=150)</text>
-  <rect x="907.0" y="561.0" width="124.4" height="15" rx="3.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.9"/>
-  <rect x="907.0" y="561.0" width="104.1" height="15" rx="3.5" fill="#7dd3fc"/>
-  <rect x="907.0" y="561.0" width="55.2" height="15" rx="3.5" fill="#0284c7"/>
-  <text x="1039.4" y="572.0" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="#0369a1">64.0s / 120.8s / 144.3s</text>
+  <rect x="900.0" y="561.0" width="92.1" height="15" rx="3.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.9"/>
+  <rect x="900.0" y="561.0" width="77.1" height="15" rx="3.5" fill="#7dd3fc"/>
+  <rect x="900.0" y="561.0" width="40.8" height="15" rx="3.5" fill="#0284c7"/>
+  <text x="999.1" y="572.0" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="#0369a1">64 / 121 / 144s</text>
+  <text x="1390.0" y="572.0" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="#475569">90.6% LLM/Net</text>
   <text x="754" y="603.0" font-family="Inter, -apple-system, sans-serif" font-size="10.0" font-weight="600" fill="#0f172a">WixQA (n=150)</text>
-  <rect x="907.0" y="592.0" width="109.9" height="15" rx="3.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.9"/>
-  <rect x="907.0" y="592.0" width="88.3" height="15" rx="3.5" fill="#7dd3fc"/>
-  <rect x="907.0" y="592.0" width="52.8" height="15" rx="3.5" fill="#0284c7"/>
-  <text x="1024.9" y="603.0" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="#0369a1">61.2s / 102.4s / 127.5s</text>
+  <rect x="900.0" y="592.0" width="81.3" height="15" rx="3.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.9"/>
+  <rect x="900.0" y="592.0" width="65.3" height="15" rx="3.5" fill="#7dd3fc"/>
+  <rect x="900.0" y="592.0" width="39.0" height="15" rx="3.5" fill="#0284c7"/>
+  <text x="988.3" y="603.0" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="#0369a1">61 / 102 / 128s</text>
+  <text x="1390.0" y="603.0" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="#475569">89.6% LLM/Net</text>
   <text x="754" y="634.0" font-family="Inter, -apple-system, sans-serif" font-size="10.0" font-weight="600" fill="#0f172a">LongMemEval-S (n=150)</text>
-  <rect x="907.0" y="623.0" width="107.9" height="15" rx="3.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.9"/>
-  <rect x="907.0" y="623.0" width="73.9" height="15" rx="3.5" fill="#7dd3fc"/>
-  <rect x="907.0" y="623.0" width="29.5" height="15" rx="3.5" fill="#0284c7"/>
-  <text x="1022.9" y="634.0" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="#0369a1">34.2s / 85.7s / 125.2s</text>
+  <rect x="900.0" y="623.0" width="79.9" height="15" rx="3.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.9"/>
+  <rect x="900.0" y="623.0" width="54.7" height="15" rx="3.5" fill="#7dd3fc"/>
+  <rect x="900.0" y="623.0" width="21.8" height="15" rx="3.5" fill="#0284c7"/>
+  <text x="986.9" y="634.0" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="#0369a1">34 / 86 / 125s</text>
+  <text x="1390.0" y="634.0" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="#475569">84.0% LLM/Net</text>
   <text x="754" y="665.0" font-family="Inter, -apple-system, sans-serif" font-size="10.0" font-weight="600" fill="#0f172a">LoCoMo (n=150)</text>
-  <rect x="907.0" y="654.0" width="109.1" height="15" rx="3.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.9"/>
-  <rect x="907.0" y="654.0" width="67.0" height="15" rx="3.5" fill="#7dd3fc"/>
-  <rect x="907.0" y="654.0" width="25.7" height="15" rx="3.5" fill="#0284c7"/>
-  <text x="1024.1" y="665.0" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="#0369a1">29.8s / 77.7s / 126.6s</text>
+  <rect x="900.0" y="654.0" width="80.8" height="15" rx="3.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.9"/>
+  <rect x="900.0" y="654.0" width="49.6" height="15" rx="3.5" fill="#7dd3fc"/>
+  <rect x="900.0" y="654.0" width="19.0" height="15" rx="3.5" fill="#0284c7"/>
+  <text x="987.8" y="665.0" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="#0369a1">30 / 78 / 127s</text>
+  <text x="1390.0" y="665.0" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="#475569">87.2% LLM/Net</text>
   <text x="754" y="696.0" font-family="Inter, -apple-system, sans-serif" font-size="10.0" font-weight="700" fill="#0f172a">MuSiQue (v2.0 TS, n=150)</text>
-  <rect x="907.0" y="685.0" width="98.6" height="15" rx="3.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.9"/>
-  <rect x="907.0" y="685.0" width="73.6" height="15" rx="3.5" fill="#7dd3fc"/>
-  <rect x="907.0" y="685.0" width="30.3" height="15" rx="3.5" fill="#0284c7"/>
-  <text x="1013.6" y="696.0" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="#0369a1">35.2s / 85.4s / 114.4s</text>
-  <text x="754" y="728" font-family="Inter, -apple-system, sans-serif" font-size="9.8" fill="#64748b">Survey (arXiv:2608.15008): only 21% of 52 memory systems report any efficiency metric; we report full Avg / P50 / P95 / P99.</text>
+  <rect x="900.0" y="685.0" width="73.0" height="15" rx="3.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.9"/>
+  <rect x="900.0" y="685.0" width="54.5" height="15" rx="3.5" fill="#7dd3fc"/>
+  <rect x="900.0" y="685.0" width="22.5" height="15" rx="3.5" fill="#0284c7"/>
+  <text x="980.0" y="696.0" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="#0369a1">35 / 85 / 114s</text>
+  <text x="1390.0" y="696.0" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="#475569">91.3% LLM/Net</text>
+  <text x="754" y="728" font-family="Inter, -apple-system, sans-serif" font-size="9.7" fill="#64748b">Faster direct API / local LLM unlocks further P95/P99 drops (at 3.8s/turn baseline API, 512K E2E falls -70.5% / 3.38×).</text>
   <text x="1410" y="768" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="10" fill="#64748b">Cross-system latency &amp; tokens depend heavily on LLM model, API relay latency, hardware, and ingestion-vs-query compute placement.</text>
 </svg>

@@ -995,25 +995,25 @@ def generate_cross_system_cost_latency_svg(out_path: Path) -> None:
     # ------------------------------------------------------------------
     p4x, p4y = start_x + card_w + col_gap, start_y + card_h + row_gap
     parts.append(f'  <rect x="{p4x}" y="{p4y}" width="{card_w}" height="{card_h}" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>')
-    parts.append(f'  <text x="{p4x + 22}" y="{p4y + 27}" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">AgentRetrieval 950Q Tail Latency (P50 / P95 / P99) &amp; 512K Compression</text>')
-    parts.append(f'  <text x="{p4x + 22}" y="{p4y + 45}" font-family="Inter, -apple-system, sans-serif" font-size="11.1" font-weight="600" fill="#0284c7">Full transparent E2E tail telemetry across all 6 benchmarks (SearchDaemon = 8.7%–23.0% of total)</text>')
+    parts.append(f'  <text x="{p4x + 22}" y="{p4y + 27}" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">AgentRetrieval 950Q Tail Latency (P50 / P95 / P99) &amp; Bottleneck Split</text>')
+    parts.append(f'  <text x="{p4x + 22}" y="{p4y + 45}" font-family="Inter, -apple-system, sans-serif" font-size="11.1" font-weight="600" fill="#0284c7">77%–91% of E2E &amp; P95/P99 is upstream LLM + Network RTT (Local SearchDaemon = 8.7%–23.0%)</text>')
 
-    # (label, p50, p95, p99, pill_or_none, kind)
+    # (label, p50, p95, p99, pill_or_none, share_tag, kind)
     p4_rows = [
-        ("512K (v1.1.0, n=150)", 74.2, 220.7, 274.5, None, "base"),
-        ("512K (v1.2.0, n=200)", 44.2, 129.2, 218.2, "↓ 41.5% P95", "ours"),
-        ("HERB (n=150)", 64.0, 120.8, 144.3, None, "ours"),
-        ("WixQA (n=150)", 61.2, 102.4, 127.5, None, "ours"),
-        ("LongMemEval-S (n=150)", 34.2, 85.7, 125.2, None, "ours"),
-        ("LoCoMo (n=150)", 29.8, 77.7, 126.6, None, "ours"),
-        ("MuSiQue (v2.0 TS, n=150)", 35.2, 85.4, 114.4, None, "ours"),
+        ("512K (v1.1.0, n=150)", 74.2, 220.7, 274.5, None, "68.5% Daemon", "base"),
+        ("512K (v1.2.0, n=200)", 44.2, 129.2, 218.2, "↓ 41.5% P95", "77.0% LLM/Net", "ours"),
+        ("HERB (n=150)", 64.0, 120.8, 144.3, None, "90.6% LLM/Net", "ours"),
+        ("WixQA (n=150)", 61.2, 102.4, 127.5, None, "89.6% LLM/Net", "ours"),
+        ("LongMemEval-S (n=150)", 34.2, 85.7, 125.2, None, "84.0% LLM/Net", "ours"),
+        ("LoCoMo (n=150)", 29.8, 77.7, 126.6, None, "87.2% LLM/Net", "ours"),
+        ("MuSiQue (v2.0 TS, n=150)", 35.2, 85.4, 114.4, None, "91.3% LLM/Net", "ours"),
     ]
     lbl_x4 = p4x + 22
-    bar_x4 = p4x + 175
-    bar_max4 = 250.0
+    bar_x4 = p4x + 168
+    bar_max4 = 185.0
     row_t4 = p4y + 66
     pitch4 = 31.0
-    for i, (lbl, p50, p95, p99, pill, kind) in enumerate(p4_rows):
+    for i, (lbl, p50, p95, p99, pill, share_tag, kind) in enumerate(p4_rows):
         ry = row_t4 + i * pitch4
         fw = "700" if i <= 1 or i == 6 else "600"
         lcol = "#475569" if kind == "base" else "#0f172a"
@@ -1029,12 +1029,14 @@ def generate_cross_system_cost_latency_svg(out_path: Path) -> None:
             parts.append(f'  <rect x="{bar_x4:.1f}" y="{ry + 3:.1f}" width="{w99:.1f}" height="15" rx="3.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.9"/>')
             parts.append(f'  <rect x="{bar_x4:.1f}" y="{ry + 3:.1f}" width="{w95:.1f}" height="15" rx="3.5" fill="#7dd3fc"/>')
             parts.append(f'  <rect x="{bar_x4:.1f}" y="{ry + 3:.1f}" width="{w50:.1f}" height="15" rx="3.5" fill="#0284c7"/>')
-        lbl_str = f"{p50:.1f}s / {p95:.1f}s / {p99:.1f}s"
-        parts.append(f'  <text x="{bar_x4 + w99 + 8:.1f}" y="{ry + 14:.1f}" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="{"#475569" if kind=="base" else "#0369a1"}">{lbl_str}</text>')
+        lbl_str = f"{p50:.0f} / {p95:.0f} / {p99:.0f}s"
+        parts.append(f'  <text x="{bar_x4 + w99 + 7:.1f}" y="{ry + 14:.1f}" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="{"#475569" if kind=="base" else "#0369a1"}">{lbl_str}</text>')
         if pill:
-            _pill(parts, p4x + card_w - 48, ry + 10.5, pill, w=72.0, h=17.0, font_size=9.0)
+            _pill(parts, p4x + card_w - 142, ry + 10.5, pill, w=70.0, h=17.0, font_size=8.8)
+        scol = "#c2410c" if kind == "base" else "#475569"
+        parts.append(f'  <text x="{p4x + card_w - 20:.1f}" y="{ry + 14:.1f}" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="{scol}">{escape(share_tag)}</text>')
 
-    parts.append(f'  <text x="{p4x + 22}" y="{p4y + card_h - 14}" font-family="Inter, -apple-system, sans-serif" font-size="9.8" fill="#64748b">Survey (arXiv:2608.15008): only 21% of 52 memory systems report any efficiency metric; we report full Avg / P50 / P95 / P99.</text>')
+    parts.append(f'  <text x="{p4x + 22}" y="{p4y + card_h - 14}" font-family="Inter, -apple-system, sans-serif" font-size="9.7" fill="#64748b">Faster direct API / local LLM unlocks further P95/P99 drops (at 3.8s/turn baseline API, 512K E2E falls -70.5% / 3.38×).</text>')
 
     parts.append(
         f'  <text x="{width - 30}" y="{height - 12}" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="10" fill="#64748b">Cross-system latency &amp; tokens depend heavily on LLM model, API relay latency, hardware, and ingestion-vs-query compute placement.</text>'

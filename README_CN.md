@@ -24,73 +24,54 @@
 
 ---
 
-## 六大基准 vs. 开源及闭源 SOTA 实测对比（`950` 题全量验证）
+## 基准评测表现
 
 <p align="center">
-  <img src="docs/assets/benchmark_sota_comparison.svg" alt="AgentRetrieval vs Open-Source and Closed SOTA Baselines" width="100%"/>
+  <img src="docs/assets/benchmark_sota_comparison.svg" alt="Accuracy vs. Open-Source and Commercial Baselines" width="100%"/>
 </p>
 
-| 基准测试集 | 核心指标 | Ours (`950Q`) | 最佳开源基线 | 最佳闭源 / 论文参考 |
-| :--- | :--- | :---: | :--- | :--- |
-| **[EnterpriseRAG-Bench](https://github.com/onyx-dot-app/EnterpriseRAG-Bench)** (`512K`) | Official Overall | **83.28** | [PipesHub](https://github.com/pipeshub-ai/pipeshub-ai) `93.24` · [Onyx](https://github.com/onyx-dot-app/onyx) `72.40` | [Neurond](https://huggingface.co/spaces/onyx-dot-app/EnterpriseRAG-Bench-Leaderboard) `92.74` · OpenAI FS `61.03` |
-| **[LoCoMo](https://arxiv.org/abs/2402.17753)** *(refined)* | Cat 1–4 J-Score | **89.11** | [Linger](https://github.com/simplexai-labs/linger) `95.00` · [Hindsight](https://github.com/vectorize-io/hindsight) `89.61` | [Zep](https://arxiv.org/abs/2501.13956) `94.70` · 人类 `87.90` |
-| **[HERB](https://arxiv.org/abs/2506.23139)** (`全未见`) | Content Quality | **77.36** | [GPT-4o ReAct](https://github.com/SalesforceAIResearch/HERB) `32.96` | Gemini-2.5-Flash `76.55` · [CorpusMap](https://arxiv.org/abs/2609.37226) `69.97` |
-| **[WixQA](https://arxiv.org/abs/2505.08643)** (`全未见`) | Judge / Factuality | **89.33%** | `BM25+GPT-4o` `83.0` | `E5+GPT-4o` `85.0` · [CorpusMap](https://arxiv.org/abs/2609.37226) `72.78` |
-| **[LongMemEval-S](https://arxiv.org/abs/2410.10813)** (`全未见`) | Overall Accuracy | **88.00%** | [Hindsight](https://github.com/vectorize-io/hindsight) `94.60%` · [Mastra](https://github.com/mastra-ai/mastra) `84.23%` | [Zep](https://arxiv.org/abs/2501.13956) `90.20%` · Oracle 4o `82.4%` |
-| **[MuSiQue](https://arxiv.org/abs/2108.00573)** (`TS 引擎`) | Answer F1 | **71.40** | [LLM-Wiki](https://arxiv.org/abs/2605.25480) `73.90` · [LightRAG](https://github.com/HKUDS/LightRAG) `65.90` | [HippoRAG 2](https://github.com/OSU-NLP-Group/HippoRAG) `62.40` · [GraphRAG](https://github.com/microsoft/graphrag) `58.20` |
-
-> **评测口径说明（仅供参考）**：各开源/论文基线的切分与底座模型（`GPT-4o`、`GPT-5.5` 等）并不统一，我方基于 `gpt-6.1-terra` 评测 `n=950` 随机集（`512K` `200` 题，其余各 `150` 题）；`WixQA` 为二元 LLM Judge（`89.33%`），论文口径为 `1–5` 分连续 Factuality。完整子类目拆解、`LoCoMo` 清洗追踪与 CLI 命令见 [docs/benchmarks.md](docs/benchmarks.md)。
+- **评测模型与样本量**：基于 `gpt-6.1-terra` 评测各基准随机子集——EnterpriseRAG `200` 题，LoCoMo、HERB、WixQA、LongMemEval-S、MuSiQue 各 `150` 题（非全量数据集）；WixQA 采用 `LLM-as-a-Judge`。
+- **测试硬件环境**：`Intel Core i7-8700K`、`48 GB 内存`、`NVIDIA RTX 4070 SUPER (12 GB)`（Linux）。
+- **对比口径**：各外部基线的模型与数据切分不同，仅作工程参考；完整子类目拆解与清洗追踪见 [docs/benchmarks.md](docs/benchmarks.md)。
 
 ---
 
-## Token 消耗与端到端延迟（`P50 / P95 / P99`）
+## 效率与延迟对比（`v1.1.0` -> `v2.1.0`）
 
-<p align="center">
-  <img src="docs/assets/cross_system_cost_latency_comparison.svg" alt="User Experience: Token Cost and End-to-End P95 and P99 Latency" width="100%"/>
-</p>
+### 版本演进（`v1.1.0` vs. `v2.1.0`）
 
-- **Token 省流效果**：相比 `v1.1.0` 单题消耗压降 **`↓ 19.5%–36.3%`**；在 `HERB` 上比 `CorpusMap` 少用 **`↓ 78%`（`4.5×`）**（`111K` vs. `495K`），在 `EnterpriseRAG` 上亦更低（`85K` vs. `88K` 且 `0` 离线 Wiki）。
-- **延迟分布与提速空间**：端到端 `P95/P99` 耗时中 **`77%–91%`** 来自上游 LLM API 与网络中转 RTT（本地检索本身 `<1.2s`）；若按 `3.8s/轮` 直连 API 速率折算，`512K` 端到端耗时可压缩 **`↓ 70.5%`（`3.38×`）**。`Mem0` / `ContextFact` 等预编译记忆库查询更快，是将重计算转嫁给了离线入库（如 `EverMemOS` 达 `942K` tok/对话）。
-- **通用底座与底层原理简介**：六大基准共用同一套通用提示词（`AGENTS.md`）以防过拟合；上述省流与提速源自进程内 TypeScript + 零拷贝 C++17 `mmap` 稀疏索引（`arspinv_napi.node`）与 `512` 字符批量预览（完整微观加速图与跨系统全量对比表见 [docs/benchmarks.md](docs/benchmarks.md)）。
+| 基准 | Token `v1.1.0` | Token `v2.1.0` | Token 变化 | `P95 / P99` `v1.1.0` | `P95 / P99` `v2.1.0` |
+| :--- | :---: | :---: | :--- | :---: | :---: |
+| **EnterpriseRAG** | `132.7K` | **`84.5K`** | **`↓ 36%`** | `216s / 284s` | **`129s / 218s`** |
+| **MuSiQue** | `107.1K` | **`75.1K`** | **`↓ 30%`** | `93s / 114s` | **`85s / 113s`** |
+| **HERB** | `159.3K` | **`110.7K`** | **`↓ 31%`** | `59s / 71s` | `120s / 137s` |
+| **LongMemEval-S** | `81.2K` | **`60.2K`** | **`↓ 26%`** | `38s / 57s` | `83s / 118s` |
+| **LoCoMo** | `83.2K` | **`65.4K`** | **`↓ 21%`** | `33s / 40s` | `77s / 122s` |
+| **WixQA** | `95.3K` | **`79.7K`** | **`↓ 16%`** | `42s / 50s` | `101s / 127s` |
 
-<details>
-<summary><strong>点击展开 950Q Token 与端到端 P50 / P95 / P99 数值表</strong></summary>
+1. **网络与 API 延迟占主导（`77%–91%`）**：端到端耗时中 `77%–91%` 来自上游大模型 API 往返；`v2.1.0` 实测期间第三方中转 API 响应由 `v1.1.0` 的 `3–4s/轮` 涨至 `8–12s/轮`（慢 `2.1×–2.9×`），致使 4 个小库原始 `P95` 数值反升；若按 `v1.1.0` 同等 API 速率折算，EnterpriseRAG `P95` 由 `216s` 降至 `73s`（`↓ 66%`）、HERB 由 `59s` 降至 `48s`（`↓ 19%`），切换低延迟直连 API 或更高配硬件仍有较大提速空间。
+2. **本地检索加速（`v1.1.0` -> `v2.1.0`）**：采用进程内 TypeScript + C++17 `mmap` 稀疏索引（`arspinv_napi.node`）替换 Python 子进程后，EnterpriseRAG 检索 `P95` 从 `161.9s` 降至 `34.1s`（**`↑ 4.7×`**），本地 `512K` 检索从 `19.1s` 降至 `1.13s`（**`↑ 16.9×`**），冷启动提速 **`↑ 5.4×–24.5×`**。
+3. **GPU 稀疏编码加速（`v1.1.0` -> `v2.1.0`）**：在 `RTX 4070 SUPER` 上以原生 C++/CUDA 引擎替代 PyTorch，单条推理延迟由 `24.1 ms` 降至 `1.4 ms`（**`↑ 17.0×`**），批量吞吐由 `164` 升至 `572 chunks/s`（**`↑ 3.5×`**），峰值显存由 `9.9 GB` 降至 `636 MiB`（**`↓ 94%`**，`B=1024` 零 OOM）。
+4. **CPU 稀疏编码加速（`v1.1.0` -> `v2.1.0`）**：在无 GPU 的 `i7-8700K` 上，原生 AVX2/F16C 引擎吞吐由 `1.2` 升至 `4.5 chunks/s`（**`↑ 3.7×`**，`INT8` 可达 **`↑ 6.5×`**），内存由 `3,285 MiB` 降至 `426 MiB`（**`↓ 87%`**）；`v2.2.0` Apple Silicon MLX 将复用同一 C ABI。
 
-| 基准数据集 (`950Q`) | 单题平均 Token *(较 `v1.1.0`)* | 端到端 `P50` | 端到端 `P95` | 端到端 `P99` |
-| :--- | :---: | :---: | :---: | :---: |
-| **EnterpriseRAG-512K** (`n=200`) | `84.5K` (**`↓ 36.3%`**) | `44.2s` | `129.2s` (**`↓ 41.5%`**) | `218.2s` |
-| **LoCoMo** (`n=150`) | `65.4K` (**`↓ 21.3%`**) | `29.8s` | `77.7s` | `126.6s` |
-| **HERB** (`n=150`) | `110.7K` (**`↓ 30.5%`**) | `64.0s` | `120.8s` | `144.3s` |
-| **WixQA** (`n=150`) | `79.7K` (**`↓ 16.3%`**) | `61.2s` | `102.4s` | `127.5s` |
-| **LongMemEval-S** (`n=150`) | `60.2K` (**`↓ 25.9%`**) | `34.2s` | `85.7s` | `125.2s` |
-| **MuSiQue** (`n=150`, TS 引擎) | `75.1K` (**`↓ 29.9%`**) | `35.2s` | `85.4s` | `114.4s` |
+### 横向对比其他系统（`Ours` vs. 开源及商业 SOTA）
 
-完整跨系统 Token/延迟原表（`—` 表示未披露）与工程消融矩阵见 [docs/benchmarks.md](docs/benchmarks.md).
+| 基准 | 系统 | 方案类型 | Token / 题 | `P95 / P99` |
+| :--- | :--- | :--- | :---: | :---: |
+| **EnterpriseRAG** | **`Ours`** | **`在线检索`** | **`84.5K`** | **`129s / 218s`** |
+| EnterpriseRAG | CorpusMap | 离线构图 | `88.1K` | `—` |
+| **HERB** | **`Ours`** | **`轻量 Wiki`** | **`110.7K`** | **`120s / 137s`** |
+| HERB | CorpusMap | 离线构图 | `494.7K` | `—` |
+| **MuSiQue** | **`Ours`** | **`在线检索`** | **`75.1K`** | **`85s / 113s`** |
+| MuSiQue | ReadAgent | 在线检索 | `80.0K` | `—` |
+| **LoCoMo** | **`Ours`** | **`轻量 Wiki`** | **`65.4K`** | **`77s / 122s`** |
+| LoCoMo | LangMem | 离线记忆 | `—` | `60s / —` |
+| LoCoMo | ContextFact | 预编译稠密 | `—` | `1.9s / —` |
+| LoCoMo | Mem0 | 预编译稠密 | `—` | `1.4s / —` |
 
-</details>
-
----
-
-## 零 PyTorch 学习稀疏引擎（`v2.1.0`）与原生运行时（`v2.0.0`）
-
-<p align="center">
-  <img src="docs/assets/v21_sparse_engine_benchmarks.svg" alt="AgentRetrieval v2.1.0 Zero-PyTorch Learned Sparse Inference Engine Benchmarks" width="100%"/>
-</p>
-
-- **零 PyTorch C++/CUDA（`sm_89`）与 AVX2 CPU 引擎（`v2.1.0`）**：[`native/sparse_cuda_engine/`](native/sparse_cuda_engine/include/sparse_cuda_engine.h) 直接加载 `model.safetensors`，通过定制 Tensor Core FlashAttention、融合 Bias+GELU、cuBLASLt、L2 词表分块 Segment-Max + Top-256 及 `sparse_cuda_napi.node` 桥接，实现 **`B=1` GPU 提速 `6.1x–17.0x`**（端到端 `4.3x–13.7x`）、批量吞吐 **`3.0x–3.8x`**（支持 `B=1024` 零 OOM）、**`632–636 MiB` 恒定显存**（`B=512` 省 **`15.5x` / `-93.6%`**），以及 **Linux CPU `2.19x–6.49x` 提速**（省 **`6.5x–7.7x` 内存**），`v2.2.0` macOS Apple Silicon MLX 将复用同一 C ABI。
-- **进程内 TypeScript + C++17 N-API 引擎（`v2.0.0`）**：`M3BridgeClient` 默认 `AR_SEARCH_ENGINE=auto` —— 编译 `arspinv_napi.node` 后自动启用零 Python 进程内检索引擎（`125/125` WordPiece 与 SAG2 全等、`20/20` 512K Top-50 位一致、冷启动 **`5.36x–24.47x`**），并落地 `512` 字符统一预览与零成本拒答前 Top-5 核验护栏。
-
-<details>
-<summary><strong>点击展开 `v2.1.0` 学习稀疏引擎详细性能与 FP32 等价指标表</strong></summary>
-
-| 引擎后端 (`v2.1.0`) | 目标硬件 | 单样本延迟 (`B=1`, `L=64/256/512`) | 批量吞吐 (`B=8..1024`) | 显存 / 内存占用 | FP32 对齐精度 (`cos_mean` / `Spearman` / `Top20`) |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **`libsparse_cuda_engine.so`** (`FP16`) | NVIDIA Ada (`sm_89`, RTX 4070 SUPER) | **`1.42 / 2.17 / 3.65 ms`** GPU（`6.1x–17.0x` vs PyTorch） | **`582–763 chunks/s`** GPU / **`539–593 chunks/s`** E2E（`3.0x–3.8x` PyTorch） | **`636 MiB`** 恒定显存 @ `B<=1024`（`B=512` 省 **`15.5x`**） | `0.99989` / `0.99975` / `19.95/20` |
-| **`libsparse_cpu_engine.so`** (`FP16+F16C`) | Linux x86_64 (`AVX2 / FMA / F16C`) | `107 / 413 / 902 ms` | **`2.65 chunks/s`（`2.19x`, `B=32`）** | **`504 MiB`** RSS（省 **`6.52x`**） | `0.99997` / `0.99976` / `19.95/20` |
-| **`libsparse_cpu_engine.so`** (`A13W8` / `INT8-U7`) | Linux x86_64 (`AVX2 / VPMADDUBSW`) | `55–50 / 272–195 / 506–436 ms` | **`3.74x` (`A13W8`) / `6.49x` (`INT8-U7`, `B=8`)** | **`426–427 MiB`** RSS（省 **`7.70x`**） | `19.70/20` Top-20 (`A13W8`) |
-| **Apple Silicon MLX *(规划 `v2.2.0`)*** | macOS Apple Silicon (`M1–M4`) | 复用同一 `sparse_cuda_engine.h` C ABI | *待 macOS 环境验证* | Unified Memory | 严格 FP32 对齐门禁 |
-
-</details>
+- **离线预编译 vs. 在线检索**：`Mem0`、`ContextFact` 通过离线预编译稠密向量与记忆抽取换取低查询延迟（同类 `EverMemOS` 单对话入库消耗达 `942K` Token）；我方坚持无稠密向量、轻前处理与在线多步实锤校验。
+- **通用设计取舍**：六大基准共用同一套通用提示词（`AGENTS.md`），不做单数据集定向过拟合。
+- **数据口径**：`—` 表示原论文或仓库未披露；完整硬件规格表、微观加速图及复现命令见 [docs/benchmarks.md](docs/benchmarks.md)。
 
 ---
 

@@ -55,6 +55,14 @@ Every baseline, paper, benchmark, code derivation, and community audit cited in 
     - Inspired structural `axtree` HTML parsing preserving exact UTF-8 byte offsets.
 19. **LogicalRAG** (*"Rethinking Agentic RAG: Toward LLM-Driven Logical Retrieval Beyond Embeddings"*, `arXiv:2605.27123`) — <https://arxiv.org/abs/2605.27123>
     - Inspired our opt-in CNF `must_cooccur_groups` boolean `LocalWindow` filter (`--enable-local-window`) and future convergence-gated pre-filter exploration.
+20. **PRISMA** (*"PRISMA: A Schema-Coordinated Multi-Agent Framework for Open-Domain Multi-Hop Question Answering"*, `arXiv:2601.05465`) — <https://arxiv.org/abs/2601.05465>
+    - Multi-hop latency decomposition (`20.8s` average on `MuSiQue`) and planner/retriever vs. solver/inspector bottleneck analysis.
+21. **EverMemOS** (*"EverMemOS: A Self-Organizing Memory Operating System for Structured Long-Horizon Reasoning"*, `arXiv:2601.02163`) — <https://arxiv.org/abs/2601.02163>
+    - Full-lifecycle ingestion (`9.42M` ADD tokens on LoCoMo / `~942K` tokens/conversation) vs. online query token trade-off measurements.
+22. **MemFlow** (`arXiv:2605.03312`) — <https://arxiv.org/abs/2605.03312> · **Harness the Memory** (`arXiv:2608.15008`) — <https://arxiv.org/abs/2608.15008> · **ContextFact** (`arXiv:2611.29155`) — <https://arxiv.org/abs/2611.29155>
+    - Pipeline token vs. final-context accounting, the 52-system efficiency reporting survey (`21%` reporting rate), and LoCoMo `P50 / P95` latency comparisons.
+23. **ReadAgent / JERR** (`EMNLP 2025 Findings`, `2025.findings-emnlp.462`) — <https://aclanthology.org/anthology-files/pdf/findings/2025.findings-emnlp.462.pdf> · **Microsoft Research — The Evolution of GraphRAG / GraphRAG Zero** — <https://www.microsoft.com/en-us/research/story/the-evolution-of-graphrag-advancing-systems-and-evaluation-together/>
+    - Cumulative `MuSiQue LR` token benchmarks (`79.98K` ReadAgent, `44.33K–98.54K` JERR) and interactive latency evolution from LazyGraphRAG to GraphRAG Zero.
 
 ---
 

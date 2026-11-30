@@ -72,6 +72,37 @@
 
 </details>
 
+### Cross-System Latency (`P50 / P95 / P99`), Token Cost & Universal Agent Trade-Offs
+
+<p align="center">
+  <img src="docs/assets/cross_system_cost_latency_comparison.svg" alt="Cross-System Cumulative Tokens and P50 P95 P99 Tail Latency Comparison" width="100%"/>
+</p>
+
+- **Engineering vs. Academic Cost Transparency (`"—"` = Unreported)**: According to a 52-system survey ([`arXiv:2608.15008`](https://arxiv.org/html/2608.15008)), 100% of memory papers report accuracy while only **21%** report any efficiency metric—most omit `P95`/`P99` tail latency or count only *final answer context* instead of *total lifecycle tokens*. Comparing cumulative pipeline tokens shows `AgentRetrieval v1.2.0 / v2.0.0` uses fewer tokens than `CorpusMap` on `EnterpriseRAG` (`84.5K` vs. `88.1K` with `0` offline Wiki) and **`4.5x` fewer tokens** on `HERB` (`110.7K` vs. `494.7K`). On `MuSiQue`, our `40.2s` E2E (`3.5s` SearchDaemon + `36.7s` LLM RTT) aligns with published multi-hop agentic systems (`20.8s–51.3s`), whereas low-latency memory stores (`Mem0` `0.71s`, `ContextFact` `1.45s`) shift heavy LLM work into offline ingestion (e.g., `EverMemOS` `942K` tokens/conversation, `≈60x` raw text).
+- **The Core Challenge of One Universal Retrieval Agent**: Heterogeneous benchmarks vary sharply in evidence structure and answer formats. Even when retrieval locates all gold documents (`94%–100%` recall), general-purpose LLMs still exhibit dataset-dependent reasoning flaws—including overly cautious **false abstention** (finding exact evidence yet refusing to commit), partial bridge drops on `3–4` hop chains, or incomplete fan-out across `40+` Slack/PR artifacts.
+- **Universal Core + Composable Task Skills (Pareto Direction)**: Strong per-dataset prompt tuning could raise single-benchmark scores further, so we intentionally retain **one universal core harness & prompt** (`AGENTS.md`) to prevent overfitting and demonstrate near-SOTA generalization across all 6 benchmarks. Combining this universal byte-anchored core with modular task-specific **Skills** (e.g., multi-hop synthesis, temporal reconciliation, wide fan-out) and tiered routing (`Fast Path -> Adaptive Path -> Deep Agent`) represents the cleanest Accuracy–Latency–Token Pareto path.
+
+<details>
+<summary><strong>Click to expand cross-system Cumulative Token &amp; P50 / P95 / P99 comparison table (`—` = unreported)</strong></summary>
+
+*Reference only: hardware, LLM backbones (`GPT-4.1-mini`, `GPT-4o`, `GPT-5.5`, `gpt-6.1-terra`), API relays, splits, and query sets differ.*
+
+| System / Paper | Benchmark | Cumulative Query Tokens | Offline Build Cost | Avg / P50 Latency | P95 | P99 |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **AgentRetrieval `v2.0 TS` (Ours)** | `MuSiQue` (`n=150`) | **`75.1K`** *(`-29.9%` vs `v1.1`)* | `0` LLM Wiki | `40.2s` / `35.2s` *(`3.5s` Daemon)* | `85.4s` | `114.4s` |
+| **PRISMA** (`arXiv:2601.05465`) | `MuSiQue` | — | `0` Graph | `20.8s` *(3-stage)* / — | — | — |
+| **LLM-Wiki** / **HippoRAG 2** / **RAPTOR** / **LightRAG** | `MuSiQue` | — | Graph / Tree | `27.1s` / `38.2s` / `40.2s` / `51.3s` | — | — |
+| **ReadAgent** / **JERR** (`EMNLP'25`) | `MuSiQue LR` | `80.0K` / `44.3K–98.5K` | `—` / Graph | — | — | — |
+| **AgentRetrieval `v1.2` (Ours)** | `EnterpriseRAG-512K` | **`84.5K`** *(`-36.3%` vs `v1.1`)* | `0` LLM Wiki | `58.4s` / `44.2s` *(`13.4s` Daemon)* | **`129.2s`** *(`-41.5%`)* | `218.2s` |
+| **CorpusMap (`GPT-5.5`)** | `EnterpriseRAG` / `WixQA` / `HERB` | `88.1K` / `74.5K` / `494.7K` | Up to `$4,732` *(or GLiNER)* | — | — | — |
+| **AgentRetrieval `v1.2` (Ours)** | `HERB` / `WixQA` (`n=150`) | **`110.7K`** / `79.7K` | Partitioned Entity Wiki | `64.0s` / `61.2s` *(P50)* | `120.8s` / `102.4s` | `144.3s` / `127.5s` |
+| **AgentRetrieval `v1.2` (Ours)** | `LoCoMo` (`n=150`) | `65.4K` *(`-21.3%` vs `v1.1`)* | Partitioned Entity Wiki | `38.7s` / `29.8s` *(`4.9s` Daemon)* | `77.7s` | `126.6s` |
+| **EverOS** *(Agentic / EverMemOS)* | `LoCoMo` | `—` *(Final `6.7K`)* | `942K / conv` *(`~60x` raw)* | `—` / `6.7s` *(Retr-Only `4–15s`)* | — | — |
+| **Linger** | `LoCoMo` | — | Multi-Page Wiki Update | — | — | — |
+| **Mem0** / **ContextFact-E** / **LangMem** | `LoCoMo` | `—` *(Mem0 Final `7.0K`)* | Offline Mem Extraction | `0.71s` / `1.45s` / `18.0s` *(P50)* | `1.44s` / `1.90s` / `59.8s` | — |
+
+</details>
+
 ### Expanded `950Q` Benchmark vs. Open-Source & Closed SOTA (`v1.2.0 / v2.0.0`)
 
 Expanded without building any additional offline Wiki (`LoCoMo`, `HERB`, `WixQA`, `LongMemEval-S` are unseen `holdout`/`test` queries with `0` overlap against `dev`; `MuSiQue 150Q` evaluated live on `AR_SEARCH_ENGINE=ts`):

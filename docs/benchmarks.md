@@ -100,6 +100,30 @@ All `3` `dial481` noisy/mis-keyed questions and all `4` `LoCoMo_refined`-dropped
   - *CUDA `FP16` Batched (`B=8..512`, `L=306` real chunks)*: **`575–751 chunks/s` GPU / `533–582 chunks/s` E2E** (`76.3%–76.6%` SOL, **`3.0x–3.5x`** vs PyTorch), flat **`631.58 MiB`** VRAM (`9.6x–15.5x` lower than PyTorch `6.1–9.9 GiB`), runs `B=1024` cleanly (PyTorch OOM), with strict FP32 parity (`cos_mean=0.99989, dot_spearman=0.999754, top20_overlap=19.95/20`).
   - *Linux CPU (`i7-8700K`, `AVX2/FMA/F16C`)*: `FP16+F16C` **`2.19x`** faster at `B=32` (`503.8 MiB` RSS vs `3,285 MiB` = `6.52x` less, `cos_mean=0.99997`); `A13W8` **`3.74x`** (`426.4 MiB`, `top20=19.70/20`); `INT8-U7` up to **`6.49x`** at `B=8` (`426.9 MiB` RSS).
 
+### 4.3 Cross-System Cumulative Tokens, `P50 / P95 / P99` Latency & Universal Agent Trade-Offs
+
+<p align="center">
+  <img src="assets/cross_system_cost_latency_comparison.svg" alt="Cross-System Cumulative Tokens and P50 P95 P99 Tail Latency Comparison" width="100%"/>
+</p>
+
+> **Engineering & Scope Notes (`"—"` = Unreported)**: Across `52` memory-agent systems surveyed (`arXiv:2608.15008`), 100% report accuracy while only **21%** report any efficiency metric, and very few disclose `P95`/`P99` tail latency or cumulative pipeline tokens. Published systems differ in hardware, LLM backbones (`GPT-4.1-mini`, `GPT-4o`, `GPT-5.5`, vs. our `gpt-6.1-terra`), API relays, and query subsets. Furthermore, pre-compiled fast-path memory stores amortize heavy offline LLM ingestion (`EverMemOS` `942K` tokens/conversation, `≈60x` raw text; `CorpusMap` up to `$4,732` offline build), whereas AgentRetrieval executes online multi-step verification with `0` offline Wiki on large/raw-text corpora (`EnterpriseRAG-512K`, `MuSiQue`, `LongMemEval-S`).
+
+| System / Paper | Benchmark | Cumulative Query Tokens | Offline Build Cost | Avg / P50 Latency | P95 | P99 |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **AgentRetrieval `v2.0 TS` (Ours)** | `MuSiQue` (`n=150`) | **`75.1K`** *(`-29.9%` vs `v1.1`)* | `0` LLM Wiki | `40.2s` / `35.2s` *(`3.5s` Daemon)* | `85.4s` | `114.4s` |
+| **PRISMA** (`arXiv:2601.05465`) | `MuSiQue` | — | `0` Graph | `20.8s` *(3-stage)* / — | — | — |
+| **LLM-Wiki** / **HippoRAG 2** / **RAPTOR** / **LightRAG** | `MuSiQue` | — | Graph / Tree | `27.1s` / `38.2s` / `40.2s` / `51.3s` | — | — |
+| **ReadAgent** / **JERR** (`EMNLP'25`) | `MuSiQue LR` | `80.0K` / `44.3K–98.5K` | `—` / Graph | — | — | — |
+| **AgentRetrieval `v1.2` (Ours)** | `EnterpriseRAG-512K` | **`84.5K`** *(`-36.3%` vs `v1.1`)* | `0` LLM Wiki | `58.4s` / `44.2s` *(`13.4s` Daemon)* | **`129.2s`** *(`-41.5%`)* | `218.2s` |
+| **CorpusMap (`GPT-5.5`)** | `EnterpriseRAG` / `WixQA` / `HERB` | `88.1K` / `74.5K` / `494.7K` | Up to `$4,732` *(or GLiNER)* | — | — | — |
+| **AgentRetrieval `v1.2` (Ours)** | `HERB` / `WixQA` (`n=150`) | **`110.7K`** / `79.7K` | Partitioned Entity Wiki | `64.0s` / `61.2s` *(P50)* | `120.8s` / `102.4s` | `144.3s` / `127.5s` |
+| **AgentRetrieval `v1.2` (Ours)** | `LoCoMo` (`n=150`) | `65.4K` *(`-21.3%` vs `v1.1`)* | Partitioned Entity Wiki | `38.7s` / `29.8s` *(`4.9s` Daemon)* | `77.7s` | `126.6s` |
+| **EverOS** *(Agentic / EverMemOS)* | `LoCoMo` | `—` *(Final `6.7K`)* | `942K / conv` *(`~60x` raw)* | `—` / `6.7s` *(Retr-Only `4–15s`)* | — | — |
+| **Linger** | `LoCoMo` | — | Multi-Page Wiki Update | — | — | — |
+| **Mem0** / **ContextFact-E** / **LangMem** | `LoCoMo` | `—` *(Mem0 Final `7.0K`)* | Offline Mem Extraction | `0.71s` / `1.45s` / `18.0s` *(P50)* | `1.44s` / `1.90s` / `59.8s` | — |
+
+- **Universal Agent Core vs. Domain-Specific Skills**: Different benchmarks expose distinct failure modes (over-cautious false abstention despite high retrieval recall, 3–4 hop bridge drop-off, `40+`-artifact enumeration limits). Rather than over-specializing prompts per dataset, we keep one universal retrieval core (`AGENTS.md`) achieving near-SOTA results across all 6 benchmarks, while recommending modular task **Skills** + tiered latency routing (`Fast Path -> Adaptive Path -> Deep Agent`) for production Pareto optimality.
+
 ---
 
 ## 5. Dual-Track Evaluation & Reproducing Results

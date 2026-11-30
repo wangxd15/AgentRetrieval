@@ -72,6 +72,37 @@
 
 </details>
 
+### 跨系统延迟（`P50 / P95 / P99`）、Token 成本对比与“通用 Agent vs. 专项 Skills”思考
+
+<p align="center">
+  <img src="docs/assets/cross_system_cost_latency_comparison.svg" alt="Cross-System Cumulative Tokens and P50 P95 P99 Tail Latency Comparison" width="100%"/>
+</p>
+
+- **工程体验 vs. 学术口径（全生命周期对比，`—` 表示未披露）**：针对 52 个记忆系统的调研（[`arXiv:2608.15008`](https://arxiv.org/html/2608.15008)）显示，100% 报告了准确率但仅 **21%** 披露了效率指标，且极少系统公开 `P95/P99` 长尾与跨轮累计 Token（许多“几千 Token / 1–2 秒”口径仅统计最终回答上下文，却将大量计算转嫁给离线入库——如 `EverMemOS` 建库消耗 `942K Tokens/长对话` 约为原文 `60` 倍，`CorpusMap` 构建成本最高达 `$4,732`）。在累计 Query Token 口径下，我方 `v1.2.0 / v2.0.0` 在 `EnterpriseRAG` 上优于 `CorpusMap`（`84.5K` vs. `88.1K` 且 **`0` 离线 Wiki**），在 `HERB` 上省出 **`4.5 倍`** Token（`110.7K` vs. `494.7K`）；在多跳 `MuSiQue` 上我方端到端 `40.2s`（本地 Daemon 仅 `3.5s`、`36.7s` 为上游大模型多轮思考 RTT）也完全处于开源多跳 Agentic 架构的真实区间（`PRISMA 20.8s`、`LLM-Wiki 27.1s`、`HippoRAG 2 38.2s`、`RAPTOR 40.2s`、`LightRAG 51.3s`）。
+- **单一通用 Agent 的真实难点所在**：六大基准的数据形态、证据拓扑与答案格式差异极大；即便检索端已将核心证据召回至 **`94%–100%`**，通用推理模型仍会在不同题型上暴露出典型推理缺陷——例如**明明已找到原文证据却过于保守地错误拒答（False Abstention）**、部分证据匹配却答偏，或 `3–4` 跳桥接 / `40+` 异构协作碎片遗漏。
+- **工程取舍与下一步演进（通用底座 + 场景化 Skills + 分级路由）**：若针对单一基准编写强微调提示词往往能进一步拔高单榜得分；但为避免过拟合、验证框架通用性，本仓库坚持**六大基准共用同一套通用 Harness 与提示词（`AGENTS.md`）**，依然在全部 6 个数据集上达到了接近或超越开源 SOTA 的综合水准。面向实际业务落地，最佳实践正是在本套**字节锚定通用底座**之上，按题型挂载模块化 **Skills**（如多跳证据链校验、跨时间线对账、宽扇出枚举）并引入分级路径（`Fast Path -> Adaptive Path -> Deep Agent`），以实现准确率、延迟与成本的帕累托最优。
+
+<details>
+<summary><strong>点击展开跨系统累计 Token 与 Avg / P50 / P95 / P99 延迟对照表（<code>—</code> 表示论文/仓库未公布）</strong></summary>
+
+*注：以下仅作工程量级参考——各系统运行硬件、LLM 底座（`GPT-4.1-mini`、`GPT-4o`、`GPT-5.5`、`gpt-6.1-terra`）、API 中转耗时与数据切分并不一致。*
+
+| 系统 / 论文 | 基准数据集 | 累计 Query Tokens | 离线构建开销 | Avg / P50 延迟 | P95 | P99 |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **AgentRetrieval `v2.0 TS` (我方)** | `MuSiQue` (`n=150`) | **`75.1K`** *(`-29.9%` vs `v1.1`)* | `0` LLM Wiki | `40.2s` / `35.2s` *(`3.5s` Daemon)* | `85.4s` | `114.4s` |
+| **PRISMA** (`arXiv:2601.05465`) | `MuSiQue` | — | `0` 图构建 | `20.8s` *(三级检索)* / — | — | — |
+| **LLM-Wiki** / **HippoRAG 2** / **RAPTOR** / **LightRAG** | `MuSiQue` | — | 图 / 树构建 | `27.1s` / `38.2s` / `40.2s` / `51.3s` | — | — |
+| **ReadAgent** / **JERR** (`EMNLP'25`) | `MuSiQue LR` | `80.0K` / `44.3K–98.5K` | `—` / 图构建 | — | — | — |
+| **AgentRetrieval `v1.2` (我方)** | `EnterpriseRAG-512K` | **`84.5K`** *(`-36.3%` vs `v1.1`)* | `0` LLM Wiki | `58.4s` / `44.2s` *(`13.4s` Daemon)* | **`129.2s`** *(`-41.5%`)* | `218.2s` |
+| **CorpusMap (`GPT-5.5`)** | `EnterpriseRAG` / `WixQA` / `HERB` | `88.1K` / `74.5K` / `494.7K` | 最高 `$4,732` *(或 GLiNER)* | — | — | — |
+| **AgentRetrieval `v1.2` (我方)** | `HERB` / `WixQA` (`n=150`) | **`110.7K`** / `79.7K` | 分区实体 Wiki | `64.0s` / `61.2s` *(P50)* | `120.8s` / `102.4s` | `144.3s` / `127.5s` |
+| **AgentRetrieval `v1.2` (我方)** | `LoCoMo` (`n=150`) | `65.4K` *(`-21.3%` vs `v1.1`)* | 分区实体 Wiki | `38.7s` / `29.8s` *(`4.9s` Daemon)* | `77.7s` | `126.6s` |
+| **EverOS** *(Agentic / EverMemOS)* | `LoCoMo` | `—` *(仅终答 `6.7K`)* | `942K / 对话` *(`~60x` 原文)* | `—` / `6.7s` *(仅检索 `4–15s`)* | — | — |
+| **Linger** | `LoCoMo` | — | 多页面 Wiki 写入维护 | — | — | — |
+| **Mem0** / **ContextFact-E** / **LangMem** | `LoCoMo` | `—` *(Mem0 终答 `7.0K`)* | 离线记忆抽取 | `0.71s` / `1.45s` / `18.0s` *(P50)* | `1.44s` / `1.90s` / `59.8s` | — |
+
+</details>
+
 ### 扩展 `950` 题全量实测 vs. 开源及闭源 SOTA（`v1.2.0 / v2.0.0`）
 
 扩题未重编任何额外离线 Wiki（`LoCoMo`、`HERB`、`WixQA`、`LongMemEval-S` 为严格未见新题；`MuSiQue 150Q` 在 `AR_SEARCH_ENGINE=ts` 上实跑验证）：

@@ -803,7 +803,7 @@ def generate_v21_sparse_engine_svg(out_path: Path) -> None:
 
 
 def generate_cross_system_cost_latency_svg(out_path: Path) -> None:
-    """Render 2x2 panorama comparing self-evolution + cross-SOTA cumulative tokens & P50/P95/P99 latency."""
+    """Render user-facing 2x2 panorama: self token savings, cross-SOTA tokens, 950Q P50/P95/P99 & cross-SOTA latency."""
     width, height = 1440, 780
     card_w, card_h = 678, 312
     col_gap, row_gap = 24, 22
@@ -811,232 +811,252 @@ def generate_cross_system_cost_latency_svg(out_path: Path) -> None:
 
     parts: list[str] = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" '
-        'role="img" aria-label="AgentRetrieval Cross-System Tokens and P50 P95 P99 Latency Comparison">',
+        'role="img" aria-label="AgentRetrieval User Experience: Token Savings and End-to-End P50 P95 P99 Latency">',
         *_common_defs(),
         f'  <rect x="0" y="0" width="{width}" height="{height}" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>',
-        '  <text x="30" y="34" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#0f172a">Cross-System Engineering Panorama: Cumulative Tokens &amp; Tail Latency (P50 / P95 / P99)</text>',
-        '  <text x="30" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13" fill="#475569">Self-evolution (v1.1.0 → v2.0.0) + cross-SOTA comparison (reference only: hardware, LLM backbones &amp; splits differ; &quot;—&quot; = unreported by baseline)</text>',
+        '  <text x="30" y="34" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#0f172a">User Experience &amp; Cost: Token Savings &amp; End-to-End Latency (P50 / P95 / P99)</text>',
+        '  <text x="30" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13" fill="#475569">Version-over-version efficiency (v1.1.0 → v2.0.0) &amp; cross-SOTA comparison (reference only: models, hardware &amp; splits differ; &quot;—&quot; = unreported)</text>',
         '  <rect x="30" y="68" width="12" height="12" rx="3" fill="url(#ossGrad)"/>',
-        '  <text x="48" y="78" font-family="Inter, -apple-system, sans-serif" font-size="11.8" font-weight="600" fill="#475569">Published Baseline / Raw Corpus / v1.1.0</text>',
-        '  <rect x="315" y="68" width="12" height="12" rx="3" fill="url(#closedGrad)"/>',
-        '  <text x="333" y="78" font-family="Inter, -apple-system, sans-serif" font-size="11.8" font-weight="600" fill="#c2410c">Published SOTA Reference (CorpusMap / ReadAgent)</text>',
-        '  <rect x="660" y="68" width="12" height="12" rx="3" fill="url(#arOursGrad)"/>',
-        '  <text x="678" y="78" font-family="Inter, -apple-system, sans-serif" font-size="11.8" font-weight="700" fill="#0369a1">Ours (v1.2.0 / v2.0.0 Universal Agent)</text>',
-        '  <rect x="945" y="68" width="12" height="12" rx="3" fill="#bae6fd" stroke="#0284c7" stroke-width="0.9"/>',
-        '  <text x="963" y="78" font-family="Inter, -apple-system, sans-serif" font-size="11.8" font-weight="600" fill="#0284c7">P95 / P99 Tail Span</text>',
+        '  <text x="48" y="78" font-family="Inter, -apple-system, sans-serif" font-size="11.8" font-weight="600" fill="#475569">v1.1.0 / Published Baseline</text>',
+        '  <rect x="235" y="68" width="12" height="12" rx="3" fill="url(#closedGrad)"/>',
+        '  <text x="253" y="78" font-family="Inter, -apple-system, sans-serif" font-size="11.8" font-weight="600" fill="#c2410c">Published SOTA (CorpusMap / ReadAgent)</text>',
+        '  <rect x="528" y="68" width="12" height="12" rx="3" fill="url(#arOursGrad)"/>',
+        '  <text x="546" y="78" font-family="Inter, -apple-system, sans-serif" font-size="11.8" font-weight="700" fill="#0369a1">Ours (v1.2.0 / v2.0.0 Universal Agent)</text>',
+        '  <rect x="815" y="68" width="12" height="12" rx="3" fill="#bae6fd" stroke="#0284c7" stroke-width="0.9"/>',
+        '  <text x="833" y="78" font-family="Inter, -apple-system, sans-serif" font-size="11.8" font-weight="600" fill="#0284c7">P95 / P99 Tail Span</text>',
     ]
 
     # ------------------------------------------------------------------
-    # Panel 1 (Top-Left): Cumulative Query Tokens vs Agentic RAG SOTA
+    # Panel 1 (Top-Left): Self-Evolution Token Savings (Same 630Q)
     # ------------------------------------------------------------------
     p1x, p1y = start_x, start_y
     parts.append(f'  <rect x="{p1x}" y="{p1y}" width="{card_w}" height="{card_h}" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>')
-    parts.append(f'  <text x="{p1x + 22}" y="{p1y + 27}" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">Cumulative Query Tokens vs. Agentic SOTA (K Tokens, Lower is Better)</text>')
-    parts.append(f'  <text x="{p1x + 22}" y="{p1y + 45}" font-family="Inter, -apple-system, sans-serif" font-size="11.1" font-weight="600" fill="#0284c7">Full pipeline tokens across all rounds (CorpusMap GPT-5.5 · EMNLP&#x27;25 ReadAgent · Ours gpt-6.1-terra)</text>')
+    parts.append(f'  <text x="{p1x + 22}" y="{p1y + 27}" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">Self-Evolution: Avg Tokens per Query (Same 630Q, Lower is Better)</text>')
+    parts.append(f'  <text x="{p1x + 22}" y="{p1y + 45}" font-family="Inter, -apple-system, sans-serif" font-size="11.1" font-weight="600" fill="#0284c7">Consistent -19.5% to -33.3% token drop across all 6 benchmarks (-36.3% on 512K 200Q)</text>')
 
-    p1_l, p1_r, p1_t, p1_b = p1x + 52, p1x + card_w - 20, p1y + 68, p1y + card_h - 46
-    p1_h = p1_b - p1_t
-    y1_max = 680.0
+    s1_l, s1_r, s1_t, s1_b = p1x + 52, p1x + card_w - 22, p1y + 68, p1y + card_h - 38
+    s1_h = s1_b - s1_t
+    y1_tok_max = 205.0
+
+    def y_self_tok(v: float) -> float:
+        return s1_t + s1_h * (1.0 - min(max(v, 0.0), y1_tok_max) / y1_tok_max)
+
+    for tk in (0, 50, 100, 150, 200):
+        yy = y_self_tok(float(tk))
+        parts.append(f'  <line x1="{s1_l}" y1="{yy:.1f}" x2="{s1_r}" y2="{yy:.1f}" stroke="{"#cbd5e1" if tk == 0 else "#e2e8f0"}" stroke-width="1" {"" if tk == 0 else "stroke-dasharray=\"3 3\""}/>')
+        parts.append(f'  <text x="{s1_l - 8}" y="{yy + 3.5:.1f}" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="9.6" fill="#94a3b8">{tk}K</text>')
+
+    self_tok_groups = [
+        ("512K (150Q)", 132.7, 88.4, "↓ 33.3%"),
+        ("HERB (100Q)", 159.3, 113.7, "↓ 28.6%"),
+        ("MuSiQue (80Q)", 107.1, 75.8, "↓ 29.2%"),
+        ("LongMem (100Q)", 81.2, 60.1, "↓ 26.0%"),
+        ("LoCoMo (100Q)", 83.2, 62.2, "↓ 25.2%"),
+        ("WixQA (100Q)", 95.3, 76.7, "↓ 19.5%"),
+    ]
+    slot_s1 = (s1_r - s1_l) / len(self_tok_groups)
+    bw_s1 = 26.0
+    gap_s1 = 5.0
+    by_s1 = y_self_tok(0.0)
+    for idx, (lbl, v11, v20, delta) in enumerate(self_tok_groups):
+        xc = s1_l + slot_s1 * (idx + 0.5)
+        x1 = xc - bw_s1 - gap_s1 / 2.0
+        x2 = xc + gap_s1 / 2.0
+        y1 = y_self_tok(v11)
+        y2 = y_self_tok(v20)
+        parts.append(f'  <rect x="{x1:.1f}" y="{y1:.1f}" width="{bw_s1:.1f}" height="{by_s1 - y1:.1f}" rx="4" fill="url(#ossGrad)"/>')
+        parts.append(f'  <text x="{x1 + bw_s1 / 2:.1f}" y="{y1 - 4:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="9.0" font-weight="600" fill="#475569">{v11:.1f}K</text>')
+        parts.append(f'  <rect x="{x2:.1f}" y="{y2:.1f}" width="{bw_s1:.1f}" height="{by_s1 - y2:.1f}" rx="4" fill="url(#arOursGrad)"/>')
+        parts.append(f'  <text x="{x2 + bw_s1 / 2:.1f}" y="{y2 - 4:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="#0369a1">{v20:.1f}K</text>')
+        _draw_bar_arrow(
+            parts,
+            x1 + bw_s1 + 1.0,
+            y1 + 6.0,
+            x2 + bw_s1 / 2.0 + 1.0,
+            y2 - 17.0,
+            cx=x2 + bw_s1 / 2.0 + 3.0,
+            cy=y1 + 4.0,
+            stroke="#059669",
+            stroke_width=1.9,
+            small=True,
+        )
+        _pill(parts, xc, min(y1, y2) - 25.0, delta, w=56.0, h=17.0, font_size=9.2)
+        parts.append(f'  <text x="{xc:.1f}" y="{by_s1 + 17:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="10.0" font-weight="700" fill="#0f172a">{escape(lbl)}</text>')
+
+    # ------------------------------------------------------------------
+    # Panel 2 (Top-Right): Cross-SOTA Cumulative Query Tokens
+    # ------------------------------------------------------------------
+    p2x, p2y = start_x + card_w + col_gap, start_y
+    parts.append(f'  <rect x="{p2x}" y="{p2y}" width="{card_w}" height="{card_h}" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>')
+    parts.append(f'  <text x="{p2x + 22}" y="{p2y + 27}" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">Cross-SOTA: Cumulative Query Tokens (K Tokens, Lower is Better)</text>')
+    parts.append(f'  <text x="{p2x + 22}" y="{p2y + 45}" font-family="Inter, -apple-system, sans-serif" font-size="11.1" font-weight="600" fill="#0284c7">Full pipeline tokens across all rounds (CorpusMap GPT-5.5 · EMNLP&#x27;25 ReadAgent · Ours gpt-6.1-terra)</text>')
+
+    c2_l, c2_r, c2_t, c2_b = p2x + 52, p2x + card_w - 20, p2y + 68, p2y + card_h - 46
+    c2_h = c2_b - c2_t
+    y2_max = 680.0
 
     def y_cm_tok(v: float) -> float:
-        return p1_t + p1_h * (1.0 - min(max(v, 0.0), y1_max) / y1_max)
+        return c2_t + c2_h * (1.0 - min(max(v, 0.0), y2_max) / y2_max)
 
     for tk in (0, 150, 300, 450, 600):
         yy = y_cm_tok(float(tk))
-        parts.append(f'  <line x1="{p1_l}" y1="{yy:.1f}" x2="{p1_r}" y2="{yy:.1f}" stroke="{"#cbd5e1" if tk == 0 else "#e2e8f0"}" stroke-width="1" {"" if tk == 0 else "stroke-dasharray=\"3 3\""}/>')
-        parts.append(f'  <text x="{p1_l - 8}" y="{yy + 3.5:.1f}" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="9.6" fill="#94a3b8">{tk}K</text>')
+        parts.append(f'  <line x1="{c2_l}" y1="{yy:.1f}" x2="{c2_r}" y2="{yy:.1f}" stroke="{"#cbd5e1" if tk == 0 else "#e2e8f0"}" stroke-width="1" {"" if tk == 0 else "stroke-dasharray=\"3 3\""}/>')
+        parts.append(f'  <text x="{c2_l - 8}" y="{yy + 3.5:.1f}" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="9.6" fill="#94a3b8">{tk}K</text>')
 
-    # 4 bars per benchmark: [Raw/Dense Baseline, Published SOTA (CorpusMap/ReadAgent), Ours v1.1.0, Ours v1.2/v2.0]
     cm_groups = [
-        ("EnterpriseRAG", "0-Wiki vs CM", [("Raw", 206.5), ("CM", 88.1), ("v1.1", 132.7), ("v2.0", 84.5)], "↓ 36% vs v1.1", 2),
-        ("WixQA", "Sim/Exp Hybrid", [("Raw", 337.2), ("CM", 74.5), ("v1.1", 95.3), ("v2.0", 79.7)], "↓ 16% vs v1.1", 2),
-        ("HERB", "Multi-Artifact", [("Raw", 598.4), ("CM", 494.7), ("v1.1", 159.3), ("v2.0", 110.7)], "↓ 78% (4.5×<CM)", 1),
-        ("MuSiQue", "2-4 Hop QA", [("NR", 138.9), ("ReadA", 80.0), ("v1.1", 107.1), ("v2.0", 75.1)], "↓ 30% vs v1.1", 2),
+        ("EnterpriseRAG", [("Raw", 206.5), ("CM", 88.1), ("v1.1", 132.7), ("v2.0", 84.5)], "↓ 36% vs v1.1", 2),
+        ("WixQA", [("Raw", 337.2), ("CM", 74.5), ("v1.1", 95.3), ("v2.0", 79.7)], "↓ 16% vs v1.1", 2),
+        ("HERB", [("Raw", 598.4), ("CM", 494.7), ("v1.1", 159.3), ("v2.0", 110.7)], "↓ 78% (4.5×<CM)", 1),
+        ("MuSiQue", [("NR", 138.9), ("ReadA", 80.0), ("v1.1", 107.1), ("v2.0", 75.1)], "↓ 30% vs v1.1", 2),
     ]
-    slot1 = (p1_r - p1_l) / len(cm_groups)
-    bw1 = 24.0
-    gap1 = 5.0
-    tot_gw = 4 * bw1 + 3 * gap1
-    by1 = y_cm_tok(0.0)
+    slot2 = (c2_r - c2_l) / len(cm_groups)
+    bw2 = 24.0
+    gap2 = 5.0
+    tot_gw = 4 * bw2 + 3 * gap2
+    by2 = y_cm_tok(0.0)
     bar_styles = [
         ("url(#ossGrad)", "#475569"),
         ("url(#closedGrad)", "#c2410c"),
         ("url(#refGrad)", "#64748b"),
         ("url(#arOursGrad)", "#0369a1"),
     ]
-    for g_idx, (title_g, sub_g, bars_g, pill_txt, src_idx) in enumerate(cm_groups):
-        xc = p1_l + slot1 * (g_idx + 0.5)
+    for g_idx, (title_g, bars_g, pill_txt, src_idx) in enumerate(cm_groups):
+        xc = c2_l + slot2 * (g_idx + 0.5)
         gx0 = xc - tot_gw / 2.0
         ys_g: list[float] = []
         xs_g: list[float] = []
         for b_idx, (btag, bval) in enumerate(bars_g):
-            bx = gx0 + b_idx * (bw1 + gap1)
+            bx = gx0 + b_idx * (bw2 + gap2)
             by = y_cm_tok(bval)
             xs_g.append(bx)
             ys_g.append(by)
             grad, tcol = bar_styles[b_idx]
-            parts.append(f'  <rect x="{bx:.1f}" y="{by:.1f}" width="{bw1:.1f}" height="{max(3.0, by1 - by):.1f}" rx="3.5" fill="{grad}"/>')
+            parts.append(f'  <rect x="{bx:.1f}" y="{by:.1f}" width="{bw2:.1f}" height="{max(3.0, by2 - by):.1f}" rx="3.5" fill="{grad}"/>')
             val_lbl = f"{bval:.0f}" if bval >= 100 else f"{bval:.1f}"
-            parts.append(f'  <text x="{bx + bw1 / 2:.1f}" y="{by - 4:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="8.2" font-weight="700" fill="{tcol}">{val_lbl}</text>')
-            parts.append(f'  <text x="{bx + bw1 / 2:.1f}" y="{by1 + 12:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="7.8" font-weight="600" fill="{tcol}">{escape(btag)}</text>')
+            parts.append(f'  <text x="{bx + bw2 / 2:.1f}" y="{by - 4:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="8.2" font-weight="700" fill="{tcol}">{val_lbl}</text>')
+            parts.append(f'  <text x="{bx + bw2 / 2:.1f}" y="{by2 + 12:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="7.8" font-weight="600" fill="{tcol}">{escape(btag)}</text>')
         x_src, y_src = xs_g[src_idx], ys_g[src_idx]
         x_dst, y_dst = xs_g[3], ys_g[3]
         if src_idx == 1:
-            # Tall HERB CM -> Ours v2.0 drop: pill sits cleanly above curve, curve ends cleanly above value label
             _draw_bar_arrow(
-                parts,
-                x_src + bw1 + 3.0,
-                y_src + 22.0,
-                x_dst + bw1 / 2.0,
-                y_dst - 18.0,
-                cx=x_dst + bw1 / 2.0 + 4.0,
-                cy=y_src + 26.0,
-                stroke="#059669",
-                stroke_width=2.0,
-                small=True,
+                parts, x_src + bw2 + 3.0, y_src + 22.0, x_dst + bw2 / 2.0, y_dst - 18.0,
+                cx=x_dst + bw2 / 2.0 + 4.0, cy=y_src + 26.0, stroke="#059669", stroke_width=2.0, small=True,
             )
-            _pill(parts, (x_src + x_dst + bw1) / 2.0 + 12.0, y_src + 4.0, pill_txt, w=84.0, h=17.0, font_size=8.4)
+            _pill(parts, (x_src + x_dst + bw2) / 2.0 + 12.0, y_src + 4.0, pill_txt, w=84.0, h=17.0, font_size=8.4)
         else:
-            # v1.1 -> v2.0 drop: arch smoothly from v1.1 top-right down to just above v2.0 value label
             _draw_bar_arrow(
-                parts,
-                x_src + bw1 / 2.0 + 6.0,
-                y_src - 12.0,
-                x_dst + bw1 / 2.0 + 1.0,
-                y_dst - 17.0,
-                cx=x_dst + bw1 / 2.0 + 2.0,
-                cy=y_src - 14.0,
-                stroke="#059669",
-                stroke_width=1.9,
-                small=True,
+                parts, x_src + bw2 / 2.0 + 6.0, y_src - 12.0, x_dst + bw2 / 2.0 + 1.0, y_dst - 17.0,
+                cx=x_dst + bw2 / 2.0 + 2.0, cy=y_src - 14.0, stroke="#059669", stroke_width=1.9, small=True,
             )
-            _pill(parts, (x_src + x_dst + bw1) / 2.0 + 2.0, y_src - 25.0, pill_txt, w=74.0, h=16.5, font_size=8.4)
-        parts.append(f'  <text x="{xc:.1f}" y="{by1 + 27:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="10.2" font-weight="700" fill="#0f172a">{escape(title_g)}</text>')
+            _pill(parts, (x_src + x_dst + bw2) / 2.0 + 2.0, y_src - 25.0, pill_txt, w=74.0, h=16.5, font_size=8.4)
+        parts.append(f'  <text x="{xc:.1f}" y="{by2 + 27:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="10.2" font-weight="700" fill="#0f172a">{escape(title_g)}</text>')
 
     # ------------------------------------------------------------------
-    # Panel 2 (Top-Right): Multi-Hop E2E Latency vs Published SOTA (MuSiQue)
-    # ------------------------------------------------------------------
-    p2x, p2y = start_x + card_w + col_gap, start_y
-    parts.append(f'  <rect x="{p2x}" y="{p2y}" width="{card_w}" height="{card_h}" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>')
-    parts.append(f'  <text x="{p2x + 22}" y="{p2y + 27}" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">Multi-Hop E2E Query Latency vs. SOTA (MuSiQue, Avg s/q)</text>')
-    parts.append(f'  <text x="{p2x + 22}" y="{p2y + 45}" font-family="Inter, -apple-system, sans-serif" font-size="11.1" font-weight="600" fill="#0284c7">LLM-Wiki Table 10 &amp; PRISMA baselines (P95/P99 unreported &quot;—&quot;) vs. AgentRetrieval v2.0 TS</text>')
-
-    p2_rows = [
-        ("LightRAG (LLM-Wiki T10)", 51.3, 0.0, "51.3s  (P95/P99: —)", "base"),
-        ("RAPTOR (LLM-Wiki T10)", 40.2, 0.0, "40.2s  (P95/P99: —)", "base"),
-        ("AgentRetrieval v2.0 TS (Ours)", 40.2, 3.5, "40.2s  (Daemon 3.5s · P95 85.4s · P99 114.4s)", "ours"),
-        ("HippoRAG 2 (LLM-Wiki T10)", 38.2, 0.0, "38.2s  (P95/P99: —)", "base"),
-        ("BM25 RAG (LLM-Wiki T10)", 30.2, 0.0, "30.2s  (P95/P99: —)", "base"),
-        ("LLM-Wiki (8.2 steps)", 27.1, 0.0, "27.1s  (P95/P99: —)", "base"),
-        ("PRISMA (3-stage cached=off)", 20.8, 0.0, "20.8s  (P95/P99: —)", "base"),
-    ]
-    lbl_x2 = p2x + 22
-    bar_x2 = p2x + 195
-    bar_max2 = 240.0
-    row_t2 = p2y + 66
-    pitch2 = 31.0
-    for i, (lbl, tot_s, daemon_s, note, kind) in enumerate(p2_rows):
-        ry = row_t2 + i * pitch2
-        fw = "700" if kind == "ours" else "600"
-        lcol = "#0369a1" if kind == "ours" else "#334155"
-        parts.append(f'  <text x="{lbl_x2}" y="{ry + 14:.1f}" font-family="Inter, -apple-system, sans-serif" font-size="10.2" font-weight="{fw}" fill="{lcol}">{escape(lbl)}</text>')
-        bw_tot = max(6.0, bar_max2 * (tot_s / 55.0))
-        if kind == "ours":
-            bw_d = max(4.0, bar_max2 * (daemon_s / 55.0))
-            parts.append(f'  <rect x="{bar_x2:.1f}" y="{ry + 3:.1f}" width="{bw_tot:.1f}" height="15" rx="3.5" fill="url(#arHorizOurs)"/>')
-            parts.append(f'  <rect x="{bar_x2:.1f}" y="{ry + 3:.1f}" width="{bw_d:.1f}" height="15" rx="3.5" fill="#0c4a6e"/>')
-        else:
-            parts.append(f'  <rect x="{bar_x2:.1f}" y="{ry + 3:.1f}" width="{bw_tot:.1f}" height="15" rx="3.5" fill="url(#ossHorizGrad)"/>')
-        parts.append(f'  <text x="{bar_x2 + bw_tot + 8:.1f}" y="{ry + 14:.1f}" font-family="Inter, -apple-system, sans-serif" font-size="9.4" font-weight="{fw}" fill="{lcol}">{escape(note)}</text>')
-
-    parts.append(f'  <text x="{p2x + 22}" y="{p2y + card_h - 14}" font-family="Inter, -apple-system, sans-serif" font-size="9.8" fill="#64748b">91.3% of our MuSiQue wall clock (36.7s / 40.2s) is upstream API LLM RTT across multi-hop synthesis, not retrieval.</text>')
-
-    # ------------------------------------------------------------------
-    # Panel 3 (Bottom-Left): Memory Systems Latency Spectrum (LoCoMo, P50/P95)
+    # Panel 3 (Bottom-Left): End-to-End Tail Latency Across 6 Benchmarks
     # ------------------------------------------------------------------
     p3x, p3y = start_x, start_y + card_h + row_gap
     parts.append(f'  <rect x="{p3x}" y="{p3y}" width="{card_w}" height="{card_h}" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>')
-    parts.append(f'  <text x="{p3x + 22}" y="{p3y + 27}" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">Memory Systems Latency Spectrum (LoCoMo: P50 &amp; P95 Seconds)</text>')
-    parts.append(f'  <text x="{p3x + 22}" y="{p3y + 45}" font-family="Inter, -apple-system, sans-serif" font-size="11.1" font-weight="600" fill="#0284c7">Pre-compiled memory stores (heavy offline LLM ingestion) vs. Universal 0-Rebuild online agent</text>')
+    parts.append(f'  <text x="{p3x + 22}" y="{p3y + 27}" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">End-to-End Latency Tail Across All 6 Benchmarks (P50 / P95 / P99)</text>')
+    parts.append(f'  <text x="{p3x + 22}" y="{p3y + 45}" font-family="Inter, -apple-system, sans-serif" font-size="11.1" font-weight="600" fill="#0284c7">77%–91% of user wait is upstream LLM + Network RTT; faster direct APIs unlock much sharper P95/P99 drops</text>')
 
-    # (label, p50, p95_or_0, right_label, kind)
     p3_rows = [
-        ("Mem0 (Pre-Compiled)", 0.71, 1.44, "P50 0.71s · P95 1.44s · P99: —", "base"),
-        ("ContextFact-E (Pre-Compiled)", 1.45, 1.90, "P50 1.45s · P95 1.90s · P99: —", "base"),
-        ("EverOS Agentic (Retr-Only)", 6.70, 0.0, "P50 6.7s (4–15s) · P95/P99: —", "base"),
-        ("Memora (P) (ContextFact)", 7.48, 15.86, "P50 7.48s · P95 15.86s · P99: —", "base"),
-        ("LangMem (Search-Only)", 17.99, 59.82, "P50 18.0s · P95 59.8s · P99: —", "base"),
-        ("AgentRetrieval v1.2 (Universal)", 29.8, 77.7, "P50 29.8s · P95 77.7s (Daemon 4.9s)", "ours"),
+        ("512K (v1.1.0, n=150)", 74.2, 220.7, 274.5, None, "v1.1 Baseline", "base"),
+        ("512K (v1.2.0, n=200)", 44.2, 129.2, 218.2, "↓ 41.5% P95", "77.0% API/Net", "ours"),
+        ("HERB (n=150)", 64.0, 120.8, 144.3, None, "90.6% API/Net", "ours"),
+        ("WixQA (n=150)", 61.2, 102.4, 127.5, None, "89.6% API/Net", "ours"),
+        ("LongMemEval-S (n=150)", 34.2, 85.7, 125.2, None, "84.0% API/Net", "ours"),
+        ("LoCoMo (n=150)", 29.8, 77.7, 126.6, None, "87.2% API/Net", "ours"),
+        ("MuSiQue (v2.0 TS, n=150)", 35.2, 85.4, 114.4, None, "91.3% API/Net", "ours"),
     ]
     lbl_x3 = p3x + 22
-    bar_x3 = p3x + 195
-    bar_max3 = 260.0
-    row_t3 = p3y + 68
-    pitch3 = 35.0
-    for i, (lbl, p50, p95, note, kind) in enumerate(p3_rows):
+    bar_x3 = p3x + 168
+    bar_max3 = 185.0
+    row_t3 = p3y + 66
+    pitch3 = 31.0
+    for i, (lbl, p50, p95, p99, pill, share_tag, kind) in enumerate(p3_rows):
         ry = row_t3 + i * pitch3
-        fw = "700" if kind == "ours" else "600"
-        lcol = "#0369a1" if kind == "ours" else "#334155"
-        parts.append(f'  <text x="{lbl_x3}" y="{ry + 14:.1f}" font-family="Inter, -apple-system, sans-serif" font-size="10.2" font-weight="{fw}" fill="{lcol}">{escape(lbl)}</text>')
-        w50 = max(4.0, bar_max3 * (p50 / 85.0))
-        w95 = max(w50, bar_max3 * (p95 / 85.0)) if p95 > 0 else w50
-        if p95 > 0:
-            p95_fill = "#bae6fd" if kind == "ours" else "#e2e8f0"
-            p95_stroke = "#0284c7" if kind == "ours" else "#94a3b8"
-            parts.append(f'  <rect x="{bar_x3:.1f}" y="{ry + 3:.1f}" width="{w95:.1f}" height="15" rx="3.5" fill="{p95_fill}" stroke="{p95_stroke}" stroke-width="0.9"/>')
-        p50_fill = "url(#arHorizOurs)" if kind == "ours" else "url(#ossHorizGrad)"
-        parts.append(f'  <rect x="{bar_x3:.1f}" y="{ry + 3:.1f}" width="{w50:.1f}" height="15" rx="3.5" fill="{p50_fill}"/>')
-        parts.append(f'  <text x="{bar_x3 + w95 + 8:.1f}" y="{ry + 14:.1f}" font-family="Inter, -apple-system, sans-serif" font-size="9.3" font-weight="{fw}" fill="{lcol}">{escape(note)}</text>')
+        fw = "700" if i <= 1 or i == 6 else "600"
+        lcol = "#475569" if kind == "base" else "#0f172a"
+        parts.append(f'  <text x="{lbl_x3}" y="{ry + 14:.1f}" font-family="Inter, -apple-system, sans-serif" font-size="10.0" font-weight="{fw}" fill="{lcol}">{escape(lbl)}</text>')
+        w50 = max(4.0, bar_max3 * (p50 / 290.0))
+        w95 = max(w50, bar_max3 * (p95 / 290.0))
+        w99 = max(w95, bar_max3 * (p99 / 290.0))
+        if kind == "base":
+            parts.append(f'  <rect x="{bar_x3:.1f}" y="{ry + 3:.1f}" width="{w99:.1f}" height="15" rx="3.5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="0.9"/>')
+            parts.append(f'  <rect x="{bar_x3:.1f}" y="{ry + 3:.1f}" width="{w95:.1f}" height="15" rx="3.5" fill="#cbd5e1"/>')
+            parts.append(f'  <rect x="{bar_x3:.1f}" y="{ry + 3:.1f}" width="{w50:.1f}" height="15" rx="3.5" fill="url(#ossHorizGrad)"/>')
+        else:
+            parts.append(f'  <rect x="{bar_x3:.1f}" y="{ry + 3:.1f}" width="{w99:.1f}" height="15" rx="3.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.9"/>')
+            parts.append(f'  <rect x="{bar_x3:.1f}" y="{ry + 3:.1f}" width="{w95:.1f}" height="15" rx="3.5" fill="#7dd3fc"/>')
+            parts.append(f'  <rect x="{bar_x3:.1f}" y="{ry + 3:.1f}" width="{w50:.1f}" height="15" rx="3.5" fill="#0284c7"/>')
+        lbl_str = f"{p50:.0f} / {p95:.0f} / {p99:.0f}s"
+        parts.append(f'  <text x="{bar_x3 + w99 + 7:.1f}" y="{ry + 14:.1f}" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="{"#475569" if kind=="base" else "#0369a1"}">{lbl_str}</text>')
+        if pill:
+            _pill(parts, p3x + card_w - 142, ry + 10.5, pill, w=70.0, h=17.0, font_size=8.8)
+        scol = "#64748b" if kind == "base" else "#475569"
+        parts.append(f'  <text x="{p3x + card_w - 20:.1f}" y="{ry + 14:.1f}" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="{scol}">{escape(share_tag)}</text>')
 
-    parts.append(f'  <text x="{p3x + 22}" y="{p3y + card_h - 14}" font-family="Inter, -apple-system, sans-serif" font-size="9.8" fill="#64748b">Fast-path memory systems shift heavy LLM compute offline (e.g. EverMemOS: 942K tok/conv ≈ 60x raw text); Linger/CorpusMap latency: —.</text>')
+    parts.append(f'  <text x="{p3x + 22}" y="{p3y + card_h - 14}" font-family="Inter, -apple-system, sans-serif" font-size="9.7" fill="#64748b">At 3.8s/turn direct API latency (vs 8–11s/turn relay during 950Q), 512K E2E drops -70.5% (3.38× faster).</text>')
 
     # ------------------------------------------------------------------
-    # Panel 4 (Bottom-Right): AgentRetrieval Full 950Q P50/P95/P99 & 512K Drop
+    # Panel 4 (Bottom-Right): Cross-SOTA E2E Latency Reference
     # ------------------------------------------------------------------
     p4x, p4y = start_x + card_w + col_gap, start_y + card_h + row_gap
     parts.append(f'  <rect x="{p4x}" y="{p4y}" width="{card_w}" height="{card_h}" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>')
-    parts.append(f'  <text x="{p4x + 22}" y="{p4y + 27}" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">AgentRetrieval 950Q Tail Latency (P50 / P95 / P99) &amp; Bottleneck Split</text>')
-    parts.append(f'  <text x="{p4x + 22}" y="{p4y + 45}" font-family="Inter, -apple-system, sans-serif" font-size="11.1" font-weight="600" fill="#0284c7">77%–91% of E2E &amp; P95/P99 is upstream LLM + Network RTT (Local SearchDaemon = 8.7%–23.0%)</text>')
+    parts.append(f'  <text x="{p4x + 22}" y="{p4y + 27}" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">Cross-SOTA End-to-End Latency Reference (&quot;—&quot; = Unreported)</text>')
+    parts.append(f'  <text x="{p4x + 22}" y="{p4y + 45}" font-family="Inter, -apple-system, sans-serif" font-size="11.1" font-weight="600" fill="#0284c7">Multi-hop E2E s/q (MuSiQue) &amp; Memory P50 / P95 s (LoCoMo); only 21% of systems report latency</text>')
 
-    # (label, p50, p95, p99, pill_or_none, share_tag, kind)
-    p4_rows = [
-        ("512K (v1.1.0, n=150)", 74.2, 220.7, 274.5, None, "68.5% Daemon", "base"),
-        ("512K (v1.2.0, n=200)", 44.2, 129.2, 218.2, "↓ 41.5% P95", "77.0% LLM/Net", "ours"),
-        ("HERB (n=150)", 64.0, 120.8, 144.3, None, "90.6% LLM/Net", "ours"),
-        ("WixQA (n=150)", 61.2, 102.4, 127.5, None, "89.6% LLM/Net", "ours"),
-        ("LongMemEval-S (n=150)", 34.2, 85.7, 125.2, None, "84.0% LLM/Net", "ours"),
-        ("LoCoMo (n=150)", 29.8, 77.7, 126.6, None, "87.2% LLM/Net", "ours"),
-        ("MuSiQue (v2.0 TS, n=150)", 35.2, 85.4, 114.4, None, "91.3% LLM/Net", "ours"),
-    ]
     lbl_x4 = p4x + 22
-    bar_x4 = p4x + 168
-    bar_max4 = 185.0
-    row_t4 = p4y + 66
-    pitch4 = 31.0
-    for i, (lbl, p50, p95, p99, pill, share_tag, kind) in enumerate(p4_rows):
-        ry = row_t4 + i * pitch4
-        fw = "700" if i <= 1 or i == 6 else "600"
-        lcol = "#475569" if kind == "base" else "#0f172a"
-        parts.append(f'  <text x="{lbl_x4}" y="{ry + 14:.1f}" font-family="Inter, -apple-system, sans-serif" font-size="10.0" font-weight="{fw}" fill="{lcol}">{escape(lbl)}</text>')
-        w50 = max(4.0, bar_max4 * (p50 / 290.0))
-        w95 = max(w50, bar_max4 * (p95 / 290.0))
-        w99 = max(w95, bar_max4 * (p99 / 290.0))
-        if kind == "base":
-            parts.append(f'  <rect x="{bar_x4:.1f}" y="{ry + 3:.1f}" width="{w99:.1f}" height="15" rx="3.5" fill="#f1f5f9" stroke="#94a3b8" stroke-width="0.9"/>')
-            parts.append(f'  <rect x="{bar_x4:.1f}" y="{ry + 3:.1f}" width="{w95:.1f}" height="15" rx="3.5" fill="#cbd5e1"/>')
-            parts.append(f'  <rect x="{bar_x4:.1f}" y="{ry + 3:.1f}" width="{w50:.1f}" height="15" rx="3.5" fill="url(#ossHorizGrad)"/>')
-        else:
-            parts.append(f'  <rect x="{bar_x4:.1f}" y="{ry + 3:.1f}" width="{w99:.1f}" height="15" rx="3.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="0.9"/>')
-            parts.append(f'  <rect x="{bar_x4:.1f}" y="{ry + 3:.1f}" width="{w95:.1f}" height="15" rx="3.5" fill="#7dd3fc"/>')
-            parts.append(f'  <rect x="{bar_x4:.1f}" y="{ry + 3:.1f}" width="{w50:.1f}" height="15" rx="3.5" fill="#0284c7"/>')
-        lbl_str = f"{p50:.0f} / {p95:.0f} / {p99:.0f}s"
-        parts.append(f'  <text x="{bar_x4 + w99 + 7:.1f}" y="{ry + 14:.1f}" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="{"#475569" if kind=="base" else "#0369a1"}">{lbl_str}</text>')
-        if pill:
-            _pill(parts, p4x + card_w - 142, ry + 10.5, pill, w=70.0, h=17.0, font_size=8.8)
-        scol = "#c2410c" if kind == "base" else "#475569"
-        parts.append(f'  <text x="{p4x + card_w - 20:.1f}" y="{ry + 14:.1f}" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="9.2" font-weight="700" fill="{scol}">{escape(share_tag)}</text>')
+    bar_x4 = p4x + 195
+    bar_max4 = 240.0
+    # Top block: MuSiQue (scaled to 55s), 4 rows + subheader
+    cur_y = p4y + 64
+    parts.append(f'  <text x="{lbl_x4}" y="{cur_y}" font-family="Inter, -apple-system, sans-serif" font-size="9.5" font-weight="700" fill="#64748b">MULTI-HOP QA (MuSiQue, Avg E2E s/q)</text>')
+    cur_y += 7
+    mh_rows = [
+        ("LightRAG (LLM-Wiki T10)", 51.3, "51.3s  (P95/P99: —)", "base"),
+        ("RAPTOR (LLM-Wiki T10)", 40.2, "40.2s  (P95/P99: —)", "base"),
+        ("AgentRetrieval v2.0 (Ours)", 40.2, "40.2s  (P50 35s · P95 85s · P99 114s)", "ours"),
+        ("LLM-Wiki / PRISMA", 27.1, "27.1s / 20.8s  (P95/P99: —)", "base"),
+    ]
+    for lbl, val, note, kind in mh_rows:
+        fw = "700" if kind == "ours" else "600"
+        col = "#0369a1" if kind == "ours" else "#334155"
+        bw = max(6.0, bar_max4 * (val / 55.0))
+        fill = "url(#arHorizOurs)" if kind == "ours" else "url(#ossHorizGrad)"
+        parts.append(f'  <text x="{lbl_x4}" y="{cur_y + 11:.1f}" font-family="Inter, -apple-system, sans-serif" font-size="9.8" font-weight="{fw}" fill="{col}">{escape(lbl)}</text>')
+        parts.append(f'  <rect x="{bar_x4:.1f}" y="{cur_y + 2:.1f}" width="{bw:.1f}" height="12" rx="3" fill="{fill}"/>')
+        parts.append(f'  <text x="{bar_x4 + bw + 8:.1f}" y="{cur_y + 11:.1f}" font-family="Inter, -apple-system, sans-serif" font-size="9.1" font-weight="{fw}" fill="{col}">{escape(note)}</text>')
+        cur_y += 22.0
 
-    parts.append(f'  <text x="{p4x + 22}" y="{p4y + card_h - 14}" font-family="Inter, -apple-system, sans-serif" font-size="9.7" fill="#64748b">Faster direct API / local LLM unlocks further P95/P99 drops (at 3.8s/turn baseline API, 512K E2E falls -70.5% / 3.38×).</text>')
+    # Divider + Bottom block: LoCoMo (scaled to 85s), 4 rows + subheader
+    cur_y += 5
+    parts.append(f'  <line x1="{lbl_x4}" y1="{cur_y:.1f}" x2="{p4x + card_w - 22}" y2="{cur_y:.1f}" stroke="#e2e8f0" stroke-width="1"/>')
+    cur_y += 14
+    parts.append(f'  <text x="{lbl_x4}" y="{cur_y}" font-family="Inter, -apple-system, sans-serif" font-size="9.5" font-weight="700" fill="#64748b">MEMORY SYSTEMS (LoCoMo, P50 / P95 Tail Seconds)</text>')
+    cur_y += 7
+    mem_rows = [
+        ("Mem0 / ContextFact-E (Pre-Built)", 0.71, 1.44, "P50 0.7–1.5s · P95 1.4–1.9s · P99: —", "base"),
+        ("EverOS Agentic (Retr-Only)", 6.70, 0.0, "P50 6.7s (4–15s) · P95/P99: —", "base"),
+        ("LangMem (Search-Only)", 17.99, 59.82, "P50 18.0s · P95 59.8s · P99: —", "base"),
+        ("AgentRetrieval v1.2 (Universal)", 29.8, 77.7, "P50 29.8s · P95 77.7s · P99 126.6s", "ours"),
+    ]
+    for lbl, p50, p95, note, kind in mem_rows:
+        fw = "700" if kind == "ours" else "600"
+        col = "#0369a1" if kind == "ours" else "#334155"
+        w50 = max(4.0, bar_max4 * (p50 / 85.0))
+        w95 = max(w50, bar_max4 * (p95 / 85.0)) if p95 > 0 else w50
+        parts.append(f'  <text x="{lbl_x4}" y="{cur_y + 11:.1f}" font-family="Inter, -apple-system, sans-serif" font-size="9.8" font-weight="{fw}" fill="{col}">{escape(lbl)}</text>')
+        if p95 > 0:
+            p95_fill = "#bae6fd" if kind == "ours" else "#e2e8f0"
+            p95_stroke = "#0284c7" if kind == "ours" else "#94a3b8"
+            parts.append(f'  <rect x="{bar_x4:.1f}" y="{cur_y + 2:.1f}" width="{w95:.1f}" height="12" rx="3" fill="{p95_fill}" stroke="{p95_stroke}" stroke-width="0.9"/>')
+        p50_fill = "url(#arHorizOurs)" if kind == "ours" else "url(#ossHorizGrad)"
+        parts.append(f'  <rect x="{bar_x4:.1f}" y="{cur_y + 2:.1f}" width="{w50:.1f}" height="12" rx="3" fill="{p50_fill}"/>')
+        parts.append(f'  <text x="{bar_x4 + w95 + 8:.1f}" y="{cur_y + 11:.1f}" font-family="Inter, -apple-system, sans-serif" font-size="9.1" font-weight="{fw}" fill="{col}">{escape(note)}</text>')
+        cur_y += 22.0
+
+    parts.append(f'  <text x="{p4x + 22}" y="{p4y + card_h - 14}" font-family="Inter, -apple-system, sans-serif" font-size="9.7" fill="#64748b">Pre-built memory shifts heavy LLM ingestion offline (EverMemOS: 942K tok/conv ≈ 60× raw); Linger / CorpusMap latency: —.</text>')
 
     parts.append(
         f'  <text x="{width - 30}" y="{height - 12}" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="10" fill="#64748b">Cross-system latency &amp; tokens depend heavily on LLM model, API relay latency, hardware, and ingestion-vs-query compute placement.</text>'

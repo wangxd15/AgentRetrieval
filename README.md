@@ -30,80 +30,6 @@
   <img src="docs/assets/benchmark_sota_comparison.svg" alt="AgentRetrieval vs Open-Source and Closed SOTA Baselines" width="100%"/>
 </p>
 
-### Release Evolution (`v1.1.0` -> `v2.1.0`)
-
-| Version | Focus | Key Engineering Gains |
-| :--- | :--- | :--- |
-| **`v1.1.0`** | Baseline Architecture | 5-layer Dense-Free hybrid (`search_daemon.py`), Hippocampal Entity Wiki, `ReadReceipt` audit (`630Q` baseline) |
-| **`v1.2.0`** | Speed & `950Q` Validation | `ARSPINV1` C++17 mmap sparse kernel (`46.8x`), Hoisted SAG2 (`16.9x` 512K search), Batch Preview/Read (`-19.5%` to `-36.3%` tokens), expanded `950Q` suite |
-| **`v2.0.0`** | Native TS Runtime *(Major)* | In-process TypeScript + C++17 `arspinv_napi.node` (`AR_SEARCH_ENGINE=auto\|ts\|python`), `5.4x–24.5x` cold startup, `125/125` WordPiece & SAG2 parity, `20/20` Top-50 512K bit-parity, `512`-char preview & pre-abstention guard |
-| **`v2.1.0`** | Learned Sparse Accelerator | Zero-PyTorch C++/CUDA (`sm_89`) & Linux CPU (`AVX2/FMA/F16C`) encoder via C ABI (`sparse_cuda_engine.h`) + `sparse_cuda_napi.node` (`v2.2.0` macOS Apple Silicon MLX planned on the same C ABI) |
-
-### Token Savings, 512K Search Speedup & Native TS Acceleration (`v1.1.0` -> `v2.0.0`)
-
-<p align="center">
-  <img src="docs/assets/v11_vs_v20_efficiency_speedup.svg" alt="AgentRetrieval v1.1.0 to v2.0.0 Token Efficiency and Runtime Speedup" width="100%"/>
-</p>
-
-<details>
-<summary><strong>Click to expand exact 630Q (`v1.1.0` vs. `v1.2.0 / v2.0.0`) &amp; 950Q Latency tables</strong></summary>
-
-#### Table 1: Exact Apples-to-Apples (`v1.1.0` vs. `v1.2.0 / v2.0.0`, Same `630Q`, `gpt-6.1-terra`)
-
-| Benchmark (`630Q` Slice) | `n` | Metric | `v1.1.0` | `v1.2.0 / v2.0.0` | Gate-A / OffLLM | Avg Tokens Delta | Local Search / Startup Gain |
-| :--- | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| **EnterpriseRAG-512K** | `150` | Official Overall | `86.97` | `82.70` | `88.67%` / `87.33%` | `132,673 -> 88,429` (**`-33.3%`**) | SearchDaemon `65.3s -> 13.54s` (**`4.82x`**), `46.8x` local `ARSPINV1` |
-| **LoCoMo** *(refined)* | `100` | Cat 1–4 J-Score | `95.65` | `91.30` | `94.00%` / `92.75%` | `83,160 -> 62,190` (**`-25.2%`**) | `24.47x` cold startup (`v2.0.0` TS) |
-| **HERB** | `100` | Content Quality | `75.74` | **`76.69`** (`+0.95`) | **`91.00%`** (`+3.0pp`) | `159,338 -> 113,705` (**`-28.6%`**) | Search `7.0s -> 6.54s` |
-| **WixQA** | `100` | CorpusMap Quality | `68.79` | **`71.88`** (`+3.09`) | **`72.00%`** (`+7.0pp`) / `86.0%` | `95,280 -> 76,664` (**`-19.5%`**) | Search `5.7s -> 6.22s` |
-| **LongMemEval-S** | `100` | Official Acc | `88.00` | `87.00` | **`86.00%`** (`+1.0pp`) | `81,204 -> 60,121` (**`-26.0%`**) | Search `7.4s -> 6.28s` (**`-15.1%`**) |
-| **MuSiQue** *(on TS `v2.0.0`)* | `80` | Answer F1 *(EM)* | `79.93` | `77.35` (`69.35`) | **`86.25%`** (`SupF1 75.01`) | `107,120 -> 75,823` (**`-29.2%`**) | **`5.36x`** startup, **`5.74x`** steady search (`3.52s` total daemon/q) |
-
-#### 950Q Latency Anatomy (`Avg / P50 / P95 / P99`)
-
-| Benchmark (`n`) | Offline Wiki | E2E Avg | P50 | P95 | P99 | SearchDaemon (`BM25+Sparse+rg+JEV`) | Agent LLM + Read + Audit | Avg Tokens | Compliance |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **MuSiQue** (`n=150`, TS) | `0` Wiki | `40.2s` | `35.2s` | `85.4s` | `114.4s` | **`3.50s` (`8.7%`)** | `36.7s` (`91.3%`) | `75,095` | `100.0%` |
-| **LoCoMo** (`n=150`) | Entity Wiki | `38.7s` | `29.8s` | `77.7s` | `126.6s` | `4.94s` (`12.8%`) | `33.7s` (`87.2%`) | `65,437` | `100.0%` |
-| **LongMemEval-S** (`n=150`) | `0` Wiki | `40.3s` | `34.2s` | `85.7s` | `125.2s` | `6.44s` (`16.0%`) | `33.9s` (`84.0%`) | `60,157` | `98.7%` |
-| **WixQA** (`n=150`) | Entity Wiki | `61.3s` | `61.2s` | `102.4s` | `127.5s` | `6.36s` (`10.4%`) | `55.0s` (`89.6%`) | `79,715` | `100.0%` |
-| **HERB** (`n=150`) | Entity Wiki | `70.0s` | `64.0s` | `120.8s` | `144.3s` | `6.60s` (`9.4%`) | `63.4s` (`90.6%`) | `110,704` | `100.0%` |
-| **EnterpriseRAG-512K** (`n=200`) | `0` Wiki (`1.11M` chunks) | `58.4s` | `44.2s` | `129.2s` | `218.2s` | **`13.42s` (`23.0%`)** | `45.0s` (`77.0%`) | `84,504` | `100.0%` |
-
-</details>
-
-### Cross-System Latency (`P50 / P95 / P99`), Token Cost & Universal Agent Trade-Offs
-
-<p align="center">
-  <img src="docs/assets/cross_system_cost_latency_comparison.svg" alt="Cross-System Cumulative Tokens and P50 P95 P99 Tail Latency Comparison" width="100%"/>
-</p>
-
-- **Engineering vs. Academic Cost Transparency (`"—"` = Unreported)**: According to a 52-system survey ([`arXiv:2608.15008`](https://arxiv.org/html/2608.15008)), 100% of memory papers report accuracy while only **21%** report any efficiency metric—most omit `P95`/`P99` tail latency or count only *final answer context* instead of *total lifecycle tokens*. Comparing cumulative pipeline tokens shows `AgentRetrieval v1.2.0 / v2.0.0` uses fewer tokens than `CorpusMap` on `EnterpriseRAG` (`84.5K` vs. `88.1K` with `0` offline Wiki) and **`4.5x` fewer tokens** on `HERB` (`110.7K` vs. `494.7K`). On `MuSiQue`, our `40.2s` E2E (`3.5s` SearchDaemon + `36.7s` LLM RTT) aligns with published multi-hop agentic systems (`20.8s–51.3s`), whereas low-latency memory stores (`Mem0` `0.71s`, `ContextFact` `1.45s`) shift heavy LLM work into offline ingestion (e.g., `EverMemOS` `942K` tokens/conversation, `≈60x` raw text).
-- **Latency Bottleneck & Further Speedup Headroom (Local Retrieval vs. Network/API RTT)**: Separating pure local execution (`75–78 ms` warm search on MuSiQue/LoCoMo, `1.13 s` on `512K`) and `SearchDaemon` totals including remote JEV reranking (`3.50 s / 8.7%` on MuSiQue, `4.94 s–6.60 s / 9.4%–16.0%` on memory/enterprise sets, `13.42 s / 23.0%` on `512K`) reveals that **`77.0%–91.3%` of end-to-end and `P95/P99` tail latency is dominated by upstream LLM inference and network relay RTT** (~`8–11s/turn` during `950Q` runs). Under Amdahl's Law, local data indexing and retrieval are already compressed to sub-second/`1s`-class latency—when normalized to our `v1.1.0` faster API rate (`~3.8s/turn`), `512K` E2E wall clock falls by **`-70.5%` (`86.1s -> 25.4s`, `3.38×`)**, confirming massive headroom for further average and `P95/P99` reductions under lower-RTT direct endpoints or local LLM + local rerankers.
-- **The Core Challenge of One Universal Retrieval Agent**: Heterogeneous benchmarks vary sharply in evidence structure and answer formats. Even when retrieval locates all gold documents (`94%–100%` recall), general-purpose LLMs still exhibit dataset-dependent reasoning flaws—including overly cautious **false abstention** (finding exact evidence yet refusing to commit), partial bridge drops on `3–4` hop chains, or incomplete fan-out across `40+` Slack/PR artifacts.
-- **Universal Core + Composable Task Skills (Pareto Direction)**: Strong per-dataset prompt tuning could raise single-benchmark scores further, so we intentionally retain **one universal core harness & prompt** (`AGENTS.md`) to prevent overfitting and demonstrate near-SOTA generalization across all 6 benchmarks. Combining this universal byte-anchored core with modular task-specific **Skills** (e.g., multi-hop synthesis, temporal reconciliation, wide fan-out) and tiered routing (`Fast Path -> Adaptive Path -> Deep Agent`) represents the cleanest Accuracy–Latency–Token Pareto path.
-
-<details>
-<summary><strong>Click to expand cross-system Cumulative Token &amp; P50 / P95 / P99 comparison table (`—` = unreported)</strong></summary>
-
-*Reference only: hardware, LLM backbones (`GPT-4.1-mini`, `GPT-4o`, `GPT-5.5`, `gpt-6.1-terra`), API relays, splits, and query sets differ.*
-
-| System / Paper | Benchmark | Cumulative Query Tokens | Offline Build Cost | Avg / P50 Latency | P95 | P99 |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **AgentRetrieval `v2.0 TS` (Ours)** | `MuSiQue` (`n=150`) | **`75.1K`** *(`-29.9%` vs `v1.1`)* | `0` LLM Wiki | `40.2s` / `35.2s` *(`3.5s` Daemon)* | `85.4s` | `114.4s` |
-| **PRISMA** (`arXiv:2601.05465`) | `MuSiQue` | — | `0` Graph | `20.8s` *(3-stage)* / — | — | — |
-| **LLM-Wiki** / **HippoRAG 2** / **RAPTOR** / **LightRAG** | `MuSiQue` | — | Graph / Tree | `27.1s` / `38.2s` / `40.2s` / `51.3s` | — | — |
-| **ReadAgent** / **JERR** (`EMNLP'25`) | `MuSiQue LR` | `80.0K` / `44.3K–98.5K` | `—` / Graph | — | — | — |
-| **AgentRetrieval `v1.2` (Ours)** | `EnterpriseRAG-512K` | **`84.5K`** *(`-36.3%` vs `v1.1`)* | `0` LLM Wiki | `58.4s` / `44.2s` *(`13.4s` Daemon)* | **`129.2s`** *(`-41.5%`)* | `218.2s` |
-| **CorpusMap (`GPT-5.5`)** | `EnterpriseRAG` / `WixQA` / `HERB` | `88.1K` / `74.5K` / `494.7K` | Up to `$4,732` *(or GLiNER)* | — | — | — |
-| **AgentRetrieval `v1.2` (Ours)** | `HERB` / `WixQA` (`n=150`) | **`110.7K`** / `79.7K` | Partitioned Entity Wiki | `64.0s` / `61.2s` *(P50)* | `120.8s` / `102.4s` | `144.3s` / `127.5s` |
-| **AgentRetrieval `v1.2` (Ours)** | `LoCoMo` (`n=150`) | `65.4K` *(`-21.3%` vs `v1.1`)* | Partitioned Entity Wiki | `38.7s` / `29.8s` *(`4.9s` Daemon)* | `77.7s` | `126.6s` |
-| **EverOS** *(Agentic / EverMemOS)* | `LoCoMo` | `—` *(Final `6.7K`)* | `942K / conv` *(`~60x` raw)* | `—` / `6.7s` *(Retr-Only `4–15s`)* | — | — |
-| **Linger** | `LoCoMo` | — | Multi-Page Wiki Update | — | — | — |
-| **Mem0** / **ContextFact-E** / **LangMem** | `LoCoMo` | `—` *(Mem0 Final `7.0K`)* | Offline Mem Extraction | `0.71s` / `1.45s` / `18.0s` *(P50)* | `1.44s` / `1.90s` / `59.8s` | — |
-
-</details>
-
 ### Expanded `950Q` Benchmark vs. Open-Source & Closed SOTA (`v1.2.0 / v2.0.0`)
 
 Expanded without building any additional offline Wiki (`LoCoMo`, `HERB`, `WixQA`, `LongMemEval-S` are unseen `holdout`/`test` queries with `0` overlap against `dev`; `MuSiQue 150Q` evaluated live on `AR_SEARCH_ENGINE=ts`):
@@ -119,7 +45,54 @@ Expanded without building any additional offline Wiki (`LoCoMo`, `HERB`, `WixQA`
 
 > **Evaluation Scope & Reference Disclaimer (For Reference Only — Not Authoritative)**: Published SOTA figures above typically evaluate **full benchmark splits** or specific subsets using different reasoning/judge models (`GPT-4.1-mini`, `GPT-4o`, `GPT-4o-mini`, `GPT-5.5`), whereas we evaluate OpenAI **`gpt-6.1-terra`** on **sampled subsets (`n=950`: `200` on EnterpriseRAG-Bench and `150` each on the other 5)**. On `WixQA` (`71` ExpertWritten + `79` Simulated unseen queries), our **`89.33%`** (`95.77%` Exp / `83.54%` Sim) is **Binary LLM-as-a-Judge (`CORRECT`/`WRONG`)**, while `WixQA`/`CorpusMap` report **1–5 normalized Factuality (`0–100`)** (our internal `CorpusMap Quality` composite is `71.68`). On `LoCoMo`, auditing yields `89.11` Cat 1–4 / `91.10` All-5 (`0` `bridge_evidence_dropped_in_compaction` across all `950` queries).
 
-Full category breakdowns, failure forensics, and CLI reproduction commands are in [docs/benchmarks.md](docs/benchmarks.md).
+Full category breakdowns, release history (`v1.1.0` -> `v2.1.0`), subsystem micro-benchmarks, and CLI reproduction commands are in [docs/benchmarks.md](docs/benchmarks.md).
+
+---
+
+## Real-World Efficiency: Token Cost & End-to-End Latency (`P50 / P95 / P99`)
+
+<p align="center">
+  <img src="docs/assets/cross_system_cost_latency_comparison.svg" alt="User Experience and Cost: Token Savings and End-to-End P50 P95 P99 Tail Latency Comparison" width="100%"/>
+</p>
+
+- **End-to-End Cost & Latency Reality (`"—"` = Unreported)**: According to a 52-system survey ([`arXiv:2608.15008`](https://arxiv.org/html/2608.15008)), 100% of memory papers report accuracy while only **21%** disclose efficiency—most omit `P95`/`P99` tail latency or report *final context size* rather than *cumulative query tokens*. Under full lifecycle accounting, `AgentRetrieval` cuts per-query tokens by **`↓ 19.5%–36.3%`** (`v1.1.0 -> v1.2.0 / v2.0.0`), outperforms `CorpusMap` on `EnterpriseRAG` (`84.5K` vs. `88.1K` with `0` offline Wiki), and uses **`4.5×` fewer tokens (`↓ 78%`)** on `HERB` (`110.7K` vs. `494.7K`), while matching the `20.8s–51.3s` E2E band of multi-hop agentic QA systems on `MuSiQue` (`40.2s` avg / `35.2s` P50).
+- **Network/API RTT Bottleneck & Further Speedup Headroom**: Across all 6 benchmarks (`950Q`), **`77.0%–91.3%` of end-to-end and `P95/P99` tail latency comes from upstream LLM inference and API relay round-trips** (~`8–11s/turn` during `950Q`), while local retrieval already executes at sub-second to `1s`-class latency (`75–78 ms` warm search on `MuSiQue`/`LoCoMo`, `1.13 s` on `512K`). Normalized to a faster API baseline (`~3.8s/turn` observed in `v1.1.0`), `512K` E2E wall clock drops by **`↓ 70.5%` (`86.1s -> 25.4s`, `↑ 3.38×`)**, confirming substantial room for further latency reductions with low-RTT direct endpoints or local LLMs.
+- **Universal Agent Core vs. Domain-Specific Skills**: Different benchmarks expose distinct failure modes (e.g., false abstention despite finding exact text, `3–4` hop bridge drops, or wide `40+` Slack/PR fan-out); we intentionally keep **one universal core harness & prompt** (`AGENTS.md`) instead of benchmark-specific overfitting, while pointing production deployments toward modular task-specific **Skills** + tiered latency routing (`Fast -> Adaptive -> Deep`).
+- **Under the Hood (For Engineers)**: These user-facing gains are powered by an in-process TypeScript runtime backed by a zero-copy C++17 `mmap` sparse index kernel (`arspinv_napi.node`, **`↑ 46.8×`** index scan speedup to `10.9 ms` on `1.11M` chunks and **`↑ 5.4×–24.5×`** cold startup), hoisted co-occurrence scoring (**`↑ 16.9×`** local `512K` search), and unified `512`-char batch previews (`K=20, M=8`) — see full subsystem charts (`v11_vs_v20_efficiency_speedup.svg`) and ablation tables in [docs/benchmarks.md](docs/benchmarks.md).
+
+<details>
+<summary><strong>Click to expand user-facing Token Savings &amp; E2E P50 / P95 / P99 tables (`—` = unreported)</strong></summary>
+
+#### User-Facing Self-Evolution (`v1.1.0` -> `v1.2.0 / v2.0.0`, Same `630Q` + Expanded `950Q`)
+
+| Benchmark | `n` (`630Q` / `950Q`) | Metric (`v1.1 -> v1.2/v2.0` -> `950Q`) | Avg Tokens Delta (`630Q` / `950Q`) | E2E `Avg` (`950Q`) | E2E `P50` | E2E `P95` | E2E `P99` |
+| :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
+| **EnterpriseRAG-512K** | `150` / `200` | `86.97 -> 82.70` -> **`83.28`** *(OffLLM `87.50%`)* | `132.7K -> 88.4K` (**`↓ 33.3%`**) / `84.5K` (**`↓ 36.3%`**) | `58.4s` | `44.2s` | **`129.2s`** *(`↓ 41.5%`)* | `218.2s` |
+| **LoCoMo** *(refined)* | `100` / `146` | `95.65 -> 91.30` -> **`89.11`** *(All-5 `91.10%`)* | `83.2K -> 62.2K` (**`↓ 25.2%`**) / `65.4K` (**`↓ 21.3%`**) | `38.7s` | `29.8s` | `77.7s` | `126.6s` |
+| **HERB** | `100` / `150` | `75.74 -> 76.69` -> **`77.36`** *(Pass `90.67%`)* | `159.3K -> 113.7K` (**`↓ 28.6%`**) / `110.7K` (**`↓ 30.5%`**) | `70.0s` | `64.0s` | `120.8s` | `144.3s` |
+| **WixQA** | `100` / `150` | `68.79 -> 71.88` -> **`71.68`** *(OffLLM **`89.33%`**)* | `95.3K -> 76.7K` (**`↓ 19.5%`**) / `79.7K` (**`↓ 16.3%`**) | `61.3s` | `61.2s` | `102.4s` | `127.5s` |
+| **LongMemEval-S** | `100` / `150` | `88.00 -> 87.00` -> **`88.00%`** | `81.2K -> 60.1K` (**`↓ 26.0%`**) / `60.2K` (**`↓ 25.9%`**) | `40.3s` | `34.2s` | `85.7s` | `125.2s` |
+| **MuSiQue** *(on TS `v2.0`)* | `80` / `150` | `79.93 -> 77.35` -> **`71.40`** F1 *(`82.00%` Acc)* | `107.1K -> 75.8K` (**`↓ 29.2%`**) / `75.1K` (**`↓ 29.9%`**) | `40.2s` | `35.2s` | `85.4s` | `114.4s` |
+
+#### Cross-SOTA End-to-End Token & Latency Reference (`—` = unreported)
+
+*Reference only: hardware, LLM backbones (`GPT-4.1-mini`, `GPT-4o`, `GPT-5.5`, `gpt-6.1-terra`), API relays, splits, and query sets differ.*
+
+| System / Paper | Benchmark | Cumulative Query Tokens | Offline Build Cost | E2E `Avg / P50` | `P95` | `P99` |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **AgentRetrieval `v2.0 TS` (Ours)** | `MuSiQue` (`n=150`) | **`75.1K`** *(`↓ 29.9%` vs `v1.1`)* | `0` LLM Wiki | `40.2s` / `35.2s` | `85.4s` | `114.4s` |
+| **PRISMA** (`arXiv:2601.05465`) | `MuSiQue` | — | `0` Graph | `20.8s` / — | — | — |
+| **LLM-Wiki** / **HippoRAG 2** / **RAPTOR** / **LightRAG** | `MuSiQue` | — | Graph / Tree | `27.1s` / `38.2s` / `40.2s` / `51.3s` / — | — | — |
+| **ReadAgent** / **JERR** (`EMNLP'25`) | `MuSiQue LR` | `80.0K` / `44.3K–98.5K` | `—` / Graph | — | — | — |
+| **AgentRetrieval `v1.2` (Ours)** | `EnterpriseRAG-512K` | **`84.5K`** *(`↓ 36.3%` vs `v1.1`)* | `0` LLM Wiki | `58.4s` / `44.2s` | **`129.2s`** *(`↓ 41.5%`)* | `218.2s` |
+| **CorpusMap (`GPT-5.5`)** | `EnterpriseRAG` / `WixQA` / `HERB` | `88.1K` / `74.5K` / `494.7K` | Up to `$4,732` *(or GLiNER)* | — | — | — |
+| **AgentRetrieval `v1.2` (Ours)** | `HERB` / `WixQA` (`n=150`) | **`110.7K`** / `79.7K` | Partitioned Entity Wiki | `70.0s` (`64.0s` P50) / `61.3s` (`61.2s` P50) | `120.8s` / `102.4s` | `144.3s` / `127.5s` |
+| **AgentRetrieval `v1.2` (Ours)** | `LoCoMo` (`n=150`) | `65.4K` *(`↓ 21.3%` vs `v1.1`)* | Partitioned Entity Wiki | `38.7s` / `29.8s` | `77.7s` | `126.6s` |
+| **EverOS** *(Agentic / EverMemOS)* | `LoCoMo` | `—` *(Final `6.7K`)* | `942K / conv` *(`~60×` raw)* | `—` / `6.7s` *(Retr-Only `4–15s`)* | — | — |
+| **Linger** | `LoCoMo` | — | Multi-Page Wiki Update | — | — | — |
+| **Mem0** / **ContextFact-E** / **LangMem** | `LoCoMo` | `—` *(Mem0 Final `7.0K`)* | Offline Mem Extraction | `—` / `0.71s` · `1.45s` · `18.0s` | `1.44s` / `1.90s` / `59.8s` | — |
+
+</details>
 
 ---
 

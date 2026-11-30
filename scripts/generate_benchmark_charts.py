@@ -948,7 +948,7 @@ def generate_cross_system_cost_latency_svg(out_path: Path) -> None:
     parts.append(f'  <text x="{p4x + 22}" y="{p4y + card_h - 13}" font-family="Inter, -apple-system, sans-serif" font-size="9.6" fill="#64748b">*Pre-compiled offline memory (e.g. EverMemOS 942K tok/conv) vs. online agentic search; Linger / CorpusMap latency: —.</text>')
 
     parts.append(
-        f'  <text x="{width - 30}" y="{height - 12}" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="10" fill="#64748b">Reference only: hardware, LLM models, API relays &amp; splits differ across papers.</text>'
+        f'  <text x="{width - 30}" y="{height - 12}" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="10" fill="#64748b">Reference only: hardware, LLM models, API endpoints &amp; splits differ across papers.</text>'
     )
     parts.append("</svg>\n")
     out_path.write_text("\n".join(parts), encoding="utf-8")

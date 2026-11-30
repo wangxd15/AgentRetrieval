@@ -30,67 +30,42 @@
   <img src="docs/assets/benchmark_sota_comparison.svg" alt="AgentRetrieval vs Open-Source and Closed SOTA Baselines" width="100%"/>
 </p>
 
-### 扩展 `950` 题全量实测 vs. 开源及闭源 SOTA（`v1.2.0 / v2.0.0`）
+| 基准测试集 | 核心指标 | Ours (`950Q`) | 最佳开源基线 | 最佳闭源 / 论文参考 |
+| :--- | :--- | :---: | :--- | :--- |
+| **[EnterpriseRAG-Bench](https://github.com/onyx-dot-app/EnterpriseRAG-Bench)** (`512K`) | Official Overall | **83.28** | [PipesHub](https://github.com/pipeshub-ai/pipeshub-ai) `93.24` · [Onyx](https://github.com/onyx-dot-app/onyx) `72.40` | [Neurond](https://huggingface.co/spaces/onyx-dot-app/EnterpriseRAG-Bench-Leaderboard) `92.74` · OpenAI FS `61.03` |
+| **[LoCoMo](https://arxiv.org/abs/2402.17753)** *(refined)* | Cat 1–4 J-Score | **89.11** | [Linger](https://github.com/simplexai-labs/linger) `95.00` · [Hindsight](https://github.com/vectorize-io/hindsight) `89.61` | [Zep](https://arxiv.org/abs/2501.13956) `94.70` · 人类 `87.90` |
+| **[HERB](https://arxiv.org/abs/2506.23139)** (`全未见`) | Content Quality | **77.36** | [GPT-4o ReAct](https://github.com/SalesforceAIResearch/HERB) `32.96` | Gemini-2.5-Flash `76.55` · [CorpusMap](https://arxiv.org/abs/2609.37226) `69.97` |
+| **[WixQA](https://arxiv.org/abs/2505.08643)** (`全未见`) | Judge / Factuality | **89.33%** | `BM25+GPT-4o` `83.0` | `E5+GPT-4o` `85.0` · [CorpusMap](https://arxiv.org/abs/2609.37226) `72.78` |
+| **[LongMemEval-S](https://arxiv.org/abs/2410.10813)** (`全未见`) | Overall Accuracy | **88.00%** | [Hindsight](https://github.com/vectorize-io/hindsight) `94.60%` · [Mastra](https://github.com/mastra-ai/mastra) `84.23%` | [Zep](https://arxiv.org/abs/2501.13956) `90.20%` · Oracle 4o `82.4%` |
+| **[MuSiQue](https://arxiv.org/abs/2108.00573)** (`TS 引擎`) | Answer F1 | **71.40** | [LLM-Wiki](https://arxiv.org/abs/2605.25480) `73.90` · [LightRAG](https://github.com/HKUDS/LightRAG) `65.90` | [HippoRAG 2](https://github.com/OSU-NLP-Group/HippoRAG) `62.40` · [GraphRAG](https://github.com/microsoft/graphrag) `58.20` |
 
-扩题未重编任何额外离线 Wiki（`LoCoMo`、`HERB`、`WixQA`、`LongMemEval-S` 为严格未见新题；`MuSiQue 150Q` 在 `AR_SEARCH_ENGINE=ts` 上实跑验证）：
-
-| 基准测试集 | 评测集规模 | 官方核心指标 | Ours (`950Q`, `Dense-Free`) | 开源基线（5+ 论文 / 仓库） | 闭源 / 论文参考 |
-| :--- | :---: | :--- | :---: | :--- | :--- |
-| **[EnterpriseRAG-Bench](https://github.com/onyx-dot-app/EnterpriseRAG-Bench)** | `n=200` (`512K` docs) | **Official Overall** | **83.28** *(OffLLM `87.50%`, Pass `89.00%`)* | [PipesHub](https://github.com/pipeshub-ai/pipeshub-ai) `93.24` *(Dense+KG)* · [Onyx](https://github.com/onyx-dot-app/onyx) `72.40` | [Neurond AI](https://huggingface.co/spaces/onyx-dot-app/EnterpriseRAG-Bench-Leaderboard) `92.74` · codos.ai `92.64` · [HydraDB](https://hydradb.com) `88.70` · OpenAI File Search `61.03` |
-| **[LoCoMo](https://arxiv.org/abs/2402.17753)** | `n=150` -> `146` *(refined)* | **Cat 1–4 J-Score** | **89.11** *(All-5 `91.10%`; `dial481` `88.24`)* | [Linger](https://github.com/simplexai-labs/linger) `95.00` · [EverOS](https://github.com/EverMind-AI/EverOS) `94.61` · [Hindsight](https://github.com/vectorize-io/hindsight) `89.61` · [MemGPT](https://github.com/letta-ai/letta) `74.00` · [Mem0ᵍ](https://github.com/mem0ai/mem0) `68.40` | [Zep](https://arxiv.org/abs/2501.13956) `94.70` · [A-MEM](https://arxiv.org/abs/2502.12110) `48.40` *(人类参考 `87.90`)* |
-| **[HERB](https://arxiv.org/abs/2506.23139)** | `n=150` (`全未见`) | **Content Quality** | **77.36** *(Pass `90.67%`, Nugget `90.31%`)* | [HERB 官方仓库](https://github.com/SalesforceAIResearch/HERB) *(GPT-4o ReAct `32.96`)* | Gemini-2.5-Flash Long-Ctx `76.55` · [CorpusMap Top](https://arxiv.org/abs/2609.37226) `69.97` · Oracle `66.90` · CM (`5.5`) `64.37` |
-| **[WixQA](https://arxiv.org/abs/2505.08643)** | `n=150` (`全未见`) | **LLM Judge / Factuality** | **89.33%** *(Exp `95.77%`, Sim `83.54%`)* | `BM25+GPT-4o` `83.0` (`Exp`) / `76.0` (`Sim`) · `BM25+Claude-3.7` `80.0` / `74.0` | `E5+GPT-4o` `85.0` (`Exp`) / `77.0` (`Sim`) · [CM (Sol)](https://arxiv.org/abs/2609.37226) `72.78` · CM (`5.5`) `70.68` · Raw `67.51` |
-| **[LongMemEval-S](https://arxiv.org/abs/2410.10813)** | `n=150` (`全未见`) | **Overall Accuracy** | **88.00%** *(Pass `86.67%`, Disc `100%`)* | [Hindsight](https://github.com/vectorize-io/hindsight) `94.60%` · [Mem0](https://github.com/mem0ai/mem0) `94.40%` · [EverOS](https://github.com/EverMind-AI/EverOS) `94.00%` · [Mastra OM](https://github.com/mastra-ai/mastra) `84.23%` | [Zep](https://arxiv.org/abs/2501.13956) `90.20%` · Oracle GPT-4o `82.4%` · Full-Ctx GPT-4o `60.2%` |
-| **[MuSiQue](https://arxiv.org/abs/2108.00573)** | `n=150` (`dev`, TS 引擎) | **Answer F1** *(EM / Acc)* | **71.40** *(`60.83` / `82.00%`)* | [LLM-Wiki](https://arxiv.org/abs/2605.25480) `73.90` *(`63.40`)* · [LightRAG](https://github.com/HKUDS/LightRAG) `65.90` · [HippoRAG 2](https://github.com/OSU-NLP-Group/HippoRAG) `62.40` · [GraphRAG](https://github.com/microsoft/graphrag) `58.20` · [RAPTOR](https://github.com/parthsarthi03/raptor) `52.20` | `80Q dev` 切片：`77.35 F1 / 69.35 EM / 86.25% Acc` *(`150Q` Rec `96.46%`)* |
-
-> **评测范围与对比口径声明（仅供参考，不具备权威榜单可比性）**：外部基线多采用**全量数据集**与不同底座模型（`GPT-4.1-mini`、`GPT-4o`、`GPT-5.5` 等），而我方受限于预算采用 **`gpt-6.1-terra`** 在 **`950` 题随机抽样集**（EnterpriseRAG `n=200/500`，其余 5 项各 `n=150`）评测。`WixQA`（`71` 题 ExpertWritten + `79` 题 Simulated）中 **`89.33%`**（`95.77%` Exp / `83.54%` Sim）为二元 LLM Judge，论文汇报 `1–5` 分连续 Factuality（我方 `CorpusMap Quality` 为 `71.68`）。`LoCoMo` 清洗后 `146` 题为 `89.11` Cat 1–4 / `91.10%` All-5，**全 `950` 题实现 `0` 次长上下文压缩丢桥证据**。
-
-完整子类目拆解、版本演进路线（`v1.1.0` -> `v2.1.0`）、内部微观性能表及 CLI 复现命令详见 [docs/benchmarks.md](docs/benchmarks.md)。
+> **评测口径说明（仅供参考）**：各开源/论文基线的切分与底座模型（`GPT-4o`、`GPT-5.5` 等）并不统一，我方基于 `gpt-6.1-terra` 评测 `n=950` 随机集（`512K` `200` 题，其余各 `150` 题）；`WixQA` 为二元 LLM Judge（`89.33%`），论文口径为 `1–5` 分连续 Factuality。完整子类目拆解、`LoCoMo` 清洗追踪与 CLI 命令见 [docs/benchmarks.md](docs/benchmarks.md)。
 
 ---
 
-## 真实体验与成本：Token 消耗与端到端延迟（`P50 / P95 / P99`）
+## Token 消耗与端到端延迟（`P50 / P95 / P99`）
 
 <p align="center">
-  <img src="docs/assets/cross_system_cost_latency_comparison.svg" alt="User Experience and Cost: Token Savings and End-to-End P50 P95 P99 Tail Latency Comparison" width="100%"/>
+  <img src="docs/assets/cross_system_cost_latency_comparison.svg" alt="User Experience: Token Cost and End-to-End P95 and P99 Latency" width="100%"/>
 </p>
 
-- **全生命周期成本与延迟实况（`"—"` 表示未披露）**：据 52 个记忆系统的调研（[`arXiv:2608.15008`](https://arxiv.org/html/2608.15008)），100% 披露了准确率但仅 **21%** 报告了效率指标，且绝大多数系统省略 `P95/P99` 长尾延迟，或仅统计“最终回答上下文”而非“全链路累计 Query Token”。在全生命周期口径下，`AgentRetrieval` 相比 `v1.1.0` 将单题 Token 压降 **`↓ 19.5%–36.3%`**，在 `EnterpriseRAG` 上优于 `CorpusMap`（`84.5K` vs. `88.1K` 且 `0` 离线 Wiki），在 `HERB` 上节省 **`4.5×`（`↓ 78%`）** Token（`110.7K` vs. `494.7K`）；在多跳 `MuSiQue` 上 `40.2s` 端到端耗时（`P50 35.2s`）亦处于开源多跳 Agentic 架构主流区间（`20.8s–51.3s`）。
-- **核心耗时分布与网络/API 提速空间**：在全部 6 个基准（`950Q`）中，**端到端及 `P95/P99` 长尾耗时的 `77.0%–91.3%` 来自上游大模型推理与 API 中转网络 RTT**（`950Q` 测试期间约 `8–11s/轮`），而本地检索本身已进入亚秒至 1 秒量级（`MuSiQue`/`LoCoMo` 热查询 `75–78 ms`，`512K` 本地检索 `1.13 s`）。若按 `v1.1.0` 较快 API 响应速率（`~3.8s/轮`）折算，`512K` 端到端均值可压缩 **`↓ 70.5%`（`86.1s -> 25.4s`，`↑ 3.38×`）**——换言之，只要切换到更低延迟直连 API 或本地大模型，端到端均速与 `P95/P99` 仍有极大进一步优化空间。
-- **单一通用 Agent vs. 场景化 Skills**：不同基准题型暴露出截然不同的推理挑战（如找到原文却因过于保守而**错误拒答**、`3–4` 跳桥接断裂或 `40+` 异构碎片漏检）。我们刻意保留**同一套通用核心 Harness 与提示词（`AGENTS.md`）**以防单榜过拟合，同时为实际落地指明“通用字节锚定底座 + 模块化 **Skills** + 分级路由（`Fast -> Adaptive -> Deep`）”的帕累托演进路线。
-- **底层工程原理简介（面向技术开发者）**：上述端到端省流与提速源自进程内 TypeScript 运行时与零拷贝 C++17 `mmap` 稀疏索引核（`arspinv_napi.node`，`111 万`块检索提速 **`↑ 46.8×`** 至 `10.9 ms`、冷启动 **`↑ 5.4×–24.5×`**）、提升外置共现打分（`512K` 本地搜索提速 **`↑ 16.9×`**），以及统一 `512` 字符批量预览读取（`K=20, M=8`）——完整子模块加速图（`v11_vs_v20_efficiency_speedup.svg`）与消融表见 [docs/benchmarks.md](docs/benchmarks.md)。
+- **Token 省流效果**：相比 `v1.1.0` 单题消耗压降 **`↓ 19.5%–36.3%`**；在 `HERB` 上比 `CorpusMap` 少用 **`↓ 78%`（`4.5×`）**（`111K` vs. `495K`），在 `EnterpriseRAG` 上亦更低（`85K` vs. `88K` 且 `0` 离线 Wiki）。
+- **延迟分布与提速空间**：端到端 `P95/P99` 耗时中 **`77%–91%`** 来自上游 LLM API 与网络中转 RTT（本地检索本身 `<1.2s`）；若按 `3.8s/轮` 直连 API 速率折算，`512K` 端到端耗时可压缩 **`↓ 70.5%`（`3.38×`）**。`Mem0` / `ContextFact` 等预编译记忆库查询更快，是将重计算转嫁给了离线入库（如 `EverMemOS` 达 `942K` tok/对话）。
+- **通用底座与底层原理简介**：六大基准共用同一套通用提示词（`AGENTS.md`）以防过拟合；上述省流与提速源自进程内 TypeScript + 零拷贝 C++17 `mmap` 稀疏索引（`arspinv_napi.node`）与 `512` 字符批量预览（完整微观加速图与跨系统全量对比表见 [docs/benchmarks.md](docs/benchmarks.md)）。
 
 <details>
-<summary><strong>点击展开用户视角 Token 节省与端到端 `P50 / P95 / P99` 延迟表（`—` 表示未披露）</strong></summary>
+<summary><strong>点击展开 950Q Token 与端到端 P50 / P95 / P99 数值表</strong></summary>
 
-#### 自身版本演进（`v1.1.0` -> `v1.2.0 / v2.0.0`，严格同题 `630Q` 与扩题 `950Q`）
+| 基准数据集 (`950Q`) | 单题平均 Token *(较 `v1.1.0`)* | 端到端 `P50` | 端到端 `P95` | 端到端 `P99` |
+| :--- | :---: | :---: | :---: | :---: |
+| **EnterpriseRAG-512K** (`n=200`) | `84.5K` (**`↓ 36.3%`**) | `44.2s` | `129.2s` (**`↓ 41.5%`**) | `218.2s` |
+| **LoCoMo** (`n=150`) | `65.4K` (**`↓ 21.3%`**) | `29.8s` | `77.7s` | `126.6s` |
+| **HERB** (`n=150`) | `110.7K` (**`↓ 30.5%`**) | `64.0s` | `120.8s` | `144.3s` |
+| **WixQA** (`n=150`) | `79.7K` (**`↓ 16.3%`**) | `61.2s` | `102.4s` | `127.5s` |
+| **LongMemEval-S** (`n=150`) | `60.2K` (**`↓ 25.9%`**) | `34.2s` | `85.7s` | `125.2s` |
+| **MuSiQue** (`n=150`, TS 引擎) | `75.1K` (**`↓ 29.9%`**) | `35.2s` | `85.4s` | `114.4s` |
 
-| 基准数据集 | `n` (`630Q` / `950Q`) | 核心指标 (`v1.1 -> v1.2/v2.0` -> `950Q`) | 单题平均 Token 变化 (`630Q` / `950Q`) | 端到端 `Avg` (`950Q`) | 端到端 `P50` | 端到端 `P95` | 端到端 `P99` |
-| :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
-| **EnterpriseRAG-512K** | `150` / `200` | `86.97 -> 82.70` -> **`83.28`** *(OffLLM `87.50%`)* | `132.7K -> 88.4K` (**`↓ 33.3%`**) / `84.5K` (**`↓ 36.3%`**) | `58.4s` | `44.2s` | **`129.2s`** *(`↓ 41.5%`)* | `218.2s` |
-| **LoCoMo** *(refined)* | `100` / `146` | `95.65 -> 91.30` -> **`89.11`** *(All-5 `91.10%`)* | `83.2K -> 62.2K` (**`↓ 25.2%`**) / `65.4K` (**`↓ 21.3%`**) | `38.7s` | `29.8s` | `77.7s` | `126.6s` |
-| **HERB** | `100` / `150` | `75.74 -> 76.69` -> **`77.36`** *(Pass `90.67%`)* | `159.3K -> 113.7K` (**`↓ 28.6%`**) / `110.7K` (**`↓ 30.5%`**) | `70.0s` | `64.0s` | `120.8s` | `144.3s` |
-| **WixQA** | `100` / `150` | `68.79 -> 71.88` -> **`71.68`** *(OffLLM **`89.33%`**)* | `95.3K -> 76.7K` (**`↓ 19.5%`**) / `79.7K` (**`↓ 16.3%`**) | `61.3s` | `61.2s` | `102.4s` | `127.5s` |
-| **LongMemEval-S** | `100` / `150` | `88.00 -> 87.00` -> **`88.00%`** | `81.2K -> 60.1K` (**`↓ 26.0%`**) / `60.2K` (**`↓ 25.9%`**) | `40.3s` | `34.2s` | `85.7s` | `125.2s` |
-| **MuSiQue** *(实跑 `v2.0` TS)* | `80` / `150` | `79.93 -> 77.35` -> **`71.40`** F1 *(`82.00%` Acc)* | `107.1K -> 75.8K` (**`↓ 29.2%`**) / `75.1K` (**`↓ 29.9%`**) | `40.2s` | `35.2s` | `85.4s` | `114.4s` |
-
-#### 跨系统累计 Token 与端到端延迟参考（`—` 表示未披露）
-
-*注：以下仅作工程量级参考——各系统运行硬件、LLM 底座（`GPT-4.1-mini`、`GPT-4o`、`GPT-5.5`、`gpt-6.1-terra`）、API 中转耗时与数据切分并不一致。*
-
-| 系统 / 论文 | 基准数据集 | 累计 Query Tokens | 离线构建开销 | 端到端 `Avg / P50` | `P95` | `P99` |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **AgentRetrieval `v2.0 TS` (我方)** | `MuSiQue` (`n=150`) | **`75.1K`** *(`↓ 29.9%` vs `v1.1`)* | `0` LLM Wiki | `40.2s` / `35.2s` | `85.4s` | `114.4s` |
-| **PRISMA** (`arXiv:2601.05465`) | `MuSiQue` | — | `0` 图构建 | `20.8s` / — | — | — |
-| **LLM-Wiki** / **HippoRAG 2** / **RAPTOR** / **LightRAG** | `MuSiQue` | — | 图 / 树构建 | `27.1s` / `38.2s` / `40.2s` / `51.3s` / — | — | — |
-| **ReadAgent** / **JERR** (`EMNLP'25`) | `MuSiQue LR` | `80.0K` / `44.3K–98.5K` | `—` / 图构建 | — | — | — |
-| **AgentRetrieval `v1.2` (我方)** | `EnterpriseRAG-512K` | **`84.5K`** *(`↓ 36.3%` vs `v1.1`)* | `0` LLM Wiki | `58.4s` / `44.2s` | **`129.2s`** *(`↓ 41.5%`)* | `218.2s` |
-| **CorpusMap (`GPT-5.5`)** | `EnterpriseRAG` / `WixQA` / `HERB` | `88.1K` / `74.5K` / `494.7K` | 最高 `$4,732` *(或 GLiNER)* | — | — | — |
-| **AgentRetrieval `v1.2` (我方)** | `HERB` / `WixQA` (`n=150`) | **`110.7K`** / `79.7K` | 分区实体 Wiki | `70.0s` (`64.0s` P50) / `61.3s` (`61.2s` P50) | `120.8s` / `102.4s` | `144.3s` / `127.5s` |
-| **AgentRetrieval `v1.2` (我方)** | `LoCoMo` (`n=150`) | `65.4K` *(`↓ 21.3%` vs `v1.1`)* | 分区实体 Wiki | `38.7s` / `29.8s` | `77.7s` | `126.6s` |
-| **EverOS** *(Agentic / EverMemOS)* | `LoCoMo` | `—` *(仅终答 `6.7K`)* | `942K / 对话` *(`~60×` 原文)* | `—` / `6.7s` *(仅检索 `4–15s`)* | — | — |
-| **Linger** | `LoCoMo` | — | 多页面 Wiki 写入维护 | — | — | — |
-| **Mem0** / **ContextFact-E** / **LangMem** | `LoCoMo` | `—` *(Mem0 终答 `7.0K`)* | 离线记忆抽取 | `—` / `0.71s` · `1.45s` · `18.0s` | `1.44s` / `1.90s` / `59.8s` | — |
+完整跨系统 Token/延迟原表（`—` 表示未披露）与工程消融矩阵见 [docs/benchmarks.md](docs/benchmarks.md).
 
 </details>
 

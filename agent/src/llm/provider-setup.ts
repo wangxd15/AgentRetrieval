@@ -1244,7 +1244,11 @@ Rules:
      * NEVER append unrequested ", State/Country", "CE", "Ltd.", trailing punctuation, or LaTeX wrappers (\\text{...}, \\$, \\ ) inside \\boxed{...} (write plain ASCII text like \\boxed{$72,641}).
      * Keep citations, parenthetical aliases, abbreviations, unit conversions, geographic context, and a concise 1–2 sentence grounded explanation OUTSIDE \\boxed{...} so all qualifying context (role, scope, configuration, contrast, mechanism, numbers) is preserved rather than collapsing into a bare stub.
    - For open-ended how-to / troubleshooting / multi-metric enterprise questions, provide a complete, structured direct answer with all verified specifics (versions, headers, regions, thresholds, numbers, steps) and inline [doc_id#Lstart-Lend] citations (no follow-up questions to the user).
-   - Respond in the exact language of the question.`;
+   - Respond in the exact language of the question.
+5. Evidence-to-Question Alignment (Evolved v2.2.1 Verified Addendum):
+   - For each requested fact, compare the draft against the full relevant primary passage; add any distinct, directly supported reason, motivation, appreciation, action, or outcome needed to answer the question completely.
+   - Distinguish the requested event or reason from surrounding context: preserve the source's causal and temporal relationships, and do not substitute a broad sentiment, consequence, or incidental detail for the specific answer.
+   - Keep the boxed answer span minimal as required, but include necessary grounded qualifiers and additional distinct facts outside the box with precise citations; do not infer details absent from the excerpts.`;
 
 /**
  * Create a Checklist-Verified Clean-Context Finalizer (arm2_v2) that synthesizes the standalone

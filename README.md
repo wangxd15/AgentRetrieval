@@ -76,6 +76,10 @@
 | **Linux CPU** (`i7-8700K`, `AVX2`) | `INT8` Native | **`435.97 ms`** | **`316.7 ms / chunk`** (`1.6K tok/s`) | **`427 MiB`** RSS | **`2.1x`** single · **`6.5x`** batch |
 
 - Batched amortized latency is normalized to one `512`-token chunk (`512 ÷ measured tok/s`); full `L=64 / 256 / 512` sweeps are in [docs/benchmarks.md](docs/benchmarks.md). Encoding a full **~5,000-token article** (`10 × 512`-token chunks) finishes in **~32 ms** on RTX 4070 SUPER, **~190 ms** on M4 Max Metal GPU, **~0.77 s** on M4 Max CPU, and **~3.2 s** on `i7-8700K` CPU.
+- **Why Speedups Vary by Regime (`RTX 4070 SUPER` `FP16`/`BF16`)**:
+  - **Online single short query (`B=1, L<=64`) — `17.0x` kernel (`1.42 ms` vs `24.10 ms`; E2E `1.76 ms` = `13.7x`)**: Driven by **bucketed CUDA Graphs** (`L=64/128/256/512`), which replace hundreds of sequential Python/CUDA driver launches per `BERT-12L + MLM` forward pass with a single graph replay.
+  - **Single standard `512`-token chunk (`B=1, L=512`) — `6.1x` (`3.65 ms` vs `22.27 ms`)**: Longer sequences shift time from launch overhead to Tensor Core compute, narrowing the graph launch advantage to kernel efficiency.
+  - **Offline varlen batched indexing (`B=8..512`) — `3.5x` (`3.2 ms / 512-tok chunk`, `158.4K tok/s`, `77.6% SOL`)**: Both engines saturate Tensor Cores; our edge comes from **0% Pad Packed Varlen FlashAttention** (`1.79x–2.35x` saved PAD FLOPs), **L2-resident 105K vocab tiling**, and **Register Top-256** while locking VRAM flat at `636 MiB` (zero OOM at `B=1024`).
 
 ### Cross-System Comparison (`Ours` vs. Published SOTA)
 

@@ -173,6 +173,7 @@ export async function evaluateThreeTierGates(params: {
   guardPassQueryIds: Record<string, string[]>;
   generalizationValQueryIds: Record<string, string[]>;
   outDir: string;
+  precomputedStage1?: StageEvalMetrics;
   thresholds?: ThreeTierGateThresholds;
 }): Promise<StageGateResult> {
   const th = params.thresholds ?? {};
@@ -182,13 +183,15 @@ export async function evaluateThreeTierGates(params: {
   const minGenCompliance = th.minGeneralizationCompliance ?? 0.95;
   const minGenPassDelta = th.minGeneralizationMacroPassDelta ?? -0.005;
 
-  // Stage 1: Error Focus Minibatch
-  const stage1 = await params.adapter.evaluateSubset({
-    candidate: params.candidate,
-    stage: "error_focus",
-    queryIdsByBenchmark: params.errorFocusQueryIds,
-    outDir: path.join(params.outDir, "stage1_error_focus"),
-  });
+  // Stage 1: Error Focus Minibatch (reuse Stage-1 screening result when precomputed)
+  const stage1 =
+    params.precomputedStage1 ??
+    (await params.adapter.evaluateSubset({
+      candidate: params.candidate,
+      stage: "error_focus",
+      queryIdsByBenchmark: params.errorFocusQueryIds,
+      outDir: path.join(params.outDir, "stage1_error_focus"),
+    }));
   const errorFixes = stage1.pass_count;
   if (errorFixes < minErrorFixes || stage1.pass_rate < minErrorPassDelta) {
     return {
@@ -209,7 +212,8 @@ export async function evaluateThreeTierGates(params: {
     outDir: path.join(params.outDir, "stage2_guard_pass"),
   });
   const rawRegressions = Math.max(0, stage2.total_evaluated - stage2.pass_count);
-  const maxRecheckFailures = th.maxRecheckGuardFailures ?? 2;
+  const maxRecheckFailures =
+    th.maxRecheckGuardFailures ?? Math.max(2, Math.ceil(stage2.total_evaluated * 0.25));
   let effectiveRegressions = rawRegressions;
   const exemptedFlakyQids: string[] = [];
 

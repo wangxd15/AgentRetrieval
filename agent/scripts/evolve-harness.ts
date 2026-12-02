@@ -80,7 +80,9 @@ function printHelp(): void {
       "  --val-batch-size <int>                 Stage-3 disjoint validation cap (default: same as guard)",
       "  --concurrency <int>                    Subprocess eval concurrency (default: 4)",
       "  --max-regressions <int>                Stage-2 allowed guard regressions (default: 0)",
-      "  --paired-guard-recheck                 Re-run parent on <=2 flagged Stage-2 failures to filter sampling variance",
+      "  --proposals-per-round <int>            Stage-1 Best-of-K mutation proposals per round (default: 1)",
+      "  --paired-guard-recheck                 Re-run parent on flagged Stage-2 failures to filter sampling variance",
+      "  --max-recheck-failures <int>           Max Stage-2 failures eligible for paired re-check (default: ceil(0.25*N))",
       "  --mutation-mode <surgical_patch|full_rewrite>  Reflector edit mode (default: surgical_patch)",
       "  --disable-jev-rerank                   Disable JEV SORT_ONLY in subprocess runs",
       "  --enable-pareto-merge                  Attempt GEPA-style modular Pareto merge across frontier peers",
@@ -105,7 +107,7 @@ function loadSeedCandidate(seedFile?: string): HarnessCandidate {
     created_at: new Date().toISOString(),
     rationale: "Current verified baseline harness configuration",
     components: {
-      system_prompt: agentsText.slice(0, 6_000),
+      system_prompt: agentsText,
       pre_delivery_evaluator: PRE_DELIVERY_EVALUATOR_SYSTEM_PROMPT,
       clean_context_finalizer: CLEAN_CONTEXT_FINALIZER_SYSTEM_PROMPT,
     },
@@ -161,6 +163,15 @@ async function main(): Promise<void> {
     0,
     "--max-regressions",
   );
+  const proposalsPerRound = Math.max(
+    1,
+    parseIntFlag(parseFlagValue(args, "--proposals-per-round"), 1, "--proposals-per-round"),
+  );
+  const maxRecheckRaw = parseFlagValue(args, "--max-recheck-failures");
+  const maxRecheckGuardFailures =
+    maxRecheckRaw !== undefined
+      ? parseIntFlag(maxRecheckRaw, 6, "--max-recheck-failures")
+      : undefined;
   const enablePairedGuardRecheck = args.includes("--paired-guard-recheck");
   const mutationModeRaw = parseFlagValue(args, "--mutation-mode") ?? "surgical_patch";
   if (mutationModeRaw !== "surgical_patch" && mutationModeRaw !== "full_rewrite") {
@@ -183,11 +194,13 @@ async function main(): Promise<void> {
     errorBatchSize,
     guardBatchSize,
     valBatchSize,
+    proposalsPerRound,
     seedCandidate,
     enableParetoMerge,
     thresholds: {
       maxAllowedRegressions,
       enablePairedGuardRecheck,
+      ...(maxRecheckGuardFailures !== undefined ? { maxRecheckGuardFailures } : {}),
     },
     ...(modeRaw !== "analyze-only"
       ? {

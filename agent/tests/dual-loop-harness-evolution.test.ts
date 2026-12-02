@@ -1032,3 +1032,146 @@ test("[Evolution-8] Surgical prompt patching, paired Stage-2 guard re-check & ca
     fs.rmSync(outDir, { recursive: true, force: true });
   }
 });
+
+test("[Evolution-9] GEPA Best-of-K Stage-1 screening & scale-aware Stage-2 paired recheck", async () => {
+  const runsDir = makeTempDir("evo-bok-runs-");
+  const outDir = makeTempDir("evo-bok-out-");
+  try {
+    const records: Array<{ rec: EvaluatedQueryRecord; sess: RecordedQuerySession }> = [
+      { rec: makeRecord({ queryId: "f_err1", benchmarkId: "locomo", verdict: "FAIL_OUTCOME_GT", funnel: "F4_SYNTHESIS_OMISSION", recall: 1 }), sess: makeSession({ queryId: "f_err1", benchmarkId: "locomo", finalAnswer: "bad1" }) },
+      { rec: makeRecord({ queryId: "f_val1", benchmarkId: "locomo", verdict: "FAIL_OUTCOME_GT", funnel: "F4_SYNTHESIS_OMISSION", recall: 1 }), sess: makeSession({ queryId: "f_val1", benchmarkId: "locomo", finalAnswer: "bad2" }) },
+      { rec: makeRecord({ queryId: "p_val1", benchmarkId: "locomo", verdict: "PASS", funnel: "NONE" }), sess: makeSession({ queryId: "p_val1", benchmarkId: "locomo", finalAnswer: "ok" }) },
+    ];
+    for (let i = 1; i <= 12; i += 1) {
+      records.push({
+        rec: makeRecord({ queryId: `g_${i}`, benchmarkId: "locomo", verdict: "PASS", funnel: "NONE" }),
+        sess: makeSession({ queryId: `g_${i}`, benchmarkId: "locomo", finalAnswer: "ok" }),
+      });
+    }
+    writeSyntheticRun(runsDir, "locomo", records);
+
+    const seed: HarnessCandidate = {
+      candidate_id: "seed_0",
+      parent_id: null,
+      generation: 0,
+      created_at: new Date().toISOString(),
+      components: {
+        system_prompt: "Base prompt.",
+        clean_context_finalizer: "Base CNF.",
+      },
+    };
+
+    const stageCalls: Array<{ cand: string; stage: string }> = [];
+    let proposalCall = 0;
+    const evolver = new DualLoopHarnessEvolver({
+      mode: "evolve",
+      runRoots: [runsDir],
+      outDir,
+      maxRounds: 1,
+      errorBatchSize: 1,
+      guardBatchSize: 12,
+      valBatchSize: 2,
+      proposalsPerRound: 2,
+      seedCandidate: seed,
+      thresholds: {
+        enablePairedGuardRecheck: true,
+        maxAllowedRegressions: 0,
+      },
+      proposer: {
+        async proposeMutation(packet) {
+          proposalCall += 1;
+          if (proposalCall === 2) {
+            // Confirm diversity feedback was passed from k=1 screening
+            assert.ok(
+              packet.previous_failed_attempts.some((a) => a.reason.includes("DIVERSITY_EXPLORE")),
+            );
+          }
+          return {
+            target_component: packet.target_component,
+            diagnosis: `d${proposalCall}`,
+            change_summary: `rule_${proposalCall}`,
+            proposed_text: applySurgicalPromptPatch(
+              packet.current_component_text,
+              `- Universal rule ${proposalCall}`,
+              packet.target_component,
+              packet.cluster.cluster_key,
+            ),
+          };
+        },
+      },
+      adapter: {
+        async evaluateSubset({ candidate, stage, queryIdsByBenchmark }) {
+          stageCalls.push({ cand: candidate.candidate_id, stage });
+          const qids = queryIdsByBenchmark.locomo ?? [];
+          if (stage === "error_focus") {
+            const wins = candidate.candidate_id.endsWith("_k2") ? 1 : 0;
+            return {
+              stage,
+              total_evaluated: 1,
+              pass_count: wins,
+              pass_rate: wins,
+              compliance_rate: 1,
+              mean_recall: 1,
+              avg_tokens: 40_000,
+              avg_wall_ms: 15_000,
+              per_benchmark_pass_rate: { locomo: wins },
+              per_query_pass: { f_err1: wins === 1 },
+            };
+          }
+          if (stage === "guard_pass") {
+            // 3 failures out of 12 (25% = ceil(0.25*12)=3); parent also fails all 3 -> exempted!
+            const perQ = Object.fromEntries(
+              qids.map((id, idx) => [id, candidate.candidate_id === "seed_0" ? false : idx >= 3]),
+            );
+            const passes = Object.values(perQ).filter(Boolean).length;
+            return {
+              stage,
+              total_evaluated: qids.length,
+              pass_count: passes,
+              pass_rate: passes / Math.max(1, qids.length),
+              compliance_rate: 1,
+              mean_recall: 1,
+              avg_tokens: 35_000,
+              avg_wall_ms: 12_000,
+              per_benchmark_pass_rate: { locomo: passes / Math.max(1, qids.length) },
+              per_query_pass: perQ,
+            };
+          }
+          return {
+            stage,
+            total_evaluated: 2,
+            pass_count: 2,
+            pass_rate: 1,
+            compliance_rate: 1,
+            mean_recall: 1,
+            avg_tokens: 38_000,
+            avg_wall_ms: 14_000,
+            per_benchmark_pass_rate: { locomo: 1 },
+            per_query_pass: { p_val1: true, f_val1: true },
+          };
+        },
+      },
+    });
+
+    const res = await evolver.run();
+    assert.equal(proposalCall, 2);
+    assert.equal(res.state.rounds[0]!.candidate_id, "cand_r1_1_k2");
+    assert.equal(res.state.rounds[0]!.gate_result?.passed, true);
+    assert.equal(res.state.rounds[0]!.admitted_to_pareto, true);
+    // k1 stopped after error_focus; k2 did NOT re-run error_focus during evaluateThreeTierGates
+    assert.deepEqual(stageCalls, [
+      { cand: "cand_r1_1_k1", stage: "error_focus" },
+      { cand: "cand_r1_1_k2", stage: "error_focus" },
+      { cand: "cand_r1_1_k2", stage: "guard_pass" },
+      { cand: "seed_0", stage: "guard_pass" },
+      { cand: "cand_r1_1_k2", stage: "generalization_val" },
+    ]);
+
+    // Guard against truncated seed AGENTS.md loading in evolve-harness CLI
+    const cliSrc = fs.readFileSync(path.resolve("scripts/evolve-harness.ts"), "utf-8");
+    assert.equal(cliSrc.includes("agentsText.slice(0, 6_000)"), false);
+  } finally {
+    fs.rmSync(runsDir, { recursive: true, force: true });
+    fs.rmSync(outDir, { recursive: true, force: true });
+  }
+});

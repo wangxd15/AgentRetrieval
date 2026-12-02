@@ -37,6 +37,7 @@ export interface DualLoopEvolverConfig {
   errorBatchSize: number;
   guardBatchSize: number;
   valBatchSize?: number;
+  proposalsPerRound?: number;
   seedCandidate: HarnessCandidate;
   generalizationValQueryIds?: Record<string, string[]>;
   proposer?: ReflectiveProposer;
@@ -334,40 +335,158 @@ export class DualLoopHarnessEvolver {
         throw new Error(`ReflectiveProposer is required for mode=${this.cfg.mode}`);
       }
 
-      const packet = buildReflectionPacket({
-        candidate: parentEntry.candidate,
-        cluster: target.cluster,
-        targetComponent: target.component,
-        previousFailedAttempts: rejectedHistory.slice(-5),
-      });
-      const proposal = await this.cfg.proposer.proposeMutation(packet);
+      const proposalsPerRound = Math.max(1, this.cfg.proposalsPerRound ?? 1);
       const diagnosticIds = target.cluster.representative_traces.map((t) => t.query_id);
-      const lintResult = lintMutationProposal(proposal, {
-        currentText: packet.current_component_text,
-        diagnosticQueryIds: diagnosticIds,
-      });
 
-      const nextCandidate: HarnessCandidate = {
-        candidate_id: `cand_r${round}_${parentEntry.candidate.generation + 1}`,
-        parent_id: parentEntry.candidate.candidate_id,
-        generation: parentEntry.candidate.generation + 1,
-        created_at: new Date().toISOString(),
-        rationale: proposal.change_summary,
-        components: {
-          ...parentEntry.candidate.components,
-          [target.component]: proposal.proposed_text,
-        },
-      };
-      this.saveCandidate(nextCandidate);
+      let chosenProposal:
+        | {
+            candidate: HarnessCandidate;
+            lintResult: ReturnType<typeof lintMutationProposal>;
+            changeSummary: string;
+            precomputedStage1?: StageEvalMetrics;
+          }
+        | undefined;
+
+      if (this.cfg.mode === "evolve" && proposalsPerRound > 1) {
+        if (!this.cfg.adapter) {
+          throw new Error("BenchmarkEvaluatorAdapter is required for mode=evolve");
+        }
+        const roundExploreNotes: Array<{ reason: string; change_summary: string }> = [];
+        const screened: Array<{
+          k: number;
+          candidate: HarnessCandidate;
+          lintResult: ReturnType<typeof lintMutationProposal>;
+          changeSummary: string;
+          stage1: StageEvalMetrics;
+        }> = [];
+        let lastFailed:
+          | {
+              candidate: HarnessCandidate;
+              lintResult: ReturnType<typeof lintMutationProposal>;
+              changeSummary: string;
+            }
+          | undefined;
+
+        for (let k = 1; k <= proposalsPerRound; k += 1) {
+          const packet = buildReflectionPacket({
+            candidate: parentEntry.candidate,
+            cluster: target.cluster,
+            targetComponent: target.component,
+            previousFailedAttempts: [...rejectedHistory.slice(-4), ...roundExploreNotes],
+          });
+          const proposal = await this.cfg.proposer.proposeMutation(packet);
+          const lintResult = lintMutationProposal(proposal, {
+            currentText: packet.current_component_text,
+            diagnosticQueryIds: diagnosticIds,
+          });
+          const candK: HarnessCandidate = {
+            candidate_id: `cand_r${round}_${parentEntry.candidate.generation + 1}_k${k}`,
+            parent_id: parentEntry.candidate.candidate_id,
+            generation: parentEntry.candidate.generation + 1,
+            created_at: new Date().toISOString(),
+            rationale: proposal.change_summary,
+            components: {
+              ...parentEntry.candidate.components,
+              [target.component]: proposal.proposed_text,
+            },
+          };
+          this.saveCandidate(candK);
+
+          if (!lintResult.ok) {
+            rejectedHistory.push({
+              reason: `LINT:${lintResult.reasons.join(",")}`,
+              change_summary: proposal.change_summary,
+            });
+            lastFailed = { candidate: candK, lintResult, changeSummary: proposal.change_summary };
+            continue;
+          }
+
+          const stage1 = await this.cfg.adapter.evaluateSubset({
+            candidate: candK,
+            stage: "error_focus",
+            queryIdsByBenchmark: latestAttr.error_focus_query_ids_by_benchmark,
+            outDir: path.join(this.cfg.outDir, `round_${round}_screen_k${k}`, "stage1_error_focus"),
+          });
+          screened.push({
+            k,
+            candidate: candK,
+            lintResult,
+            changeSummary: proposal.change_summary,
+            stage1,
+          });
+          roundExploreNotes.push({
+            reason: `DIVERSITY_EXPLORE(k=${k},stage1=${stage1.pass_count}/${stage1.total_evaluated}): propose a distinct complementary angle`,
+            change_summary: proposal.change_summary,
+          });
+        }
+
+        if (screened.length > 0) {
+          screened.sort(
+            (a, b) =>
+              b.stage1.pass_count - a.stage1.pass_count ||
+              b.stage1.pass_rate - a.stage1.pass_rate ||
+              a.stage1.avg_tokens - b.stage1.avg_tokens,
+          );
+          const winner = screened[0]!;
+          const screenSummary = screened
+            .map((s) => `k${s.k}:${s.stage1.pass_count}/${s.stage1.total_evaluated}`)
+            .join(",");
+          winner.candidate.rationale = `${winner.changeSummary} [Best-of-${proposalsPerRound} screen: ${screenSummary}]`.trim();
+          this.saveCandidate(winner.candidate);
+          chosenProposal = {
+            candidate: winner.candidate,
+            lintResult: winner.lintResult,
+            changeSummary: winner.changeSummary,
+            precomputedStage1: winner.stage1,
+          };
+        } else if (lastFailed) {
+          chosenProposal = lastFailed;
+        } else {
+          break;
+        }
+      } else {
+        const packet = buildReflectionPacket({
+          candidate: parentEntry.candidate,
+          cluster: target.cluster,
+          targetComponent: target.component,
+          previousFailedAttempts: rejectedHistory.slice(-5),
+        });
+        const proposal = await this.cfg.proposer.proposeMutation(packet);
+        const lintResult = lintMutationProposal(proposal, {
+          currentText: packet.current_component_text,
+          diagnosticQueryIds: diagnosticIds,
+        });
+        const singleCand: HarnessCandidate = {
+          candidate_id: `cand_r${round}_${parentEntry.candidate.generation + 1}`,
+          parent_id: parentEntry.candidate.candidate_id,
+          generation: parentEntry.candidate.generation + 1,
+          created_at: new Date().toISOString(),
+          rationale: proposal.change_summary,
+          components: {
+            ...parentEntry.candidate.components,
+            [target.component]: proposal.proposed_text,
+          },
+        };
+        this.saveCandidate(singleCand);
+        chosenProposal = {
+          candidate: singleCand,
+          lintResult,
+          changeSummary: proposal.change_summary,
+        };
+      }
+
+      const { candidate: nextCandidate, lintResult, changeSummary, precomputedStage1 } = chosenProposal;
 
       let gateResult;
       let admitted = false;
 
       if (!lintResult.ok) {
-        rejectedHistory.push({
-          reason: `LINT:${lintResult.reasons.join(",")}`,
-          change_summary: proposal.change_summary,
-        });
+        if (proposalsPerRound === 1) {
+          rejectedHistory.push({
+            reason: `LINT:${lintResult.reasons.join(",")}`,
+            change_summary: changeSummary,
+          });
+        }
       } else if (this.cfg.mode === "evolve") {
         if (!this.cfg.adapter) {
           throw new Error("BenchmarkEvaluatorAdapter is required for mode=evolve");
@@ -386,6 +505,7 @@ export class DualLoopHarnessEvolver {
           guardPassQueryIds: latestAttr.guard_pass_query_ids_by_benchmark,
           generalizationValQueryIds: this.cfg.generalizationValQueryIds ?? defaultGenVal,
           outDir: roundDir,
+          ...(precomputedStage1 ? { precomputedStage1 } : {}),
           thresholds: this.cfg.thresholds,
         });
         if (gateResult.passed && gateResult.stage3) {
@@ -439,7 +559,7 @@ export class DualLoopHarnessEvolver {
         } else {
           rejectedHistory.push({
             reason: gateResult.reason,
-            change_summary: proposal.change_summary,
+            change_summary: changeSummary,
           });
         }
       }

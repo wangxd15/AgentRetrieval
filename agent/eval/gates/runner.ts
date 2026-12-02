@@ -260,6 +260,7 @@ export async function executeRunCheck(options: {
     avg_wall_clock_ms: avgWallClockMs,
     verdict_counts: verdictCounts,
     funnel_counts: funnelCounts,
+    ...(manifest?.effective_config ? { effective_config: manifest.effective_config } : {}),
     records,
   };
 

@@ -16,6 +16,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { AgentMessage } from "@earendil-works/pi-agent-core";
+import { boundedSlice } from "./bounded-slice.ts";
 import {
   createDefaultBudgetLedger,
   type BeliefSlot,
@@ -925,7 +926,11 @@ export class SlotGraphFsmController {
       return { errors: [], validatedRemotely: false };
     }
     try {
-      const evidenceContext = this.getAllReadEvidenceCombined().slice(0, 16_000).trim();
+      const evidenceContext = boundedSlice(this.getAllReadEvidenceCombined(), {
+        maxChars: 16_000,
+        label: "slot_graph_validate_evidence",
+        mode: "tail_marker",
+      }).text.trim();
       const resp = await client.validateSlotGraph(
         {
           question: effectiveQuestion || "query",
@@ -1398,7 +1403,11 @@ export class SlotGraphFsmController {
         parts.push(...snippets);
       }
     }
-    return parts.join("\n---\n").slice(0, maxChars);
+    return boundedSlice(parts.join("\n---\n"), {
+      maxChars,
+      label: "slot_graph_read_evidence_combined",
+      mode: "tail_marker",
+    }).text;
   }
 
   getStats(): SlotGraphFsmStats {

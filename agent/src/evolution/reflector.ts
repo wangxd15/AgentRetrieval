@@ -1,6 +1,5 @@
+import { resolveRuntimeEnv } from "../harness/effective-config.ts";
 import {
-  DEFAULT_AGENT_MODEL_ID,
-  OPENAI_COMPAT_DEFAULT_BASE_URL,
   extractOutermostJsonObject,
   parseOpenAiChatResponseTextAndUsage,
   resolveOpenAiCompatApiKey,
@@ -226,16 +225,9 @@ export function createOpenAiReflectiveProposer(opts?: {
   mutationMode?: "surgical_patch" | "full_rewrite";
   fetchFn?: typeof fetch;
 }): ReflectiveProposer {
-  const modelId =
-    opts?.modelId?.trim() ||
-    process.env.AR_EVOLVE_MODEL?.trim() ||
-    process.env.AR_OPENAI_MODEL?.trim() ||
-    DEFAULT_AGENT_MODEL_ID;
-  const baseUrl = (
-    opts?.baseUrl?.trim() ||
-    process.env.AR_OPENAI_BASE_URL?.trim() ||
-    OPENAI_COMPAT_DEFAULT_BASE_URL
-  ).replace(/\/+$/, "");
+  const runtimeEnv = resolveRuntimeEnv();
+  const modelId = opts?.modelId?.trim() || runtimeEnv.evolveModel;
+  const baseUrl = (opts?.baseUrl?.trim() || runtimeEnv.openaiBaseUrl).replace(/\/+$/, "");
   const apiKey = opts?.apiKey?.trim() || resolveOpenAiCompatApiKey();
   const timeoutMs = opts?.timeoutMs ?? 120_000;
   const mutationMode = opts?.mutationMode ?? "full_rewrite";

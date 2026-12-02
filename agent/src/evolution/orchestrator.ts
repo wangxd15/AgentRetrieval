@@ -2,6 +2,10 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import {
+  buildPromptFingerprintBundle,
+  type PromptFingerprintBundle,
+} from "../harness/prompt-fingerprint.ts";
+import {
   buildAttributionReport,
   renderAttributionMarkdown,
 } from "./attribution.ts";
@@ -51,6 +55,26 @@ export interface DualLoopCampaignResult {
   state: EvolutionCampaignState;
   latest_attribution: AttributionReport;
   attribution_markdown_path: string;
+}
+
+function computeCandidatePromptFingerprints(
+  candidate: HarnessCandidate,
+): PromptFingerprintBundle {
+  const sys = candidate.components.system_prompt;
+  const pde = candidate.components.pre_delivery_evaluator;
+  const cnf = candidate.components.clean_context_finalizer;
+  const sourceFor = (val: string | undefined): "repo_default" | "candidate_override" | "missing" =>
+    val && val.trim().length > 0
+      ? candidate.parent_id === null
+        ? "repo_default"
+        : "candidate_override"
+      : "missing";
+  return buildPromptFingerprintBundle({
+    systemPrompt: { text: sys, source: sourceFor(sys) },
+    preDeliveryEvaluator: { text: pde, source: sourceFor(pde) },
+    cleanContextFinalizer: { text: cnf, source: sourceFor(cnf) },
+    candidateId: candidate.candidate_id,
+  });
 }
 
 function summarizeStageFromAttribution(
@@ -301,12 +325,25 @@ export class DualLoopHarnessEvolver {
         admitted_at_round: 0,
       };
       this.saveCandidate(this.cfg.seedCandidate);
+      const seedPrompts = computeCandidatePromptFingerprints(this.cfg.seedCandidate);
       state = {
         schema_version: "1.0.0",
         mode: this.cfg.mode,
         started_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         current_round: 0,
+        seed_prompt_fingerprints: seedPrompts,
+        effective_config: {
+          mode: this.cfg.mode,
+          max_rounds: this.cfg.maxRounds,
+          error_batch_size: this.cfg.errorBatchSize,
+          guard_batch_size: this.cfg.guardBatchSize,
+          val_batch_size: this.cfg.valBatchSize ?? this.cfg.guardBatchSize,
+          proposals_per_round: this.cfg.proposalsPerRound ?? 1,
+          enable_pareto_merge: Boolean(this.cfg.enableParetoMerge),
+          thresholds: this.cfg.thresholds ?? {},
+          run_roots_count: this.cfg.runRoots.length,
+        },
         frontier: [seedEntry],
         rounds: [],
       };
@@ -572,6 +609,7 @@ export class DualLoopHarnessEvolver {
         target_component: target.component,
         lint_result: lintResult,
         ...(gateResult ? { gate_result: gateResult } : {}),
+        prompt_fingerprints: computeCandidatePromptFingerprints(nextCandidate),
         admitted_to_pareto: admitted,
         timestamp: new Date().toISOString(),
       };

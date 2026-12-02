@@ -1,6 +1,7 @@
 import type { ReadReceipt } from "../contracts/core-schemas.ts";
 import type { PreDeliveryEvaluatorReadExcerpt } from "../llm/provider-setup.ts";
 import type { SpatialStore } from "../storage/byte-tree-store.ts";
+import { boundedSlice, type TruncationEvent } from "./bounded-slice.ts";
 
 export interface BuildProportionalExcerptsParams {
   store: SpatialStore;
@@ -11,6 +12,7 @@ export interface BuildProportionalExcerptsParams {
   minPerPrimaryDocChars?: number;
   wikiCapChars?: number;
   maxWikiBudgetChars?: number;
+  onTruncate?: (event: TruncationEvent) => void;
 }
 
 interface StoreReadFallback {
@@ -102,6 +104,7 @@ export function buildProportionalVerifiedReadExcerpts(
     minPerPrimaryDocChars = 1_200,
     wikiCapChars = 800,
     maxWikiBudgetChars = 4_800,
+    onTruncate,
   } = params;
 
   const isWikiDoc = (docId: string): boolean =>
@@ -216,7 +219,12 @@ export function buildProportionalVerifiedReadExcerpts(
   const outWiki: PreDeliveryEvaluatorReadExcerpt[] = [];
   let wikiChars = 0;
   for (const w of wikiDocs) {
-    const clipped = w.fullText.slice(0, wikiCapChars).trim();
+    const clipped = boundedSlice(w.fullText, {
+      maxChars: wikiCapChars,
+      label: `wiki_excerpt:${w.doc_id}`,
+      mode: "tail_marker",
+      onTruncate,
+    }).text.trim();
     if (!clipped) continue;
     if (wikiChars + clipped.length > maxWikiBudgetChars && outWiki.length > 0) break;
     wikiChars += clipped.length;
@@ -242,7 +250,12 @@ export function buildProportionalVerifiedReadExcerpts(
 
   const outPrimary: PreDeliveryEvaluatorReadExcerpt[] = [];
   for (const p of primaryDocs) {
-    const clipped = p.fullText.slice(0, perPrimaryCap).trim();
+    const clipped = boundedSlice(p.fullText, {
+      maxChars: perPrimaryCap,
+      label: `primary_excerpt:${p.doc_id}`,
+      mode: "head_tail",
+      onTruncate,
+    }).text.trim();
     if (!clipped) continue;
     outPrimary.push({
       doc_id: p.doc_id,

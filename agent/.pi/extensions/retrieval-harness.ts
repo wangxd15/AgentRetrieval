@@ -73,6 +73,7 @@ import {
   buildProportionalVerifiedReadExcerpts,
   validateCleanFinalizerCitations,
 } from "../../src/harness/clean-context-excerpts.ts";
+import { boundedSlice, type TruncationEvent } from "../../src/harness/bounded-slice.ts";
 
 // ============================================================================
 // 1. Tool Schemas (`read_node`, `submit_reflection`, `update_slot_graph`, `dispatch_breakthrough_subagent`)
@@ -1902,6 +1903,7 @@ export interface HarnessExecutionTelemetry {
   readTraces: ReadTraceRecord[];
   m3SearchTraces: M3SearchTraceEvent[];
   llmTokenTurns: LlmTokenTurnRecord[];
+  truncationEvents?: TruncationEvent[];
 }
 
 export interface RetrievalHarnessRuntimeHandle {
@@ -2094,6 +2096,13 @@ export function createRetrievalHarnessExtension(
       readTraces: [],
       m3SearchTraces: [],
       llmTokenTurns: [],
+      truncationEvents: [],
+    };
+    const recordTruncation = (ev: TruncationEvent): void => {
+      if (!telemetry.truncationEvents) telemetry.truncationEvents = [];
+      if (telemetry.truncationEvents.length < 64) {
+        telemetry.truncationEvents.push(ev);
+      }
     };
 
     let initialQuestionText: string | undefined;
@@ -3380,6 +3389,7 @@ export function createRetrievalHarnessExtension(
             receipts: store.getIssuedReceipts(),
             assistantText,
             totalBudgetChars: 32_000,
+            onTruncate: recordTruncation,
           });
 
           preDeliveryEvalAttempts += 1;
@@ -3387,7 +3397,12 @@ export function createRetrievalHarnessExtension(
           try {
             const evalRes = await effectivePreDeliveryEvaluatorFn({
               question: initialQuestionText ?? ledger.originalQ0,
-              draftText: assistantText.slice(0, 6_000),
+              draftText: boundedSlice(assistantText, {
+                maxChars: 6_000,
+                label: "pde_draft",
+                mode: "head_tail",
+                onTruncate: recordTruncation,
+              }).text,
               surfacedWikiLeads,
               surfacedCandidates,
               verifiedReadExcerpts,
@@ -3446,6 +3461,7 @@ export function createRetrievalHarnessExtension(
           receipts: receiptsForFinalizer,
           assistantText,
           totalBudgetChars: 48_000,
+          onTruncate: recordTruncation,
         });
         if (finalizerExcerpts.length > 0) {
           cleanFinalizerAttempts += 1;

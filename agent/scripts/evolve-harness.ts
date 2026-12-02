@@ -17,6 +17,7 @@ import {
   createSubprocessEvalAdapter,
   type HarnessCandidate,
 } from "../src/evolution/index.ts";
+import { assertUnboundedPrompt } from "../src/harness/bounded-slice.ts";
 import {
   CLEAN_CONTEXT_FINALIZER_SYSTEM_PROMPT,
   PRE_DELIVERY_EVALUATOR_SYSTEM_PROMPT,
@@ -99,7 +100,9 @@ function loadSeedCandidate(seedFile?: string): HarnessCandidate {
     return JSON.parse(fs.readFileSync(seedFile, "utf-8")) as HarnessCandidate;
   }
   const agentsPath = path.join(AGENT_ROOT, "AGENTS.md");
-  const agentsText = fs.existsSync(agentsPath) ? fs.readFileSync(agentsPath, "utf-8") : "";
+  const agentsText = fs.existsSync(agentsPath)
+    ? assertUnboundedPrompt(fs.readFileSync(agentsPath, "utf-8"), "AGENTS.md", 500)
+    : "";
   return {
     candidate_id: "seed_v2_2_0",
     parent_id: null,
@@ -108,8 +111,16 @@ function loadSeedCandidate(seedFile?: string): HarnessCandidate {
     rationale: "Current verified baseline harness configuration",
     components: {
       system_prompt: agentsText,
-      pre_delivery_evaluator: PRE_DELIVERY_EVALUATOR_SYSTEM_PROMPT,
-      clean_context_finalizer: CLEAN_CONTEXT_FINALIZER_SYSTEM_PROMPT,
+      pre_delivery_evaluator: assertUnboundedPrompt(
+        PRE_DELIVERY_EVALUATOR_SYSTEM_PROMPT,
+        "PRE_DELIVERY_EVALUATOR_SYSTEM_PROMPT",
+        500,
+      ),
+      clean_context_finalizer: assertUnboundedPrompt(
+        CLEAN_CONTEXT_FINALIZER_SYSTEM_PROMPT,
+        "CLEAN_CONTEXT_FINALIZER_SYSTEM_PROMPT",
+        500,
+      ),
     },
   };
 }

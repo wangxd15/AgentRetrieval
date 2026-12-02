@@ -11,6 +11,8 @@
  * Pareto frontier of verified harness candidates.
  */
 
+import type { PromptFingerprintBundle } from "../harness/prompt-fingerprint.ts";
+
 export type FunnelErrorCode =
   | "F1_LEXICAL_MISS"
   | "F2_BRIDGE_MISS"
@@ -196,6 +198,7 @@ export interface EvolutionRoundRecord {
   target_component: MutableHarnessComponent;
   lint_result: AntiOverfitLintResult;
   gate_result?: StageGateResult;
+  prompt_fingerprints?: PromptFingerprintBundle;
   admitted_to_pareto: boolean;
   timestamp: string;
 }
@@ -206,6 +209,8 @@ export interface EvolutionCampaignState {
   started_at: string;
   updated_at: string;
   current_round: number;
+  seed_prompt_fingerprints?: PromptFingerprintBundle;
+  effective_config?: Record<string, unknown>;
   frontier: ParetoEntry[];
   rounds: EvolutionRoundRecord[];
 }

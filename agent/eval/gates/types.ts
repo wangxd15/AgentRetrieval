@@ -14,6 +14,9 @@ import type {
   QueryEvaluationVerdict,
   ReadReceipt,
 } from "../../src/contracts/core-schemas.ts";
+import type { TruncationEvent } from "../../src/harness/bounded-slice.ts";
+import type { EffectiveHarnessConfig } from "../../src/harness/effective-config.ts";
+import type { PromptFingerprintBundle } from "../../src/harness/prompt-fingerprint.ts";
 
 export interface RecordedToolCallSummary {
   id: string;
@@ -97,6 +100,7 @@ export interface RecordedHarnessTelemetry {
   m3SearchTraces: RecordedM3Trace[];
   llmTokenTurns: RecordedLlmTokenTurn[];
   reopenedSlotCount?: number;
+  truncationEvents?: TruncationEvent[];
 }
 
 export interface RecordedQuerySession {
@@ -118,6 +122,7 @@ export interface RecordedQuerySession {
   telemetry: RecordedHarnessTelemetry;
   issued_receipts: ReadReceipt[];
   messages_summary: RecordedMessageSummary[];
+  prompt_fingerprints?: PromptFingerprintBundle;
 }
 
 export interface RunManifest {
@@ -132,6 +137,7 @@ export interface RunManifest {
   disable_local_window?: boolean;
   inline_preview_k?: number;
   read_batch_size?: number;
+  effective_config?: EffectiveHarnessConfig;
   created_at: string;
 }
 
@@ -182,5 +188,6 @@ export interface RunCheckReport {
   avg_wall_clock_ms: number;
   verdict_counts: Record<"PASS" | "FAIL_TOOL_LOOP" | "FAIL_TRAJECTORY" | "FAIL_OUTCOME_GT", number>;
   funnel_counts: Record<string, number>;
+  effective_config?: EffectiveHarnessConfig;
   records: EvaluatedQueryRecord[];
 }

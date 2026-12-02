@@ -27,15 +27,28 @@ import {
   type NormalizedEvalQuery,
 } from "../src/contracts/core-schemas.ts";
 import {
+  CLEAN_CONTEXT_FINALIZER_SYSTEM_PROMPT,
   createConfiguredModelRuntime,
   DEFAULT_AGENT_MODEL_ID,
   loadRuntimeSecret,
   OPENAI_COMPAT_DEFAULT_KEY_FILE,
+  PRE_DELIVERY_EVALUATOR_SYSTEM_PROMPT,
   type GlmThinkingLevel,
 } from "../src/llm/provider-setup.ts";
 import { M3BridgeClient } from "../src/search/search-daemon-client.ts";
 import { SqliteSpatialSnapshotStore } from "../src/storage/sqlite-spatial-snapshot.ts";
-import { createRetrievalAgentSession } from "../session-runner.ts";
+import {
+  createRetrievalAgentSession,
+  loadHarnessCandidateOverrides,
+} from "../session-runner.ts";
+import {
+  buildEffectiveHarnessConfig,
+  resolveRuntimeEnv,
+} from "../src/harness/effective-config.ts";
+import {
+  buildPromptFingerprintBundle,
+  type PromptSourceKind,
+} from "../src/harness/prompt-fingerprint.ts";
 import { PRODUCTION_AUTONOMOUS_CONFIG } from "../src/harness/runtime-config.ts";
 import {
   computeExactMatchAndTokenF1,
@@ -54,7 +67,7 @@ import type {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SKELETON_ROOT = path.resolve(__dirname, "..");
 const REPO_ROOT = path.resolve(SKELETON_ROOT, "..");
-const DEFAULT_VAR_DIR = process.env.AR_VAR_DIR?.trim() || path.resolve(import.meta.dirname, "../..", "var");
+const DEFAULT_VAR_DIR = resolveRuntimeEnv(process.env, REPO_ROOT).varDir;
 
 const RETRIEVAL_BENCHMARKS = [
   "musique",
@@ -1260,6 +1273,7 @@ async function runSingleAgentQuery(params: {
     telemetry,
     issued_receipts: issuedReceipts,
     messages_summary: summaries,
+    prompt_fingerprints: assembled.promptFingerprints,
   };
   assertNoLeakageInSession(recorded);
   return recorded;
@@ -1598,12 +1612,8 @@ async function runAgentMode(params: {
     answerableOnly = false,
   } = params;
 
-  const resolvedGlmModelId =
-    glmModelId ??
-    (process.env.AR_AGENT_MODEL?.trim() ||
-      process.env.AR_OPENAI_MODEL?.trim() ||
-      process.env.AR_GLM_MODEL?.trim() ||
-      DEFAULT_AGENT_MODEL_ID);
+  const runtimeEnv = resolveRuntimeEnv(process.env, REPO_ROOT);
+  const resolvedGlmModelId = glmModelId ?? runtimeEnv.agentModel;
   const { runtime: modelRuntime, glmModel, jevModel } = await createConfiguredModelRuntime({
     enableGlm53: true,
     enableJev1140: true,
@@ -1614,8 +1624,71 @@ async function runAgentMode(params: {
   if (!glmModel || !jevModel) {
     throw new Error("Main agent model and JEV-1.14.0 runtimes must be configured for W5 agent eval.");
   }
+  const candidateOverrides = loadHarnessCandidateOverrides();
+  const agentsMdPath = path.join(SKELETON_ROOT, "AGENTS.md");
+  const agentsMdText = fs.existsSync(agentsMdPath)
+    ? fs.readFileSync(agentsMdPath, "utf-8")
+    : undefined;
+  const benchEnableJev = hasEnableJevFlag ? true : !hasDisableJevFlag;
+  const benchSag2MaxHops = hasExplicitSag2MaxHops ? sag2MaxHops : 1;
+  const effectivePreDeliveryEvaluator = useLegacyFlagshipW5
+    ? false
+    : PRODUCTION_AUTONOMOUS_CONFIG.enablePreDeliveryEvaluator;
+  const effectiveCleanContextFinalizer = Boolean(
+    !useLegacyFlagshipW5 &&
+      PRODUCTION_AUTONOMOUS_CONFIG.enableCleanContextFinalizer &&
+      runtimeEnv.enableCleanFinalizerEnv,
+  );
+  const sysSource: { text?: string; source: PromptSourceKind } = candidateOverrides.system_prompt
+    ? { text: candidateOverrides.system_prompt, source: "candidate_override" }
+    : agentsMdText !== undefined
+      ? { text: agentsMdText, source: "repo_default" }
+      : { text: undefined, source: "missing" };
+  const pdeSource: { text?: string; source: PromptSourceKind } = !effectivePreDeliveryEvaluator
+    ? { text: undefined, source: "missing" }
+    : candidateOverrides.pre_delivery_evaluator
+      ? { text: candidateOverrides.pre_delivery_evaluator, source: "candidate_override" }
+      : { text: PRE_DELIVERY_EVALUATOR_SYSTEM_PROMPT, source: "repo_default" };
+  const cnfSource: { text?: string; source: PromptSourceKind } = !effectiveCleanContextFinalizer
+    ? { text: undefined, source: "missing" }
+    : candidateOverrides.clean_context_finalizer
+      ? { text: candidateOverrides.clean_context_finalizer, source: "candidate_override" }
+      : { text: CLEAN_CONTEXT_FINALIZER_SYSTEM_PROMPT, source: "repo_default" };
+  const runPromptFingerprints = buildPromptFingerprintBundle({
+    systemPrompt: sysSource,
+    preDeliveryEvaluator: pdeSource,
+    cleanContextFinalizer: cnfSource,
+    ...(candidateOverrides.candidate_id ? { candidateId: candidateOverrides.candidate_id } : {}),
+  });
+  const effectiveConfig = buildEffectiveHarnessConfig({
+    preset: useLegacyFlagshipW5 ? "LEGACY_FLAGSHIP" : "PRODUCTION_AUTONOMOUS",
+    stagePreset: "V4_SELECTIVE_ENHANCEMENTS",
+    lexicalProfile,
+    agentModel: glmModel.id,
+    thinkingLevel,
+    searchEngine: runtimeEnv.searchEngine,
+    disableLocalWindow,
+    inlineSearchPreviewHits: inlinePreviewK,
+    ...(readBatchSize !== undefined ? { readBatchSize } : {}),
+    compactEveryNTurns: useLegacyFlagshipW5 ? 3 : 4,
+    enableSlotGraphFsm: useLegacyFlagshipW5 ? true : PRODUCTION_AUTONOMOUS_CONFIG.useSlotGraphFsm,
+    enableJevRerank: benchEnableJev,
+    enableSag2,
+    sag2MaxHops: benchSag2MaxHops,
+    enablePreDeliveryEvaluator: effectivePreDeliveryEvaluator,
+    enableCleanContextFinalizer: effectiveCleanContextFinalizer,
+    enableProvenanceGuard: useLegacyFlagshipW5,
+    enableLegacyWrapUpBlock: useLegacyFlagshipW5,
+    answerableOnly,
+    ...(candidateOverrides.candidate_id ? { candidateId: candidateOverrides.candidate_id } : {}),
+    ...(candidateOverrides.source_file ? { candidateFilePath: candidateOverrides.source_file } : {}),
+    prompts: runPromptFingerprints,
+  });
   console.log(
     `[w5-agent] main_agent_model=${glmModel.id} thinking_level=${thinkingLevel} jev_model=${jevModel.id}`,
+  );
+  console.log(
+    `[w5-agent] prompts_sha256=${runPromptFingerprints.bundle_sha256_prefix} candidate=${candidateOverrides.candidate_id ?? "default"} search_engine=${runtimeEnv.searchEngine}`,
   );
 
   const sag2DocIds = loadSag2DocIds(varDir);
@@ -1716,6 +1789,7 @@ async function runAgentMode(params: {
         ...(disableLocalWindow ? { disable_local_window: true } : {}),
         ...(inlinePreviewK > 0 ? { inline_preview_k: inlinePreviewK } : {}),
         ...(readBatchSize !== undefined ? { read_batch_size: readBatchSize } : {}),
+        effective_config: effectiveConfig,
         created_at: new Date().toISOString(),
       };
       fs.writeFileSync(path.join(runDir, "run_manifest.json"), JSON.stringify(manifest, null, 2), "utf-8");
@@ -1755,9 +1829,6 @@ async function runAgentMode(params: {
               sag2DocIds,
               haystackMap,
             });
-
-            const benchEnableJev = hasEnableJevFlag ? true : !hasDisableJevFlag;
-            const benchSag2MaxHops = hasExplicitSag2MaxHops ? sag2MaxHops : 1;
 
             let sessionRecord: RecordedQuerySession | undefined;
             for (let attempt = 0; attempt < 7; attempt += 1) {
@@ -2028,7 +2099,8 @@ async function main(): Promise<void> {
   const concurrency = Math.max(1, Number.parseInt(parseArgValue(args, "--concurrency") ?? "4", 10));
   const wallClockMs = Number.parseInt(parseArgValue(args, "--wall-clock-ms") ?? "300000", 10);
   const seed = Number.parseInt(parseArgValue(args, "--seed") ?? "20261114", 10);
-  const varDir = process.env.AR_VAR_DIR?.trim() || DEFAULT_VAR_DIR;
+  const runtimeEnv = resolveRuntimeEnv(process.env, REPO_ROOT);
+  const varDir = runtimeEnv.varDir || DEFAULT_VAR_DIR;
   const outRoot = path.resolve(
     process.cwd(),
     parseArgValue(args, "--out-root") ?? path.join(varDir, "runs", "w5_sota_dev"),
@@ -2038,13 +2110,9 @@ async function main(): Promise<void> {
   const glmModelId =
     parseArgValue(args, "--model") ??
     parseArgValue(args, "--glm-model") ??
-    (process.env.AR_AGENT_MODEL?.trim() ||
-      process.env.AR_OPENAI_MODEL?.trim() ||
-      process.env.AR_GLM_MODEL?.trim() ||
-      DEFAULT_AGENT_MODEL_ID);
+    runtimeEnv.agentModel;
   const thinkingLevelRaw = (
-    parseArgValue(args, "--thinking-level") ??
-    (process.env.AR_THINKING_LEVEL?.trim() || "medium")
+    parseArgValue(args, "--thinking-level") ?? runtimeEnv.thinkingLevel
   ).toLowerCase();
   if (thinkingLevelRaw !== "low" && thinkingLevelRaw !== "medium" && thinkingLevelRaw !== "high") {
     throw new Error(

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { EvaluatedQueryRecord, RecordedQuerySession, RunCheckReport } from "../../eval/gates/types.ts";
+import { boundedSlice } from "../harness/bounded-slice.ts";
 import type {
   AttributionReport,
   BenchmarkRunStats,
@@ -238,7 +239,7 @@ function readSessionSafe(sessionsDir: string, queryId: string): RecordedQuerySes
   }
 }
 
-function extractSessionTelemetryHints(session?: RecordedQuerySession): string[] {
+export function extractSessionTelemetryHints(session?: RecordedQuerySession): string[] {
   if (!session) return [];
   const tel = session.telemetry as unknown as Record<string, unknown>;
   const hints: string[] = [];
@@ -256,11 +257,33 @@ function extractSessionTelemetryHints(session?: RecordedQuerySession): string[] 
   if (typeof tel.cleanFinalizerAccepted === "number") {
     hints.push(`clean_finalizer_accepted=${tel.cleanFinalizerAccepted}`);
   }
+  if (typeof tel.cleanFinalizerRejectedGuard === "number" && tel.cleanFinalizerRejectedGuard > 0) {
+    hints.push(`clean_finalizer_rejected_guard=${tel.cleanFinalizerRejectedGuard}`);
+  }
   if (typeof tel.cleanFinalizerRejectedReason === "string" && tel.cleanFinalizerRejectedReason.trim()) {
     hints.push(`clean_finalizer_reject=${tel.cleanFinalizerRejectedReason.trim()}`);
   }
-  if (typeof tel.ledgerToolCalls === "number") {
-    hints.push(`ledger_calls=${tel.ledgerToolCalls}`);
+  const ledgerCalls =
+    typeof tel.queryEntityLedgerCalls === "number"
+      ? tel.queryEntityLedgerCalls
+      : typeof tel.ledgerToolCalls === "number"
+        ? tel.ledgerToolCalls
+        : undefined;
+  if (ledgerCalls !== undefined) {
+    hints.push(`ledger_calls=${ledgerCalls}`);
+  }
+  if (Array.isArray(tel.truncationEvents) && tel.truncationEvents.length > 0) {
+    const events = tel.truncationEvents as Array<{ label?: string }>;
+    const uniqueLabels: string[] = [];
+    for (const ev of events) {
+      const lbl = typeof ev?.label === "string" ? ev.label.trim() : "";
+      if (lbl && !uniqueLabels.includes(lbl)) {
+        uniqueLabels.push(lbl);
+        if (uniqueLabels.length >= 3) break;
+      }
+    }
+    const suffix = uniqueLabels.length > 0 ? `(${uniqueLabels.join(",")})` : "";
+    hints.push(`truncations=${events.length}${suffix}`);
   }
   return hints;
 }
@@ -619,7 +642,13 @@ export function buildAttributionReport(
         telemetry_hints: extractSessionTelemetryHints(session),
         error_message: session?.error_message,
         question: session?.question,
-        final_answer_excerpt: session?.final_answer_text?.replace(/\s+/g, " ").trim().slice(0, 240),
+        final_answer_excerpt: session?.final_answer_text
+          ? boundedSlice(session.final_answer_text.replace(/\s+/g, " ").trim(), {
+              maxChars: 240,
+              label: "trace_final_answer_excerpt",
+              mode: "tail_marker",
+            }).text
+          : undefined,
         search_queries: (session?.telemetry.searchTraces ?? []).flatMap((st) =>
           st.sub_queries.map((sq) => sq.qi_text),
         ),

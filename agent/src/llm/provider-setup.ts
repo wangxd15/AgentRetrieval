@@ -11,6 +11,13 @@ import {
   ModelRuntime,
   type ExtensionAPI,
 } from "@earendil-works/pi-coding-agent";
+import { boundedSlice } from "../harness/bounded-slice.ts";
+import {
+  CANONICAL_DEFAULT_AGENT_MODEL_ID,
+  CANONICAL_GLM_DEFAULT_BASE_URL,
+  CANONICAL_OPENAI_COMPAT_DEFAULT_BASE_URL,
+  resolveRuntimeEnv,
+} from "../harness/effective-config.ts";
 import type {
   Api,
   ClassifierApi,
@@ -28,15 +35,15 @@ export const GLM_MODEL_ID = "glm-5.3";
 export const GLM_FLASH_MODEL_ID = "glm-5.3-flash";
 export const GLM_PREPROCESS_MODEL_ID = GLM_FLASH_MODEL_ID;
 export const GLM_DEFAULT_MODEL_ID = GLM_MODEL_ID;
-export const GLM_DEFAULT_BASE_URL = "https://open.bigmodel.cn/api/anthropic";
+export const GLM_DEFAULT_BASE_URL = CANONICAL_GLM_DEFAULT_BASE_URL;
 
 // Primary OpenAI-Responses compatible provider configuration.
 // Provider ID MUST remain "openai" because pi-ai's openai-responses adapter restricts multi-turn
 // call_id|fc_id pairing to OPENAI_TOOL_CALL_PROVIDERS = Set(["openai", "openai-codex", "opencode"]).
 export const OPENAI_COMPAT_PROVIDER_ID = "openai";
-export const OPENAI_COMPAT_DEFAULT_BASE_URL = "https://api.openai.com/v1";
+export const OPENAI_COMPAT_DEFAULT_BASE_URL = CANONICAL_OPENAI_COMPAT_DEFAULT_BASE_URL;
 export const OPENAI_COMPAT_DEFAULT_KEY_FILE = "";
-export const DEFAULT_AGENT_MODEL_ID = "gpt-5";
+export const DEFAULT_AGENT_MODEL_ID = CANONICAL_DEFAULT_AGENT_MODEL_ID;
 
 export const TYPESAFE_PROVIDER_ID = "typesafe";
 export const JEV_MODEL_ID = "jev-1.14.0";
@@ -382,25 +389,14 @@ export async function createConfiguredModelRuntime(
   const enableGlm53 = options.enableGlm53 ?? true;
   const enableJev1140 = options.enableJev1140 ?? true;
   const allowMissingKeys = options.allowMissingKeys ?? false;
+  const runtimeEnv = resolveRuntimeEnv(process.env, repoRoot);
   const selectedModelId =
-    options.agentModelId ??
-    options.glmModelId ??
-    (process.env.AR_AGENT_MODEL?.trim() ||
-      process.env.AR_OPENAI_MODEL?.trim() ||
-      process.env.OPENAI_MODEL?.trim() ||
-      process.env.AR_GLM_MODEL?.trim() ||
-      DEFAULT_AGENT_MODEL_ID);
+    options.agentModelId ?? options.glmModelId ?? runtimeEnv.agentModel;
   const useLegacyGlm = selectedModelId.startsWith("glm-");
   const glmBaseUrl = (
     useLegacyGlm
-      ? options.glmBaseUrl ??
-        options.openAiBaseUrl ??
-        (process.env.AR_GLM_BASE_URL?.trim() || GLM_DEFAULT_BASE_URL)
-      : options.openAiBaseUrl ??
-        options.glmBaseUrl ??
-        (process.env.AR_OPENAI_BASE_URL?.trim() ||
-          process.env.OPENAI_BASE_URL?.trim() ||
-          OPENAI_COMPAT_DEFAULT_BASE_URL)
+      ? options.glmBaseUrl ?? options.openAiBaseUrl ?? runtimeEnv.glmBaseUrl
+      : options.openAiBaseUrl ?? options.glmBaseUrl ?? runtimeEnv.openaiBaseUrl
   ).replace(/\/+$/, "");
 
   const runtime = await ModelRuntime.create({
@@ -946,23 +942,14 @@ export interface CleanContextFinalizerResult {
 
 function createAuxiliaryModelCaller(opts?: AuxiliaryChatOpts) {
   const repoRoot = opts?.repoRoot ?? resolveRepoRoot();
+  const runtimeEnv = resolveRuntimeEnv(process.env, repoRoot);
   const selectedModelId =
-    opts?.modelId ??
-    opts?.glmModelId ??
-    (process.env.AR_AGENT_MODEL?.trim() ||
-      process.env.AR_OPENAI_MODEL?.trim() ||
-      process.env.OPENAI_MODEL?.trim() ||
-      process.env.AR_GLM_MODEL?.trim() ||
-      DEFAULT_AGENT_MODEL_ID);
+    opts?.modelId ?? opts?.glmModelId ?? runtimeEnv.agentModel;
   const isLegacyGlm = selectedModelId.startsWith("glm-");
   const resolvedBaseUrl = (
     isLegacyGlm
-      ? opts?.glmBaseUrl ?? opts?.baseUrl ?? (process.env.AR_GLM_BASE_URL?.trim() || GLM_DEFAULT_BASE_URL)
-      : opts?.baseUrl ??
-        opts?.glmBaseUrl ??
-        (process.env.AR_OPENAI_BASE_URL?.trim() ||
-          process.env.OPENAI_BASE_URL?.trim() ||
-          OPENAI_COMPAT_DEFAULT_BASE_URL)
+      ? opts?.glmBaseUrl ?? opts?.baseUrl ?? runtimeEnv.glmBaseUrl
+      : opts?.baseUrl ?? opts?.glmBaseUrl ?? runtimeEnv.openaiBaseUrl
   ).replace(/\/+$/, "");
   const timeoutMs = opts?.timeoutMs ?? 45_000;
   const effort = mapGlmThinkingToPiLevel(opts?.thinkingLevel ?? "medium");
@@ -1273,7 +1260,7 @@ export function createCleanContextFinalizer(
       .join("\n\n");
     const trimmedDraft = input.draftAnswer?.trim();
     const draftSection = trimmedDraft
-      ? `\n\n## Main Agent Draft Answer (preserve grounded details; add missing facts; do not over-compress)\n${trimmedDraft.slice(0, 12_000)}`
+      ? `\n\n## Main Agent Draft Answer (preserve grounded details; add missing facts; do not over-compress)\n${boundedSlice(trimmedDraft, { maxChars: 12_000, label: "finalizer_draft", mode: "head_tail" }).text}`
       : "";
     const answerableOnlySuffix = input.answerableOnly
       ? `\n\n[Benchmark Protocol: Answerable-Only QA] Every question has a definite answer in the corpus. NEVER output \\boxed{Insufficient evidence}; always commit ONLY the exact minimal plain-text verbatim answer span from [PRIMARY] excerpts inside \\boxed{...} (preserve verbatim number/date wording, EXCEPT resolve relative time phrases against the source header date into an absolute calendar date/month/year; NO parenthetical acronyms/years/conversions, NO unrequested ", State/Country" or "CE", NO LaTeX wrappers like \\text{...} or \\$), and keep concise supporting explanation and [doc_id#Lstart-Lend] citations outside \\boxed{...}.`

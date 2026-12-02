@@ -33,15 +33,28 @@ import type {
   Model,
 } from "./node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/index.js";
 import {
+  CLEAN_CONTEXT_FINALIZER_SYSTEM_PROMPT,
   createCleanContextFinalizer,
   createConfiguredModelRuntime,
   createPreDeliveryEvaluator,
   createProviderAdapterExtension,
   mapGlmThinkingToPiLevel,
+  PRE_DELIVERY_EVALUATOR_SYSTEM_PROMPT,
   type GlmAdapterOptions,
   type GlmThinkingLevel,
   type GlmThinkingWireMode,
 } from "./src/llm/provider-setup.ts";
+import {
+  buildEffectiveHarnessConfig,
+  resolveRuntimeEnv,
+  type EffectiveHarnessConfig,
+  type HarnessPresetName,
+} from "./src/harness/effective-config.ts";
+import {
+  buildPromptFingerprintBundle,
+  type PromptFingerprintBundle,
+  type PromptSourceKind,
+} from "./src/harness/prompt-fingerprint.ts";
 import {
   createDefaultJevSemanticVerifier,
   createRetrievalHarnessExtension,
@@ -70,6 +83,8 @@ import type { M3BridgeClient } from "./src/search/search-daemon-client.ts";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 export interface HarnessCandidateOverrides {
+  candidate_id?: string;
+  source_file?: string;
   system_prompt?: string;
   pre_delivery_evaluator?: string;
   clean_context_finalizer?: string;
@@ -80,7 +95,7 @@ export interface HarnessCandidateOverrides {
  * (used by automated dual-loop evolution runs without mutating repository files).
  */
 export function loadHarnessCandidateOverrides(
-  filePath: string | undefined = process.env.AR_HARNESS_CANDIDATE_FILE,
+  filePath: string | undefined = resolveRuntimeEnv().harnessCandidateFile,
 ): HarnessCandidateOverrides {
   const trimmed = filePath?.trim();
   if (!trimmed || !existsSync(trimmed)) {
@@ -88,10 +103,15 @@ export function loadHarnessCandidateOverrides(
   }
   try {
     const raw = JSON.parse(readFileSync(trimmed, "utf-8")) as {
+      candidate_id?: unknown;
       components?: Record<string, unknown>;
     };
     const comps = raw?.components ?? {};
     return {
+      source_file: trimmed,
+      ...(typeof raw?.candidate_id === "string" && raw.candidate_id.trim()
+        ? { candidate_id: raw.candidate_id.trim() }
+        : {}),
       ...(typeof comps.system_prompt === "string" && comps.system_prompt.trim()
         ? { system_prompt: comps.system_prompt.trim() }
         : {}),
@@ -159,6 +179,8 @@ export interface AssembledRetrievalSession {
   session: AgentSession;
   runtime: RetrievalHarnessRuntimeHandle;
   flags: HarnessFeatureFlags;
+  effectiveConfig: EffectiveHarnessConfig;
+  promptFingerprints: PromptFingerprintBundle;
   loadedSkills: Skill[];
   activeTools: string[];
   manifestSnapshotPath?: string;
@@ -392,10 +414,11 @@ export async function createRetrievalAgentSession(
         })
       : undefined);
 
+  const runtimeEnv = resolveRuntimeEnv(process.env, cwd);
   const shouldEnableCleanContextFinalizer =
     Boolean(options.cleanContextFinalizerFn) ||
     Boolean(
-      process.env.AR_ENABLE_CLEAN_FINALIZER !== "0" &&
+      runtimeEnv.enableCleanFinalizerEnv &&
         (options.enableCleanContextFinalizer ?? autonomous?.enableCleanContextFinalizer) &&
         options.useLiveGlm53,
     );
@@ -409,6 +432,78 @@ export async function createRetrievalAgentSession(
           systemPromptOverride: candidateOverrides.clean_context_finalizer,
         })
       : undefined);
+
+  const defaultAgentsPath = join(cwd, "AGENTS.md");
+  const defaultAgentsText = existsSync(defaultAgentsPath)
+    ? readFileSync(defaultAgentsPath, "utf-8")
+    : undefined;
+  const sysPromptInfo: { text?: string; source: PromptSourceKind } = !flags.enable_retrieval_skill
+    ? { text: undefined, source: "missing" }
+    : candidateOverrides.system_prompt
+      ? { text: candidateOverrides.system_prompt, source: "candidate_override" }
+      : defaultAgentsText !== undefined
+        ? { text: defaultAgentsText, source: "repo_default" }
+        : { text: undefined, source: "missing" };
+  const pdePromptInfo: { text?: string; source: PromptSourceKind } = !shouldEnablePreDeliveryEvaluator
+    ? { text: undefined, source: "missing" }
+    : options.preDeliveryEvaluatorFn
+      ? { text: undefined, source: "inline_override" }
+      : candidateOverrides.pre_delivery_evaluator
+        ? { text: candidateOverrides.pre_delivery_evaluator, source: "candidate_override" }
+        : { text: PRE_DELIVERY_EVALUATOR_SYSTEM_PROMPT, source: "repo_default" };
+  const cnfPromptInfo: { text?: string; source: PromptSourceKind } = !shouldEnableCleanContextFinalizer
+    ? { text: undefined, source: "missing" }
+    : options.cleanContextFinalizerFn
+      ? { text: undefined, source: "inline_override" }
+      : candidateOverrides.clean_context_finalizer
+        ? { text: candidateOverrides.clean_context_finalizer, source: "candidate_override" }
+        : { text: CLEAN_CONTEXT_FINALIZER_SYSTEM_PROMPT, source: "repo_default" };
+
+  const promptFingerprints = buildPromptFingerprintBundle({
+    systemPrompt: sysPromptInfo,
+    preDeliveryEvaluator: pdePromptInfo,
+    cleanContextFinalizer: cnfPromptInfo,
+    ...(candidateOverrides.candidate_id ? { candidateId: candidateOverrides.candidate_id } : {}),
+  });
+  const presetName: HarnessPresetName = autonomous
+    ? "PRODUCTION_AUTONOMOUS"
+    : flagship
+      ? "LEGACY_FLAGSHIP"
+      : calibrated
+        ? "BASELINE_MVP"
+        : "CUSTOM";
+  const effectiveConfig = buildEffectiveHarnessConfig({
+    preset: presetName,
+    stagePreset: flags.stage_preset,
+    lexicalProfile: flags.lexical_profile,
+    agentModel: options.agentModelId ?? options.glmModelId ?? options.model?.id,
+    thinkingLevel: options.thinkingLevel,
+    searchEngine: runtimeEnv.searchEngine,
+    disableLocalWindow: effectiveDisableLocalWindow,
+    inlineSearchPreviewHits: effectiveInlineSearchPreviewHits,
+    ...(effectiveReadBatchSize !== undefined ? { readBatchSize: effectiveReadBatchSize } : {}),
+    ...(effectiveCompactEveryNTurns !== undefined
+      ? { compactEveryNTurns: effectiveCompactEveryNTurns }
+      : {}),
+    enableSlotGraphFsm: effectiveSlotGraphFsm,
+    ...(typeof effectiveBackendOptions?.enableJevRerank === "boolean"
+      ? { enableJevRerank: effectiveBackendOptions.enableJevRerank }
+      : {}),
+    ...(typeof effectiveBackendOptions?.enableSag2 === "boolean"
+      ? { enableSag2: effectiveBackendOptions.enableSag2 }
+      : {}),
+    ...(typeof effectiveBackendOptions?.sag2MaxHops === "number"
+      ? { sag2MaxHops: effectiveBackendOptions.sag2MaxHops }
+      : {}),
+    enablePreDeliveryEvaluator: shouldEnablePreDeliveryEvaluator,
+    enableCleanContextFinalizer: shouldEnableCleanContextFinalizer,
+    enableProvenanceGuard: options.enableProvenanceGuard ?? Boolean(flagship && !autonomous),
+    enableLegacyWrapUpBlock: options.enableLegacyWrapUpBlock ?? Boolean(flagship && !autonomous),
+    answerableOnly: Boolean(options.answerableOnly),
+    ...(candidateOverrides.candidate_id ? { candidateId: candidateOverrides.candidate_id } : {}),
+    ...(candidateOverrides.source_file ? { candidateFilePath: candidateOverrides.source_file } : {}),
+    prompts: promptFingerprints,
+  });
 
   const resourceLoader = new DefaultResourceLoader({
     cwd: resourceLoaderCwd,
@@ -531,6 +626,8 @@ export async function createRetrievalAgentSession(
       session,
       runtime: capturedRuntime,
       flags,
+      effectiveConfig,
+      promptFingerprints,
       loadedSkills: skills,
       activeTools,
       manifestSnapshotPath,

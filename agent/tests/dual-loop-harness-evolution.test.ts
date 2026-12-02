@@ -8,6 +8,7 @@ import {
   loadHarnessCandidateOverrides,
 } from "../session-runner.ts";
 import {
+  CLEAN_CONTEXT_FINALIZER_SYSTEM_PROMPT,
   createCleanContextFinalizer,
   createPreDeliveryEvaluator,
 } from "../src/llm/provider-setup.ts";
@@ -20,6 +21,7 @@ import {
   lintMutationProposal,
   mergeParetoCandidates,
   renderAttributionMarkdown,
+  sampleStratifiedRandomQueryIds,
   type BenchmarkEvaluatorAdapter,
   type HarnessCandidate,
   type ParetoEntry,
@@ -38,8 +40,11 @@ function makeRecord(params: {
   funnel: "NONE" | "F1_LEXICAL_MISS" | "F2_BRIDGE_MISS" | "F3_PRUNED_EARLY" | "F4_SYNTHESIS_OMISSION" | "F5_PREMATURE_OR_LOOP";
   recall?: number;
   violations?: string[];
+  evalTrack?: "ACCURACY_EXACT" | "COVERAGE_NUGGETS" | "HYBRID";
 }): EvaluatedQueryRecord {
   const passed = params.verdict === "PASS";
+  const resolvedTrack =
+    params.evalTrack ?? (params.benchmarkId === "musique" ? "ACCURACY_EXACT" : "COVERAGE_NUGGETS");
   return {
     benchmark_id: params.benchmarkId,
     stage_preset: "V4_SELECTIVE_ENHANCEMENTS",
@@ -49,7 +54,7 @@ function makeRecord(params: {
     wall_clock_ms: 25_000,
     verdict: {
       query_id: params.queryId,
-      eval_track: params.benchmarkId === "musique" ? "ACCURACY_EXACT" : "COVERAGE_NUGGETS",
+      eval_track: resolvedTrack,
       tool_and_loop_telemetry: {
         passed: params.verdict !== "FAIL_TOOL_LOOP",
         turn_count: 5,
@@ -1173,5 +1178,175 @@ test("[Evolution-9] GEPA Best-of-K Stage-1 screening & scale-aware Stage-2 paire
   } finally {
     fs.rmSync(runsDir, { recursive: true, force: true });
     fs.rmSync(outDir, { recursive: true, force: true });
+  }
+});
+
+test("[Evolution-10] Seeded stratified random Stage-4 sampler & relative Stage-3 compliance calibration", async () => {
+  const runsDir = makeTempDir("evo-s4-runs-");
+  const gateOut = makeTempDir("evo-s4-gate-");
+  try {
+    const recs: Array<{ rec: EvaluatedQueryRecord; sess: RecordedQuerySession }> = [];
+    for (let i = 1; i <= 40; i += 1) {
+      const passed = i <= 32; // 80% pass rate (32 pass, 8 fail)
+      recs.push({
+        rec: makeRecord({
+          queryId: `lq_${String(i).padStart(2, "0")}`,
+          benchmarkId: "locomo",
+          verdict: passed ? "PASS" : "FAIL_OUTCOME_GT",
+          funnel: passed ? "NONE" : "F4_SYNTHESIS_OMISSION",
+        }),
+        sess: makeSession({
+          queryId: `lq_${String(i).padStart(2, "0")}`,
+          benchmarkId: "locomo",
+          finalAnswer: passed ? "ok" : "bad",
+        }),
+      });
+    }
+    writeSyntheticRun(runsDir, "locomo", recs);
+
+    const sampleA = sampleStratifiedRandomQueryIds([runsDir], { perBenchmark: 10, seed: 20261202 });
+    const sampleB = sampleStratifiedRandomQueryIds([runsDir], { perBenchmark: 10, seed: 20261202 });
+    const sampleC = sampleStratifiedRandomQueryIds([runsDir], { perBenchmark: 10, seed: 99999 });
+    assert.deepEqual(sampleA.queryIdsByBenchmark, sampleB.queryIdsByBenchmark);
+    assert.notDeepEqual(sampleA.queryIdsByBenchmark.locomo, sampleC.queryIdsByBenchmark.locomo);
+    assert.equal(sampleA.queryIdsByBenchmark.locomo!.length, 10);
+    // 80% of 10 => exact 8 PASS + 2 FAIL stratification
+    assert.equal(sampleA.baselineMetrics.pass_count, 8);
+    assert.equal(sampleA.baselineMetrics.pass_rate, 0.8);
+    // Shuffled instead of sequential lq_01..lq_08
+    assert.notDeepEqual(
+      sampleA.queryIdsByBenchmark.locomo!.slice(0, 8),
+      ["lq_01", "lq_02", "lq_03", "lq_04", "lq_05", "lq_06", "lq_07", "lq_08"],
+    );
+
+    // Stage-3 compliance check ties baseline compliance 0.9444 (17/18) and admits +deltaPass,
+    // while still rejecting if candidate drops BELOW parent compliance (e.g. 0.8889 < 0.9444).
+    const seedCand: HarnessCandidate = {
+      candidate_id: "seed_0",
+      parent_id: null,
+      generation: 0,
+      created_at: new Date().toISOString(),
+      components: { system_prompt: "Base" },
+    };
+    const cand: HarnessCandidate = {
+      ...seedCand,
+      candidate_id: "cand_1",
+      parent_id: "seed_0",
+      generation: 1,
+    };
+    const parentEntry: ParetoEntry = {
+      candidate: seedCand,
+      admitted_at_round: 0,
+      scores: {
+        macro_pass_rate: 0.5,
+        macro_recall: 0.8667,
+        compliance_rate: 0.9444,
+        neg_avg_tokens: -85000,
+        neg_avg_wall_ms: -38000,
+        per_benchmark_pass_rate: { locomo: 0.5 },
+        per_query_pass: { q1: true, q2: false },
+      },
+    };
+    const mkAdapter = (genCompliance: number): BenchmarkEvaluatorAdapter => ({
+      async evaluateSubset({ stage }) {
+        if (stage === "generalization_val") {
+          return {
+            stage,
+            total_evaluated: 18,
+            pass_count: 13,
+            pass_rate: 0.7222,
+            compliance_rate: genCompliance,
+            mean_recall: 0.9333,
+            avg_tokens: 83000,
+            avg_wall_ms: 40000,
+            per_benchmark_pass_rate: { locomo: 0.7222 },
+            per_query_pass: { q1: true, q2: true },
+          };
+        }
+        return {
+          stage,
+          total_evaluated: 2,
+          pass_count: 2,
+          pass_rate: 1,
+          compliance_rate: 1,
+          mean_recall: 1,
+          avg_tokens: 40000,
+          avg_wall_ms: 15000,
+          per_benchmark_pass_rate: { locomo: 1 },
+          per_query_pass: { g1: true, g2: true },
+        };
+      },
+    });
+
+    const tiedGate = await evaluateThreeTierGates({
+      candidate: cand,
+      parentEntry,
+      adapter: mkAdapter(0.9444),
+      errorFocusQueryIds: { locomo: ["e1"] },
+      guardPassQueryIds: { locomo: ["g1", "g2"] },
+      generalizationValQueryIds: { locomo: ["q1", "q2"] },
+      outDir: path.join(gateOut, "tie_ok"),
+    });
+    assert.equal(tiedGate.passed, true);
+
+    const degradedGate = await evaluateThreeTierGates({
+      candidate: cand,
+      parentEntry,
+      adapter: mkAdapter(0.8889),
+      errorFocusQueryIds: { locomo: ["e1"] },
+      guardPassQueryIds: { locomo: ["g1", "g2"] },
+      generalizationValQueryIds: { locomo: ["q1", "q2"] },
+      outDir: path.join(gateOut, "drop_reject"),
+    });
+    assert.equal(degradedGate.passed, false);
+    assert.equal(degradedGate.failed_stage, "generalization_val");
+  } finally {
+    fs.rmSync(runsDir, { recursive: true, force: true });
+    fs.rmSync(gateOut, { recursive: true, force: true });
+  }
+});
+
+test("[Evolution-11] Unresolved relative-date trajectory tagging & prompt grounding invariants", () => {
+  const runsDir = makeTempDir("evo-reldate-");
+  try {
+    writeSyntheticRun(runsDir, "locomo", [
+      {
+        rec: makeRecord({ queryId: "rd_1", benchmarkId: "locomo", evalTrack: "ACCURACY_EXACT", verdict: "FAIL_OUTCOME_GT", funnel: "F4_SYNTHESIS_OMISSION" }),
+        sess: makeSession({ queryId: "rd_1", benchmarkId: "locomo", finalAnswer: "\\boxed{last Friday} [s1#L1-L2]" }),
+      },
+      {
+        rec: makeRecord({ queryId: "rd_2", benchmarkId: "locomo", evalTrack: "ACCURACY_EXACT", verdict: "FAIL_OUTCOME_GT", funnel: "F4_SYNTHESIS_OMISSION" }),
+        sess: makeSession({ queryId: "rd_2", benchmarkId: "locomo", finalAnswer: "\\boxed{two days ago} [s2#L3-L4]" }),
+      },
+      {
+        rec: makeRecord({ queryId: "ok_abs", benchmarkId: "locomo", evalTrack: "ACCURACY_EXACT", verdict: "PASS", funnel: "NONE" }),
+        sess: makeSession({ queryId: "ok_abs", benchmarkId: "locomo", finalAnswer: "\\boxed{October 20, 2023}" }),
+      },
+      {
+        rec: makeRecord({ queryId: "non_rd", benchmarkId: "locomo", evalTrack: "ACCURACY_EXACT", verdict: "FAIL_OUTCOME_GT", funnel: "F4_SYNTHESIS_OMISSION" }),
+        sess: makeSession({ queryId: "non_rd", benchmarkId: "locomo", finalAnswer: "\\boxed{4 years}" }),
+      },
+    ]);
+
+    const attr = buildAttributionReport([runsDir]);
+    assert.equal(attr.sub_cluster_histogram.unresolved_relative_date, 2);
+    assert.equal(attr.sub_cluster_histogram.synthesis_mismatch, 1);
+    const rdCluster = attr.prioritized_clusters.find(
+      (c) => c.cluster_key === "F4_SYNTHESIS_OMISSION::unresolved_relative_date",
+    );
+    assert.ok(rdCluster);
+    assert.equal(rdCluster.count, 2);
+    assert.deepEqual(rdCluster.recommended_components, [
+      "clean_context_finalizer",
+      "system_prompt",
+      "format_guard",
+    ]);
+
+    // Guard against future verbatim-date regressions blocking relative-date resolution
+    assert.match(CLEAN_CONTEXT_FINALIZER_SYSTEM_PROMPT, /relative\/deictic time phrase/i);
+    const evalCliSrc = fs.readFileSync(path.resolve("scripts/run-benchmark-eval.ts"), "utf-8");
+    assert.match(evalCliSrc, /resolve relative time phrases/i);
+  } finally {
+    fs.rmSync(runsDir, { recursive: true, force: true });
   }
 });

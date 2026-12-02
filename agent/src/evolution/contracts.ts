@@ -28,6 +28,7 @@ export type FailureSubCluster =
   | "multi_hop_bridge_break"
   | "unread_high_rank_skip"
   | "partial_read_omission"
+  | "unresolved_relative_date"
   | "verbose_boxed_format"
   | "synthesis_mismatch";
 

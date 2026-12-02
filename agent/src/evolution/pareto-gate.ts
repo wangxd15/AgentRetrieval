@@ -277,11 +277,12 @@ export async function evaluateThreeTierGates(params: {
   });
   const scoreVec = buildCandidateScoreVector(stage3);
   const deltaPass = scoreVec.macro_pass_rate - params.parentEntry.scores.macro_pass_rate;
+  const effectiveMinCompliance = Math.min(minGenCompliance, params.parentEntry.scores.compliance_rate);
   const recheckTag =
     exemptedFlakyQids.length > 0
       ? `, pairedRecheckExempted=[${exemptedFlakyQids.join(",")}]`
       : "";
-  if (stage3.compliance_rate < minGenCompliance || deltaPass < minGenPassDelta) {
+  if (stage3.compliance_rate < effectiveMinCompliance - 1e-6 || deltaPass < minGenPassDelta) {
     return {
       passed: false,
       failed_stage: "generalization_val",

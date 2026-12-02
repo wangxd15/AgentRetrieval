@@ -31,6 +31,7 @@ const ALL_SUB_CLUSTERS: readonly FailureSubCluster[] = [
   "multi_hop_bridge_break",
   "unread_high_rank_skip",
   "partial_read_omission",
+  "unresolved_relative_date",
   "verbose_boxed_format",
   "synthesis_mismatch",
 ];
@@ -39,6 +40,9 @@ const ABSTENTION_TEXT_RE =
   /\b(?:insufficient(?:\\?\s+|_)evidence|unanswerable|cannot(?:\\?\s+|_)be(?:\\?\s+|_)(?:determined|answered)|unable to (?:verify|determine)|not enough information|no (?:relevant )?(?:information|evidence) found|do not contain)\b/i;
 
 const TEX_WRAPPER_RE = /\\boxed\{[^}]*(?:\\text\{|\\\$|\\ )/;
+
+const UNRESOLVED_RELATIVE_DATE_RE =
+  /^\s*(?:today|yesterday|tomorrow|(?:last|next|previous)\s+(?:night|week|weekend|month|year|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|this\s+(?:week|weekend|month|year)|(?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|several|a\s+few|few|couple(?:\s+of)?|\d+)\s+(?:day|days|week|weeks|weekend|weekends|month|months|year|years)\s+(?:ago|earlier|later|before|after)|the\s+(?:day|week|month|year|night)\s+(?:before|after))\s*$/i;
 
 function initFunnelCounts(): Record<FunnelErrorCode, number> {
   return {
@@ -61,6 +65,7 @@ function initSubClusterCounts(): Record<FailureSubCluster, number> {
     multi_hop_bridge_break: 0,
     unread_high_rank_skip: 0,
     partial_read_omission: 0,
+    unresolved_relative_date: 0,
     verbose_boxed_format: 0,
     synthesis_mismatch: 0,
   };
@@ -149,8 +154,12 @@ export function classifyFailureSubCluster(
     if (TEX_WRAPPER_RE.test(finalText)) {
       return "tex_wrapper_in_box";
     }
-    if (finalText.length > 0 && !/\\boxed\{[^}]+\}/.test(finalText)) {
+    const boxedMatch = finalText.match(/\\boxed\{([^}]*)\}/);
+    if (finalText.length > 0 && (!boxedMatch || !boxedMatch[1]?.trim())) {
       return "missing_boxed";
+    }
+    if (boxedMatch && UNRESOLVED_RELATIVE_DATE_RE.test(boxedMatch[1] ?? "")) {
+      return "unresolved_relative_date";
     }
   }
 
@@ -191,6 +200,7 @@ export function mapClusterToComponents(
   switch (subCluster) {
     case "tex_wrapper_in_box":
     case "missing_boxed":
+    case "unresolved_relative_date":
     case "verbose_boxed_format":
       return ["clean_context_finalizer", "system_prompt", "format_guard"];
     case "false_abstention":
@@ -377,6 +387,105 @@ function buildBaselineSubsetMetrics(
     per_benchmark_pass_rate: perBenchPassRate,
     per_query_pass: perQueryPass,
   };
+}
+
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function deterministicShuffle<T>(items: readonly T[], rng: () => number): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [arr[i], arr[j]] = [arr[j]!, arr[i]!];
+  }
+  return arr;
+}
+
+/**
+ * Seeded stratified random Stage-4 sampling across completed benchmark runs.
+ * Preserves each benchmark's pass/fail stratification while eliminating sequential
+ * `.slice(0, N)` conversation/document bias, and returns calibrated baseline metrics
+ * over the exact sampled query IDs.
+ */
+export function sampleStratifiedRandomQueryIds(
+  runRoots: readonly string[],
+  opts: { perBenchmark: number; seed: number },
+): { queryIdsByBenchmark: Record<string, string[]>; baselineMetrics: StageEvalMetrics } {
+  const discoveredRuns = discoverBenchmarkRuns(runRoots);
+  const rng = mulberry32(opts.seed);
+  const passIdsByBench: Record<string, string[]> = {};
+  const failIdsByBench: Record<string, string[]> = {};
+  const recordsByKey = new Map<string, CachedBaselineRecordOutcome>();
+
+  for (const run of discoveredRuns) {
+    const report = JSON.parse(fs.readFileSync(run.report_path, "utf-8")) as RunCheckReport;
+    const pList = (passIdsByBench[run.benchmark_id] ??= []);
+    const fList = (failIdsByBench[run.benchmark_id] ??= []);
+    for (const rec of report.records) {
+      const qid = rec.verdict.query_id;
+      const passed = rec.verdict.overall_verdict === "PASS";
+      const compliant =
+        rec.verdict.tool_and_loop_telemetry.passed && rec.verdict.trajectory_health.passed;
+      const recallCounted = !rec.excluded_from_doc_recall_denominator;
+      const recall = recallCounted ? (rec.verdict.outcome_quality.evidence_recall_at_k ?? 0) : 0;
+      recordsByKey.set(`${run.benchmark_id}::${qid}`, {
+        benchmark_id: run.benchmark_id,
+        query_id: qid,
+        passed,
+        compliant,
+        recall,
+        recallCounted,
+        tokens: rec.total_llm_tokens ?? 0,
+        wallMs: rec.wall_clock_ms ?? 0,
+      });
+      if (passed) pList.push(qid);
+      else fList.push(qid);
+    }
+  }
+
+  const queryIdsByBenchmark: Record<string, string[]> = {};
+  for (const bench of Array.from(
+    new Set([...Object.keys(passIdsByBench), ...Object.keys(failIdsByBench)]),
+  ).sort()) {
+    const pShuffled = deterministicShuffle(passIdsByBench[bench] ?? [], rng);
+    const fShuffled = deterministicShuffle(failIdsByBench[bench] ?? [], rng);
+    const totalAvail = pShuffled.length + fShuffled.length;
+    if (totalAvail === 0) continue;
+    const targetN = Math.min(opts.perBenchmark, totalAvail);
+    const passTarget = Math.min(
+      pShuffled.length,
+      Math.round((targetN * pShuffled.length) / totalAvail),
+    );
+    const failTarget = Math.min(fShuffled.length, targetN - passTarget);
+    const remPass = Math.min(pShuffled.length - passTarget, targetN - passTarget - failTarget);
+    queryIdsByBenchmark[bench] = [
+      ...pShuffled.slice(0, passTarget + remPass),
+      ...fShuffled.slice(0, failTarget),
+    ];
+  }
+
+  const baselineMetrics = buildBaselineSubsetMetrics(recordsByKey, queryIdsByBenchmark) ?? {
+    stage: "generalization_val",
+    total_evaluated: 0,
+    pass_count: 0,
+    pass_rate: 0,
+    compliance_rate: 1,
+    mean_recall: 1,
+    avg_tokens: 0,
+    avg_wall_ms: 0,
+    per_benchmark_pass_rate: {},
+    per_query_pass: {},
+  };
+
+  return { queryIdsByBenchmark, baselineMetrics };
 }
 
 /**

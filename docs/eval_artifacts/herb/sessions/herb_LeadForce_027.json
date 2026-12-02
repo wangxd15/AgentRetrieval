@@ -1,0 +1,880 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "herb",
+  "corpus_version": "snap_herb_v11_ee0843b8b4",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/herb/snap_herb_v11_ee0843b8b4",
+  "query_id": "herb_LeadForce_027",
+  "eval_track": "COVERAGE_NUGGETS",
+  "question": "Find bugs reported by NextGenTech in LeadForce that did not require any fixes?",
+  "final_answer_text": "The records identify one such report: \\boxed{Cross-Site Scripting (XSS) issue in the Export Functionality}. The report associated with NextGenTech said malicious scripts could be injected into LeadForce’s Data Export Module, potentially allowing unauthorized data access and creating a data-breach risk. [LeadForce/20261112-1-b20f7#L1-L10]\n\nDavid Smith determined that **no fix was required**. He said the module was designed for trusted data only, while the reported behavior arose when untrusted data was manually injected—an unsupported use case. His tests reproduced the issue only with untrusted data. [LeadForce/20261206-1-9af70#L1-L9] [LeadForce/20261206-3-7d60e#L1-L9] [LeadForce/20261206-7-95ea6#L1-L9]\n\nAs a follow-up, David said he would draft a documentation update emphasizing the need to use trusted data sources; the record does not establish that the update was completed. [LeadForce/20261206-9-c07d9#L1-L9]",
+  "wall_clock_ms": 27188,
+  "aborted_or_timed_out": false,
+  "turn_count": 5,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 98769,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 1994,
+    "max_search_calls": 8,
+    "used_search_calls": 1,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 5304,
+    "max_jev_calls": 32,
+    "used_jev_calls": 1,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 27217
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 5,
+    "queryEntityLedgerCalls": 1,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Identify NextGenTech reported LeadForce bugs resolved without fixes and supporting primary records.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "bugs",
+            "qi_text": "NextGenTech LeadForce bugs no fix required"
+          }
+        ],
+        "hit_doc_ids": [
+          "LeadForce/20261112-1-b20f7",
+          "LeadForce/20261206-3-7d60e",
+          "LeadForce/20261206-1-9af70",
+          "herb_map/LeadForce",
+          "LeadForce/20261206-7-95ea6",
+          "LeadForce/20261226-9-01695",
+          "LeadForce/20261206-5-b6cbd",
+          "LeadForce/20261226-3-5ccae",
+          "herb_map/LeadForce",
+          "LeadForce/20261206-2-64714",
+          "LeadForce/20261206-0-89e84",
+          "LeadForce/20261226-4-4f3db",
+          "LeadForce/20261226-1-c339a",
+          "LeadForce/20261226-5-3b877",
+          "LeadForce/20261226-8-fc80c",
+          "LeadForce/20261112-0-54859",
+          "LeadForce/20261206-6-977f6",
+          "LeadForce/20261226-0-c7896",
+          "LeadForce/20261206-8-57a89",
+          "LeadForce/20261226-6-fba57",
+          "LeadForce/20260421-3-27db0",
+          "LeadForce/20261226-7-2ce37",
+          "LeadForce/20260421-5-cbb98",
+          "LeadForce/20260327-2-6a5e4",
+          "SentimentForce/20261102-1-c6d15"
+        ],
+        "hit_chunk_ids": [
+          "LeadForce/20261112-1-b20f7::sec_1::c_0",
+          "LeadForce/20261206-3-7d60e::sec_1::c_0",
+          "LeadForce/20261206-1-9af70::sec_1::c_0",
+          "herb_map/LeadForce::sec_4::c_0",
+          "LeadForce/20261206-7-95ea6::sec_1::c_0",
+          "LeadForce/20261226-9-01695::sec_1::c_0",
+          "LeadForce/20261206-5-b6cbd::sec_1::c_0",
+          "LeadForce/20261226-3-5ccae::sec_1::c_0",
+          "herb_map/LeadForce::sec_6::c_1",
+          "LeadForce/20261206-2-64714::sec_1::c_0",
+          "LeadForce/20261206-0-89e84::sec_1::c_0",
+          "LeadForce/20261226-4-4f3db::sec_1::c_0",
+          "LeadForce/20261226-1-c339a::sec_1::c_0",
+          "LeadForce/20261226-5-3b877::sec_1::c_0",
+          "LeadForce/20261226-8-fc80c::sec_1::c_0",
+          "LeadForce/20261112-0-54859::sec_1::c_0",
+          "LeadForce/20261206-6-977f6::sec_1::c_0",
+          "LeadForce/20261226-0-c7896::sec_1::c_0",
+          "LeadForce/20261206-8-57a89::sec_1::c_0",
+          "LeadForce/20261226-6-fba57::sec_1::c_0",
+          "LeadForce/20260421-3-27db0::sec_1::c_0",
+          "LeadForce/20261226-7-2ce37::sec_1::c_0",
+          "LeadForce/20260421-5-cbb98::sec_1::c_0",
+          "LeadForce/20260327-2-6a5e4::sec_1::c_0",
+          "SentimentForce/20261102-1-c6d15::sec_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 191,
+        "layer2_hits": 39,
+        "timing_ms": 2955.78
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "LeadForce/20261112-1-b20f7",
+        "section_id": "LeadForce/20261112-1-b20f7::sec_1",
+        "receipt_id": "rcpt_958097435111",
+        "bytes_read": 752,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "LeadForce/20261206-1-9af70",
+        "section_id": "LeadForce/20261206-1-9af70::sec_1",
+        "receipt_id": "rcpt_6df46786f093",
+        "bytes_read": 423,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "LeadForce/20261206-3-7d60e",
+        "section_id": "LeadForce/20261206-3-7d60e::sec_1",
+        "receipt_id": "rcpt_893d73532ba5",
+        "bytes_read": 638,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "LeadForce/20261206-7-95ea6",
+        "section_id": "LeadForce/20261206-7-95ea6::sec_1",
+        "receipt_id": "rcpt_189466c09413",
+        "bytes_read": 508,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "LeadForce/20261213-1-9c61e",
+        "section_id": "LeadForce/20261213-1-9c61e::sec_1",
+        "receipt_id": "rcpt_05d6ae059fd0",
+        "bytes_read": 788,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "LeadForce/20261206-0-89e84",
+        "section_id": "LeadForce/20261206-0-89e84::sec_1",
+        "receipt_id": "rcpt_7356917de77a",
+        "bytes_read": 452,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "LeadForce/20261206-4-7a02c",
+        "section_id": "LeadForce/20261206-4-7a02c::sec_1",
+        "receipt_id": "rcpt_3520065b4d31",
+        "bytes_read": 412,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "LeadForce/20261206-5-b6cbd",
+        "section_id": "LeadForce/20261206-5-b6cbd::sec_1",
+        "receipt_id": "rcpt_55d2eeb1fb03",
+        "bytes_read": 458,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "LeadForce/20261206-9-c07d9",
+        "section_id": "LeadForce/20261206-9-c07d9::sec_1",
+        "receipt_id": "rcpt_2c7a3ddc5383",
+        "bytes_read": 461,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "LeadForce/20261206-10-5ce3d",
+        "section_id": "LeadForce/20261206-10-5ce3d::sec_1",
+        "receipt_id": "rcpt_7c6508784df8",
+        "bytes_read": 412,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Identify NextGenTech reported LeadForce bugs resolved without fixes and supporting primary records.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 191,
+        "layer2_hits": 39,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "untrusted",
+          "sources",
+          "arises",
+          "injected",
+          "manually",
+          "determined",
+          "2026-12-06t11",
+          "cust-0063",
+          "supported",
+          "xss",
+          "fix",
+          "vulnerability",
+          "case",
+          "details",
+          "20261206-3-7d60e",
+          "7d60e",
+          "20261206-7-95ea6",
+          "95ea6",
+          "27",
+          "20261206-1-9af70"
+        ],
+        "protected_seed_doc_ids": [
+          "LeadForce/20261206-1-9af70",
+          "LeadForce/20261112-1-b20f7",
+          "LeadForce/20261226-9-01695",
+          "LeadForce/20260327-2-6a5e4",
+          "LeadForce/20261226-8-fc80c",
+          "LeadForce/20261206-7-95ea6",
+          "LeadForce/20261206-5-b6cbd",
+          "LeadForce/20261206-0-89e84",
+          "LeadForce/20261206-8-57a89"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "LeadForce/20261112-1-b20f7",
+          "LeadForce/20261206-3-7d60e",
+          "LeadForce/20261206-1-9af70",
+          "herb_map/LeadForce",
+          "LeadForce/20261206-7-95ea6",
+          "LeadForce/20261226-9-01695",
+          "LeadForce/20261206-5-b6cbd",
+          "LeadForce/20261226-3-5ccae",
+          "herb_map/LeadForce",
+          "LeadForce/20261206-2-64714",
+          "LeadForce/20261206-0-89e84",
+          "LeadForce/20261226-4-4f3db",
+          "LeadForce/20261226-1-c339a",
+          "LeadForce/20261226-5-3b877",
+          "LeadForce/20261226-8-fc80c",
+          "LeadForce/20261112-0-54859",
+          "LeadForce/20261206-6-977f6",
+          "LeadForce/20261226-0-c7896",
+          "LeadForce/20261206-8-57a89",
+          "LeadForce/20261226-6-fba57",
+          "LeadForce/20260421-3-27db0",
+          "LeadForce/20261226-7-2ce37",
+          "LeadForce/20260421-5-cbb98",
+          "LeadForce/20260327-2-6a5e4",
+          "SentimentForce/20261102-1-c6d15"
+        ],
+        "hit_chunk_ids": [
+          "LeadForce/20261112-1-b20f7::sec_1::c_0",
+          "LeadForce/20261206-3-7d60e::sec_1::c_0",
+          "LeadForce/20261206-1-9af70::sec_1::c_0",
+          "herb_map/LeadForce::sec_4::c_0",
+          "LeadForce/20261206-7-95ea6::sec_1::c_0",
+          "LeadForce/20261226-9-01695::sec_1::c_0",
+          "LeadForce/20261206-5-b6cbd::sec_1::c_0",
+          "LeadForce/20261226-3-5ccae::sec_1::c_0",
+          "herb_map/LeadForce::sec_6::c_1",
+          "LeadForce/20261206-2-64714::sec_1::c_0",
+          "LeadForce/20261206-0-89e84::sec_1::c_0",
+          "LeadForce/20261226-4-4f3db::sec_1::c_0",
+          "LeadForce/20261226-1-c339a::sec_1::c_0",
+          "LeadForce/20261226-5-3b877::sec_1::c_0",
+          "LeadForce/20261226-8-fc80c::sec_1::c_0",
+          "LeadForce/20261112-0-54859::sec_1::c_0",
+          "LeadForce/20261206-6-977f6::sec_1::c_0",
+          "LeadForce/20261226-0-c7896::sec_1::c_0",
+          "LeadForce/20261206-8-57a89::sec_1::c_0",
+          "LeadForce/20261226-6-fba57::sec_1::c_0",
+          "LeadForce/20260421-3-27db0::sec_1::c_0",
+          "LeadForce/20261226-7-2ce37::sec_1::c_0",
+          "LeadForce/20260421-5-cbb98::sec_1::c_0",
+          "LeadForce/20260327-2-6a5e4::sec_1::c_0",
+          "SentimentForce/20261102-1-c6d15::sec_1::c_0"
+        ],
+        "timing_ms": 2955.78
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6238,
+        "output": 155,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6393
+      },
+      {
+        "turn_index": 1,
+        "input": 8644,
+        "output": 419,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 15207
+      },
+      {
+        "turn_index": 2,
+        "input": 4457,
+        "output": 175,
+        "cache_read": 14592,
+        "cache_write": 0,
+        "total_tokens": 19224
+      },
+      {
+        "turn_index": 3,
+        "input": 9272,
+        "output": 499,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 12971
+      },
+      {
+        "turn_index": 0,
+        "input": 540,
+        "output": 274,
+        "cache_read": 18944,
+        "cache_write": 0,
+        "total_tokens": 19758
+      },
+      {
+        "turn_index": 1,
+        "input": 2817,
+        "output": 228,
+        "cache_read": 19328,
+        "cache_write": 0,
+        "total_tokens": 22373
+      },
+      {
+        "turn_index": 5,
+        "input": 4593,
+        "output": 244,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 4837
+      }
+    ],
+    "preDeliverySkippedTopRankReasons": [
+      {
+        "doc_id": "LeadForce/20261226-9-01695",
+        "rank": 6,
+        "verdict": "EXCLUDE",
+        "reason": "This [SAME_TITLE_AS_READ] passage concerns the separate insecure-transmission incident reported for CloudSync, not NextGenTech."
+      },
+      {
+        "doc_id": "LeadForce/20261206-5-b6cbd",
+        "rank": 7,
+        "verdict": "MUST_READ",
+        "reason": "This distinct [SAME_TITLE_AS_READ] passage belongs to the NextGenTech XSS investigation and may qualify its no-fix decision."
+      },
+      {
+        "doc_id": "LeadForce/20261226-3-5ccae",
+        "rank": 8,
+        "verdict": "EXCLUDE",
+        "reason": "This [SAME_TITLE_AS_READ] passage concerns the separate CloudSync insecure-transmission incident rather than NextGenTech’s report."
+      },
+      {
+        "doc_id": "LeadForce/20261206-2-64714",
+        "rank": 10,
+        "verdict": "MUST_READ",
+        "reason": "This distinct [SAME_TITLE_AS_READ] passage is part of the NextGenTech XSS investigation and may add context to the no-fix decision."
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_958097435111",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "LeadForce/20261112-1-b20f7",
+      "doc_version": "dv_c306f5c2f9",
+      "section_id": "LeadForce/20261112-1-b20f7::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          752
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "c306f5c2f907"
+    },
+    {
+      "receipt_id": "rcpt_6df46786f093",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "LeadForce/20261206-1-9af70",
+      "doc_version": "dv_a6e07b9c91",
+      "section_id": "LeadForce/20261206-1-9af70::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          423
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "a6e07b9c914d"
+    },
+    {
+      "receipt_id": "rcpt_893d73532ba5",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "LeadForce/20261206-3-7d60e",
+      "doc_version": "dv_9b88773423",
+      "section_id": "LeadForce/20261206-3-7d60e::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          638
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "9b887734233b"
+    },
+    {
+      "receipt_id": "rcpt_189466c09413",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "LeadForce/20261206-7-95ea6",
+      "doc_version": "dv_4195b8e93f",
+      "section_id": "LeadForce/20261206-7-95ea6::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          508
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "4195b8e93fe6"
+    },
+    {
+      "receipt_id": "rcpt_05d6ae059fd0",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "LeadForce/20261213-1-9c61e",
+      "doc_version": "dv_efc4076841",
+      "section_id": "LeadForce/20261213-1-9c61e::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          788
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "efc4076841f2"
+    },
+    {
+      "receipt_id": "rcpt_7356917de77a",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "LeadForce/20261206-0-89e84",
+      "doc_version": "dv_6c7a0f483d",
+      "section_id": "LeadForce/20261206-0-89e84::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          452
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "6c7a0f483dbe"
+    },
+    {
+      "receipt_id": "rcpt_3520065b4d31",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "LeadForce/20261206-4-7a02c",
+      "doc_version": "dv_7c2f4d1f9f",
+      "section_id": "LeadForce/20261206-4-7a02c::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          412
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "7c2f4d1f9f00"
+    },
+    {
+      "receipt_id": "rcpt_55d2eeb1fb03",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "LeadForce/20261206-5-b6cbd",
+      "doc_version": "dv_0707e2a9f2",
+      "section_id": "LeadForce/20261206-5-b6cbd::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          458
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "0707e2a9f29c"
+    },
+    {
+      "receipt_id": "rcpt_2c7a3ddc5383",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "LeadForce/20261206-9-c07d9",
+      "doc_version": "dv_c394cd4aa2",
+      "section_id": "LeadForce/20261206-9-c07d9::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          461
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "c394cd4aa2cc"
+    },
+    {
+      "receipt_id": "rcpt_7c6508784df8",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "LeadForce/20261206-10-5ce3d",
+      "doc_version": "dv_bb5fdc2936",
+      "section_id": "LeadForce/20261206-10-5ce3d::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          412
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "bb5fdc29366c"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_f67fd2d95dd343e393949d1eb01c1496|fc_0f8519a4792d3234016b0f278111d487d0833dc630bbcad2c1",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_f67fd2d95dd343e393949d1eb01c1496|fc_0f8519a4792d3234016b0f278111d487d0833dc630bbcad2c1",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "LeadForce/20261112-1-b20f7",
+          "LeadForce/20261206-3-7d60e",
+          "LeadForce/20261206-1-9af70",
+          "herb_map/LeadForce",
+          "LeadForce/20261206-7-95ea6",
+          "LeadForce/20261226-9-01695",
+          "LeadForce/20261206-5-b6cbd",
+          "LeadForce/20261226-3-5ccae",
+          "LeadForce/20261206-2-64714",
+          "LeadForce/20261206-0-89e84",
+          "LeadForce/20261226-4-4f3db",
+          "LeadForce/20261226-1-c339a",
+          "LeadForce/20261226-5-3b877",
+          "LeadForce/20261226-8-fc80c",
+          "LeadForce/20261112-0-54859",
+          "LeadForce/20261206-6-977f6",
+          "LeadForce/20261226-0-c7896",
+          "LeadForce/20261206-8-57a89",
+          "LeadForce/20261226-6-fba57",
+          "LeadForce/20260421-3-27db0",
+          "LeadForce/20261226-7-2ce37",
+          "LeadForce/20260421-5-cbb98",
+          "LeadForce/20260327-2-6a5e4",
+          "SentimentForce/20261102-1-c6d15"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/24 | snapshot=snap_herb_v11_ee0843b8b4 | profile=adaptive_hybrid | raw_hits=25 (pool=191) | mode=SORT_ONLY | jev_reranked=true | 2955.78ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=24 | candidate_pool=191 | Advice: Hits span many "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_4d346172535c4da0bc355800f51ea848|fc_0f8519a4792d3234016b0f27868e2087d09345cbe580d6723d",
+          "name": "read_node",
+          "docId": "LeadForce/20261112-1-b20f7",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_ff64bf1a3dde4e7ab296c4331cf726f5|fc_0f8519a4792d3234016b0f2788928887d091017132bf054803",
+          "name": "read_node",
+          "docId": "LeadForce/20261206-1-9af70",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_c235fc7e6ee34a599b8d803e2c369cbc|fc_0f8519a4792d3234016b0f2788928887d0bc8e48793577f9c8",
+          "name": "read_node",
+          "docId": "LeadForce/20261206-3-7d60e",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_c7b32c941735485ba5bb2c231160de33|fc_0f8519a4792d3234016b0f2788928887d099a1e6fb8c520a0d",
+          "name": "read_node",
+          "docId": "LeadForce/20261206-7-95ea6",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_21a50948cfc547f2bd5d3f4c3fe4e8e0|fc_0f8519a4792d3234016b0f2788928887d0a36611a0ab1ebc3a",
+          "name": "read_node",
+          "docId": "LeadForce/20261213-1-9c61e",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_452a9e3e6c1d4ece975e6ec3a9ae9150|fc_0f8519a4792d3234016b0f2788928887d0a66f44e6920c77d5",
+          "name": "query_entity_ledger"
+        },
+        {
+          "id": "call_45890433620f4c4283942e0957f99263|fc_0f8519a4792d3234016b0f2788928887d098bc2e0fab649449",
+          "name": "read_node",
+          "docId": "LeadForce/20261206-0-89e84",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_4d346172535c4da0bc355800f51ea848|fc_0f8519a4792d3234016b0f27868e2087d09345cbe580d6723d",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "LeadForce/20261112-1-b20f7"
+        ],
+        "receiptIds": [
+          "rcpt_958097435111"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=LeadForce/20261112-1-b20f7 \"[LeadForce | slack] bug-iangarcia-LeadForce\" | path=\"[LeadForce | slack] bug-iangarcia-LeadForce > [LeadForce | slack] bug-iangarcia-LeadForce\"]\n[ReadReceipt: rcpt_958097435111 | doc_cite=[LeadForce/20261112-1-b20f7#L1-L10] | ranges=["
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ff64bf1a3dde4e7ab296c4331cf726f5|fc_0f8519a4792d3234016b0f2788928887d091017132bf054803",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "LeadForce/20261206-1-9af70"
+        ],
+        "receiptIds": [
+          "rcpt_6df46786f093"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=LeadForce/20261206-1-9af70 \"[LeadForce | slack] bug-iangarcia-LeadForce\" | path=\"[LeadForce | slack] bug-iangarcia-LeadForce > [LeadForce | slack] bug-iangarcia-LeadForce\"]\n[ReadReceipt: rcpt_6df46786f093 | doc_cite=[LeadForce/20261206-1-9af70#L1-L9] | ranges=[["
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c235fc7e6ee34a599b8d803e2c369cbc|fc_0f8519a4792d3234016b0f2788928887d0bc8e48793577f9c8",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "LeadForce/20261206-3-7d60e"
+        ],
+        "receiptIds": [
+          "rcpt_893d73532ba5"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=LeadForce/20261206-3-7d60e \"[LeadForce | slack] bug-iangarcia-LeadForce\" | path=\"[LeadForce | slack] bug-iangarcia-LeadForce > [LeadForce | slack] bug-iangarcia-LeadForce\"]\n[ReadReceipt: rcpt_893d73532ba5 | doc_cite=[LeadForce/20261206-3-7d60e#L1-L9] | ranges=[["
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c7b32c941735485ba5bb2c231160de33|fc_0f8519a4792d3234016b0f2788928887d099a1e6fb8c520a0d",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "LeadForce/20261206-7-95ea6"
+        ],
+        "receiptIds": [
+          "rcpt_189466c09413"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=LeadForce/20261206-7-95ea6 \"[LeadForce | slack] bug-iangarcia-LeadForce\" | path=\"[LeadForce | slack] bug-iangarcia-LeadForce > [LeadForce | slack] bug-iangarcia-LeadForce\"]\n[ReadReceipt: rcpt_189466c09413 | doc_cite=[LeadForce/20261206-7-95ea6#L1-L9] | ranges=[["
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_21a50948cfc547f2bd5d3f4c3fe4e8e0|fc_0f8519a4792d3234016b0f2788928887d0a36611a0ab1ebc3a",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "LeadForce/20261213-1-9c61e"
+        ],
+        "receiptIds": [
+          "rcpt_05d6ae059fd0"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=LeadForce/20261213-1-9c61e \"[LeadForce | slack] bug-ianjones-LeadForce\" | path=\"[LeadForce | slack] bug-ianjones-LeadForce > [LeadForce | slack] bug-ianjones-LeadForce\"]\n[ReadReceipt: rcpt_05d6ae059fd0 | doc_cite=[LeadForce/20261213-1-9c61e#L1-L10] | ranges=[[0,"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_452a9e3e6c1d4ece975e6ec3a9ae9150|fc_0f8519a4792d3234016b0f2788928887d0a66f44e6920c77d5",
+        "toolName": "query_entity_ledger",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[Entity Ledger Query | matches=0]\nNo matching `kg_events` entries found; try broader terms or `bm25_search`."
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_45890433620f4c4283942e0957f99263|fc_0f8519a4792d3234016b0f2788928887d098bc2e0fab649449",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "LeadForce/20261206-0-89e84"
+        ],
+        "receiptIds": [
+          "rcpt_7356917de77a"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=LeadForce/20261206-0-89e84 \"[LeadForce | slack] bug-iangarcia-LeadForce\" | path=\"[LeadForce | slack] bug-iangarcia-LeadForce > [LeadForce | slack] bug-iangarcia-LeadForce\"]\n[ReadReceipt: rcpt_7356917de77a | doc_cite=[LeadForce/20261206-0-89e84#L1-L9] | ranges=[["
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "The records identify one such report:\n\n- **Cross-site scripting (XSS) in the Data Export Module.** NextGenTech’s report said malicious scripts could be injected, potentially allowing unauthorized data access. [LeadForce/20261112-1-b20f7#L1-L10]\n- **Why no fix was made:** David Smith determined that the module was intended to handle trusted data only, and that the reported behavior occurred when untrusted data was manually injected—an unsupported use case. He said tests reproduced the issue only with untrusted data. [LeadForce/20261206-1-9af70#L1-L9] [LeadForce/20261206-3-7d60e#L1-L9] [LeadForc"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nRead the two unread XSS investigation passages and incorporate any material qualifications they provide; retain the grounded XSS finding if they do not change it.\nInspect any named unread document(s)"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_c5d44953ae554501b2a7b6265fcba5c2|fc_078d4d8f4e704366016b0f2792254087d081a280478ee6d236",
+          "name": "read_node",
+          "docId": "LeadForce/20261206-4-7a02c",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_523da04a9b7141d2ba6125edac9c4d2e|fc_078d4d8f4e704366016b0f27936db487d0b21ba00618d2e443",
+          "name": "read_node",
+          "docId": "LeadForce/20261206-5-b6cbd",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_9492d096a548488995ea9980e1296ed6|fc_078d4d8f4e704366016b0f27936db487d099d59e8a36d0cc1b",
+          "name": "read_node",
+          "docId": "LeadForce/20261206-9-c07d9",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_74626736b2794e37954271a13bd71ace|fc_078d4d8f4e704366016b0f27936db487d0a0c91c36dbd6c6d4",
+          "name": "read_node",
+          "docId": "LeadForce/20261206-10-5ce3d",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c5d44953ae554501b2a7b6265fcba5c2|fc_078d4d8f4e704366016b0f2792254087d081a280478ee6d236",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "LeadForce/20261206-4-7a02c"
+        ],
+        "receiptIds": [
+          "rcpt_3520065b4d31"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=LeadForce/20261206-4-7a02c \"[LeadForce | slack] bug-iangarcia-LeadForce\" | path=\"[LeadForce | slack] bug-iangarcia-LeadForce > [LeadForce | slack] bug-iangarcia-LeadForce\"]\n[ReadReceipt: rcpt_3520065b4d31 | doc_cite=[LeadForce/20261206-4-7a02c#L1-L9] | ranges=[["
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_523da04a9b7141d2ba6125edac9c4d2e|fc_078d4d8f4e704366016b0f27936db487d0b21ba00618d2e443",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "LeadForce/20261206-5-b6cbd"
+        ],
+        "receiptIds": [
+          "rcpt_55d2eeb1fb03"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=LeadForce/20261206-5-b6cbd \"[LeadForce | slack] bug-iangarcia-LeadForce\" | path=\"[LeadForce | slack] bug-iangarcia-LeadForce > [LeadForce | slack] bug-iangarcia-LeadForce\"]\n[ReadReceipt: rcpt_55d2eeb1fb03 | doc_cite=[LeadForce/20261206-5-b6cbd#L1-L9] | ranges=[["
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_9492d096a548488995ea9980e1296ed6|fc_078d4d8f4e704366016b0f27936db487d099d59e8a36d0cc1b",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "LeadForce/20261206-9-c07d9"
+        ],
+        "receiptIds": [
+          "rcpt_2c7a3ddc5383"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=LeadForce/20261206-9-c07d9 \"[LeadForce | slack] bug-iangarcia-LeadForce\" | path=\"[LeadForce | slack] bug-iangarcia-LeadForce > [LeadForce | slack] bug-iangarcia-LeadForce\"]\n[ReadReceipt: rcpt_2c7a3ddc5383 | doc_cite=[LeadForce/20261206-9-c07d9#L1-L9] | ranges=[["
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_74626736b2794e37954271a13bd71ace|fc_078d4d8f4e704366016b0f27936db487d0a0c91c36dbd6c6d4",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "LeadForce/20261206-10-5ce3d"
+        ],
+        "receiptIds": [
+          "rcpt_7c6508784df8"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=LeadForce/20261206-10-5ce3d \"[LeadForce | slack] bug-iangarcia-LeadForce\" | path=\"[LeadForce | slack] bug-iangarcia-LeadForce > [LeadForce | slack] bug-iangarcia-LeadForce\"]\n[ReadReceipt: rcpt_7c6508784df8 | doc_cite=[LeadForce/20261206-10-5ce3d#L1-L9] | ranges="
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "The records identify one such report: **cross-site scripting (XSS) in LeadForce’s Data Export Module**. The report associated with NextGenTech said malicious scripts could be injected, potentially allowing unauthorized data access. [LeadForce/20261112-1-b20f7#L1-L10]\n\nDavid Smith determined that **no fix was required**. He said the module was designed for trusted data only and that the reported behavior arose when untrusted data was manually injected—an unsupported use case. His tests reproduced the issue only with untrusted data. [LeadForce/20261206-1-9af70#L1-L9] [LeadForce/20261206-3-7d60e#"
+    }
+  ]
+}

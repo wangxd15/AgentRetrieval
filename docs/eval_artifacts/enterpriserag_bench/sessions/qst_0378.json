@@ -1,0 +1,1257 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "enterpriserag_bench",
+  "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/enterpriserag_bench/snap_enterpriserag_bench_full512k_83317781ec",
+  "query_id": "qst_0378",
+  "eval_track": "HYBRID",
+  "question": "What are the current suppression rules and cooldown windows for PLG signals (especially intent-only), and how do they prevent HubSpot task creation after cases like Quartz Commerce?",
+  "final_answer_text": "## Bottom line\n\nIn the **NA pilot**, intent-only browsing should no longer automatically create a HubSpot sales task. The post-Quartz change requires either an explicit request meeting a higher confidence bar or intent combined with a stronger product-led threshold. A false-positive disposition then blocks re-notification for **30 days**, while customer opt-out/DNC provides a separate, stronger block. The support ticket says the fix shipped and was enabled for the NA pilot on May 27. [dsid_425340806ab84e2cb48e99e95bac36e1#L82-L98]\n\n## Intent and quality gates\n\n- **Explicit-request branch:** An `INTENT_*` signal needs `confidence >= 0.85` **and** `explicit_request=true`.\n- **Combined-signal branch:** Intent can qualify when combined with a threshold signal, such as sustained spend or tokens, repeated 429s, or team expansion. [dsid_425340806ab84e2cb48e99e95bac36e1#L82-L86]\n- **Additional Quartz pilot tuning:** If `tokens_last_14d == 0` and there is no contact-sales/demo conversion, do not create an intent-only AE task. The account record also specifies at least **two intent events on two different days within seven days**, to avoid treating one research session as sustained intent. [dsid_04ad7fa67a7847f295e9541c7f22e085#L27-L36]\n- **Docs-intent guardrail:** The guardrails PR separately describes either **two or more distinct sessions across 48 hours**, or docs intent plus a supporting product event such as a workspace-invite spike, API-key rotation, or repeated rate limits. Threshold signals also need minimum sustained volume; the PR specifies a default confidence floor of **0.65**, with per-signal overrides. These are separately documented gates/configurations, not evidence that every cohort uses one identical sustained-intent formula. [dsid_7a516d063b50468fa0d1a543ece71e1b#L1-L5]\n\n## Cooldowns and other suppression\n\n| Control | Documented rule |\n|---|---|\n| **Router implementation defaults** | The guardrails PR specifies configurable cooldowns of **14 days for intent** and **7 days for reliability/usage**, keyed by workspace and signal type. It allows an exception when severity increases. [dsid_7a516d063b50468fa0d1a543ece71e1b#L1-L5] |\n| **Routing ADR** | Per company and signal type, the last routed task must be older than **7 days for reliability/429/latency**, **14 days for spend/scale**, or **30 days for security/compliance intent**. A meaningfully distinct signal type can still qualify during another type’s cooldown, subject to other controls. [dsid_2c8a0d14578d4789ae96d9f993d04ae1#L108-L114] |\n| **Open PLG task** | An open HubSpot PLG task created in the last **14 days** blocks a new PLG task under the ADR. Instead, update company properties and append a timeline note; optionally add the new signals to the existing task description. The MVP quality rules similarly suppress a second task within the applicable TTL. [dsid_2c8a0d14578d4789ae96d9f993d04ae1#L116-L123] [dsid_b447887e1b294a1ab2636afc9f33ef18#L37-L43] |\n| **False positive** | `false_positive_disposition` blocks re-notification for **30 days**. [dsid_425340806ab84e2cb48e99e95bac36e1#L93-L98] |\n| **DNC / opt-out** | Quartz’s implemented tuning says to honor DNC for a **minimum of 90 days**, blocking all automated task creation **and timeline notes**. HubSpot’s pilot follow-up workflow also excludes companies whose customer-opt-out flag is true. These windows are not permission to ignore a customer’s stated wishes after they expire. [dsid_04ad7fa67a7847f295e9541c7f22e085#L37-L44] [dsid_fef1f9ccfa934c0a8d96f4b64595d942#L250-L256] |\n| **Marketing coordination** | Quartz’s tuning suppresses an AE task if a nurture email was sent in the prior **five days**, unless a usage threshold is present. The ADR also blocks low-confidence intent tasks during an active high-touch campaign, while allowing high-confidence reliability or compliance tasks. The pilot plan separately specifies a **48-hour deferral** when same-theme nurture is scheduled within the next 48 hours. [dsid_04ad7fa67a7847f295e9541c7f22e085#L37-L40] [dsid_2c8a0d14578d4789ae96d9f993d04ae1#L125-L131] [dsid_206aa6f12df74f748eae81c13950b5ed#L47-L50] |\n\n**The documented cooldowns are not fully reconciled.** In addition to the PR and ADR values above, the MVP quality ticket lists a **14-day default**, **7 days for reliability**, and **21 days for compliance intent**; the pilot plan describes **14 days per signal family**. The PR says its cooldown is configurable, so these should not be presented as one universal deployed compliance setting. [dsid_b447887e1b294a1ab2636afc9f33ef18#L37-L43] [dsid_206aa6f12df74f748eae81c13950b5ed#L47-L50] [dsid_7a516d063b50468fa0d1a543ece71e1b#L1-L2]\n\n## How the controls stop HubSpot tasks\n\n1. **Filter and evaluate in the router.** Internal/test workspaces are blocked, with explicit allowlisting for controlled exceptions. The guardrails evaluate minimum volume, cooldown and confidence; suppressed candidates are recorded for tuning with structured reason codes, and the HubSpot route skips suppressed results. [dsid_7a516d063b50468fa0d1a543ece71e1b#L1-L5] [dsid_b447887e1b294a1ab2636afc9f33ef18#L22-L35]\n2. **Check CRM eligibility.** The router is the source of truth; the pilot HubSpot follow-up workflow enrolls only qualified signals where customer opt-out is not true and outreach status is empty or `not_contacted`. Active sales-cycle accounts in the pilot are timeline-note-only rather than receiving a new task; an existing paying customer with an active CSM relationship gets CSM-first coordination unless marked sales-led expansion. [dsid_fef1f9ccfa934c0a8d96f4b64595d942#L244-L256] [dsid_206aa6f12df74f748eae81c13950b5ed#L23-L26] [dsid_206aa6f12df74f748eae81c13950b5ed#L52-L57]\n3. **Deduplicate retries and repeat signals.** Stable signal markers are checked against recent tasks and notes before creating duplicates. Ordinary open-task suppression can still update context, but that must not be generalized to DNC: Quartz’s DNC rule blocks notes too. The HubSpot spec also records a pilot decision of metrics rather than notes for suppressed signals. [dsid_8b1cc555097f442183cfc21c07ee979a#L4-L8] [dsid_04ad7fa67a7847f295e9541c7f22e085#L39-L40] [dsid_fef1f9ccfa934c0a8d96f4b64595d942#L84-L84]\n\n## Quartz Commerce\n\nQuartz’s security-docs and pricing intent scored **0.72 against the then-0.70 cutoff**, so the old workflow created a task on intent score alone even though no usage threshold was met. The customer requested no proactive sales outreach. Ops set **Do Not Contact**, excluded Quartz from the pilot, removed the open task, and confirmed the company would only be contacted if it requested assistance. [dsid_425340806ab84e2cb48e99e95bac36e1#L47-L55] [dsid_425340806ab84e2cb48e99e95bac36e1#L67-L77] [dsid_425340806ab84e2cb48e99e95bac36e1#L89-L98]\n\nWith the shipped post-Quartz gate, that browsing alone would not satisfy the explicit-request or combined-threshold branches. The **30-day false-positive block** and Quartz’s **DNC/pilot exclusion** add protection against subsequent automated outreach. [dsid_425340806ab84e2cb48e99e95bac36e1#L82-L98]",
+  "wall_clock_ms": 75155,
+  "aborted_or_timed_out": false,
+  "turn_count": 5,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 149980,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 6734,
+    "max_search_calls": 8,
+    "used_search_calls": 1,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 108569,
+    "max_jev_calls": 32,
+    "used_jev_calls": 1,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 75168
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 0,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Locate current PLG signal suppression policy, intent-only cooldowns and Quartz Commerce task incident.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "rules",
+            "qi_text": "PLG signals intent-only suppression cooldown HubSpot tasks"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "incident",
+            "qi_text": "Quartz Commerce HubSpot task suppression"
+          }
+        ],
+        "hit_doc_ids": [
+          "dsid_2c8a0d14578d4789ae96d9f993d04ae1",
+          "dsid_425340806ab84e2cb48e99e95bac36e1",
+          "dsid_04ad7fa67a7847f295e9541c7f22e085",
+          "dsid_b447887e1b294a1ab2636afc9f33ef18",
+          "dsid_77247a44ab5549ca8c8e30f4f6b34c10",
+          "dsid_6824dac30276475592e9fb4f01ede27a",
+          "dsid_f6a8d7aa455c4a1682f7e7deed51ca64",
+          "dsid_7066b10e94714b40a17fc27805407848",
+          "dsid_206aa6f12df74f748eae81c13950b5ed",
+          "dsid_539ad922f36b4c6e84146bea651c052b",
+          "dsid_fef1f9ccfa934c0a8d96f4b64595d942",
+          "dsid_8ae43b3d89d3455b840636a89b13a4c1",
+          "dsid_d6f1f8aa110f441986a8004dc92aee3d",
+          "dsid_ce407f936ab5442a88a638b738b47de2",
+          "dsid_7a516d063b50468fa0d1a543ece71e1b",
+          "dsid_5fee578be32e4f529f23d2529f38ea94",
+          "dsid_d41bfadf41b14f2585a1e38db87ef5ea",
+          "dsid_ef8a1edb980a41f582cb5a7e6057c212",
+          "dsid_8cc5ee01f01549b69223d94b9d66ae0a",
+          "dsid_75f4b77d3b424be09fbe8c3196ccacd5",
+          "dsid_ca4d57e94ed34c97b98c7574704d0e7a",
+          "dsid_79a3ce4e01d644cfb43784c54d219695",
+          "dsid_8b1cc555097f442183cfc21c07ee979a",
+          "dsid_6bcd801609314e8fb5e9c2493b4e4599",
+          "dsid_258cc89ae7d24d6cb4637706ab735da2",
+          "dsid_9116049a78c34458b4ed8b1b1a7f5b42",
+          "dsid_539ad922f36b4c6e84146bea651c052b",
+          "dsid_08fdf2193d584b099869840cd0cef026",
+          "dsid_8e13a9abd85f4e808e47a3f690ce63da",
+          "dsid_1da3e1317d8e4e609f979fa1428fc9a3",
+          "dsid_13ea96f73097465281869cff1ef61657",
+          "dsid_d6f1f8aa110f441986a8004dc92aee3d",
+          "dsid_6de99fb06b074f13b85b605a63d9ec24",
+          "dsid_807fcc2072b04cc396a1078463db4c9b",
+          "dsid_a750d0e612534832acf95d79fba98014",
+          "dsid_ce407f936ab5442a88a638b738b47de2",
+          "dsid_ef8a1edb980a41f582cb5a7e6057c212",
+          "dsid_5e9ac810afeb410fbfb088b93946c637",
+          "dsid_f355c6a3699c4c4aae557512ed4245ad",
+          "dsid_8b0c2acdea1146419711b1fedbbf1423",
+          "dsid_e8f240caca064a6da791b7066b1d2ce5",
+          "dsid_c39f68c37a884decbf7f6aa0c36d1359",
+          "dsid_7378e81484bf470289accd1e06128dd2",
+          "dsid_a2e341223dda4720b2bcf9a46c667ef1",
+          "dsid_c218590a5c3947d499cb13f2e3ba7490",
+          "dsid_13ea96f73097465281869cff1ef61657",
+          "dsid_6bcd801609314e8fb5e9c2493b4e4599",
+          "dsid_ac6cb2fc9b7f4f359b7725826563c627",
+          "dsid_425340806ab84e2cb48e99e95bac36e1",
+          "dsid_8ae43b3d89d3455b840636a89b13a4c1",
+          "dsid_f879840a88904252a23f6a9bb990c8fb",
+          "dsid_13a58db2c618415e89578f843d1fc5ec",
+          "dsid_206aa6f12df74f748eae81c13950b5ed",
+          "dsid_dcf262e5317f469a98425d115cb9623d",
+          "dsid_6f838a1a9f064e4c8b5bb2d61136c0b5",
+          "dsid_5fee578be32e4f529f23d2529f38ea94",
+          "dsid_d1bac9e88b3c49209e55f5d561b3a327",
+          "dsid_fa2d0579964e4b49b885b71e97d1ff4e",
+          "dsid_41c611e1023d43a0a4d9106fb177f537",
+          "dsid_f6a8d7aa455c4a1682f7e7deed51ca64",
+          "dsid_8d811acf135a48e49834036a01ac651a",
+          "dsid_ad5dc55576524e7e8b6058b2cd98c21d",
+          "dsid_2649209be15543bf92ccc54ae78fb4e7",
+          "dsid_9116049a78c34458b4ed8b1b1a7f5b42",
+          "dsid_04ad7fa67a7847f295e9541c7f22e085",
+          "dsid_b447887e1b294a1ab2636afc9f33ef18",
+          "dsid_77ba5d4a8f9242878d2a4b62fe566e81",
+          "dsid_01058fc8ea394ff29f891bd77f79aa66",
+          "dsid_9e54a242ce6746438b523bcb431998d7",
+          "dsid_eaf5bf2bc83a4fb686a5d0917e68be4d",
+          "dsid_c48e741982954c0f9542e16b868d78ce",
+          "dsid_055e17a2e9ad484b9aaef11f95ed2eeb"
+        ],
+        "hit_chunk_ids": [
+          "dsid_2c8a0d14578d4789ae96d9f993d04ae1::sec_10::c_0",
+          "dsid_425340806ab84e2cb48e99e95bac36e1::root::c_2",
+          "dsid_04ad7fa67a7847f295e9541c7f22e085::root::c_0",
+          "dsid_b447887e1b294a1ab2636afc9f33ef18::root::c_3",
+          "dsid_77247a44ab5549ca8c8e30f4f6b34c10::root::c_1",
+          "dsid_6824dac30276475592e9fb4f01ede27a::root::c_1",
+          "dsid_f6a8d7aa455c4a1682f7e7deed51ca64::root::c_0",
+          "dsid_7066b10e94714b40a17fc27805407848::root::c_1",
+          "dsid_206aa6f12df74f748eae81c13950b5ed::sec_4::c_0",
+          "dsid_539ad922f36b4c6e84146bea651c052b::sec_16::c_0",
+          "dsid_fef1f9ccfa934c0a8d96f4b64595d942::root::c_1",
+          "dsid_8ae43b3d89d3455b840636a89b13a4c1::root::c_2",
+          "dsid_d6f1f8aa110f441986a8004dc92aee3d::root::c_1",
+          "dsid_ce407f936ab5442a88a638b738b47de2::root::c_1",
+          "dsid_7a516d063b50468fa0d1a543ece71e1b::root::c_2",
+          "dsid_5fee578be32e4f529f23d2529f38ea94::sec_14::c_0",
+          "dsid_d41bfadf41b14f2585a1e38db87ef5ea::root::c_1",
+          "dsid_ef8a1edb980a41f582cb5a7e6057c212::root::c_0",
+          "dsid_8cc5ee01f01549b69223d94b9d66ae0a::root::c_0",
+          "dsid_75f4b77d3b424be09fbe8c3196ccacd5::root::c_0",
+          "dsid_ca4d57e94ed34c97b98c7574704d0e7a::root::c_1",
+          "dsid_79a3ce4e01d644cfb43784c54d219695::root::c_3",
+          "dsid_8b1cc555097f442183cfc21c07ee979a::root::c_0",
+          "dsid_6bcd801609314e8fb5e9c2493b4e4599::root::c_1",
+          "dsid_258cc89ae7d24d6cb4637706ab735da2::root::c_1",
+          "dsid_9116049a78c34458b4ed8b1b1a7f5b42::root::c_1",
+          "dsid_539ad922f36b4c6e84146bea651c052b::sec_14::c_0",
+          "dsid_08fdf2193d584b099869840cd0cef026::root::c_4",
+          "dsid_8e13a9abd85f4e808e47a3f690ce63da::sec_20::c_0",
+          "dsid_1da3e1317d8e4e609f979fa1428fc9a3::root::c_2",
+          "dsid_13ea96f73097465281869cff1ef61657::sec_2::c_0",
+          "dsid_d6f1f8aa110f441986a8004dc92aee3d::root::c_0",
+          "dsid_6de99fb06b074f13b85b605a63d9ec24::sec_2::c_0",
+          "dsid_807fcc2072b04cc396a1078463db4c9b::root::c_4",
+          "dsid_a750d0e612534832acf95d79fba98014::sec_6::c_0",
+          "dsid_ce407f936ab5442a88a638b738b47de2::root::c_2",
+          "dsid_ef8a1edb980a41f582cb5a7e6057c212::root::c_1",
+          "dsid_5e9ac810afeb410fbfb088b93946c637::root::c_1",
+          "dsid_f355c6a3699c4c4aae557512ed4245ad::root::c_0",
+          "dsid_8b0c2acdea1146419711b1fedbbf1423::root::c_3",
+          "dsid_e8f240caca064a6da791b7066b1d2ce5::root::c_2",
+          "dsid_c39f68c37a884decbf7f6aa0c36d1359::sec_11::c_0",
+          "dsid_7378e81484bf470289accd1e06128dd2::root::c_0",
+          "dsid_a2e341223dda4720b2bcf9a46c667ef1::root::c_1",
+          "dsid_c218590a5c3947d499cb13f2e3ba7490::root::c_0",
+          "dsid_13ea96f73097465281869cff1ef61657::sec_1::c_0",
+          "dsid_6bcd801609314e8fb5e9c2493b4e4599::root::c_0",
+          "dsid_ac6cb2fc9b7f4f359b7725826563c627::root::c_3",
+          "dsid_425340806ab84e2cb48e99e95bac36e1::root::c_0",
+          "dsid_8ae43b3d89d3455b840636a89b13a4c1::root::c_0",
+          "dsid_f879840a88904252a23f6a9bb990c8fb::root::c_1",
+          "dsid_13a58db2c618415e89578f843d1fc5ec::sec_13::c_0",
+          "dsid_206aa6f12df74f748eae81c13950b5ed::sec_3::c_0",
+          "dsid_dcf262e5317f469a98425d115cb9623d::root::c_2",
+          "dsid_6f838a1a9f064e4c8b5bb2d61136c0b5::root::c_0",
+          "dsid_5fee578be32e4f529f23d2529f38ea94::sec_20::c_0",
+          "dsid_d1bac9e88b3c49209e55f5d561b3a327::root::c_0",
+          "dsid_fa2d0579964e4b49b885b71e97d1ff4e::root::c_2",
+          "dsid_41c611e1023d43a0a4d9106fb177f537::root::c_0",
+          "dsid_f6a8d7aa455c4a1682f7e7deed51ca64::root::c_1",
+          "dsid_8d811acf135a48e49834036a01ac651a::root::c_3",
+          "dsid_ad5dc55576524e7e8b6058b2cd98c21d::root::c_0",
+          "dsid_2649209be15543bf92ccc54ae78fb4e7::root::c_0",
+          "dsid_9116049a78c34458b4ed8b1b1a7f5b42::root::c_0",
+          "dsid_04ad7fa67a7847f295e9541c7f22e085::root::c_1",
+          "dsid_b447887e1b294a1ab2636afc9f33ef18::root::c_1",
+          "dsid_77ba5d4a8f9242878d2a4b62fe566e81::root::c_2",
+          "dsid_01058fc8ea394ff29f891bd77f79aa66::root::c_1",
+          "dsid_9e54a242ce6746438b523bcb431998d7::root::c_0",
+          "dsid_eaf5bf2bc83a4fb686a5d0917e68be4d::root::c_0",
+          "dsid_c48e741982954c0f9542e16b868d78ce::root::c_0",
+          "dsid_055e17a2e9ad484b9aaef11f95ed2eeb::root::c_1"
+        ],
+        "retrieved_count": 72,
+        "jev_reranked": true,
+        "total_candidates": 550,
+        "layer2_hits": 12,
+        "timing_ms": 5514.91
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_2c8a0d14578d4789ae96d9f993d04ae1",
+        "section_id": "dsid_2c8a0d14578d4789ae96d9f993d04ae1::sec_10",
+        "receipt_id": "rcpt_13c8e00499c6",
+        "bytes_read": 504,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_425340806ab84e2cb48e99e95bac36e1",
+        "section_id": "dsid_425340806ab84e2cb48e99e95bac36e1::root",
+        "receipt_id": "rcpt_cb109eb2aed4",
+        "bytes_read": 7883,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_04ad7fa67a7847f295e9541c7f22e085",
+        "section_id": "dsid_04ad7fa67a7847f295e9541c7f22e085::root",
+        "receipt_id": "rcpt_2e095f3fed33",
+        "bytes_read": 3811,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_b447887e1b294a1ab2636afc9f33ef18",
+        "section_id": "dsid_b447887e1b294a1ab2636afc9f33ef18::root",
+        "receipt_id": "rcpt_9a536d804e38",
+        "bytes_read": 8192,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_77247a44ab5549ca8c8e30f4f6b34c10",
+        "section_id": "dsid_77247a44ab5549ca8c8e30f4f6b34c10::root",
+        "receipt_id": "rcpt_1f0dc56f131e",
+        "bytes_read": 7385,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_7a516d063b50468fa0d1a543ece71e1b",
+        "section_id": "dsid_7a516d063b50468fa0d1a543ece71e1b::root",
+        "receipt_id": "rcpt_e77bbe6b9051",
+        "bytes_read": 6508,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_539ad922f36b4c6e84146bea651c052b",
+        "section_id": "dsid_539ad922f36b4c6e84146bea651c052b::root",
+        "receipt_id": "rcpt_4516caafe962",
+        "bytes_read": 8192,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_fef1f9ccfa934c0a8d96f4b64595d942",
+        "section_id": "dsid_fef1f9ccfa934c0a8d96f4b64595d942::root",
+        "receipt_id": "rcpt_4722e5f81e4f",
+        "bytes_read": 8192,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_2c8a0d14578d4789ae96d9f993d04ae1",
+        "section_id": "dsid_2c8a0d14578d4789ae96d9f993d04ae1::root",
+        "receipt_id": "rcpt_a1230b75a40c",
+        "bytes_read": 11889,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_fef1f9ccfa934c0a8d96f4b64595d942",
+        "section_id": "dsid_fef1f9ccfa934c0a8d96f4b64595d942::root",
+        "receipt_id": "rcpt_e71448c56cbb",
+        "bytes_read": 18479,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_6824dac30276475592e9fb4f01ede27a",
+        "section_id": "dsid_6824dac30276475592e9fb4f01ede27a::root",
+        "receipt_id": "rcpt_78a847845299",
+        "bytes_read": 6971,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_f6a8d7aa455c4a1682f7e7deed51ca64",
+        "section_id": "dsid_f6a8d7aa455c4a1682f7e7deed51ca64::root",
+        "receipt_id": "rcpt_be1baf9ade9e",
+        "bytes_read": 5504,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_206aa6f12df74f748eae81c13950b5ed",
+        "section_id": "dsid_206aa6f12df74f748eae81c13950b5ed::root",
+        "receipt_id": "rcpt_38b9ecfa33d7",
+        "bytes_read": 9233,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_8b1cc555097f442183cfc21c07ee979a",
+        "section_id": "dsid_8b1cc555097f442183cfc21c07ee979a::root",
+        "receipt_id": "rcpt_2f0f0f01410c",
+        "bytes_read": 5826,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Locate current PLG signal suppression policy, intent-only cooldowns and Quartz Commerce task incident.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 550,
+        "layer2_hits": 12,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "dnc",
+          "vanity",
+          "int-1843",
+          "tokens_last_14d",
+          "auto-creating",
+          "quartzcommerce",
+          "quartzcommerce.com",
+          "browsing",
+          "last_routed_at",
+          "1746468910-false-positive-example-quartz-commerce.json",
+          "views",
+          "product-led",
+          "tasks",
+          "2025-05-12",
+          "false_positive",
+          "dispositions",
+          "signal_type",
+          "combined",
+          "plg_intent_private_vpc",
+          "plg_intent_security_sales"
+        ],
+        "protected_seed_doc_ids": [
+          "dsid_425340806ab84e2cb48e99e95bac36e1",
+          "dsid_b447887e1b294a1ab2636afc9f33ef18",
+          "dsid_04ad7fa67a7847f295e9541c7f22e085",
+          "dsid_2c8a0d14578d4789ae96d9f993d04ae1",
+          "dsid_7a516d063b50468fa0d1a543ece71e1b"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "dsid_2c8a0d14578d4789ae96d9f993d04ae1",
+          "dsid_425340806ab84e2cb48e99e95bac36e1",
+          "dsid_04ad7fa67a7847f295e9541c7f22e085",
+          "dsid_b447887e1b294a1ab2636afc9f33ef18",
+          "dsid_77247a44ab5549ca8c8e30f4f6b34c10",
+          "dsid_6824dac30276475592e9fb4f01ede27a",
+          "dsid_f6a8d7aa455c4a1682f7e7deed51ca64",
+          "dsid_7066b10e94714b40a17fc27805407848",
+          "dsid_206aa6f12df74f748eae81c13950b5ed",
+          "dsid_539ad922f36b4c6e84146bea651c052b",
+          "dsid_fef1f9ccfa934c0a8d96f4b64595d942",
+          "dsid_8ae43b3d89d3455b840636a89b13a4c1",
+          "dsid_d6f1f8aa110f441986a8004dc92aee3d",
+          "dsid_ce407f936ab5442a88a638b738b47de2",
+          "dsid_7a516d063b50468fa0d1a543ece71e1b",
+          "dsid_5fee578be32e4f529f23d2529f38ea94",
+          "dsid_d41bfadf41b14f2585a1e38db87ef5ea",
+          "dsid_ef8a1edb980a41f582cb5a7e6057c212",
+          "dsid_8cc5ee01f01549b69223d94b9d66ae0a",
+          "dsid_75f4b77d3b424be09fbe8c3196ccacd5",
+          "dsid_ca4d57e94ed34c97b98c7574704d0e7a",
+          "dsid_79a3ce4e01d644cfb43784c54d219695",
+          "dsid_8b1cc555097f442183cfc21c07ee979a",
+          "dsid_6bcd801609314e8fb5e9c2493b4e4599",
+          "dsid_258cc89ae7d24d6cb4637706ab735da2",
+          "dsid_9116049a78c34458b4ed8b1b1a7f5b42",
+          "dsid_539ad922f36b4c6e84146bea651c052b",
+          "dsid_08fdf2193d584b099869840cd0cef026",
+          "dsid_8e13a9abd85f4e808e47a3f690ce63da",
+          "dsid_1da3e1317d8e4e609f979fa1428fc9a3",
+          "dsid_13ea96f73097465281869cff1ef61657",
+          "dsid_d6f1f8aa110f441986a8004dc92aee3d",
+          "dsid_6de99fb06b074f13b85b605a63d9ec24",
+          "dsid_807fcc2072b04cc396a1078463db4c9b",
+          "dsid_a750d0e612534832acf95d79fba98014",
+          "dsid_ce407f936ab5442a88a638b738b47de2",
+          "dsid_ef8a1edb980a41f582cb5a7e6057c212",
+          "dsid_5e9ac810afeb410fbfb088b93946c637",
+          "dsid_f355c6a3699c4c4aae557512ed4245ad",
+          "dsid_8b0c2acdea1146419711b1fedbbf1423",
+          "dsid_e8f240caca064a6da791b7066b1d2ce5",
+          "dsid_c39f68c37a884decbf7f6aa0c36d1359",
+          "dsid_7378e81484bf470289accd1e06128dd2",
+          "dsid_a2e341223dda4720b2bcf9a46c667ef1",
+          "dsid_c218590a5c3947d499cb13f2e3ba7490",
+          "dsid_13ea96f73097465281869cff1ef61657",
+          "dsid_6bcd801609314e8fb5e9c2493b4e4599",
+          "dsid_ac6cb2fc9b7f4f359b7725826563c627",
+          "dsid_425340806ab84e2cb48e99e95bac36e1",
+          "dsid_8ae43b3d89d3455b840636a89b13a4c1",
+          "dsid_f879840a88904252a23f6a9bb990c8fb",
+          "dsid_13a58db2c618415e89578f843d1fc5ec",
+          "dsid_206aa6f12df74f748eae81c13950b5ed",
+          "dsid_dcf262e5317f469a98425d115cb9623d",
+          "dsid_6f838a1a9f064e4c8b5bb2d61136c0b5",
+          "dsid_5fee578be32e4f529f23d2529f38ea94",
+          "dsid_d1bac9e88b3c49209e55f5d561b3a327",
+          "dsid_fa2d0579964e4b49b885b71e97d1ff4e",
+          "dsid_41c611e1023d43a0a4d9106fb177f537",
+          "dsid_f6a8d7aa455c4a1682f7e7deed51ca64",
+          "dsid_8d811acf135a48e49834036a01ac651a",
+          "dsid_ad5dc55576524e7e8b6058b2cd98c21d",
+          "dsid_2649209be15543bf92ccc54ae78fb4e7",
+          "dsid_9116049a78c34458b4ed8b1b1a7f5b42",
+          "dsid_04ad7fa67a7847f295e9541c7f22e085",
+          "dsid_b447887e1b294a1ab2636afc9f33ef18",
+          "dsid_77ba5d4a8f9242878d2a4b62fe566e81",
+          "dsid_01058fc8ea394ff29f891bd77f79aa66",
+          "dsid_9e54a242ce6746438b523bcb431998d7",
+          "dsid_eaf5bf2bc83a4fb686a5d0917e68be4d",
+          "dsid_c48e741982954c0f9542e16b868d78ce",
+          "dsid_055e17a2e9ad484b9aaef11f95ed2eeb"
+        ],
+        "hit_chunk_ids": [
+          "dsid_2c8a0d14578d4789ae96d9f993d04ae1::sec_10::c_0",
+          "dsid_425340806ab84e2cb48e99e95bac36e1::root::c_2",
+          "dsid_04ad7fa67a7847f295e9541c7f22e085::root::c_0",
+          "dsid_b447887e1b294a1ab2636afc9f33ef18::root::c_3",
+          "dsid_77247a44ab5549ca8c8e30f4f6b34c10::root::c_1",
+          "dsid_6824dac30276475592e9fb4f01ede27a::root::c_1",
+          "dsid_f6a8d7aa455c4a1682f7e7deed51ca64::root::c_0",
+          "dsid_7066b10e94714b40a17fc27805407848::root::c_1",
+          "dsid_206aa6f12df74f748eae81c13950b5ed::sec_4::c_0",
+          "dsid_539ad922f36b4c6e84146bea651c052b::sec_16::c_0",
+          "dsid_fef1f9ccfa934c0a8d96f4b64595d942::root::c_1",
+          "dsid_8ae43b3d89d3455b840636a89b13a4c1::root::c_2",
+          "dsid_d6f1f8aa110f441986a8004dc92aee3d::root::c_1",
+          "dsid_ce407f936ab5442a88a638b738b47de2::root::c_1",
+          "dsid_7a516d063b50468fa0d1a543ece71e1b::root::c_2",
+          "dsid_5fee578be32e4f529f23d2529f38ea94::sec_14::c_0",
+          "dsid_d41bfadf41b14f2585a1e38db87ef5ea::root::c_1",
+          "dsid_ef8a1edb980a41f582cb5a7e6057c212::root::c_0",
+          "dsid_8cc5ee01f01549b69223d94b9d66ae0a::root::c_0",
+          "dsid_75f4b77d3b424be09fbe8c3196ccacd5::root::c_0",
+          "dsid_ca4d57e94ed34c97b98c7574704d0e7a::root::c_1",
+          "dsid_79a3ce4e01d644cfb43784c54d219695::root::c_3",
+          "dsid_8b1cc555097f442183cfc21c07ee979a::root::c_0",
+          "dsid_6bcd801609314e8fb5e9c2493b4e4599::root::c_1",
+          "dsid_258cc89ae7d24d6cb4637706ab735da2::root::c_1",
+          "dsid_9116049a78c34458b4ed8b1b1a7f5b42::root::c_1",
+          "dsid_539ad922f36b4c6e84146bea651c052b::sec_14::c_0",
+          "dsid_08fdf2193d584b099869840cd0cef026::root::c_4",
+          "dsid_8e13a9abd85f4e808e47a3f690ce63da::sec_20::c_0",
+          "dsid_1da3e1317d8e4e609f979fa1428fc9a3::root::c_2",
+          "dsid_13ea96f73097465281869cff1ef61657::sec_2::c_0",
+          "dsid_d6f1f8aa110f441986a8004dc92aee3d::root::c_0",
+          "dsid_6de99fb06b074f13b85b605a63d9ec24::sec_2::c_0",
+          "dsid_807fcc2072b04cc396a1078463db4c9b::root::c_4",
+          "dsid_a750d0e612534832acf95d79fba98014::sec_6::c_0",
+          "dsid_ce407f936ab5442a88a638b738b47de2::root::c_2",
+          "dsid_ef8a1edb980a41f582cb5a7e6057c212::root::c_1",
+          "dsid_5e9ac810afeb410fbfb088b93946c637::root::c_1",
+          "dsid_f355c6a3699c4c4aae557512ed4245ad::root::c_0",
+          "dsid_8b0c2acdea1146419711b1fedbbf1423::root::c_3",
+          "dsid_e8f240caca064a6da791b7066b1d2ce5::root::c_2",
+          "dsid_c39f68c37a884decbf7f6aa0c36d1359::sec_11::c_0",
+          "dsid_7378e81484bf470289accd1e06128dd2::root::c_0",
+          "dsid_a2e341223dda4720b2bcf9a46c667ef1::root::c_1",
+          "dsid_c218590a5c3947d499cb13f2e3ba7490::root::c_0",
+          "dsid_13ea96f73097465281869cff1ef61657::sec_1::c_0",
+          "dsid_6bcd801609314e8fb5e9c2493b4e4599::root::c_0",
+          "dsid_ac6cb2fc9b7f4f359b7725826563c627::root::c_3",
+          "dsid_425340806ab84e2cb48e99e95bac36e1::root::c_0",
+          "dsid_8ae43b3d89d3455b840636a89b13a4c1::root::c_0",
+          "dsid_f879840a88904252a23f6a9bb990c8fb::root::c_1",
+          "dsid_13a58db2c618415e89578f843d1fc5ec::sec_13::c_0",
+          "dsid_206aa6f12df74f748eae81c13950b5ed::sec_3::c_0",
+          "dsid_dcf262e5317f469a98425d115cb9623d::root::c_2",
+          "dsid_6f838a1a9f064e4c8b5bb2d61136c0b5::root::c_0",
+          "dsid_5fee578be32e4f529f23d2529f38ea94::sec_20::c_0",
+          "dsid_d1bac9e88b3c49209e55f5d561b3a327::root::c_0",
+          "dsid_fa2d0579964e4b49b885b71e97d1ff4e::root::c_2",
+          "dsid_41c611e1023d43a0a4d9106fb177f537::root::c_0",
+          "dsid_f6a8d7aa455c4a1682f7e7deed51ca64::root::c_1",
+          "dsid_8d811acf135a48e49834036a01ac651a::root::c_3",
+          "dsid_ad5dc55576524e7e8b6058b2cd98c21d::root::c_0",
+          "dsid_2649209be15543bf92ccc54ae78fb4e7::root::c_0",
+          "dsid_9116049a78c34458b4ed8b1b1a7f5b42::root::c_0",
+          "dsid_04ad7fa67a7847f295e9541c7f22e085::root::c_1",
+          "dsid_b447887e1b294a1ab2636afc9f33ef18::root::c_1",
+          "dsid_77ba5d4a8f9242878d2a4b62fe566e81::root::c_2",
+          "dsid_01058fc8ea394ff29f891bd77f79aa66::root::c_1",
+          "dsid_9e54a242ce6746438b523bcb431998d7::root::c_0",
+          "dsid_eaf5bf2bc83a4fb686a5d0917e68be4d::root::c_0",
+          "dsid_c48e741982954c0f9542e16b868d78ce::root::c_0",
+          "dsid_055e17a2e9ad484b9aaef11f95ed2eeb::root::c_1"
+        ],
+        "timing_ms": 5514.91
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6033,
+        "output": 232,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6265
+      },
+      {
+        "turn_index": 1,
+        "input": 7096,
+        "output": 664,
+        "cache_read": 5888,
+        "cache_write": 0,
+        "total_tokens": 13648
+      },
+      {
+        "turn_index": 2,
+        "input": 14289,
+        "output": 1062,
+        "cache_read": 12800,
+        "cache_write": 0,
+        "total_tokens": 28151
+      },
+      {
+        "turn_index": 3,
+        "input": 15952,
+        "output": 362,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 16314
+      },
+      {
+        "turn_index": 0,
+        "input": 1459,
+        "output": 543,
+        "cache_read": 27008,
+        "cache_write": 0,
+        "total_tokens": 29010
+      },
+      {
+        "turn_index": 1,
+        "input": 15356,
+        "output": 1864,
+        "cache_read": 28288,
+        "cache_write": 0,
+        "total_tokens": 45508
+      },
+      {
+        "turn_index": 5,
+        "input": 15811,
+        "output": 2007,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 17818
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_13c8e00499c6",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_2c8a0d14578d4789ae96d9f993d04ae1",
+      "doc_version": "dv_6a24fcffa4",
+      "section_id": "dsid_2c8a0d14578d4789ae96d9f993d04ae1::sec_10",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          6214,
+          6718
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "8d3c0014913c"
+    },
+    {
+      "receipt_id": "rcpt_cb109eb2aed4",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_425340806ab84e2cb48e99e95bac36e1",
+      "doc_version": "dv_e29485493d",
+      "section_id": "dsid_425340806ab84e2cb48e99e95bac36e1::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          7883
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "e29485493d8d"
+    },
+    {
+      "receipt_id": "rcpt_2e095f3fed33",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_04ad7fa67a7847f295e9541c7f22e085",
+      "doc_version": "dv_50a84be6fb",
+      "section_id": "dsid_04ad7fa67a7847f295e9541c7f22e085::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3811
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "50a84be6fbfe"
+    },
+    {
+      "receipt_id": "rcpt_9a536d804e38",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_b447887e1b294a1ab2636afc9f33ef18",
+      "doc_version": "dv_33d38c5caa",
+      "section_id": "dsid_b447887e1b294a1ab2636afc9f33ef18::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8192
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": true,
+      "sha256_prefix": "59784a6b304f"
+    },
+    {
+      "receipt_id": "rcpt_1f0dc56f131e",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_77247a44ab5549ca8c8e30f4f6b34c10",
+      "doc_version": "dv_c726c8586c",
+      "section_id": "dsid_77247a44ab5549ca8c8e30f4f6b34c10::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          7385
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "c726c8586c6a"
+    },
+    {
+      "receipt_id": "rcpt_e77bbe6b9051",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_7a516d063b50468fa0d1a543ece71e1b",
+      "doc_version": "dv_fa89f283ea",
+      "section_id": "dsid_7a516d063b50468fa0d1a543ece71e1b::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          6508
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "fa89f283eafd"
+    },
+    {
+      "receipt_id": "rcpt_4516caafe962",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_539ad922f36b4c6e84146bea651c052b",
+      "doc_version": "dv_18931af9f3",
+      "section_id": "dsid_539ad922f36b4c6e84146bea651c052b::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8192
+        ]
+      ],
+      "unread_child_section_ids": [
+        "dsid_539ad922f36b4c6e84146bea651c052b::sec_16",
+        "dsid_539ad922f36b4c6e84146bea651c052b::sec_17",
+        "dsid_539ad922f36b4c6e84146bea651c052b::sec_22",
+        "dsid_539ad922f36b4c6e84146bea651c052b::sec_23",
+        "dsid_539ad922f36b4c6e84146bea651c052b::sec_24",
+        "dsid_539ad922f36b4c6e84146bea651c052b::sec_25"
+      ],
+      "is_truncated": true,
+      "sha256_prefix": "46a7ac5b9308"
+    },
+    {
+      "receipt_id": "rcpt_4722e5f81e4f",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_fef1f9ccfa934c0a8d96f4b64595d942",
+      "doc_version": "dv_69af4ed036",
+      "section_id": "dsid_fef1f9ccfa934c0a8d96f4b64595d942::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8192
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": true,
+      "sha256_prefix": "79446eae94ad"
+    },
+    {
+      "receipt_id": "rcpt_a1230b75a40c",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_2c8a0d14578d4789ae96d9f993d04ae1",
+      "doc_version": "dv_6a24fcffa4",
+      "section_id": "dsid_2c8a0d14578d4789ae96d9f993d04ae1::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          11889
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "6a24fcffa4ec"
+    },
+    {
+      "receipt_id": "rcpt_e71448c56cbb",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_fef1f9ccfa934c0a8d96f4b64595d942",
+      "doc_version": "dv_69af4ed036",
+      "section_id": "dsid_fef1f9ccfa934c0a8d96f4b64595d942::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          18479
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "69af4ed0366b"
+    },
+    {
+      "receipt_id": "rcpt_78a847845299",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_6824dac30276475592e9fb4f01ede27a",
+      "doc_version": "dv_da4fafd633",
+      "section_id": "dsid_6824dac30276475592e9fb4f01ede27a::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          6971
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "da4fafd633ee"
+    },
+    {
+      "receipt_id": "rcpt_be1baf9ade9e",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_f6a8d7aa455c4a1682f7e7deed51ca64",
+      "doc_version": "dv_9782d86397",
+      "section_id": "dsid_f6a8d7aa455c4a1682f7e7deed51ca64::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          5504
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "9782d86397fe"
+    },
+    {
+      "receipt_id": "rcpt_38b9ecfa33d7",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_206aa6f12df74f748eae81c13950b5ed",
+      "doc_version": "dv_171b450b23",
+      "section_id": "dsid_206aa6f12df74f748eae81c13950b5ed::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          9233
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "171b450b23dd"
+    },
+    {
+      "receipt_id": "rcpt_2f0f0f01410c",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_8b1cc555097f442183cfc21c07ee979a",
+      "doc_version": "dv_299ba4835e",
+      "section_id": "dsid_8b1cc555097f442183cfc21c07ee979a::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          5826
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "299ba4835e4b"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_3f36bfef8dbf4de1b42508c9ffbb1a96|fc_07ebe822ff30db7a016b0eeb62746c87d0a26a3265a6e649ab",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_3f36bfef8dbf4de1b42508c9ffbb1a96|fc_07ebe822ff30db7a016b0eeb62746c87d0a26a3265a6e649ab",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_2c8a0d14578d4789ae96d9f993d04ae1",
+          "dsid_425340806ab84e2cb48e99e95bac36e1",
+          "dsid_04ad7fa67a7847f295e9541c7f22e085",
+          "dsid_b447887e1b294a1ab2636afc9f33ef18",
+          "dsid_77247a44ab5549ca8c8e30f4f6b34c10",
+          "dsid_6824dac30276475592e9fb4f01ede27a",
+          "dsid_f6a8d7aa455c4a1682f7e7deed51ca64",
+          "dsid_7066b10e94714b40a17fc27805407848",
+          "dsid_206aa6f12df74f748eae81c13950b5ed",
+          "dsid_539ad922f36b4c6e84146bea651c052b",
+          "dsid_fef1f9ccfa934c0a8d96f4b64595d942",
+          "dsid_8ae43b3d89d3455b840636a89b13a4c1",
+          "dsid_d6f1f8aa110f441986a8004dc92aee3d",
+          "dsid_ce407f936ab5442a88a638b738b47de2",
+          "dsid_7a516d063b50468fa0d1a543ece71e1b",
+          "dsid_5fee578be32e4f529f23d2529f38ea94",
+          "dsid_d41bfadf41b14f2585a1e38db87ef5ea",
+          "dsid_ef8a1edb980a41f582cb5a7e6057c212",
+          "dsid_8cc5ee01f01549b69223d94b9d66ae0a",
+          "dsid_75f4b77d3b424be09fbe8c3196ccacd5",
+          "dsid_ca4d57e94ed34c97b98c7574704d0e7a",
+          "dsid_79a3ce4e01d644cfb43784c54d219695",
+          "dsid_8b1cc555097f442183cfc21c07ee979a",
+          "dsid_6bcd801609314e8fb5e9c2493b4e4599",
+          "dsid_258cc89ae7d24d6cb4637706ab735da2",
+          "dsid_9116049a78c34458b4ed8b1b1a7f5b42",
+          "dsid_08fdf2193d584b099869840cd0cef026",
+          "dsid_8e13a9abd85f4e808e47a3f690ce63da",
+          "dsid_1da3e1317d8e4e609f979fa1428fc9a3",
+          "dsid_13ea96f73097465281869cff1ef61657",
+          "dsid_6de99fb06b074f13b85b605a63d9ec24",
+          "dsid_807fcc2072b04cc396a1078463db4c9b",
+          "dsid_a750d0e612534832acf95d79fba98014",
+          "dsid_5e9ac810afeb410fbfb088b93946c637",
+          "dsid_f355c6a3699c4c4aae557512ed4245ad",
+          "dsid_8b0c2acdea1146419711b1fedbbf1423",
+          "dsid_e8f240caca064a6da791b7066b1d2ce5",
+          "dsid_c39f68c37a884decbf7f6aa0c36d1359",
+          "dsid_7378e81484bf470289accd1e06128dd2",
+          "dsid_a2e341223dda4720b2bcf9a46c667ef1",
+          "dsid_c218590a5c3947d499cb13f2e3ba7490",
+          "dsid_ac6cb2fc9b7f4f359b7725826563c627",
+          "dsid_f879840a88904252a23f6a9bb990c8fb",
+          "dsid_13a58db2c618415e89578f843d1fc5ec",
+          "dsid_dcf262e5317f469a98425d115cb9623d",
+          "dsid_6f838a1a9f064e4c8b5bb2d61136c0b5",
+          "dsid_d1bac9e88b3c49209e55f5d561b3a327",
+          "dsid_fa2d0579964e4b49b885b71e97d1ff4e",
+          "dsid_41c611e1023d43a0a4d9106fb177f537",
+          "dsid_8d811acf135a48e49834036a01ac651a",
+          "dsid_ad5dc55576524e7e8b6058b2cd98c21d",
+          "dsid_2649209be15543bf92ccc54ae78fb4e7",
+          "dsid_77ba5d4a8f9242878d2a4b62fe566e81",
+          "dsid_01058fc8ea394ff29f891bd77f79aa66",
+          "dsid_9e54a242ce6746438b523bcb431998d7",
+          "dsid_eaf5bf2bc83a4fb686a5d0917e68be4d",
+          "dsid_c48e741982954c0f9542e16b868d78ce",
+          "dsid_055e17a2e9ad484b9aaef11f95ed2eeb"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/58 | snapshot=snap_enterpriserag_bench_full512k_83317781ec | profile=adaptive_hybrid | raw_hits=72 (pool=550) | mode=SORT_ONLY | jev_reranked=true | 5514.91ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=72 | distinct_docs=58 | candidate_pool=550 | Adv"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_e3b0a7ad62554446a726b5fab138fc1a|fc_07ebe822ff30db7a016b0eeb6aaea087d0bb090633a42c1168",
+          "name": "read_node",
+          "docId": "dsid_2c8a0d14578d4789ae96d9f993d04ae1",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_0eafc16fc25f4f1ebbb351d4edf6cf84|fc_07ebe822ff30db7a016b0eeb6f154487d0b06f04f9d0826e22",
+          "name": "read_node",
+          "docId": "dsid_425340806ab84e2cb48e99e95bac36e1",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_a5cdc7aeae6f4af6bfdd470863cb568a|fc_07ebe822ff30db7a016b0eeb6f154887d0a12a7a654f229533",
+          "name": "read_node",
+          "docId": "dsid_04ad7fa67a7847f295e9541c7f22e085",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_408af53db4b64c21abbc8ec3b327b989|fc_07ebe822ff30db7a016b0eeb6f154887d089905f6771323841",
+          "name": "read_node",
+          "docId": "dsid_b447887e1b294a1ab2636afc9f33ef18",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_d79dd3da4ecb40dc842cd79267ccd8da|fc_07ebe822ff30db7a016b0eeb6f154887d0adc31d8e3b75c9f2",
+          "name": "read_node",
+          "docId": "dsid_77247a44ab5549ca8c8e30f4f6b34c10",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_0ea9cda7f3374a4daf695b45cf92bfe1|fc_07ebe822ff30db7a016b0eeb6f154887d08245bda06da659a2",
+          "name": "read_node",
+          "docId": "dsid_7a516d063b50468fa0d1a543ece71e1b",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_acd1bc7f7b8442a1951e913ead951910|fc_07ebe822ff30db7a016b0eeb6f154887d0b42a6cfc625194e8",
+          "name": "read_node",
+          "docId": "dsid_539ad922f36b4c6e84146bea651c052b",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_867aed9868c24a09aa87fb48dd5743b7|fc_07ebe822ff30db7a016b0eeb6f154887d09b6a683a184712f8",
+          "name": "read_node",
+          "docId": "dsid_fef1f9ccfa934c0a8d96f4b64595d942",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_e3b0a7ad62554446a726b5fab138fc1a|fc_07ebe822ff30db7a016b0eeb6aaea087d0bb090633a42c1168",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_2c8a0d14578d4789ae96d9f993d04ae1"
+        ],
+        "receiptIds": [
+          "rcpt_13c8e00499c6"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_2c8a0d14578d4789ae96d9f993d04ae1 \"ADR: HubSpot routing and ownership rules for PLG signals (v1)\" | path=\"ADR: HubSpot routing and ownership rules for PLG signals (v1) > Decision > 4) Re-notification & suppression rules (noise controls) > 4.2 Cooldown window"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_0eafc16fc25f4f1ebbb351d4edf6cf84|fc_07ebe822ff30db7a016b0eeb6f154487d0b06f04f9d0826e22",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_425340806ab84e2cb48e99e95bac36e1"
+        ],
+        "receiptIds": [
+          "rcpt_cb109eb2aed4"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_425340806ab84e2cb48e99e95bac36e1 \"Quartz Commerce complaint: unwanted sales outreach triggered by false-positive PLG signal\" | path=\"Quartz Commerce complaint: unwanted sales outreach triggered by false-positive PLG signal\"]\n[ReadReceipt: rcpt_cb109eb2aed4 "
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_a5cdc7aeae6f4af6bfdd470863cb568a|fc_07ebe822ff30db7a016b0eeb6f154887d0a12a7a654f229533",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_04ad7fa67a7847f295e9541c7f22e085"
+        ],
+        "receiptIds": [
+          "rcpt_2e095f3fed33"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_04ad7fa67a7847f295e9541c7f22e085 \"Quartz Commerce\" | path=\"Quartz Commerce\"]\n[ReadReceipt: rcpt_2e095f3fed33 | doc_cite=[dsid_04ad7fa67a7847f295e9541c7f22e085#L1-L58] | ranges=[[0,3811]] | bytes=3811 | sha256=50a84be6fbfe | truncated=false | cite=[dsid_04ad"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_408af53db4b64c21abbc8ec3b327b989|fc_07ebe822ff30db7a016b0eeb6f154887d089905f6771323841",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_b447887e1b294a1ab2636afc9f33ef18"
+        ],
+        "receiptIds": [
+          "rcpt_9a536d804e38"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_b447887e1b294a1ab2636afc9f33ef18 \"PLG signal quality: noise reduction + suppression rules (MVP)\" | path=\"PLG signal quality: noise reduction + suppression rules (MVP)\"]\n[ReadReceipt: rcpt_9a536d804e38 | doc_cite=[dsid_b447887e1b294a1ab2636afc9f33ef18#L1-L13"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_d79dd3da4ecb40dc842cd79267ccd8da|fc_07ebe822ff30db7a016b0eeb6f154887d0adc31d8e3b75c9f2",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_77247a44ab5549ca8c8e30f4f6b34c10"
+        ],
+        "receiptIds": [
+          "rcpt_1f0dc56f131e"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_77247a44ab5549ca8c8e30f4f6b34c10 \"marketing\" | path=\"marketing\"]\n[ReadReceipt: rcpt_1f0dc56f131e | doc_cite=[dsid_77247a44ab5549ca8c8e30f4f6b34c10#L1-L97] | ranges=[[0,7385]] | bytes=7385 | sha256=c726c8586c6a | truncated=false | cite=[dsid_77247a44ab5549ca"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_0ea9cda7f3374a4daf695b45cf92bfe1|fc_07ebe822ff30db7a016b0eeb6f154887d08245bda06da659a2",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_7a516d063b50468fa0d1a543ece71e1b"
+        ],
+        "receiptIds": [
+          "rcpt_e77bbe6b9051"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_7a516d063b50468fa0d1a543ece71e1b \"Add signal suppression + false-positive guardrails (internal org filtering, min-volume gates)\" | path=\"Add signal suppression + false-positive guardrails (internal org filtering, min-volume gates)\"]\n[ReadReceipt: rcpt_e77bb"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_acd1bc7f7b8442a1951e913ead951910|fc_07ebe822ff30db7a016b0eeb6f154887d0b42a6cfc625194e8",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_539ad922f36b4c6e84146bea651c052b"
+        ],
+        "receiptIds": [
+          "rcpt_4516caafe962"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_539ad922f36b4c6e84146bea651c052b \"Finalize PLG signal definitions, thresholds, and success metrics for NA pilot\" | path=\"Finalize PLG signal definitions, thresholds, and success metrics for NA pilot\"]\n[ReadReceipt: rcpt_4516caafe962 | doc_cite=[dsid_539ad92"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_867aed9868c24a09aa87fb48dd5743b7|fc_07ebe822ff30db7a016b0eeb6f154887d09b6a683a184712f8",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_fef1f9ccfa934c0a8d96f4b64595d942"
+        ],
+        "receiptIds": [
+          "rcpt_4722e5f81e4f"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_fef1f9ccfa934c0a8d96f4b64595d942 \"HubSpot Workflows + Properties Spec (PLG-to-Sales Signal Routing) — v1\" | path=\"HubSpot Workflows + Properties Spec (PLG-to-Sales Signal Routing) — v1\"]\n[ReadReceipt: rcpt_4722e5f81e4f | doc_cite=[dsid_fef1f9ccfa934c0a8d96f"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "## Current controls\n\n**Intent-only browsing is not enough to create a HubSpot sales task in the NA pilot.** The post-Quartz fix requires either an explicit request or intent combined with a substantive product threshold, such as sustained spend or tokens, repeated 429s, or team expansion. The implementation update specified confidence **≥0.85 plus an explicit request** for the explicit-request branch. The fix was reported shipped and enabled on May 27. [dsid_425340806ab84e2cb48e99e95bac36e1#L84-L104]\n\nThe Quartz account record also describes implemented pilot tuning:\n\n- Require baseline activi"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nRead the remaining relevant routing, suppression, and task-creation sections of the partially read ADR and HubSpot workflow spec. Read the product suppression discussion and the Quartz sales thread f"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_60e7b25f20ad4b14a2c6c3976a004c46|fc_0604466a5bd33ad6016b0eeb840cc087d09522ae96057631e6",
+          "name": "read_node",
+          "docId": "dsid_2c8a0d14578d4789ae96d9f993d04ae1",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_45f6e6d5fbe54f26ac9a5873e03f02b8|fc_0604466a5bd33ad6016b0eeb87359c87d0b7a3be7fd817221f",
+          "name": "read_node",
+          "docId": "dsid_fef1f9ccfa934c0a8d96f4b64595d942",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_7b53fce5e7ac4069b606aef35c0c904b|fc_0604466a5bd33ad6016b0eeb87359c87d08566cc75792543b1",
+          "name": "read_node",
+          "docId": "dsid_6824dac30276475592e9fb4f01ede27a",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_9c1dc23e657245a6a923a1426405c6c7|fc_0604466a5bd33ad6016b0eeb87359c87d095bd12f47e2aa835",
+          "name": "read_node",
+          "docId": "dsid_f6a8d7aa455c4a1682f7e7deed51ca64",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_3d1febb159204709b26d38e0e7f1a36a|fc_0604466a5bd33ad6016b0eeb87359c87d0ad4d4b1d9bc2e8b6",
+          "name": "read_node",
+          "docId": "dsid_206aa6f12df74f748eae81c13950b5ed",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_ce242f453bf14d22a3d1214bdb5c7163|fc_0604466a5bd33ad6016b0eeb87359c87d09d57725a223786c6",
+          "name": "read_node",
+          "docId": "dsid_8b1cc555097f442183cfc21c07ee979a",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_60e7b25f20ad4b14a2c6c3976a004c46|fc_0604466a5bd33ad6016b0eeb840cc087d09522ae96057631e6",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_2c8a0d14578d4789ae96d9f993d04ae1"
+        ],
+        "receiptIds": [
+          "rcpt_a1230b75a40c"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_2c8a0d14578d4789ae96d9f993d04ae1 \"ADR: HubSpot routing and ownership rules for PLG signals (v1)\" | path=\"ADR: HubSpot routing and ownership rules for PLG signals (v1)\"]\n[ReadReceipt: rcpt_a1230b75a40c | doc_cite=[dsid_2c8a0d14578d4789ae96d9f993d04ae1#L1-L20"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_45f6e6d5fbe54f26ac9a5873e03f02b8|fc_0604466a5bd33ad6016b0eeb87359c87d0b7a3be7fd817221f",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_fef1f9ccfa934c0a8d96f4b64595d942"
+        ],
+        "receiptIds": [
+          "rcpt_e71448c56cbb"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_fef1f9ccfa934c0a8d96f4b64595d942 \"HubSpot Workflows + Properties Spec (PLG-to-Sales Signal Routing) — v1\" | path=\"HubSpot Workflows + Properties Spec (PLG-to-Sales Signal Routing) — v1\"]\n[ReadReceipt: rcpt_e71448c56cbb | doc_cite=[dsid_fef1f9ccfa934c0a8d96f"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_7b53fce5e7ac4069b606aef35c0c904b|fc_0604466a5bd33ad6016b0eeb87359c87d08566cc75792543b1",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_6824dac30276475592e9fb4f01ede27a"
+        ],
+        "receiptIds": [
+          "rcpt_78a847845299"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_6824dac30276475592e9fb4f01ede27a \"product\" | path=\"product\"]\n[ReadReceipt: rcpt_78a847845299 | doc_cite=[dsid_6824dac30276475592e9fb4f01ede27a#L1-L77] | ranges=[[0,6971]] | bytes=6971 | sha256=da4fafd633ee | truncated=false | cite=[dsid_6824dac30276475592e9"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_9c1dc23e657245a6a923a1426405c6c7|fc_0604466a5bd33ad6016b0eeb87359c87d095bd12f47e2aa835",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_f6a8d7aa455c4a1682f7e7deed51ca64"
+        ],
+        "receiptIds": [
+          "rcpt_be1baf9ade9e"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_f6a8d7aa455c4a1682f7e7deed51ca64 \"sales\" | path=\"sales\"]\n[ReadReceipt: rcpt_be1baf9ade9e | doc_cite=[dsid_f6a8d7aa455c4a1682f7e7deed51ca64#L1-L84] | ranges=[[0,5504]] | bytes=5504 | sha256=9782d86397fe | truncated=false | cite=[dsid_f6a8d7aa455c4a1682f7e7de"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_3d1febb159204709b26d38e0e7f1a36a|fc_0604466a5bd33ad6016b0eeb87359c87d0ad4d4b1d9bc2e8b6",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_206aa6f12df74f748eae81c13950b5ed"
+        ],
+        "receiptIds": [
+          "rcpt_38b9ecfa33d7"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_206aa6f12df74f748eae81c13950b5ed \"Pilot plan (NA): self-serve → sales handoff for PLG signals\" | path=\"Pilot plan (NA): self-serve → sales handoff for PLG signals\"]\n[ReadReceipt: rcpt_38b9ecfa33d7 | doc_cite=[dsid_206aa6f12df74f748eae81c13950b5ed#L1-L131] |"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ce242f453bf14d22a3d1214bdb5c7163|fc_0604466a5bd33ad6016b0eeb87359c87d09d57725a223786c6",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_8b1cc555097f442183cfc21c07ee979a"
+        ],
+        "receiptIds": [
+          "rcpt_2f0f0f01410c"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_8b1cc555097f442183cfc21c07ee979a \"Route qualified PLG signals to HubSpot tasks + timeline notes\" | path=\"Route qualified PLG signals to HubSpot tasks + timeline notes\"]\n[ReadReceipt: rcpt_2f0f0f01410c | doc_cite=[dsid_8b1cc555097f442183cfc21c07ee979a#L1-L36"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "## Bottom line\n\n**Browsing docs, pricing or security content alone should no longer create a sales task in the NA pilot.** After Quartz Commerce complained, the team shipped a gate requiring either an explicit request or intent combined with a stronger product-led threshold. A false-positive disposition also blocks re-notification for 30 days; a customer opt-out is a separate, stronger control. [dsid_425340806ab84e2cb48e99e95bac36e1#L84-L104]\n\n## Intent-only qualification\n\nThe post-Quartz engineering update specifies that an `INTENT_*` signal can create a task only through one of these branche"
+    }
+  ]
+}

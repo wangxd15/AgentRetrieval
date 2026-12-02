@@ -1,0 +1,1850 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "locomo",
+  "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/locomo/snap_locomo_v11_r2_08345fe54d",
+  "query_id": "locomo_conv-41_0167",
+  "eval_track": "ACCURACY_EXACT",
+  "question": "What kind of food did Maria have on her dinner spread with her father?",
+  "final_answer_text": "\\(\\boxed{Insufficient evidence}\\)\n\nMaria described a dinner spread she made with her **mother**, but the record does not establish that it was a dinner with her father. [conv-41__session_13#L33-L40]",
+  "wall_clock_ms": 109406,
+  "aborted_or_timed_out": false,
+  "turn_count": 13,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 255125,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 2095,
+    "max_search_calls": 8,
+    "used_search_calls": 4,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 45440,
+    "max_jev_calls": 32,
+    "used_jev_calls": 4,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 109435
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 2,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 0,
+    "cleanFinalizerAccepted": 0,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 10,
+    "queryEntityLedgerCalls": 1,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Find Maria's dinner spread with her father and identify the food.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "food",
+            "qi_text": "Maria dinner spread father food"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-41__session_13",
+          "conv-41__session_13",
+          "conv-41__session_23",
+          "conv-41__session_21",
+          "conv-41__session_2",
+          "conv-41__session_6",
+          "conv-41__session_32",
+          "conv-41__session_3",
+          "conv-41__session_2",
+          "conv-41__session_9",
+          "conv-41__session_19",
+          "conv-41__session_6",
+          "conv-41__session_10",
+          "conv-41__session_16",
+          "conv-41__session_27",
+          "conv-41__session_11",
+          "conv-41__session_15",
+          "conv-41__session_22",
+          "conv-41__session_14",
+          "conv-41__session_26",
+          "conv-41__session_1",
+          "conv-41__session_21",
+          "conv-41__session_29",
+          "conv-41__session_12",
+          "conv-41__session_7"
+        ],
+        "hit_chunk_ids": [
+          "conv-41__session_13::qa_2::c_0",
+          "conv-41__session_13::qa_6::c_0",
+          "conv-41__session_23::qa_4::c_0",
+          "conv-41__session_21::qa_5::c_0",
+          "conv-41__session_2::qa_11::c_0",
+          "conv-41__session_6::qa_9::c_0",
+          "conv-41__session_32::qa_8::c_0",
+          "conv-41__session_3::qa_3::c_0",
+          "conv-41__session_2::qa_10::c_0",
+          "conv-41__session_9::qa_9::c_0",
+          "conv-41__session_19::qa_6::c_0",
+          "conv-41__session_6::qa_5::c_0",
+          "conv-41__session_10::qa_5::c_0",
+          "conv-41__session_16::qa_3::c_0",
+          "conv-41__session_27::qa_2::c_0",
+          "conv-41__session_11::qa_4::c_0",
+          "conv-41__session_15::qa_2::c_0",
+          "conv-41__session_22::qa_2::c_0",
+          "conv-41__session_14::qa_3::c_0",
+          "conv-41__session_26::qa_4::c_0",
+          "conv-41__session_1::qa_3::c_0",
+          "conv-41__session_21::qa_4::c_0",
+          "conv-41__session_29::qa_3::c_0",
+          "conv-41__session_12::qa_10::c_0",
+          "conv-41__session_7::qa_8::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 144,
+        "layer2_hits": 0,
+        "timing_ms": 2385.31
+      },
+      {
+        "turn_index": 1,
+        "reason": "Locate the precise dinner image or description involving Maria's father.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "food",
+            "qi_text": "\"dad\" \"dinner\" food"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "food",
+            "qi_text": "Maria father dinner table meal photo"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-41__session_2",
+          "conv-41__session_13",
+          "conv-41__session_8",
+          "conv-41__session_11",
+          "conv-41__session_27",
+          "conv-41__session_6",
+          "conv-41__session_2",
+          "conv-41__session_23",
+          "conv-41__session_12",
+          "conv-41__session_24",
+          "conv-41__session_32",
+          "conv-41__session_3",
+          "conv-41__session_8",
+          "conv-41__session_26",
+          "conv-41__session_19",
+          "conv-41__session_18",
+          "conv-41__session_22",
+          "conv-41__session_16",
+          "conv-41__session_6",
+          "conv-41__session_13",
+          "conv-41__session_30",
+          "conv-41__session_11",
+          "conv-41__session_23",
+          "conv-41__session_10",
+          "conv-41__session_4"
+        ],
+        "hit_chunk_ids": [
+          "conv-41__session_2::qa_11::c_0",
+          "conv-41__session_13::qa_8::c_0",
+          "conv-41__session_8::qa_11::c_0",
+          "conv-41__session_11::qa_7::c_0",
+          "conv-41__session_27::qa_1::c_0",
+          "conv-41__session_6::qa_7::c_0",
+          "conv-41__session_2::qa_12::c_0",
+          "conv-41__session_23::qa_7::c_0",
+          "conv-41__session_12::qa_6::c_0",
+          "conv-41__session_24::qa_2::c_0",
+          "conv-41__session_32::qa_2::c_0",
+          "conv-41__session_3::qa_9::c_0",
+          "conv-41__session_8::qa_13::c_0",
+          "conv-41__session_26::qa_7::c_0",
+          "conv-41__session_19::qa_8::c_0",
+          "conv-41__session_18::qa_10::c_0",
+          "conv-41__session_22::qa_3::c_0",
+          "conv-41__session_16::qa_1::c_0",
+          "conv-41__session_6::qa_5::c_0",
+          "conv-41__session_13::qa_3::c_0",
+          "conv-41__session_30::qa_3::c_0",
+          "conv-41__session_11::qa_8::c_0",
+          "conv-41__session_23::qa_2::c_0",
+          "conv-41__session_10::qa_9::c_0",
+          "conv-41__session_4::qa_10::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 132,
+        "layer2_hits": 0,
+        "timing_ms": 2540.42
+      },
+      {
+        "turn_index": 4,
+        "reason": "Find Maria's specific father dinner spread, excluding unrelated dinner with mother or John's pizza.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "food",
+            "qi_text": "Maria dad dinner spread"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "food",
+            "qi_text": "Maria father dinner spread table dishes"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-41__session_13",
+          "conv-41__session_11",
+          "conv-41__session_32",
+          "conv-41__session_20",
+          "conv-41__session_2",
+          "conv-41__session_23",
+          "conv-41__session_6",
+          "conv-41__session_12",
+          "conv-41__session_8",
+          "conv-41__session_21",
+          "conv-41__session_13",
+          "conv-41__session_24",
+          "conv-41__session_23",
+          "conv-41__session_16",
+          "conv-41__session_32",
+          "conv-41__session_18",
+          "conv-41__session_19",
+          "conv-41__session_30",
+          "conv-41__session_2",
+          "conv-41__session_11",
+          "conv-41__session_25",
+          "conv-41__session_22",
+          "conv-41__session_27",
+          "conv-41__session_12",
+          "conv-41__session_28"
+        ],
+        "hit_chunk_ids": [
+          "conv-41__session_13::qa_9::c_0",
+          "conv-41__session_11::qa_7::c_0",
+          "conv-41__session_32::qa_8::c_0",
+          "conv-41__session_20::qa_7::c_0",
+          "conv-41__session_2::qa_10::c_0",
+          "conv-41__session_23::qa_5::c_0",
+          "conv-41__session_6::qa_7::c_0",
+          "conv-41__session_12::qa_11::c_0",
+          "conv-41__session_8::qa_11::c_0",
+          "conv-41__session_21::qa_9::c_0",
+          "conv-41__session_13::qa_10::c_0",
+          "conv-41__session_24::qa_3::c_0",
+          "conv-41__session_23::qa_4::c_0",
+          "conv-41__session_16::qa_3::c_0",
+          "conv-41__session_32::qa_7::c_0",
+          "conv-41__session_18::qa_10::c_0",
+          "conv-41__session_19::qa_11::c_0",
+          "conv-41__session_30::qa_3::c_0",
+          "conv-41__session_2::qa_12::c_0",
+          "conv-41__session_11::qa_5::c_0",
+          "conv-41__session_25::qa_6::c_0",
+          "conv-41__session_22::qa_3::c_0",
+          "conv-41__session_27::qa_1::c_0",
+          "conv-41__session_12::qa_4::c_0",
+          "conv-41__session_28::qa_5::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 102,
+        "layer2_hits": 0,
+        "timing_ms": 2632.27
+      },
+      {
+        "turn_index": 10,
+        "reason": "Look for a distinct Maria father dinner or meal, excluding the mother-related spread.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "father meal",
+            "qi_text": "Maria father dad dinner meal food"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-41__session_2",
+          "conv-41__session_3",
+          "conv-41__session_6",
+          "conv-41__session_13",
+          "conv-41__session_21",
+          "conv-41__session_11",
+          "conv-41__session_27",
+          "conv-41__session_26",
+          "conv-41__session_12",
+          "conv-41__session_32",
+          "conv-41__session_10",
+          "conv-41__session_20",
+          "conv-41__session_8",
+          "conv-41__session_23",
+          "conv-41__session_16",
+          "conv-41__session_6",
+          "conv-41__session_29",
+          "conv-41__session_2",
+          "conv-41__session_30",
+          "conv-41__session_11",
+          "conv-41__session_5",
+          "conv-41__session_3",
+          "conv-41__session_22",
+          "conv-41__session_4",
+          "conv-41__session_12"
+        ],
+        "hit_chunk_ids": [
+          "conv-41__session_2::qa_11::c_0",
+          "conv-41__session_3::qa_3::c_0",
+          "conv-41__session_6::qa_8::c_0",
+          "conv-41__session_13::qa_8::c_0",
+          "conv-41__session_21::qa_10::c_0",
+          "conv-41__session_11::qa_7::c_0",
+          "conv-41__session_27::qa_4::c_0",
+          "conv-41__session_26::qa_1::c_0",
+          "conv-41__session_12::qa_3::c_0",
+          "conv-41__session_32::qa_6::c_0",
+          "conv-41__session_10::root::c_0",
+          "conv-41__session_20::qa_5::c_0",
+          "conv-41__session_8::qa_11::c_0",
+          "conv-41__session_23::qa_7::c_0",
+          "conv-41__session_16::qa_1::c_0",
+          "conv-41__session_6::qa_6::c_0",
+          "conv-41__session_29::qa_3::c_0",
+          "conv-41__session_2::qa_12::c_0",
+          "conv-41__session_30::qa_3::c_0",
+          "conv-41__session_11::qa_8::c_0",
+          "conv-41__session_5::qa_7::c_0",
+          "conv-41__session_3::qa_2::c_0",
+          "conv-41__session_22::qa_3::c_0",
+          "conv-41__session_4::qa_3::c_0",
+          "conv-41__session_12::qa_9::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 109,
+        "layer2_hits": 0,
+        "timing_ms": 2458.62
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_2",
+        "section_id": "conv-41__session_2::qa_12",
+        "receipt_id": "rcpt_6f725cc4249a",
+        "bytes_read": 447,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_13",
+        "section_id": "conv-41__session_13::qa_8",
+        "receipt_id": "rcpt_12c5e566be63",
+        "bytes_read": 486,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_2",
+        "section_id": "conv-41__session_2::qa_13",
+        "receipt_id": "rcpt_c30e7487f434",
+        "bytes_read": 317,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_13",
+        "section_id": "conv-41__session_13::qa_9",
+        "receipt_id": "rcpt_4858584d2f52",
+        "bytes_read": 585,
+        "found": true
+      },
+      {
+        "turn_index": 7,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_11",
+        "section_id": "conv-41__session_11::qa_7",
+        "receipt_id": "rcpt_8288aaf23c8a",
+        "bytes_read": 476,
+        "found": true
+      },
+      {
+        "turn_index": 7,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_23",
+        "section_id": "conv-41__session_23::qa_5",
+        "receipt_id": "rcpt_0c1cb698969c",
+        "bytes_read": 319,
+        "found": true
+      },
+      {
+        "turn_index": 7,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_32",
+        "section_id": "conv-41__session_32::qa_8",
+        "receipt_id": "rcpt_cb730afae871",
+        "bytes_read": 394,
+        "found": true
+      },
+      {
+        "turn_index": 7,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_8",
+        "section_id": "conv-41__session_8::qa_11",
+        "receipt_id": "rcpt_63e881d98ffd",
+        "bytes_read": 482,
+        "found": true
+      },
+      {
+        "turn_index": 7,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_21",
+        "section_id": "conv-41__session_21::qa_9",
+        "receipt_id": "rcpt_d60cd307c398",
+        "bytes_read": 377,
+        "found": true
+      },
+      {
+        "turn_index": 7,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_2",
+        "section_id": "conv-41__session_2::qa_10",
+        "receipt_id": "rcpt_b4be90f572f8",
+        "bytes_read": 455,
+        "found": true
+      },
+      {
+        "turn_index": 8,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_11",
+        "section_id": "conv-41__session_11::root",
+        "receipt_id": "rcpt_a86899523fed",
+        "bytes_read": 4426,
+        "found": true
+      },
+      {
+        "turn_index": 8,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_23",
+        "section_id": "conv-41__session_23::root",
+        "receipt_id": "rcpt_23d423df816e",
+        "bytes_read": 2798,
+        "found": true
+      },
+      {
+        "turn_index": 8,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_32",
+        "section_id": "conv-41__session_32::root",
+        "receipt_id": "rcpt_1748408ed95d",
+        "bytes_read": 3519,
+        "found": true
+      },
+      {
+        "turn_index": 8,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_8",
+        "section_id": "conv-41__session_8::root",
+        "receipt_id": "rcpt_f4c1dfd876e6",
+        "bytes_read": 5422,
+        "found": true
+      },
+      {
+        "turn_index": 8,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_21",
+        "section_id": "conv-41__session_21::root",
+        "receipt_id": "rcpt_2812618abba6",
+        "bytes_read": 4937,
+        "found": true
+      },
+      {
+        "turn_index": 11,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "wiki_entity::locomo_conv_41_maria_9a48e3",
+        "section_id": "wiki_entity::locomo_conv_41_maria_9a48e3::root",
+        "receipt_id": "rcpt_83156029b2c5",
+        "bytes_read": 20000,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Find Maria's dinner spread with her father and identify the food.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 144,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "boot",
+          "camp",
+          "providing",
+          "during",
+          "banana",
+          "split",
+          "sundae",
+          "cheering",
+          "workouts",
+          "d13",
+          "emotional",
+          "support",
+          "18",
+          "helping",
+          "word",
+          "auntie",
+          "drive",
+          "packages",
+          "bank",
+          "mask"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-41__session_13",
+          "conv-41__session_23",
+          "conv-41__session_2",
+          "conv-41__session_21",
+          "conv-41__session_6",
+          "conv-41__session_27",
+          "conv-41__session_10",
+          "conv-41__session_9"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-41__session_13",
+          "conv-41__session_13",
+          "conv-41__session_23",
+          "conv-41__session_21",
+          "conv-41__session_2",
+          "conv-41__session_6",
+          "conv-41__session_32",
+          "conv-41__session_3",
+          "conv-41__session_2",
+          "conv-41__session_9",
+          "conv-41__session_19",
+          "conv-41__session_6",
+          "conv-41__session_10",
+          "conv-41__session_16",
+          "conv-41__session_27",
+          "conv-41__session_11",
+          "conv-41__session_15",
+          "conv-41__session_22",
+          "conv-41__session_14",
+          "conv-41__session_26",
+          "conv-41__session_1",
+          "conv-41__session_21",
+          "conv-41__session_29",
+          "conv-41__session_12",
+          "conv-41__session_7"
+        ],
+        "hit_chunk_ids": [
+          "conv-41__session_13::qa_2::c_0",
+          "conv-41__session_13::qa_6::c_0",
+          "conv-41__session_23::qa_4::c_0",
+          "conv-41__session_21::qa_5::c_0",
+          "conv-41__session_2::qa_11::c_0",
+          "conv-41__session_6::qa_9::c_0",
+          "conv-41__session_32::qa_8::c_0",
+          "conv-41__session_3::qa_3::c_0",
+          "conv-41__session_2::qa_10::c_0",
+          "conv-41__session_9::qa_9::c_0",
+          "conv-41__session_19::qa_6::c_0",
+          "conv-41__session_6::qa_5::c_0",
+          "conv-41__session_10::qa_5::c_0",
+          "conv-41__session_16::qa_3::c_0",
+          "conv-41__session_27::qa_2::c_0",
+          "conv-41__session_11::qa_4::c_0",
+          "conv-41__session_15::qa_2::c_0",
+          "conv-41__session_22::qa_2::c_0",
+          "conv-41__session_14::qa_3::c_0",
+          "conv-41__session_26::qa_4::c_0",
+          "conv-41__session_1::qa_3::c_0",
+          "conv-41__session_21::qa_4::c_0",
+          "conv-41__session_29::qa_3::c_0",
+          "conv-41__session_12::qa_10::c_0",
+          "conv-41__session_7::qa_8::c_0"
+        ],
+        "timing_ms": 2385.31
+      },
+      {
+        "reason": "Locate the precise dinner image or description involving Maria's father.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 132,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "filled",
+          "variety",
+          "toppings",
+          "picking",
+          "salads",
+          "pizzas",
+          "standing",
+          "beats",
+          "tasty",
+          "kitchen",
+          "group",
+          "obviously",
+          "sharing",
+          "handing",
+          "chats",
+          "people",
+          "laughs",
+          "mom",
+          "ones",
+          "night"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-41__session_2",
+          "conv-41__session_23",
+          "conv-41__session_11",
+          "conv-41__session_13",
+          "conv-41__session_6",
+          "conv-41__session_26",
+          "conv-41__session_24"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-41__session_2",
+          "conv-41__session_13",
+          "conv-41__session_8",
+          "conv-41__session_11",
+          "conv-41__session_27",
+          "conv-41__session_6",
+          "conv-41__session_2",
+          "conv-41__session_23",
+          "conv-41__session_12",
+          "conv-41__session_24",
+          "conv-41__session_32",
+          "conv-41__session_3",
+          "conv-41__session_8",
+          "conv-41__session_26",
+          "conv-41__session_19",
+          "conv-41__session_18",
+          "conv-41__session_22",
+          "conv-41__session_16",
+          "conv-41__session_6",
+          "conv-41__session_13",
+          "conv-41__session_30",
+          "conv-41__session_11",
+          "conv-41__session_23",
+          "conv-41__session_10",
+          "conv-41__session_4"
+        ],
+        "hit_chunk_ids": [
+          "conv-41__session_2::qa_11::c_0",
+          "conv-41__session_13::qa_8::c_0",
+          "conv-41__session_8::qa_11::c_0",
+          "conv-41__session_11::qa_7::c_0",
+          "conv-41__session_27::qa_1::c_0",
+          "conv-41__session_6::qa_7::c_0",
+          "conv-41__session_2::qa_12::c_0",
+          "conv-41__session_23::qa_7::c_0",
+          "conv-41__session_12::qa_6::c_0",
+          "conv-41__session_24::qa_2::c_0",
+          "conv-41__session_32::qa_2::c_0",
+          "conv-41__session_3::qa_9::c_0",
+          "conv-41__session_8::qa_13::c_0",
+          "conv-41__session_26::qa_7::c_0",
+          "conv-41__session_19::qa_8::c_0",
+          "conv-41__session_18::qa_10::c_0",
+          "conv-41__session_22::qa_3::c_0",
+          "conv-41__session_16::qa_1::c_0",
+          "conv-41__session_6::qa_5::c_0",
+          "conv-41__session_13::qa_3::c_0",
+          "conv-41__session_30::qa_3::c_0",
+          "conv-41__session_11::qa_8::c_0",
+          "conv-41__session_23::qa_2::c_0",
+          "conv-41__session_10::qa_9::c_0",
+          "conv-41__session_4::qa_10::c_0"
+        ],
+        "timing_ms": 2540.42
+      },
+      {
+        "reason": "Find Maria's specific father dinner spread, excluding unrelated dinner with mother or John's pizza.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 102,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "food",
+          "obviously",
+          "mom",
+          "salads",
+          "packages",
+          "pizzas",
+          "mask",
+          "tomatoes",
+          "night",
+          "gym",
+          "boxes",
+          "inspire",
+          "variety",
+          "standing",
+          "continue",
+          "kindness",
+          "d13",
+          "conv-41",
+          "kitchen",
+          "18"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-41__session_13",
+          "conv-41__session_23",
+          "conv-41__session_2",
+          "conv-41__session_6",
+          "conv-41__session_16",
+          "conv-41__session_27"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-41__session_13",
+          "conv-41__session_11",
+          "conv-41__session_32",
+          "conv-41__session_20",
+          "conv-41__session_2",
+          "conv-41__session_23",
+          "conv-41__session_6",
+          "conv-41__session_12",
+          "conv-41__session_8",
+          "conv-41__session_21",
+          "conv-41__session_13",
+          "conv-41__session_24",
+          "conv-41__session_23",
+          "conv-41__session_16",
+          "conv-41__session_32",
+          "conv-41__session_18",
+          "conv-41__session_19",
+          "conv-41__session_30",
+          "conv-41__session_2",
+          "conv-41__session_11",
+          "conv-41__session_25",
+          "conv-41__session_22",
+          "conv-41__session_27",
+          "conv-41__session_12",
+          "conv-41__session_28"
+        ],
+        "hit_chunk_ids": [
+          "conv-41__session_13::qa_9::c_0",
+          "conv-41__session_11::qa_7::c_0",
+          "conv-41__session_32::qa_8::c_0",
+          "conv-41__session_20::qa_7::c_0",
+          "conv-41__session_2::qa_10::c_0",
+          "conv-41__session_23::qa_5::c_0",
+          "conv-41__session_6::qa_7::c_0",
+          "conv-41__session_12::qa_11::c_0",
+          "conv-41__session_8::qa_11::c_0",
+          "conv-41__session_21::qa_9::c_0",
+          "conv-41__session_13::qa_10::c_0",
+          "conv-41__session_24::qa_3::c_0",
+          "conv-41__session_23::qa_4::c_0",
+          "conv-41__session_16::qa_3::c_0",
+          "conv-41__session_32::qa_7::c_0",
+          "conv-41__session_18::qa_10::c_0",
+          "conv-41__session_19::qa_11::c_0",
+          "conv-41__session_30::qa_3::c_0",
+          "conv-41__session_2::qa_12::c_0",
+          "conv-41__session_11::qa_5::c_0",
+          "conv-41__session_25::qa_6::c_0",
+          "conv-41__session_22::qa_3::c_0",
+          "conv-41__session_27::qa_1::c_0",
+          "conv-41__session_12::qa_4::c_0",
+          "conv-41__session_28::qa_5::c_0"
+        ],
+        "timing_ms": 2632.27
+      },
+      {
+        "reason": "Look for a distinct Maria father dinner or meal, excluding the mother-related spread.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 109,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "residents",
+          "toppings",
+          "picking",
+          "beats",
+          "d11",
+          "tasty",
+          "organized",
+          "drive",
+          "april",
+          "obviously",
+          "ready",
+          "sharing",
+          "shelter",
+          "helped",
+          "potluck",
+          "chats",
+          "laughs",
+          "flyer",
+          "thanksgiving",
+          "conv-41"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-41__session_2",
+          "conv-41__session_6",
+          "conv-41__session_11",
+          "conv-41__session_23",
+          "conv-41__session_32",
+          "conv-41__session_13",
+          "conv-41__session_27",
+          "conv-41__session_10"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-41__session_2",
+          "conv-41__session_3",
+          "conv-41__session_6",
+          "conv-41__session_13",
+          "conv-41__session_21",
+          "conv-41__session_11",
+          "conv-41__session_27",
+          "conv-41__session_26",
+          "conv-41__session_12",
+          "conv-41__session_32",
+          "conv-41__session_10",
+          "conv-41__session_20",
+          "conv-41__session_8",
+          "conv-41__session_23",
+          "conv-41__session_16",
+          "conv-41__session_6",
+          "conv-41__session_29",
+          "conv-41__session_2",
+          "conv-41__session_30",
+          "conv-41__session_11",
+          "conv-41__session_5",
+          "conv-41__session_3",
+          "conv-41__session_22",
+          "conv-41__session_4",
+          "conv-41__session_12"
+        ],
+        "hit_chunk_ids": [
+          "conv-41__session_2::qa_11::c_0",
+          "conv-41__session_3::qa_3::c_0",
+          "conv-41__session_6::qa_8::c_0",
+          "conv-41__session_13::qa_8::c_0",
+          "conv-41__session_21::qa_10::c_0",
+          "conv-41__session_11::qa_7::c_0",
+          "conv-41__session_27::qa_4::c_0",
+          "conv-41__session_26::qa_1::c_0",
+          "conv-41__session_12::qa_3::c_0",
+          "conv-41__session_32::qa_6::c_0",
+          "conv-41__session_10::root::c_0",
+          "conv-41__session_20::qa_5::c_0",
+          "conv-41__session_8::qa_11::c_0",
+          "conv-41__session_23::qa_7::c_0",
+          "conv-41__session_16::qa_1::c_0",
+          "conv-41__session_6::qa_6::c_0",
+          "conv-41__session_29::qa_3::c_0",
+          "conv-41__session_2::qa_12::c_0",
+          "conv-41__session_30::qa_3::c_0",
+          "conv-41__session_11::qa_8::c_0",
+          "conv-41__session_5::qa_7::c_0",
+          "conv-41__session_3::qa_2::c_0",
+          "conv-41__session_22::qa_3::c_0",
+          "conv-41__session_4::qa_3::c_0",
+          "conv-41__session_12::qa_9::c_0"
+        ],
+        "timing_ms": 2458.62
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6302,
+        "output": 110,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6412
+      },
+      {
+        "turn_index": 1,
+        "input": 7130,
+        "output": 207,
+        "cache_read": 6272,
+        "cache_write": 0,
+        "total_tokens": 13609
+      },
+      {
+        "turn_index": 2,
+        "input": 6533,
+        "output": 129,
+        "cache_read": 13440,
+        "cache_write": 0,
+        "total_tokens": 20102
+      },
+      {
+        "turn_index": 3,
+        "input": 21025,
+        "output": 76,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 21101
+      },
+      {
+        "turn_index": 4,
+        "input": 8583,
+        "output": 188,
+        "cache_read": 6016,
+        "cache_write": 0,
+        "total_tokens": 14787
+      },
+      {
+        "turn_index": 5,
+        "input": 8239,
+        "output": 82,
+        "cache_read": 6016,
+        "cache_write": 0,
+        "total_tokens": 14337
+      },
+      {
+        "turn_index": 6,
+        "input": 741,
+        "output": 57,
+        "cache_read": 14080,
+        "cache_write": 0,
+        "total_tokens": 14878
+      },
+      {
+        "turn_index": 0,
+        "input": 434,
+        "output": 342,
+        "cache_read": 14720,
+        "cache_write": 0,
+        "total_tokens": 15496
+      },
+      {
+        "turn_index": 1,
+        "input": 6558,
+        "output": 266,
+        "cache_read": 6016,
+        "cache_write": 0,
+        "total_tokens": 12840
+      },
+      {
+        "turn_index": 2,
+        "input": 7979,
+        "output": 54,
+        "cache_read": 12416,
+        "cache_write": 0,
+        "total_tokens": 20449
+      },
+      {
+        "turn_index": 10,
+        "input": 15524,
+        "output": 255,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 18979
+      },
+      {
+        "turn_index": 0,
+        "input": 492,
+        "output": 214,
+        "cache_read": 20224,
+        "cache_write": 0,
+        "total_tokens": 20930
+      },
+      {
+        "turn_index": 1,
+        "input": 7752,
+        "output": 61,
+        "cache_read": 20608,
+        "cache_write": 0,
+        "total_tokens": 28421
+      },
+      {
+        "turn_index": 2,
+        "input": 6665,
+        "output": 54,
+        "cache_read": 28160,
+        "cache_write": 0,
+        "total_tokens": 34879
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_6f725cc4249a",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_2",
+      "doc_version": "dv_cfb3e81f15",
+      "section_id": "conv-41__session_2::qa_12",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          4454,
+          4901
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "899a0c0147c7"
+    },
+    {
+      "receipt_id": "rcpt_12c5e566be63",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_13",
+      "doc_version": "dv_d01049b1a0",
+      "section_id": "conv-41__session_13::qa_8",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          2614,
+          3100
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "b5636d9d427f"
+    },
+    {
+      "receipt_id": "rcpt_c30e7487f434",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_2",
+      "doc_version": "dv_cfb3e81f15",
+      "section_id": "conv-41__session_2::qa_13",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          4901,
+          5218
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "fc523b661195"
+    },
+    {
+      "receipt_id": "rcpt_4858584d2f52",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_13",
+      "doc_version": "dv_d01049b1a0",
+      "section_id": "conv-41__session_13::qa_9",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          3100,
+          3685
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "c582220e72c5"
+    },
+    {
+      "receipt_id": "rcpt_8288aaf23c8a",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_11",
+      "doc_version": "dv_e305e2f412",
+      "section_id": "conv-41__session_11::qa_7",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          2793,
+          3269
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "72cd34d9e776"
+    },
+    {
+      "receipt_id": "rcpt_0c1cb698969c",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_23",
+      "doc_version": "dv_4fd2ca67f1",
+      "section_id": "conv-41__session_23::qa_5",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          1822,
+          2141
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "73b96992efaa"
+    },
+    {
+      "receipt_id": "rcpt_cb730afae871",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_32",
+      "doc_version": "dv_beaca23579",
+      "section_id": "conv-41__session_32::qa_8",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          2956,
+          3350
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "e39140fa9115"
+    },
+    {
+      "receipt_id": "rcpt_63e881d98ffd",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_8",
+      "doc_version": "dv_2342438270",
+      "section_id": "conv-41__session_8::qa_11",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          4147,
+          4629
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "f9b753b3e86d"
+    },
+    {
+      "receipt_id": "rcpt_d60cd307c398",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_21",
+      "doc_version": "dv_64c4a51fc7",
+      "section_id": "conv-41__session_21::qa_9",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          2735,
+          3112
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "58608276e7bc"
+    },
+    {
+      "receipt_id": "rcpt_b4be90f572f8",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_2",
+      "doc_version": "dv_cfb3e81f15",
+      "section_id": "conv-41__session_2::qa_10",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          3644,
+          4099
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "7de4bbcc6ce5"
+    },
+    {
+      "receipt_id": "rcpt_a86899523fed",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_11",
+      "doc_version": "dv_e305e2f412",
+      "section_id": "conv-41__session_11::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4426
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "e305e2f41277"
+    },
+    {
+      "receipt_id": "rcpt_23d423df816e",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_23",
+      "doc_version": "dv_4fd2ca67f1",
+      "section_id": "conv-41__session_23::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          2798
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "4fd2ca67f159"
+    },
+    {
+      "receipt_id": "rcpt_1748408ed95d",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_32",
+      "doc_version": "dv_beaca23579",
+      "section_id": "conv-41__session_32::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3519
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "beaca235790b"
+    },
+    {
+      "receipt_id": "rcpt_f4c1dfd876e6",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_8",
+      "doc_version": "dv_2342438270",
+      "section_id": "conv-41__session_8::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          5422
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "234243827028"
+    },
+    {
+      "receipt_id": "rcpt_2812618abba6",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_21",
+      "doc_version": "dv_64c4a51fc7",
+      "section_id": "conv-41__session_21::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4937
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "64c4a51fc7b0"
+    },
+    {
+      "receipt_id": "rcpt_83156029b2c5",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "wiki_entity::locomo_conv_41_maria_9a48e3",
+      "doc_version": "dv_a70519d024",
+      "section_id": "wiki_entity::locomo_conv_41_maria_9a48e3::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          20000
+        ]
+      ],
+      "unread_child_section_ids": [
+        "wiki_entity::locomo_conv_41_maria_9a48e3::sec_1"
+      ],
+      "is_truncated": true,
+      "sha256_prefix": "8bcd28005ca9"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_620d419d2f8743ce81e37e70258a5eee|fc_082733f24b0b6a9a016b0edce7f10887d094f6ef7c504d8e55",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_620d419d2f8743ce81e37e70258a5eee|fc_082733f24b0b6a9a016b0edce7f10887d094f6ef7c504d8e55",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_13",
+          "conv-41__session_23",
+          "conv-41__session_21",
+          "conv-41__session_2",
+          "conv-41__session_6",
+          "conv-41__session_32",
+          "conv-41__session_3",
+          "conv-41__session_9",
+          "conv-41__session_19",
+          "conv-41__session_10",
+          "conv-41__session_16",
+          "conv-41__session_27",
+          "conv-41__session_11",
+          "conv-41__session_15",
+          "conv-41__session_22",
+          "conv-41__session_14",
+          "conv-41__session_26",
+          "conv-41__session_1",
+          "conv-41__session_29",
+          "conv-41__session_12",
+          "conv-41__session_7"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/21 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=144) | mode=SORT_ONLY | jev_reranked=true | 2385.31ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=21 | candidate_pool=144 | Advice: Hits span "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_729dcc7baafc489f8443b8e1c3ca0e1b|fc_05c60101458eb6ed016b0edcf070a487d088e79d0ff3c90398",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_729dcc7baafc489f8443b8e1c3ca0e1b|fc_05c60101458eb6ed016b0edcf070a487d088e79d0ff3c90398",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_2",
+          "conv-41__session_13",
+          "conv-41__session_8",
+          "conv-41__session_11",
+          "conv-41__session_27",
+          "conv-41__session_6",
+          "conv-41__session_23",
+          "conv-41__session_12",
+          "conv-41__session_24",
+          "conv-41__session_32",
+          "conv-41__session_3",
+          "conv-41__session_26",
+          "conv-41__session_19",
+          "conv-41__session_18",
+          "conv-41__session_22",
+          "conv-41__session_16",
+          "conv-41__session_30",
+          "conv-41__session_10",
+          "conv-41__session_4"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-19/19 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=132) | mode=SORT_ONLY | jev_reranked=true | 2540.42ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=19 | candidate_pool=132 | Advice: Hits span "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_b652993ff9e24418902e3bba8a6c1fc5|fc_0f45af1ac8c45fb3016b0edcf76f8087d0923dabab27ce7921",
+          "name": "read_node",
+          "docId": "conv-41__session_2",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_5cd4e46dd2be4c25b6c267e1b508829c|fc_0f45af1ac8c45fb3016b0edcf9738087d0b02629f85c7df600",
+          "name": "read_node",
+          "docId": "conv-41__session_13",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_b652993ff9e24418902e3bba8a6c1fc5|fc_0f45af1ac8c45fb3016b0edcf76f8087d0923dabab27ce7921",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_2"
+        ],
+        "receiptIds": [
+          "rcpt_6f725cc4249a"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_2 \"conv-41 Session 2 (6:10 pm on 22 December, 2022)\" | path=\"conv-41 Session 2 (6:10 pm on 22 December, 2022) > Turn 12: [D2:23] [Maria | 6:10 pm on 22 December, 2022] Yeah, John! It de\"]\n[ReadReceipt: rcpt_6f725cc4249a | doc_cite=[conv-41__sess"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_5cd4e46dd2be4c25b6c267e1b508829c|fc_0f45af1ac8c45fb3016b0edcf9738087d0b02629f85c7df600",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_13"
+        ],
+        "receiptIds": [
+          "rcpt_12c5e566be63"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_13 \"conv-41 Session 13 (3:18 pm on 4 May, 2023)\" | path=\"conv-41 Session 13 (3:18 pm on 4 May, 2023) > Turn 8: [D13:15] [John | 3:18 pm on 4 May, 2023] We've all been helping \"]\n[ReadReceipt: rcpt_12c5e566be63 | doc_cite=[conv-41__session_13#L33"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_e0f139f7aaef4111bb4cd1e1097e4e5b|fc_0ef8a5586354948b016b0edd0d920c87d180f920c2421d1c75",
+          "name": "read_node",
+          "docId": "conv-41__session_2",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_e0f139f7aaef4111bb4cd1e1097e4e5b|fc_0ef8a5586354948b016b0edd0d920c87d180f920c2421d1c75",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_2"
+        ],
+        "receiptIds": [
+          "rcpt_c30e7487f434"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_2 \"conv-41 Session 2 (6:10 pm on 22 December, 2022)\" | path=\"conv-41 Session 2 (6:10 pm on 22 December, 2022) > Turn 13: [D2:25] [Maria | 6:10 pm on 22 December, 2022] I can picture you\"]\n[ReadReceipt: rcpt_c30e7487f434 | doc_cite=[conv-41__sess"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_a6eab5d57a5a451d9daa709735528d44|fc_06736ee18ae4e250016b0edd13cedc87d1a725a525e1ee299a",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_a6eab5d57a5a451d9daa709735528d44|fc_06736ee18ae4e250016b0edd13cedc87d1a725a525e1ee299a",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_13",
+          "conv-41__session_11",
+          "conv-41__session_32",
+          "conv-41__session_20",
+          "conv-41__session_2",
+          "conv-41__session_23",
+          "conv-41__session_6",
+          "conv-41__session_12",
+          "conv-41__session_8",
+          "conv-41__session_21",
+          "conv-41__session_24",
+          "conv-41__session_16",
+          "conv-41__session_18",
+          "conv-41__session_19",
+          "conv-41__session_30",
+          "conv-41__session_25",
+          "conv-41__session_22",
+          "conv-41__session_27",
+          "conv-41__session_28"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-19/19 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=102) | mode=SORT_ONLY | jev_reranked=true | 2632.27ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=19 | candidate_pool=102 | Advice: Hits span "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_220554b47fb04758b2bb16a3f5f943bf|fc_0d110324663d25cb016b0edd1deed087d2b4b116dc1dd622a8",
+          "name": "read_node",
+          "docId": "conv-41__session_13",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_220554b47fb04758b2bb16a3f5f943bf|fc_0d110324663d25cb016b0edd1deed087d2b4b116dc1dd622a8",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_13"
+        ],
+        "receiptIds": [
+          "rcpt_4858584d2f52"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_13 \"conv-41 Session 13 (3:18 pm on 4 May, 2023)\" | path=\"conv-41 Session 13 (3:18 pm on 4 May, 2023) > Turn 9: [D13:17] [John | 3:18 pm on 4 May, 2023] Thanks, Maria. Having g\"]\n[ReadReceipt: rcpt_4858584d2f52 | doc_cite=[conv-41__session_13#L37"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{Insufficient evidence}\\)\n\nMaria described a dinner spread she made with her **mother**, not her father. [conv-41__session_13#L33-L36] [conv-41__session_13#L37-L40]"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Abstention Unread Guard] Before concluding Insufficient evidence, high-ranked surfaced candidate document(s) remain unread via `read_node`:\n  - #2 doc=conv-41__session_11 \"conv-41 Session 11 (6:13 pm on 10 April, 2023)\"\n  - #3 doc=conv-41__session_23 \"conv-41 Session 23 (6:29 pm on 7 July, 2023"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_801bceb3f124473b99bbd0446703495a|fc_0495c069612abdb6016b0edd2536a087d1bb516995918e52b1",
+          "name": "read_node",
+          "docId": "conv-41__session_11",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_ad921f6738b34125b7e59f844dd735f6|fc_0495c069612abdb6016b0edd2b106887d1ae7e69ecfe8b7cdd",
+          "name": "read_node",
+          "docId": "conv-41__session_23",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_03c0207b6e854cc3b7024b8ea5525ce7|fc_0495c069612abdb6016b0edd2b106887d1b3e30cd8f48d24f6",
+          "name": "read_node",
+          "docId": "conv-41__session_32",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_86ef233f0531451483e0b0e5b2e2d276|fc_0495c069612abdb6016b0edd2b106887d19436385334bb501c",
+          "name": "read_node",
+          "docId": "conv-41__session_8",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_0bc3552eeecb44d8a7db409a621f0c79|fc_0495c069612abdb6016b0edd2b106887d19a41bae981f63acf",
+          "name": "read_node",
+          "docId": "conv-41__session_21",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_6532827b05f64b0c8fd5711195c8a730|fc_0495c069612abdb6016b0edd2b106887d1922d23bab3850927",
+          "name": "read_node",
+          "docId": "conv-41__session_2",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_801bceb3f124473b99bbd0446703495a|fc_0495c069612abdb6016b0edd2536a087d1bb516995918e52b1",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_11"
+        ],
+        "receiptIds": [
+          "rcpt_8288aaf23c8a"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_11 \"conv-41 Session 11 (6:13 pm on 10 April, 2023)\" | path=\"conv-41 Session 11 (6:13 pm on 10 April, 2023) > Turn 7: [D11:13] [John | 6:13 pm on 10 April, 2023] Wow, Maria, what you\"]\n[ReadReceipt: rcpt_8288aaf23c8a | doc_cite=[conv-41__session_"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ad921f6738b34125b7e59f844dd735f6|fc_0495c069612abdb6016b0edd2b106887d1ae7e69ecfe8b7cdd",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_23"
+        ],
+        "receiptIds": [
+          "rcpt_0c1cb698969c"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_23 \"conv-41 Session 23 (6:29 pm on 7 July, 2023)\" | path=\"conv-41 Session 23 (6:29 pm on 7 July, 2023) > Turn 5: [D23:9] [John | 6:29 pm on 7 July, 2023] Definitely, little step\"]\n[ReadReceipt: rcpt_0c1cb698969c | doc_cite=[conv-41__session_23#L"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_03c0207b6e854cc3b7024b8ea5525ce7|fc_0495c069612abdb6016b0edd2b106887d1b3e30cd8f48d24f6",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_32"
+        ],
+        "receiptIds": [
+          "rcpt_cb730afae871"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_32 \"conv-41 Session 32 (11:08 am on 16 August, 2023)\" | path=\"conv-41 Session 32 (11:08 am on 16 August, 2023) > Turn 8: [D32:15] [John | 11:08 am on 16 August, 2023] Maria, I'm glad yo\"]\n[ReadReceipt: rcpt_cb730afae871 | doc_cite=[conv-41__sess"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_86ef233f0531451483e0b0e5b2e2d276|fc_0495c069612abdb6016b0edd2b106887d19436385334bb501c",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_8"
+        ],
+        "receiptIds": [
+          "rcpt_63e881d98ffd"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_8 \"conv-41 Session 8 (6:03 pm on 6 March, 2023)\" | path=\"conv-41 Session 8 (6:03 pm on 6 March, 2023) > Turn 11: [D8:21] [Maria | 6:03 pm on 6 March, 2023] Glad you have a good \"]\n[ReadReceipt: rcpt_63e881d98ffd | doc_cite=[conv-41__session_8#L4"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_0bc3552eeecb44d8a7db409a621f0c79|fc_0495c069612abdb6016b0edd2b106887d19a41bae981f63acf",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_21"
+        ],
+        "receiptIds": [
+          "rcpt_d60cd307c398"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_21 \"conv-41 Session 21 (8:43 pm on 3 July, 2023)\" | path=\"conv-41 Session 21 (8:43 pm on 3 July, 2023) > Turn 9: [D21:17] [Maria | 8:43 pm on 3 July, 2023] No worries, John. Nic\"]\n[ReadReceipt: rcpt_d60cd307c398 | doc_cite=[conv-41__session_21#L"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_6532827b05f64b0c8fd5711195c8a730|fc_0495c069612abdb6016b0edd2b106887d1922d23bab3850927",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_2"
+        ],
+        "receiptIds": [
+          "rcpt_b4be90f572f8"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_2 \"conv-41 Session 2 (6:10 pm on 22 December, 2022)\" | path=\"conv-41 Session 2 (6:10 pm on 22 December, 2022) > Turn 10: [D2:19] [Maria | 6:10 pm on 22 December, 2022] Definitely, John.\"]\n[ReadReceipt: rcpt_b4be90f572f8 | doc_cite=[conv-41__sess"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_aa51c316cd7c408fabe6bb8c563bf86a|fc_07ad1689ad58ef58016b0edd32f3c487d18b8e90b95413b382",
+          "name": "read_node",
+          "docId": "conv-41__session_11",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_262d101974c741239615f99175aebede|fc_07ad1689ad58ef58016b0edd32f85887d1acff7dd683dd49fe",
+          "name": "read_node",
+          "docId": "conv-41__session_23",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_a6b24953f0bb4b6bbc875333c063ec35|fc_07ad1689ad58ef58016b0edd32f85887d195de71998d863ba7",
+          "name": "read_node",
+          "docId": "conv-41__session_32",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_fdb4156e1ea4409ca05d34050ee1231d|fc_07ad1689ad58ef58016b0edd32f85887d1a1599d881cc483ff",
+          "name": "read_node",
+          "docId": "conv-41__session_8",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_9cf57926fc614cdb8f1eeea31fb81be8|fc_07ad1689ad58ef58016b0edd32f85887d186cce1d1dc26acdc",
+          "name": "read_node",
+          "docId": "conv-41__session_21",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_aa51c316cd7c408fabe6bb8c563bf86a|fc_07ad1689ad58ef58016b0edd32f3c487d18b8e90b95413b382",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_11"
+        ],
+        "receiptIds": [
+          "rcpt_a86899523fed"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_11 \"conv-41 Session 11 (6:13 pm on 10 April, 2023)\" | path=\"conv-41 Session 11 (6:13 pm on 10 April, 2023)\"]\n[ReadReceipt: rcpt_a86899523fed | doc_cite=[conv-41__session_11#L1-L45] | ranges=[[0,4426]] | bytes=4426 | sha256=e305e2f41277 | truncat"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_262d101974c741239615f99175aebede|fc_07ad1689ad58ef58016b0edd32f85887d1acff7dd683dd49fe",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_23"
+        ],
+        "receiptIds": [
+          "rcpt_23d423df816e"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_23 \"conv-41 Session 23 (6:29 pm on 7 July, 2023)\" | path=\"conv-41 Session 23 (6:29 pm on 7 July, 2023)\"]\n[ReadReceipt: rcpt_23d423df816e | doc_cite=[conv-41__session_23#L1-L31] | ranges=[[0,2798]] | bytes=2798 | sha256=4fd2ca67f159 | truncated=f"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_a6b24953f0bb4b6bbc875333c063ec35|fc_07ad1689ad58ef58016b0edd32f85887d195de71998d863ba7",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_32"
+        ],
+        "receiptIds": [
+          "rcpt_1748408ed95d"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_32 \"conv-41 Session 32 (11:08 am on 16 August, 2023)\" | path=\"conv-41 Session 32 (11:08 am on 16 August, 2023)\"]\n[ReadReceipt: rcpt_1748408ed95d | doc_cite=[conv-41__session_32#L1-L37] | ranges=[[0,3519]] | bytes=3519 | sha256=beaca235790b | tru"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_fdb4156e1ea4409ca05d34050ee1231d|fc_07ad1689ad58ef58016b0edd32f85887d1a1599d881cc483ff",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_8"
+        ],
+        "receiptIds": [
+          "rcpt_f4c1dfd876e6"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_8 \"conv-41 Session 8 (6:03 pm on 6 March, 2023)\" | path=\"conv-41 Session 8 (6:03 pm on 6 March, 2023)\"]\n[ReadReceipt: rcpt_f4c1dfd876e6 | doc_cite=[conv-41__session_8#L1-L55] | ranges=[[0,5422]] | bytes=5422 | sha256=234243827028 | truncated=fal"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_9cf57926fc614cdb8f1eeea31fb81be8|fc_07ad1689ad58ef58016b0edd32f85887d186cce1d1dc26acdc",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_21"
+        ],
+        "receiptIds": [
+          "rcpt_2812618abba6"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_21 \"conv-41 Session 21 (8:43 pm on 3 July, 2023)\" | path=\"conv-41 Session 21 (8:43 pm on 3 July, 2023)\"]\n[ReadReceipt: rcpt_2812618abba6 | doc_cite=[conv-41__session_21#L1-L61] | ranges=[[0,4937]] | bytes=4937 | sha256=64c4a51fc7b0 | truncated=f"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{Insufficient evidence}\\)\n\nMaria described a dinner spread she made with her **mother**, but the record does not establish that it was a dinner with her father. [conv-41__session_13#L33-L40]"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Your draft abstained, while quality verification identified grounded evidence or unread primary lead(s):\nRead Maria's entity timeline for father-related meals and verify any relevant linked source sessions. Also run one targeted bm25_search for Maria, father/dad, dinn"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_290f079dd57c45b8982ae1a26096d41a|fc_025d8fadafd92740016b0edd42b0ac87d2b9088f37da0e1edc",
+          "name": "query_entity_ledger"
+        },
+        {
+          "id": "call_72f52449c518465ca0fb1f1f65d22d7d|fc_025d8fadafd92740016b0edd463ca887d2a820a19996760bd4",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_290f079dd57c45b8982ae1a26096d41a|fc_025d8fadafd92740016b0edd42b0ac87d2b9088f37da0e1edc",
+        "toolName": "query_entity_ledger",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[Entity Ledger Query | matches=42]\n[2022-01-01] (COMPLETED_SUCCEEDED) Entity=\"Maria\" | actor=Maria | source=[conv-41__session_13#L47-L51] | Maria took a solo trip to Spain and tried surfing for the first time, repeatedly falling off.\n[2022-01-01] (COMPLETED_SUCCEEDED) Entity=\"John\" | actor=John and "
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_72f52449c518465ca0fb1f1f65d22d7d|fc_025d8fadafd92740016b0edd463ca887d2a820a19996760bd4",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_2",
+          "conv-41__session_3",
+          "conv-41__session_6",
+          "conv-41__session_13",
+          "conv-41__session_21",
+          "conv-41__session_11",
+          "conv-41__session_27",
+          "conv-41__session_26",
+          "conv-41__session_12",
+          "conv-41__session_32",
+          "conv-41__session_10",
+          "conv-41__session_20",
+          "conv-41__session_8",
+          "conv-41__session_23",
+          "conv-41__session_16",
+          "conv-41__session_29",
+          "conv-41__session_30",
+          "conv-41__session_5",
+          "conv-41__session_22",
+          "conv-41__session_4"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/20 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=109) | mode=SORT_ONLY | jev_reranked=true | 2458.62ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=20 | candidate_pool=109 | Advice: Hits span "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_d13bdf6c7edd47aa803df8855d87a0d2|fc_0e9402e3ffaac57a016b0edd4ca31487d28878e7b1e9b94ef5",
+          "name": "read_node",
+          "docId": "wiki_entity::locomo_conv_41_maria_9a48e3",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_d13bdf6c7edd47aa803df8855d87a0d2|fc_0e9402e3ffaac57a016b0edd4ca31487d28878e7b1e9b94ef5",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "wiki_entity::locomo_conv_41_maria_9a48e3"
+        ],
+        "receiptIds": [
+          "rcpt_83156029b2c5"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=wiki_entity::locomo_conv_41_maria_9a48e3 \"[Entity Wiki] Maria\" | path=\"[Entity Wiki] Maria\"]\n[ReadReceipt: rcpt_83156029b2c5 | doc_cite=[wiki_entity::locomo_conv_41_maria_9a48e3#L1-L109] | ranges=[[0,20000]] | bytes=20000 | sha256=8bcd28005ca9 | truncated=true |"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{Insufficient evidence}\\)\n\nMaria described a dinner spread she made with her **mother**, but the record does not establish that it was a dinner with her father. [conv-41__session_13#L33-L40]"
+    }
+  ]
+}

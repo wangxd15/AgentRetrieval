@@ -1,0 +1,782 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "wixqa",
+  "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/wixqa/snap_wixqa_w15m1_terra_full_17fd55a6cf",
+  "query_id": "sim_0171",
+  "eval_track": "COVERAGE_NUGGETS",
+  "question": "How can I offer free shipping for a sample option of a product while the main product does not have free shipping?",
+  "final_answer_text": "In Wix Stores, you can keep the sample as a **product option** and use **Rate by Weight**, as long as the sample and main product fall into different weight ranges.\n\n### 1. Set the variant weights\n\n1. In your dashboard, go to **Store Products** and open the product.\n2. Enable **Manage pricing and inventory for variants**. If you previously saved variant inventory options, click **Edit**.\n3. Enter a **Shipping Weight** for each variant: use a lower weight for the sample and a higher weight for the main product.\n4. Click **Apply**. [979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15#L241-L265]\n\n### 2. Set a weight-based shipping rule\n\nFor the shipping settings version with an **Add Region** button:\n\n1. Go to **Shipping** in your dashboard and select the destination region, or add one.\n2. Choose **Rate by Weight** from the shipping calculation dropdown and enter a shipping option name.\n3. Set the first weight range to cover the sample and enter a **$0 shipping rate**.\n4. Set the next range to cover the main product and enter its shipping charge. The first range’s upper limit becomes the second range’s lower limit.\n5. Click **Save**, and repeat for other applicable regions. [3e9ab42858d429c3091f046d5b53f5f00b2fdf6f34c4d26daaa05ec06a89ce80#L37-L49] [3e9ab42858d429c3091f046d5b53f5f00b2fdf6f34c4d26daaa05ec06a89ce80#L63-L101]\n\nIf your dashboard shows **Create Region** instead, Wix says you have the newer shipping settings, so the controls may differ. [3e9ab42858d429c3091f046d5b53f5f00b2fdf6f34c4d26daaa05ec06a89ce80#L16-L17]\n\n**Test checkout with sample-only, main-product-only, and mixed carts.** The rate depends on package weight, so multiple samples could fall into a paid range, while other lightweight products could qualify for the free range. Also check any handling fee or free-shipping-above-a-set-amount setting, as these can affect what customers pay. [3e9ab42858d429c3091f046d5b53f5f00b2fdf6f34c4d26daaa05ec06a89ce80#L17-L17] [3e9ab42858d429c3091f046d5b53f5f00b2fdf6f34c4d26daaa05ec06a89ce80#L77-L101]\n\n### Alternative: list the sample separately\n\nIf you need the sample’s rate to be independent of weight, create it as a **separate product** and use **Rate by Product**. Assign the sample to a group with a $0 rate and the main product to a group with a shipping charge. Choose how rates apply when a customer buys more than one product, and test a mixed cart. [d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae#L66-L100] [d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae#L106-L135]",
+  "wall_clock_ms": 49428,
+  "aborted_or_timed_out": false,
+  "turn_count": 7,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 147859,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 3013,
+    "max_search_calls": 8,
+    "used_search_calls": 2,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 30458,
+    "max_jev_calls": 32,
+    "used_jev_calls": 2,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 49458
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 7,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Find platform-specific guidance for free shipping sample product option while main product retains shipping charges.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "answer",
+            "qi_text": "free shipping sample option product main product shipping"
+          }
+        ],
+        "hit_doc_ids": [
+          "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae",
+          "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8",
+          "f9469bcbd27b05a6461423a95950dcc7c4e47eaf1a40c26016fff3b4d036e59e",
+          "979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15",
+          "5bd2cb738f2f50c0432e20fdc105925525cb42f9ee3bd2b3120d3dc2a688397d",
+          "cc9c98c147916014d57df6fb514b58d1554a70675e98ab8e7008344238b93ab9",
+          "c83f9abb0e7ae7a2a60e294c6ebefa82702cc21115cb81b2f7c399b60a1eff3e",
+          "623b8541739f93e413eea0d028454167f5cfeb0e5bc2193018b0d2dcca67a186",
+          "ec8f72aa903614901593a38336bb9d82c594bd75c6cf3a34cfaed687c8fa0eb8",
+          "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866",
+          "c8398b449378a3a799a7f75290f52fccb3cc19b914412e6b307bfeabad73d078",
+          "fffa20adec9063647072cdd505008cf495aeb0016be6103799c13a5b68e88a09",
+          "571ab41fb9e80c99d0f10cfceae8b71ed3d426c5b13c9745655925b4161e8fd4",
+          "72b0e7a5966ce8cf8a16163fecc8ee33133e4cc5e72b04d3e108f004c6e622c3",
+          "e47dc2a17ee48c069b43ccb2fbfc440d6558e7f0e2abd53b121cdb59d35c68fe",
+          "2186896b6cdad6b23640f09da1a7aaa2327ac1be4d7a6339fcd649a243782f2d",
+          "b219e4427ccc214b75584b59eaeafbc1512c6a5ace32696f9a5dae4ebd1ae2c0",
+          "a513a215c1798f329293330cb5f5e975a18978954b5ee27d84441e029f900d51",
+          "b3ea60483d3a6e6e957f540221ff4611dd1d3d9e8afbd9065b1fdc4ac0b284d3",
+          "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8",
+          "59e9f7d83bd0aa1e228b77552960cf870ef0fc5d6f3472766e2e5fec4cbc8754",
+          "a83c95e29f76c7dc0c4ad7bd3307d32ef3afbee0e6e081a46d26692951862ec8",
+          "4048758c618b83b97daddf13784db03bdc7cc4c3c84e578acda9daf2f2ee6503",
+          "979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15",
+          "623b8541739f93e413eea0d028454167f5cfeb0e5bc2193018b0d2dcca67a186"
+        ],
+        "hit_chunk_ids": [
+          "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae::sec_7::c_0",
+          "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8::sec_14::c_0",
+          "f9469bcbd27b05a6461423a95950dcc7c4e47eaf1a40c26016fff3b4d036e59e::root::c_0",
+          "979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15::sec_11::c_0",
+          "5bd2cb738f2f50c0432e20fdc105925525cb42f9ee3bd2b3120d3dc2a688397d::sec_8::c_0",
+          "cc9c98c147916014d57df6fb514b58d1554a70675e98ab8e7008344238b93ab9::sec_9::c_0",
+          "c83f9abb0e7ae7a2a60e294c6ebefa82702cc21115cb81b2f7c399b60a1eff3e::sec_3::c_0",
+          "623b8541739f93e413eea0d028454167f5cfeb0e5bc2193018b0d2dcca67a186::sec_2::c_0",
+          "ec8f72aa903614901593a38336bb9d82c594bd75c6cf3a34cfaed687c8fa0eb8::root::c_0",
+          "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866::sec_6::c_0",
+          "c8398b449378a3a799a7f75290f52fccb3cc19b914412e6b307bfeabad73d078::sec_3::c_0",
+          "fffa20adec9063647072cdd505008cf495aeb0016be6103799c13a5b68e88a09::sec_2::c_0",
+          "571ab41fb9e80c99d0f10cfceae8b71ed3d426c5b13c9745655925b4161e8fd4::sec_1::c_0",
+          "72b0e7a5966ce8cf8a16163fecc8ee33133e4cc5e72b04d3e108f004c6e622c3::sec_4::c_0",
+          "e47dc2a17ee48c069b43ccb2fbfc440d6558e7f0e2abd53b121cdb59d35c68fe::sec_22::c_0",
+          "2186896b6cdad6b23640f09da1a7aaa2327ac1be4d7a6339fcd649a243782f2d::sec_2::c_0",
+          "b219e4427ccc214b75584b59eaeafbc1512c6a5ace32696f9a5dae4ebd1ae2c0::sec_10::c_0",
+          "a513a215c1798f329293330cb5f5e975a18978954b5ee27d84441e029f900d51::sec_10::c_0",
+          "b3ea60483d3a6e6e957f540221ff4611dd1d3d9e8afbd9065b1fdc4ac0b284d3::sec_7::c_0",
+          "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8::sec_8::c_0",
+          "59e9f7d83bd0aa1e228b77552960cf870ef0fc5d6f3472766e2e5fec4cbc8754::sec_1::c_0",
+          "a83c95e29f76c7dc0c4ad7bd3307d32ef3afbee0e6e081a46d26692951862ec8::sec_6::c_0",
+          "4048758c618b83b97daddf13784db03bdc7cc4c3c84e578acda9daf2f2ee6503::sec_7::c_0",
+          "979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15::sec_9::c_0",
+          "623b8541739f93e413eea0d028454167f5cfeb0e5bc2193018b0d2dcca67a186::sec_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 145,
+        "layer2_hits": 0,
+        "timing_ms": 2941
+      },
+      {
+        "turn_index": 2,
+        "reason": "Identify exact variant shipping limitation and sample-specific workaround.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "variant",
+            "qi_text": "sample product option free shipping variant"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "weight",
+            "qi_text": "shipping weight product variants different weight free shipping"
+          }
+        ],
+        "hit_doc_ids": [
+          "979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15",
+          "3e9ab42858d429c3091f046d5b53f5f00b2fdf6f34c4d26daaa05ec06a89ce80",
+          "979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15",
+          "3e9ab42858d429c3091f046d5b53f5f00b2fdf6f34c4d26daaa05ec06a89ce80",
+          "c71c2c71e9442d4007e45716aa6e8f4826f19a00e850c8b742bd10aa6090a1e5",
+          "571ab41fb9e80c99d0f10cfceae8b71ed3d426c5b13c9745655925b4161e8fd4",
+          "cc9c98c147916014d57df6fb514b58d1554a70675e98ab8e7008344238b93ab9",
+          "7dfa4006d589cd07162a49063b5e40319e4e83418bd58903b28db5d31b8d8e1c",
+          "a513a215c1798f329293330cb5f5e975a18978954b5ee27d84441e029f900d51",
+          "59e9f7d83bd0aa1e228b77552960cf870ef0fc5d6f3472766e2e5fec4cbc8754",
+          "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae",
+          "b219e4427ccc214b75584b59eaeafbc1512c6a5ace32696f9a5dae4ebd1ae2c0",
+          "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8",
+          "5bd2cb738f2f50c0432e20fdc105925525cb42f9ee3bd2b3120d3dc2a688397d",
+          "4048758c618b83b97daddf13784db03bdc7cc4c3c84e578acda9daf2f2ee6503",
+          "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866",
+          "0240cbd7080e9cbab1b508adb50a5d0702b768c36bd50234811c7a627bc8369b",
+          "c8398b449378a3a799a7f75290f52fccb3cc19b914412e6b307bfeabad73d078",
+          "c71c2c71e9442d4007e45716aa6e8f4826f19a00e850c8b742bd10aa6090a1e5",
+          "99ac2273073b59f5ba8e5191c2b180f8aaa7ada41f00942c6a711bc2e1db0bd1",
+          "7bc9007d7224ddecfed48b279cfe9902d05b47c55ae5b492dfe9e339175f4a64",
+          "59e9f7d83bd0aa1e228b77552960cf870ef0fc5d6f3472766e2e5fec4cbc8754",
+          "cc9c98c147916014d57df6fb514b58d1554a70675e98ab8e7008344238b93ab9",
+          "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae",
+          "7dfa4006d589cd07162a49063b5e40319e4e83418bd58903b28db5d31b8d8e1c"
+        ],
+        "hit_chunk_ids": [
+          "979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15::sec_14::c_0",
+          "3e9ab42858d429c3091f046d5b53f5f00b2fdf6f34c4d26daaa05ec06a89ce80::sec_8::c_0",
+          "979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15::sec_13::c_0",
+          "3e9ab42858d429c3091f046d5b53f5f00b2fdf6f34c4d26daaa05ec06a89ce80::sec_4::c_0",
+          "c71c2c71e9442d4007e45716aa6e8f4826f19a00e850c8b742bd10aa6090a1e5::sec_7::c_0",
+          "571ab41fb9e80c99d0f10cfceae8b71ed3d426c5b13c9745655925b4161e8fd4::sec_1::c_0",
+          "cc9c98c147916014d57df6fb514b58d1554a70675e98ab8e7008344238b93ab9::sec_9::c_0",
+          "7dfa4006d589cd07162a49063b5e40319e4e83418bd58903b28db5d31b8d8e1c::sec_1::c_0",
+          "a513a215c1798f329293330cb5f5e975a18978954b5ee27d84441e029f900d51::sec_10::c_0",
+          "59e9f7d83bd0aa1e228b77552960cf870ef0fc5d6f3472766e2e5fec4cbc8754::sec_4::c_0",
+          "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae::sec_7::c_0",
+          "b219e4427ccc214b75584b59eaeafbc1512c6a5ace32696f9a5dae4ebd1ae2c0::sec_11::c_0",
+          "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8::sec_12::c_0",
+          "5bd2cb738f2f50c0432e20fdc105925525cb42f9ee3bd2b3120d3dc2a688397d::sec_8::c_0",
+          "4048758c618b83b97daddf13784db03bdc7cc4c3c84e578acda9daf2f2ee6503::sec_7::c_0",
+          "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866::sec_5::c_0",
+          "0240cbd7080e9cbab1b508adb50a5d0702b768c36bd50234811c7a627bc8369b::sec_6::c_0",
+          "c8398b449378a3a799a7f75290f52fccb3cc19b914412e6b307bfeabad73d078::root::c_1",
+          "c71c2c71e9442d4007e45716aa6e8f4826f19a00e850c8b742bd10aa6090a1e5::sec_8::c_0",
+          "99ac2273073b59f5ba8e5191c2b180f8aaa7ada41f00942c6a711bc2e1db0bd1::sec_4::c_0",
+          "7bc9007d7224ddecfed48b279cfe9902d05b47c55ae5b492dfe9e339175f4a64::sec_9::c_0",
+          "59e9f7d83bd0aa1e228b77552960cf870ef0fc5d6f3472766e2e5fec4cbc8754::sec_3::c_0",
+          "cc9c98c147916014d57df6fb514b58d1554a70675e98ab8e7008344238b93ab9::sec_7::c_0",
+          "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae::sec_6::c_0",
+          "7dfa4006d589cd07162a49063b5e40319e4e83418bd58903b28db5d31b8d8e1c::root::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 180,
+        "layer2_hits": 60,
+        "timing_ms": 3317.45
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae",
+        "section_id": "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae::root",
+        "receipt_id": "rcpt_f0f32ef2dc91",
+        "bytes_read": 8476,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "3e9ab42858d429c3091f046d5b53f5f00b2fdf6f34c4d26daaa05ec06a89ce80",
+        "section_id": "3e9ab42858d429c3091f046d5b53f5f00b2fdf6f34c4d26daaa05ec06a89ce80::root",
+        "receipt_id": "rcpt_92488e3a1c40",
+        "bytes_read": 6514,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15",
+        "section_id": "979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15::sec_14",
+        "receipt_id": "rcpt_737c5ebf66c2",
+        "bytes_read": 568,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8",
+        "section_id": "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8::root",
+        "receipt_id": "rcpt_2ed32f0f5698",
+        "bytes_read": 14900,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Find platform-specific guidance for free shipping sample product option while main product retains shipping charges.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 145,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "standard",
+          "mexico",
+          "charge",
+          "price",
+          "destinations",
+          "add another delivery option",
+          "standard shipping",
+          "canada",
+          "covers",
+          "tap",
+          "goods",
+          "rates",
+          "cost",
+          "delivery",
+          "optional",
+          "buys",
+          "choice",
+          "amount",
+          "enter",
+          "margin"
+        ],
+        "protected_seed_doc_ids": [
+          "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8",
+          "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae",
+          "f9469bcbd27b05a6461423a95950dcc7c4e47eaf1a40c26016fff3b4d036e59e",
+          "ec8f72aa903614901593a38336bb9d82c594bd75c6cf3a34cfaed687c8fa0eb8",
+          "571ab41fb9e80c99d0f10cfceae8b71ed3d426c5b13c9745655925b4161e8fd4",
+          "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae",
+          "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8",
+          "f9469bcbd27b05a6461423a95950dcc7c4e47eaf1a40c26016fff3b4d036e59e",
+          "979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15",
+          "5bd2cb738f2f50c0432e20fdc105925525cb42f9ee3bd2b3120d3dc2a688397d",
+          "cc9c98c147916014d57df6fb514b58d1554a70675e98ab8e7008344238b93ab9",
+          "c83f9abb0e7ae7a2a60e294c6ebefa82702cc21115cb81b2f7c399b60a1eff3e",
+          "623b8541739f93e413eea0d028454167f5cfeb0e5bc2193018b0d2dcca67a186",
+          "ec8f72aa903614901593a38336bb9d82c594bd75c6cf3a34cfaed687c8fa0eb8",
+          "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866",
+          "c8398b449378a3a799a7f75290f52fccb3cc19b914412e6b307bfeabad73d078",
+          "fffa20adec9063647072cdd505008cf495aeb0016be6103799c13a5b68e88a09",
+          "571ab41fb9e80c99d0f10cfceae8b71ed3d426c5b13c9745655925b4161e8fd4",
+          "72b0e7a5966ce8cf8a16163fecc8ee33133e4cc5e72b04d3e108f004c6e622c3",
+          "e47dc2a17ee48c069b43ccb2fbfc440d6558e7f0e2abd53b121cdb59d35c68fe",
+          "2186896b6cdad6b23640f09da1a7aaa2327ac1be4d7a6339fcd649a243782f2d",
+          "b219e4427ccc214b75584b59eaeafbc1512c6a5ace32696f9a5dae4ebd1ae2c0",
+          "a513a215c1798f329293330cb5f5e975a18978954b5ee27d84441e029f900d51",
+          "b3ea60483d3a6e6e957f540221ff4611dd1d3d9e8afbd9065b1fdc4ac0b284d3",
+          "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8",
+          "59e9f7d83bd0aa1e228b77552960cf870ef0fc5d6f3472766e2e5fec4cbc8754",
+          "a83c95e29f76c7dc0c4ad7bd3307d32ef3afbee0e6e081a46d26692951862ec8",
+          "4048758c618b83b97daddf13784db03bdc7cc4c3c84e578acda9daf2f2ee6503",
+          "979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15",
+          "623b8541739f93e413eea0d028454167f5cfeb0e5bc2193018b0d2dcca67a186"
+        ],
+        "hit_chunk_ids": [
+          "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae::sec_7::c_0",
+          "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8::sec_14::c_0",
+          "f9469bcbd27b05a6461423a95950dcc7c4e47eaf1a40c26016fff3b4d036e59e::root::c_0",
+          "979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15::sec_11::c_0",
+          "5bd2cb738f2f50c0432e20fdc105925525cb42f9ee3bd2b3120d3dc2a688397d::sec_8::c_0",
+          "cc9c98c147916014d57df6fb514b58d1554a70675e98ab8e7008344238b93ab9::sec_9::c_0",
+          "c83f9abb0e7ae7a2a60e294c6ebefa82702cc21115cb81b2f7c399b60a1eff3e::sec_3::c_0",
+          "623b8541739f93e413eea0d028454167f5cfeb0e5bc2193018b0d2dcca67a186::sec_2::c_0",
+          "ec8f72aa903614901593a38336bb9d82c594bd75c6cf3a34cfaed687c8fa0eb8::root::c_0",
+          "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866::sec_6::c_0",
+          "c8398b449378a3a799a7f75290f52fccb3cc19b914412e6b307bfeabad73d078::sec_3::c_0",
+          "fffa20adec9063647072cdd505008cf495aeb0016be6103799c13a5b68e88a09::sec_2::c_0",
+          "571ab41fb9e80c99d0f10cfceae8b71ed3d426c5b13c9745655925b4161e8fd4::sec_1::c_0",
+          "72b0e7a5966ce8cf8a16163fecc8ee33133e4cc5e72b04d3e108f004c6e622c3::sec_4::c_0",
+          "e47dc2a17ee48c069b43ccb2fbfc440d6558e7f0e2abd53b121cdb59d35c68fe::sec_22::c_0",
+          "2186896b6cdad6b23640f09da1a7aaa2327ac1be4d7a6339fcd649a243782f2d::sec_2::c_0",
+          "b219e4427ccc214b75584b59eaeafbc1512c6a5ace32696f9a5dae4ebd1ae2c0::sec_10::c_0",
+          "a513a215c1798f329293330cb5f5e975a18978954b5ee27d84441e029f900d51::sec_10::c_0",
+          "b3ea60483d3a6e6e957f540221ff4611dd1d3d9e8afbd9065b1fdc4ac0b284d3::sec_7::c_0",
+          "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8::sec_8::c_0",
+          "59e9f7d83bd0aa1e228b77552960cf870ef0fc5d6f3472766e2e5fec4cbc8754::sec_1::c_0",
+          "a83c95e29f76c7dc0c4ad7bd3307d32ef3afbee0e6e081a46d26692951862ec8::sec_6::c_0",
+          "4048758c618b83b97daddf13784db03bdc7cc4c3c84e578acda9daf2f2ee6503::sec_7::c_0",
+          "979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15::sec_9::c_0",
+          "623b8541739f93e413eea0d028454167f5cfeb0e5bc2193018b0d2dcca67a186::sec_1::c_0"
+        ],
+        "timing_ms": 2941
+      },
+      {
+        "reason": "Identify exact variant shipping limitation and sample-specific workaround.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 180,
+        "layer2_hits": 60,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "rate",
+          "range",
+          "add range",
+          "rates",
+          "calculate",
+          "e.g",
+          "cost",
+          "charges",
+          "tap",
+          "lb",
+          "inventory",
+          "ranges",
+          "according",
+          "rule",
+          "price",
+          "enter",
+          "express shipping",
+          "standard shipping",
+          "rate weight",
+          "ship"
+        ],
+        "protected_seed_doc_ids": [
+          "979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15",
+          "cc9c98c147916014d57df6fb514b58d1554a70675e98ab8e7008344238b93ab9",
+          "3e9ab42858d429c3091f046d5b53f5f00b2fdf6f34c4d26daaa05ec06a89ce80",
+          "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8",
+          "e416247ad3fc53b60c98cd1cc450dc74244eae41901f93eab7a9ab4c1dff366b"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15",
+          "3e9ab42858d429c3091f046d5b53f5f00b2fdf6f34c4d26daaa05ec06a89ce80",
+          "979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15",
+          "3e9ab42858d429c3091f046d5b53f5f00b2fdf6f34c4d26daaa05ec06a89ce80",
+          "c71c2c71e9442d4007e45716aa6e8f4826f19a00e850c8b742bd10aa6090a1e5",
+          "571ab41fb9e80c99d0f10cfceae8b71ed3d426c5b13c9745655925b4161e8fd4",
+          "cc9c98c147916014d57df6fb514b58d1554a70675e98ab8e7008344238b93ab9",
+          "7dfa4006d589cd07162a49063b5e40319e4e83418bd58903b28db5d31b8d8e1c",
+          "a513a215c1798f329293330cb5f5e975a18978954b5ee27d84441e029f900d51",
+          "59e9f7d83bd0aa1e228b77552960cf870ef0fc5d6f3472766e2e5fec4cbc8754",
+          "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae",
+          "b219e4427ccc214b75584b59eaeafbc1512c6a5ace32696f9a5dae4ebd1ae2c0",
+          "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8",
+          "5bd2cb738f2f50c0432e20fdc105925525cb42f9ee3bd2b3120d3dc2a688397d",
+          "4048758c618b83b97daddf13784db03bdc7cc4c3c84e578acda9daf2f2ee6503",
+          "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866",
+          "0240cbd7080e9cbab1b508adb50a5d0702b768c36bd50234811c7a627bc8369b",
+          "c8398b449378a3a799a7f75290f52fccb3cc19b914412e6b307bfeabad73d078",
+          "c71c2c71e9442d4007e45716aa6e8f4826f19a00e850c8b742bd10aa6090a1e5",
+          "99ac2273073b59f5ba8e5191c2b180f8aaa7ada41f00942c6a711bc2e1db0bd1",
+          "7bc9007d7224ddecfed48b279cfe9902d05b47c55ae5b492dfe9e339175f4a64",
+          "59e9f7d83bd0aa1e228b77552960cf870ef0fc5d6f3472766e2e5fec4cbc8754",
+          "cc9c98c147916014d57df6fb514b58d1554a70675e98ab8e7008344238b93ab9",
+          "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae",
+          "7dfa4006d589cd07162a49063b5e40319e4e83418bd58903b28db5d31b8d8e1c"
+        ],
+        "hit_chunk_ids": [
+          "979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15::sec_14::c_0",
+          "3e9ab42858d429c3091f046d5b53f5f00b2fdf6f34c4d26daaa05ec06a89ce80::sec_8::c_0",
+          "979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15::sec_13::c_0",
+          "3e9ab42858d429c3091f046d5b53f5f00b2fdf6f34c4d26daaa05ec06a89ce80::sec_4::c_0",
+          "c71c2c71e9442d4007e45716aa6e8f4826f19a00e850c8b742bd10aa6090a1e5::sec_7::c_0",
+          "571ab41fb9e80c99d0f10cfceae8b71ed3d426c5b13c9745655925b4161e8fd4::sec_1::c_0",
+          "cc9c98c147916014d57df6fb514b58d1554a70675e98ab8e7008344238b93ab9::sec_9::c_0",
+          "7dfa4006d589cd07162a49063b5e40319e4e83418bd58903b28db5d31b8d8e1c::sec_1::c_0",
+          "a513a215c1798f329293330cb5f5e975a18978954b5ee27d84441e029f900d51::sec_10::c_0",
+          "59e9f7d83bd0aa1e228b77552960cf870ef0fc5d6f3472766e2e5fec4cbc8754::sec_4::c_0",
+          "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae::sec_7::c_0",
+          "b219e4427ccc214b75584b59eaeafbc1512c6a5ace32696f9a5dae4ebd1ae2c0::sec_11::c_0",
+          "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8::sec_12::c_0",
+          "5bd2cb738f2f50c0432e20fdc105925525cb42f9ee3bd2b3120d3dc2a688397d::sec_8::c_0",
+          "4048758c618b83b97daddf13784db03bdc7cc4c3c84e578acda9daf2f2ee6503::sec_7::c_0",
+          "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866::sec_5::c_0",
+          "0240cbd7080e9cbab1b508adb50a5d0702b768c36bd50234811c7a627bc8369b::sec_6::c_0",
+          "c8398b449378a3a799a7f75290f52fccb3cc19b914412e6b307bfeabad73d078::root::c_1",
+          "c71c2c71e9442d4007e45716aa6e8f4826f19a00e850c8b742bd10aa6090a1e5::sec_8::c_0",
+          "99ac2273073b59f5ba8e5191c2b180f8aaa7ada41f00942c6a711bc2e1db0bd1::sec_4::c_0",
+          "7bc9007d7224ddecfed48b279cfe9902d05b47c55ae5b492dfe9e339175f4a64::sec_9::c_0",
+          "59e9f7d83bd0aa1e228b77552960cf870ef0fc5d6f3472766e2e5fec4cbc8754::sec_3::c_0",
+          "cc9c98c147916014d57df6fb514b58d1554a70675e98ab8e7008344238b93ab9::sec_7::c_0",
+          "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae::sec_6::c_0",
+          "7dfa4006d589cd07162a49063b5e40319e4e83418bd58903b28db5d31b8d8e1c::root::c_0"
+        ],
+        "timing_ms": 3317.45
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6026,
+        "output": 119,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6145
+      },
+      {
+        "turn_index": 1,
+        "input": 8512,
+        "output": 119,
+        "cache_read": 5888,
+        "cache_write": 0,
+        "total_tokens": 14519
+      },
+      {
+        "turn_index": 2,
+        "input": 3108,
+        "output": 184,
+        "cache_read": 14208,
+        "cache_write": 0,
+        "total_tokens": 17500
+      },
+      {
+        "turn_index": 3,
+        "input": 7262,
+        "output": 254,
+        "cache_read": 17152,
+        "cache_write": 0,
+        "total_tokens": 24668
+      },
+      {
+        "turn_index": 4,
+        "input": 13782,
+        "output": 468,
+        "cache_read": 5888,
+        "cache_write": 0,
+        "total_tokens": 20138
+      },
+      {
+        "turn_index": 5,
+        "input": 14074,
+        "output": 328,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 17602
+      },
+      {
+        "turn_index": 0,
+        "input": 891,
+        "output": 127,
+        "cache_read": 19584,
+        "cache_write": 0,
+        "total_tokens": 20602
+      },
+      {
+        "turn_index": 1,
+        "input": 12267,
+        "output": 621,
+        "cache_read": 5888,
+        "cache_write": 0,
+        "total_tokens": 18776
+      },
+      {
+        "turn_index": 7,
+        "input": 10129,
+        "output": 793,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 10922
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_f0f32ef2dc91",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae",
+      "doc_version": "dv_4307b7f627",
+      "section_id": "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8476
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "4307b7f62723"
+    },
+    {
+      "receipt_id": "rcpt_92488e3a1c40",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "3e9ab42858d429c3091f046d5b53f5f00b2fdf6f34c4d26daaa05ec06a89ce80",
+      "doc_version": "dv_9d0548726a",
+      "section_id": "3e9ab42858d429c3091f046d5b53f5f00b2fdf6f34c4d26daaa05ec06a89ce80::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          6514
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "9d0548726aa3"
+    },
+    {
+      "receipt_id": "rcpt_737c5ebf66c2",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15",
+      "doc_version": "dv_52d6f3792b",
+      "section_id": "979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15::sec_14",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          9314,
+          9882
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "e84a1de59a47"
+    },
+    {
+      "receipt_id": "rcpt_2ed32f0f5698",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8",
+      "doc_version": "dv_8c790e9108",
+      "section_id": "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          14900
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "8c790e9108ad"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_8c1997870457489bb2a175bcaa8d0e59|fc_07cfc631a0c3f102016b0f1ed997a087d0ada33e078390189e",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_8c1997870457489bb2a175bcaa8d0e59|fc_07cfc631a0c3f102016b0f1ed997a087d0ada33e078390189e",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae",
+          "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8",
+          "f9469bcbd27b05a6461423a95950dcc7c4e47eaf1a40c26016fff3b4d036e59e",
+          "979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15",
+          "5bd2cb738f2f50c0432e20fdc105925525cb42f9ee3bd2b3120d3dc2a688397d",
+          "cc9c98c147916014d57df6fb514b58d1554a70675e98ab8e7008344238b93ab9",
+          "c83f9abb0e7ae7a2a60e294c6ebefa82702cc21115cb81b2f7c399b60a1eff3e",
+          "623b8541739f93e413eea0d028454167f5cfeb0e5bc2193018b0d2dcca67a186",
+          "ec8f72aa903614901593a38336bb9d82c594bd75c6cf3a34cfaed687c8fa0eb8",
+          "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866",
+          "c8398b449378a3a799a7f75290f52fccb3cc19b914412e6b307bfeabad73d078",
+          "fffa20adec9063647072cdd505008cf495aeb0016be6103799c13a5b68e88a09",
+          "571ab41fb9e80c99d0f10cfceae8b71ed3d426c5b13c9745655925b4161e8fd4",
+          "72b0e7a5966ce8cf8a16163fecc8ee33133e4cc5e72b04d3e108f004c6e622c3",
+          "e47dc2a17ee48c069b43ccb2fbfc440d6558e7f0e2abd53b121cdb59d35c68fe",
+          "2186896b6cdad6b23640f09da1a7aaa2327ac1be4d7a6339fcd649a243782f2d",
+          "b219e4427ccc214b75584b59eaeafbc1512c6a5ace32696f9a5dae4ebd1ae2c0",
+          "a513a215c1798f329293330cb5f5e975a18978954b5ee27d84441e029f900d51",
+          "b3ea60483d3a6e6e957f540221ff4611dd1d3d9e8afbd9065b1fdc4ac0b284d3",
+          "59e9f7d83bd0aa1e228b77552960cf870ef0fc5d6f3472766e2e5fec4cbc8754",
+          "a83c95e29f76c7dc0c4ad7bd3307d32ef3afbee0e6e081a46d26692951862ec8",
+          "4048758c618b83b97daddf13784db03bdc7cc4c3c84e578acda9daf2f2ee6503"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/22 | snapshot=snap_wixqa_w15m1_terra_full_17fd55a6cf | profile=adaptive_hybrid | raw_hits=25 (pool=145) | mode=SORT_ONLY | jev_reranked=true | 2941ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=22 | candidate_pool=145 | Advice: Hits"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_f1041dc6a80543a797fe0fe3c25c04b8|fc_07cfc631a0c3f102016b0f1edffc4887d089bb959b47ccb542",
+          "name": "read_node",
+          "docId": "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_f1041dc6a80543a797fe0fe3c25c04b8|fc_07cfc631a0c3f102016b0f1edffc4887d089bb959b47ccb542",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae"
+        ],
+        "receiptIds": [
+          "rcpt_f0f32ef2dc91"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae \"Wix Stores: Setting Up Shipping Rate By Product\" | path=\"Wix Stores: Setting Up Shipping Rate By Product\"]\n[ReadReceipt: rcpt_f0f32ef2dc91 | doc_cite=[d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_60100f2232fe4086b5d49a2bb5fb0b94|fc_07cfc631a0c3f102016b0f1ee43e8887d0be100d8f428779ab",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_60100f2232fe4086b5d49a2bb5fb0b94|fc_07cfc631a0c3f102016b0f1ee43e8887d0be100d8f428779ab",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15",
+          "3e9ab42858d429c3091f046d5b53f5f00b2fdf6f34c4d26daaa05ec06a89ce80",
+          "c71c2c71e9442d4007e45716aa6e8f4826f19a00e850c8b742bd10aa6090a1e5",
+          "571ab41fb9e80c99d0f10cfceae8b71ed3d426c5b13c9745655925b4161e8fd4",
+          "cc9c98c147916014d57df6fb514b58d1554a70675e98ab8e7008344238b93ab9",
+          "7dfa4006d589cd07162a49063b5e40319e4e83418bd58903b28db5d31b8d8e1c",
+          "a513a215c1798f329293330cb5f5e975a18978954b5ee27d84441e029f900d51",
+          "59e9f7d83bd0aa1e228b77552960cf870ef0fc5d6f3472766e2e5fec4cbc8754",
+          "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae",
+          "b219e4427ccc214b75584b59eaeafbc1512c6a5ace32696f9a5dae4ebd1ae2c0",
+          "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8",
+          "5bd2cb738f2f50c0432e20fdc105925525cb42f9ee3bd2b3120d3dc2a688397d",
+          "4048758c618b83b97daddf13784db03bdc7cc4c3c84e578acda9daf2f2ee6503",
+          "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866",
+          "0240cbd7080e9cbab1b508adb50a5d0702b768c36bd50234811c7a627bc8369b",
+          "c8398b449378a3a799a7f75290f52fccb3cc19b914412e6b307bfeabad73d078",
+          "99ac2273073b59f5ba8e5191c2b180f8aaa7ada41f00942c6a711bc2e1db0bd1",
+          "7bc9007d7224ddecfed48b279cfe9902d05b47c55ae5b492dfe9e339175f4a64"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-18/18 | snapshot=snap_wixqa_w15m1_terra_full_17fd55a6cf | profile=adaptive_hybrid | raw_hits=25 (pool=180) | mode=SORT_ONLY | jev_reranked=true | 3317.45ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=18 | candidate_pool=180 | Advice: H"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_281c61809c58428db5ef1ab0fbf83aef|fc_07cfc631a0c3f102016b0f1ee95b1487d0a56c5d2f9a5328ef",
+          "name": "read_node",
+          "docId": "3e9ab42858d429c3091f046d5b53f5f00b2fdf6f34c4d26daaa05ec06a89ce80",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_8b0f98f497f8489cb9c51b9e43e77ff8|fc_07cfc631a0c3f102016b0f1eeb43e887d0ab32f452ed2546f0",
+          "name": "read_node",
+          "docId": "979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_281c61809c58428db5ef1ab0fbf83aef|fc_07cfc631a0c3f102016b0f1ee95b1487d0a56c5d2f9a5328ef",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "3e9ab42858d429c3091f046d5b53f5f00b2fdf6f34c4d26daaa05ec06a89ce80"
+        ],
+        "receiptIds": [
+          "rcpt_92488e3a1c40"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=3e9ab42858d429c3091f046d5b53f5f00b2fdf6f34c4d26daaa05ec06a89ce80 \"Wix Stores: Setting Up Shipping By Weight\" | path=\"Wix Stores: Setting Up Shipping By Weight\"]\n[ReadReceipt: rcpt_92488e3a1c40 | doc_cite=[3e9ab42858d429c3091f046d5b53f5f00b2fdf6f34c4d26daaa05ec06"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_8b0f98f497f8489cb9c51b9e43e77ff8|fc_07cfc631a0c3f102016b0f1eeb43e887d0ab32f452ed2546f0",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15"
+        ],
+        "receiptIds": [
+          "rcpt_737c5ebf66c2"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15 \"Wix Stores: Adding and Customizing Product Options\" | path=\"Wix Stores: Adding and Customizing Product Options > To add weights to variants:\"]\n[ReadReceipt: rcpt_737c5ebf66c2 | doc_cite=[979c65478"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "In Wix Stores, you can keep the sample as a **product option** and use a **Rate by Weight** shipping rule, provided the sample falls into a lower weight range than the main product.\n\n1. In your dashboard, open **Products** and select the product.\n2. Enable **Manage pricing and inventory for variants**. Enter a shipping weight for the sample variant and a higher weight for the main-product variant, then click **Apply** and **Save**. [979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15#L241-L268] [3e9ab42858d429c3091f046d5b53f5f00b2fdf6f34c4d26daaa05ec06a89ce80#L132-L155]\n3. Go to *"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nRead the shipping, delivery, and pickup guide for the newer Create Region settings and its relevant Rate by Weight procedure or linked primary guide. Add the applicable branch if supported; otherwise"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_afc577134a9840e8bf2aba8cacfc462e|fc_0be18da83c3b43d1016b0f1efb3e7c87d0851dac1d160a57f2",
+          "name": "read_node",
+          "docId": "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_afc577134a9840e8bf2aba8cacfc462e|fc_0be18da83c3b43d1016b0f1efb3e7c87d0851dac1d160a57f2",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8"
+        ],
+        "receiptIds": [
+          "rcpt_2ed32f0f5698"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8 \"Wix Stores: A Guide to Setting Up Shipping, Delivery, and Pickup\" | path=\"Wix Stores: A Guide to Setting Up Shipping, Delivery, and Pickup\"]\n[ReadReceipt: rcpt_2ed32f0f5698 | doc_cite=[b4717557702"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "In Wix Stores, you can keep the sample as a **product option** and use a **Rate by Weight** shipping rule, provided the sample and the main product fall into different weight ranges.\n\n### Set up the sample option\n\n1. In your dashboard, go to **Products** and open the product.\n2. Enable **Manage pricing and inventory for variants**.\n3. Enter a shipping weight for the sample variant and a higher weight for the main-product variant. Click **Apply**, then **Save**. [979c6547854102876ed45799be73f2318ec3d52c2705586f883e9d5f9b204a15#L241-L268]\n\n### Set up the shipping rate\n\nFor the shipping settings "
+    }
+  ]
+}

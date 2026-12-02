@@ -1,0 +1,1130 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "locomo",
+  "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/locomo/snap_locomo_v11_r2_08345fe54d",
+  "query_id": "locomo_conv-48_0225",
+  "eval_track": "ACCURACY_EXACT",
+  "question": "What type of projects is Deborah interested in getting involved in the future?",
+  "final_answer_text": "\\(\\boxed{\\text{Community and wellness projects, such as yoga, mindfulness and self-care workshops}}\\)\n\nDeborah said she wants to keep teaching yoga and supporting her community, and that she loves organizing workshops that promote well-being and connection. [conv-48__session_1#L29-L32] [conv-48__session_15#L25-L29]",
+  "wall_clock_ms": 39394,
+  "aborted_or_timed_out": false,
+  "turn_count": 9,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 138992,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 1545,
+    "max_search_calls": 8,
+    "used_search_calls": 2,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 21840,
+    "max_jev_calls": 32,
+    "used_jev_calls": 2,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 39406
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 2,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 0,
+    "cleanFinalizerAccepted": 0,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 7,
+    "queryEntityLedgerCalls": 1,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Identify Deborah's stated future project interests in primary conversations.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "projects",
+            "qi_text": "Deborah future projects interested involved"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-48__session_1",
+          "conv-48__session_16",
+          "conv-48__session_1",
+          "conv-48__session_22",
+          "conv-48__session_12",
+          "conv-48__session_4",
+          "conv-48__session_29",
+          "conv-48__session_18",
+          "conv-48__session_23",
+          "conv-48__session_22",
+          "conv-48__session_2",
+          "conv-48__session_9",
+          "conv-48__session_12",
+          "conv-48__session_15",
+          "conv-48__session_21",
+          "conv-48__session_16",
+          "conv-48__session_24",
+          "conv-48__session_17",
+          "conv-48__session_19",
+          "conv-48__session_10",
+          "conv-48__session_14",
+          "conv-48__session_6",
+          "conv-48__session_23",
+          "conv-48__session_7",
+          "conv-48__session_29"
+        ],
+        "hit_chunk_ids": [
+          "conv-48__session_1::qa_7::c_0",
+          "conv-48__session_16::qa_1::c_0",
+          "conv-48__session_1::qa_8::c_0",
+          "conv-48__session_22::qa_5::c_0",
+          "conv-48__session_12::qa_1::c_0",
+          "conv-48__session_4::qa_6::c_0",
+          "conv-48__session_29::qa_1::c_0",
+          "conv-48__session_18::qa_4::c_0",
+          "conv-48__session_23::qa_2::c_0",
+          "conv-48__session_22::qa_4::c_0",
+          "conv-48__session_2::qa_7::c_0",
+          "conv-48__session_9::qa_3::c_0",
+          "conv-48__session_12::qa_8::c_0",
+          "conv-48__session_15::qa_20::c_0",
+          "conv-48__session_21::qa_1::c_0",
+          "conv-48__session_16::qa_2::c_0",
+          "conv-48__session_24::qa_1::c_0",
+          "conv-48__session_17::qa_5::c_0",
+          "conv-48__session_19::qa_1::c_0",
+          "conv-48__session_10::qa_9::c_0",
+          "conv-48__session_14::qa_5::c_0",
+          "conv-48__session_6::qa_1::c_0",
+          "conv-48__session_23::qa_6::c_0",
+          "conv-48__session_7::qa_5::c_0",
+          "conv-48__session_29::qa_4::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 167,
+        "layer2_hits": 0,
+        "timing_ms": 1341.91
+      },
+      {
+        "turn_index": 2,
+        "reason": "Find explicit future project ambitions stated by Deborah, distinct from Jolene's answer.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "intent",
+            "qi_text": "Deborah projects future community want involved"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "intent",
+            "qi_text": "Deborah projects love interested plan"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-48__session_1",
+          "conv-48__session_16",
+          "conv-48__session_22",
+          "conv-48__session_29",
+          "conv-48__session_9",
+          "conv-48__session_5",
+          "conv-48__session_22",
+          "conv-48__session_1",
+          "conv-48__session_9",
+          "conv-48__session_16",
+          "conv-48__session_2",
+          "conv-48__session_24",
+          "conv-48__session_7",
+          "conv-48__session_29",
+          "conv-48__session_17",
+          "conv-48__session_4",
+          "conv-48__session_13",
+          "conv-48__session_27",
+          "conv-48__session_5",
+          "conv-48__session_26",
+          "conv-48__session_25",
+          "conv-48__session_23",
+          "conv-48__session_28",
+          "conv-48__session_19",
+          "conv-48__session_14"
+        ],
+        "hit_chunk_ids": [
+          "conv-48__session_1::qa_7::c_0",
+          "conv-48__session_16::qa_1::c_0",
+          "conv-48__session_22::qa_4::c_0",
+          "conv-48__session_29::qa_1::c_0",
+          "conv-48__session_9::qa_3::c_0",
+          "conv-48__session_5::qa_5::c_0",
+          "conv-48__session_22::qa_5::c_0",
+          "conv-48__session_1::qa_8::c_0",
+          "conv-48__session_9::qa_5::c_0",
+          "conv-48__session_16::qa_8::c_0",
+          "conv-48__session_2::qa_12::c_0",
+          "conv-48__session_24::qa_2::c_0",
+          "conv-48__session_7::qa_9::c_0",
+          "conv-48__session_29::qa_15::c_0",
+          "conv-48__session_17::qa_6::c_0",
+          "conv-48__session_4::qa_3::c_0",
+          "conv-48__session_13::qa_1::c_0",
+          "conv-48__session_27::qa_2::c_0",
+          "conv-48__session_5::qa_6::c_0",
+          "conv-48__session_26::qa_3::c_0",
+          "conv-48__session_25::qa_2::c_0",
+          "conv-48__session_23::qa_2::c_0",
+          "conv-48__session_28::qa_15::c_0",
+          "conv-48__session_19::qa_1::c_0",
+          "conv-48__session_14::qa_7::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 141,
+        "layer2_hits": 0,
+        "timing_ms": 1156.03
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-48__session_22",
+        "section_id": "conv-48__session_22::qa_5",
+        "receipt_id": "rcpt_5bf7a2353f67",
+        "bytes_read": 369,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-48__session_16",
+        "section_id": "conv-48__session_16::qa_1",
+        "receipt_id": "rcpt_afc688358f4f",
+        "bytes_read": 573,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-48__session_1",
+        "section_id": "conv-48__session_1::qa_7",
+        "receipt_id": "rcpt_a96bf0757682",
+        "bytes_read": 275,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SELF",
+        "doc_id": "wiki_entity::locomo_conv_48_deborah_84ab54",
+        "section_id": "wiki_entity::locomo_conv_48_deborah_84ab54",
+        "bytes_read": 0,
+        "found": false
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-48__session_29",
+        "section_id": "conv-48__session_29::qa_1",
+        "receipt_id": "rcpt_fcebd802919f",
+        "bytes_read": 412,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "INSPECT_DOC_CARD",
+        "doc_id": "conv-48__session_12",
+        "section_id": "conv-48__session_12::root",
+        "receipt_id": "rcpt_0c311a1861c2",
+        "bytes_read": 540,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-48__session_9",
+        "section_id": "conv-48__session_9::qa_3",
+        "receipt_id": "rcpt_bf69cae6a9a8",
+        "bytes_read": 384,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-48__session_29",
+        "section_id": "conv-48__session_29::root",
+        "receipt_id": "rcpt_994939d7682d",
+        "bytes_read": 5991,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-48__session_12",
+        "section_id": "conv-48__session_12::root",
+        "receipt_id": "rcpt_5c90fc0b5d42",
+        "bytes_read": 2876,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-48__session_9",
+        "section_id": "conv-48__session_9::root",
+        "receipt_id": "rcpt_56e96444803e",
+        "bytes_read": 2877,
+        "found": true
+      },
+      {
+        "turn_index": 7,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-48__session_15",
+        "section_id": "conv-48__session_15::root",
+        "receipt_id": "rcpt_e07d2c83961e",
+        "bytes_read": 7543,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Identify Deborah's stated future project interests in primary conversations.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 167,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "06",
+          "d1",
+          "teaching",
+          "january",
+          "art",
+          "23",
+          "goals",
+          "yoga",
+          "community",
+          "d22",
+          "d12",
+          "33",
+          "4",
+          "crashed",
+          "30",
+          "one",
+          "hosted",
+          "april",
+          "mom",
+          "26"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-48__session_22",
+          "conv-48__session_16",
+          "conv-48__session_15",
+          "conv-48__session_29",
+          "conv-48__session_12",
+          "conv-48__session_10",
+          "conv-48__session_19",
+          "conv-48__session_6"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-48__session_1",
+          "conv-48__session_16",
+          "conv-48__session_1",
+          "conv-48__session_22",
+          "conv-48__session_12",
+          "conv-48__session_4",
+          "conv-48__session_29",
+          "conv-48__session_18",
+          "conv-48__session_23",
+          "conv-48__session_22",
+          "conv-48__session_2",
+          "conv-48__session_9",
+          "conv-48__session_12",
+          "conv-48__session_15",
+          "conv-48__session_21",
+          "conv-48__session_16",
+          "conv-48__session_24",
+          "conv-48__session_17",
+          "conv-48__session_19",
+          "conv-48__session_10",
+          "conv-48__session_14",
+          "conv-48__session_6",
+          "conv-48__session_23",
+          "conv-48__session_7",
+          "conv-48__session_29"
+        ],
+        "hit_chunk_ids": [
+          "conv-48__session_1::qa_7::c_0",
+          "conv-48__session_16::qa_1::c_0",
+          "conv-48__session_1::qa_8::c_0",
+          "conv-48__session_22::qa_5::c_0",
+          "conv-48__session_12::qa_1::c_0",
+          "conv-48__session_4::qa_6::c_0",
+          "conv-48__session_29::qa_1::c_0",
+          "conv-48__session_18::qa_4::c_0",
+          "conv-48__session_23::qa_2::c_0",
+          "conv-48__session_22::qa_4::c_0",
+          "conv-48__session_2::qa_7::c_0",
+          "conv-48__session_9::qa_3::c_0",
+          "conv-48__session_12::qa_8::c_0",
+          "conv-48__session_15::qa_20::c_0",
+          "conv-48__session_21::qa_1::c_0",
+          "conv-48__session_16::qa_2::c_0",
+          "conv-48__session_24::qa_1::c_0",
+          "conv-48__session_17::qa_5::c_0",
+          "conv-48__session_19::qa_1::c_0",
+          "conv-48__session_10::qa_9::c_0",
+          "conv-48__session_14::qa_5::c_0",
+          "conv-48__session_6::qa_1::c_0",
+          "conv-48__session_23::qa_6::c_0",
+          "conv-48__session_7::qa_5::c_0",
+          "conv-48__session_29::qa_4::c_0"
+        ],
+        "timing_ms": 1341.91
+      },
+      {
+        "reason": "Find explicit future project ambitions stated by Deborah, distinct from Jolene's answer.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 141,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "values",
+          "routines",
+          "06",
+          "d22",
+          "aiming",
+          "d1",
+          "teaching",
+          "33",
+          "incorporating",
+          "project",
+          "communities",
+          "causes",
+          "suggest",
+          "social",
+          "january",
+          "organizations",
+          "d16",
+          "supporting",
+          "cleanup",
+          "23"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-48__session_22",
+          "conv-48__session_29",
+          "conv-48__session_16",
+          "conv-48__session_1",
+          "conv-48__session_9",
+          "conv-48__session_23"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-48__session_1",
+          "conv-48__session_16",
+          "conv-48__session_22",
+          "conv-48__session_29",
+          "conv-48__session_9",
+          "conv-48__session_5",
+          "conv-48__session_22",
+          "conv-48__session_1",
+          "conv-48__session_9",
+          "conv-48__session_16",
+          "conv-48__session_2",
+          "conv-48__session_24",
+          "conv-48__session_7",
+          "conv-48__session_29",
+          "conv-48__session_17",
+          "conv-48__session_4",
+          "conv-48__session_13",
+          "conv-48__session_27",
+          "conv-48__session_5",
+          "conv-48__session_26",
+          "conv-48__session_25",
+          "conv-48__session_23",
+          "conv-48__session_28",
+          "conv-48__session_19",
+          "conv-48__session_14"
+        ],
+        "hit_chunk_ids": [
+          "conv-48__session_1::qa_7::c_0",
+          "conv-48__session_16::qa_1::c_0",
+          "conv-48__session_22::qa_4::c_0",
+          "conv-48__session_29::qa_1::c_0",
+          "conv-48__session_9::qa_3::c_0",
+          "conv-48__session_5::qa_5::c_0",
+          "conv-48__session_22::qa_5::c_0",
+          "conv-48__session_1::qa_8::c_0",
+          "conv-48__session_9::qa_5::c_0",
+          "conv-48__session_16::qa_8::c_0",
+          "conv-48__session_2::qa_12::c_0",
+          "conv-48__session_24::qa_2::c_0",
+          "conv-48__session_7::qa_9::c_0",
+          "conv-48__session_29::qa_15::c_0",
+          "conv-48__session_17::qa_6::c_0",
+          "conv-48__session_4::qa_3::c_0",
+          "conv-48__session_13::qa_1::c_0",
+          "conv-48__session_27::qa_2::c_0",
+          "conv-48__session_5::qa_6::c_0",
+          "conv-48__session_26::qa_3::c_0",
+          "conv-48__session_25::qa_2::c_0",
+          "conv-48__session_23::qa_2::c_0",
+          "conv-48__session_28::qa_15::c_0",
+          "conv-48__session_19::qa_1::c_0",
+          "conv-48__session_14::qa_7::c_0"
+        ],
+        "timing_ms": 1156.03
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6307,
+        "output": 114,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6421
+      },
+      {
+        "turn_index": 1,
+        "input": 7043,
+        "output": 265,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 13452
+      },
+      {
+        "turn_index": 2,
+        "input": 1861,
+        "output": 199,
+        "cache_read": 13056,
+        "cache_write": 0,
+        "total_tokens": 15116
+      },
+      {
+        "turn_index": 3,
+        "input": 7837,
+        "output": 68,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 14049
+      },
+      {
+        "turn_index": 0,
+        "input": 14257,
+        "output": 166,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 14423
+      },
+      {
+        "turn_index": 1,
+        "input": 5260,
+        "output": 176,
+        "cache_read": 6016,
+        "cache_write": 0,
+        "total_tokens": 11452
+      },
+      {
+        "turn_index": 2,
+        "input": 4757,
+        "output": 80,
+        "cache_read": 11136,
+        "cache_write": 0,
+        "total_tokens": 15973
+      },
+      {
+        "turn_index": 7,
+        "input": 11901,
+        "output": 300,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 12201
+      },
+      {
+        "turn_index": 0,
+        "input": 492,
+        "output": 96,
+        "cache_read": 15744,
+        "cache_write": 0,
+        "total_tokens": 16332
+      },
+      {
+        "turn_index": 1,
+        "input": 4909,
+        "output": 81,
+        "cache_read": 16128,
+        "cache_write": 0,
+        "total_tokens": 21118
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_5bf7a2353f67",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-48__session_22",
+      "doc_version": "dv_bd099addcf",
+      "section_id": "conv-48__session_22::qa_5",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          2780,
+          3149
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "6cc93127ed01"
+    },
+    {
+      "receipt_id": "rcpt_afc688358f4f",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-48__session_16",
+      "doc_version": "dv_b4c67cc45c",
+      "section_id": "conv-48__session_16::qa_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          168,
+          741
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "90aec33ec58e"
+    },
+    {
+      "receipt_id": "rcpt_a96bf0757682",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-48__session_1",
+      "doc_version": "dv_da1b23e2ab",
+      "section_id": "conv-48__session_1::qa_7",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          2243,
+          2518
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "cfb875e457c8"
+    },
+    {
+      "receipt_id": "rcpt_fcebd802919f",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-48__session_29",
+      "doc_version": "dv_efb15ba012",
+      "section_id": "conv-48__session_29::qa_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          172,
+          584
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "d2f5369344ed"
+    },
+    {
+      "receipt_id": "rcpt_0c311a1861c2",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-48__session_12",
+      "doc_version": "dv_512659d6fd",
+      "section_id": "conv-48__session_12::root",
+      "read_scope": "DOC_INSPECT_CARD",
+      "actual_read_ranges": [],
+      "unread_child_section_ids": [
+        "conv-48__session_12::qa_1",
+        "conv-48__session_12::qa_2",
+        "conv-48__session_12::qa_3",
+        "conv-48__session_12::qa_4",
+        "conv-48__session_12::qa_5",
+        "conv-48__session_12::qa_6",
+        "conv-48__session_12::qa_7",
+        "conv-48__session_12::qa_8"
+      ],
+      "is_truncated": true,
+      "sha256_prefix": "9905651f9bfa"
+    },
+    {
+      "receipt_id": "rcpt_bf69cae6a9a8",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-48__session_9",
+      "doc_version": "dv_27ace8b944",
+      "section_id": "conv-48__session_9::qa_3",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          694,
+          1078
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "a468ae46e4ae"
+    },
+    {
+      "receipt_id": "rcpt_994939d7682d",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-48__session_29",
+      "doc_version": "dv_efb15ba012",
+      "section_id": "conv-48__session_29::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          5991
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "efb15ba012bc"
+    },
+    {
+      "receipt_id": "rcpt_5c90fc0b5d42",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-48__session_12",
+      "doc_version": "dv_512659d6fd",
+      "section_id": "conv-48__session_12::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          2876
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "512659d6fdc8"
+    },
+    {
+      "receipt_id": "rcpt_56e96444803e",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-48__session_9",
+      "doc_version": "dv_27ace8b944",
+      "section_id": "conv-48__session_9::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          2877
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "27ace8b9440e"
+    },
+    {
+      "receipt_id": "rcpt_e07d2c83961e",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-48__session_15",
+      "doc_version": "dv_518090956d",
+      "section_id": "conv-48__session_15::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          7543
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "518090956deb"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_368c1494fc0949d7b25540bc8ccfeab8|fc_01dce0c18e9ec090016b0ee861b90c87d0b1df29914b575cc9",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_368c1494fc0949d7b25540bc8ccfeab8|fc_01dce0c18e9ec090016b0ee861b90c87d0b1df29914b575cc9",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-48__session_1",
+          "conv-48__session_16",
+          "conv-48__session_22",
+          "conv-48__session_12",
+          "conv-48__session_4",
+          "conv-48__session_29",
+          "conv-48__session_18",
+          "conv-48__session_23",
+          "conv-48__session_2",
+          "conv-48__session_9",
+          "conv-48__session_15",
+          "conv-48__session_21",
+          "conv-48__session_24",
+          "conv-48__session_17",
+          "conv-48__session_19",
+          "conv-48__session_10",
+          "conv-48__session_14",
+          "conv-48__session_6",
+          "conv-48__session_7"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-19/19 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=167) | mode=SORT_ONLY | jev_reranked=true | 1341.91ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=19 | candidate_pool=167 | Advice: Hits span "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_4e240b4b6e89420ea82d3daeb3413317|fc_01dce0c18e9ec090016b0ee867fb4887d083d8e9c7a0892163",
+          "name": "read_node",
+          "docId": "conv-48__session_22",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_4ee229c35d2c40718ca9108cc1438eac|fc_01dce0c18e9ec090016b0ee868075c87d0a63d8285723eb178",
+          "name": "read_node",
+          "docId": "conv-48__session_16",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_efbc9871e2bf423db194275a8ffd0837|fc_01dce0c18e9ec090016b0ee868075c87d0880ba5b853dfd10f",
+          "name": "read_node",
+          "docId": "conv-48__session_1",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_36480197efad402fbf354b61c516d105|fc_01dce0c18e9ec090016b0ee868075c87d0a3ed5805daff85d8",
+          "name": "read_node",
+          "docId": "wiki_entity::locomo_conv_48_deborah_84ab54",
+          "action": "READ_SECTION_SELF"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_4e240b4b6e89420ea82d3daeb3413317|fc_01dce0c18e9ec090016b0ee867fb4887d083d8e9c7a0892163",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-48__session_22"
+        ],
+        "receiptIds": [
+          "rcpt_5bf7a2353f67"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-48__session_22 \"conv-48 Session 22 (5:33 pm on 26 August, 2023)\" | path=\"conv-48 Session 22 (5:33 pm on 26 August, 2023) > Turn 5: [D22:9] [Deborah | 5:33 pm on 26 August, 2023] You've got a lot \"]\n[ReadReceipt: rcpt_5bf7a2353f67 | doc_cite=[conv-48__sessio"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_4ee229c35d2c40718ca9108cc1438eac|fc_01dce0c18e9ec090016b0ee868075c87d0a63d8285723eb178",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-48__session_16"
+        ],
+        "receiptIds": [
+          "rcpt_afc688358f4f"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-48__session_16 \"conv-48 Session 16 (9:26 am on 1 August, 2023)\" | path=\"conv-48 Session 16 (9:26 am on 1 August, 2023) > Turn 1: [D16:1] [Deborah | 9:26 am on 1 August, 2023] Hey Jolene! Great \"]\n[ReadReceipt: rcpt_afc688358f4f | doc_cite=[conv-48__session_"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_efbc9871e2bf423db194275a8ffd0837|fc_01dce0c18e9ec090016b0ee868075c87d0880ba5b853dfd10f",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-48__session_1"
+        ],
+        "receiptIds": [
+          "rcpt_a96bf0757682"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-48__session_1 \"conv-48 Session 1 (4:06 pm on 23 January, 2023)\" | path=\"conv-48 Session 1 (4:06 pm on 23 January, 2023) > Turn 7: [D1:13] [Deborah | 4:06 pm on 23 January, 2023] One of my goals \"]\n[ReadReceipt: rcpt_a96bf0757682 | doc_cite=[conv-48__session"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_36480197efad402fbf354b61c516d105|fc_01dce0c18e9ec090016b0ee868075c87d0a3ed5805daff85d8",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[read_node NOT_FOUND] Section 'wiki_entity::locomo_conv_48_deborah_84ab54' not found in document 'wiki_entity::locomo_conv_48_deborah_84ab54'."
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_0ba80cb328be4d589f04744e14c8e135|fc_0b7b5834bf85d86f016b0ee86bc4a487d0aad7cf5b01bbf982",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_0ba80cb328be4d589f04744e14c8e135|fc_0b7b5834bf85d86f016b0ee86bc4a487d0aad7cf5b01bbf982",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-48__session_1",
+          "conv-48__session_16",
+          "conv-48__session_22",
+          "conv-48__session_29",
+          "conv-48__session_9",
+          "conv-48__session_5",
+          "conv-48__session_2",
+          "conv-48__session_24",
+          "conv-48__session_7",
+          "conv-48__session_17",
+          "conv-48__session_4",
+          "conv-48__session_13",
+          "conv-48__session_27",
+          "conv-48__session_26",
+          "conv-48__session_25",
+          "conv-48__session_23",
+          "conv-48__session_28",
+          "conv-48__session_19",
+          "conv-48__session_14"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-19/19 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=141) | mode=SORT_ONLY | jev_reranked=true | 1156.03ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=19 | candidate_pool=141 | Advice: Hits span "
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{Insufficient evidence}\\)\n\nDeborah asked Jolene about future projects; it was Jolene who described an interest in renewable energy projects. [conv-48__session_22#L21-L24]"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Abstention Unread Guard] Before concluding Insufficient evidence, high-ranked surfaced candidate document(s) remain unread via `read_node`:\n  - #4 doc=conv-48__session_29 \"conv-48 Session 29 (1:24 pm on 17 September, 2023)\"\n  - #5 doc=conv-48__session_12 \"conv-48 Session 12 (4:30 pm on 9 April,"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_1ab4d2d39061452f806dbde79bea5ef9|fc_01639f733edecbb3016b0ee872087487d0a6a3fb355aab1ec4",
+          "name": "read_node",
+          "docId": "conv-48__session_29",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_541bae7a3f664162858c0055f95f893f|fc_01639f733edecbb3016b0ee872c8cc87d0a0a53ce1d9867e49",
+          "name": "read_node",
+          "docId": "conv-48__session_12",
+          "action": "INSPECT_DOC_CARD"
+        },
+        {
+          "id": "call_392de6bf363c406eb7d33df7c99f85a1|fc_01639f733edecbb3016b0ee872c8cc87d0847030be88ec5d36",
+          "name": "read_node",
+          "docId": "conv-48__session_9",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_1ab4d2d39061452f806dbde79bea5ef9|fc_01639f733edecbb3016b0ee872087487d0a6a3fb355aab1ec4",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-48__session_29"
+        ],
+        "receiptIds": [
+          "rcpt_fcebd802919f"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-48__session_29 \"conv-48 Session 29 (1:24 pm on 17 September, 2023)\" | path=\"conv-48 Session 29 (1:24 pm on 17 September, 2023) > Turn 1: [D29:1] [Deborah | 1:24 pm on 17 September, 2023] Hey Jolene, I'\"]\n[ReadReceipt: rcpt_fcebd802919f | doc_cite=[conv-48__"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_541bae7a3f664162858c0055f95f893f|fc_01639f733edecbb3016b0ee872c8cc87d0a0a53ce1d9867e49",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-48__session_12"
+        ],
+        "receiptIds": [
+          "rcpt_0c311a1861c2"
+        ],
+        "textPreview": "[read_node INSPECT_DOC_CARD | doc=conv-48__session_12 \"conv-48 Session 12 (4:30 pm on 9 April, 2023)\" | path=\"conv-48 Session 12 (4:30 pm on 9 April, 2023)\"]\n[ReadReceipt: rcpt_0c311a1861c2 | ranges=[] | bytes=540 | sha256=9905651f9bfa | truncated=true]\n[Document Navigation Map]\nAI_Nav_Hint (non-aut"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_392de6bf363c406eb7d33df7c99f85a1|fc_01639f733edecbb3016b0ee872c8cc87d0847030be88ec5d36",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-48__session_9"
+        ],
+        "receiptIds": [
+          "rcpt_bf69cae6a9a8"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-48__session_9 \"conv-48 Session 9 (11:22 am on 13 March, 2023)\" | path=\"conv-48 Session 9 (11:22 am on 13 March, 2023) > Turn 3: [D9:5] [Deborah | 11:22 am on 13 March, 2023] Thanks! My neighbo\"]\n[ReadReceipt: rcpt_bf69cae6a9a8 | doc_cite=[conv-48__session_9"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_f9022e2aedc14378998a4312b99941f0|fc_0e60f68420abbd56016b0ee874758487d08c029a1cee486e50",
+          "name": "read_node",
+          "docId": "conv-48__session_29",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_20b8e0f6a919451ca239ab179d5ae8ea|fc_0e60f68420abbd56016b0ee875422487d0bd020244c01f207e",
+          "name": "read_node",
+          "docId": "conv-48__session_12",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_d74f0eda5eaa4873bb51e0fbdca4e45d|fc_0e60f68420abbd56016b0ee875422487d0ab836ea4abee65a2",
+          "name": "read_node",
+          "docId": "conv-48__session_9",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_f9022e2aedc14378998a4312b99941f0|fc_0e60f68420abbd56016b0ee874758487d08c029a1cee486e50",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-48__session_29"
+        ],
+        "receiptIds": [
+          "rcpt_994939d7682d"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-48__session_29 \"conv-48 Session 29 (1:24 pm on 17 September, 2023)\" | path=\"conv-48 Session 29 (1:24 pm on 17 September, 2023)\"]\n[ReadReceipt: rcpt_994939d7682d | doc_cite=[conv-48__session_29#L1-L71] | ranges=[[0,5991]] | bytes=5991 | sha256=efb15ba012bc |"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_20b8e0f6a919451ca239ab179d5ae8ea|fc_0e60f68420abbd56016b0ee875422487d0bd020244c01f207e",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-48__session_12"
+        ],
+        "receiptIds": [
+          "rcpt_5c90fc0b5d42"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-48__session_12 \"conv-48 Session 12 (4:30 pm on 9 April, 2023)\" | path=\"conv-48 Session 12 (4:30 pm on 9 April, 2023)\"]\n[ReadReceipt: rcpt_5c90fc0b5d42 | doc_cite=[conv-48__session_12#L1-L35] | ranges=[[0,2876]] | bytes=2876 | sha256=512659d6fdc8 | truncated"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_d74f0eda5eaa4873bb51e0fbdca4e45d|fc_0e60f68420abbd56016b0ee875422487d0ab836ea4abee65a2",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-48__session_9"
+        ],
+        "receiptIds": [
+          "rcpt_56e96444803e"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-48__session_9 \"conv-48 Session 9 (11:22 am on 13 March, 2023)\" | path=\"conv-48 Session 9 (11:22 am on 13 March, 2023)\"]\n[ReadReceipt: rcpt_56e96444803e | doc_cite=[conv-48__session_9#L1-L43] | ranges=[[0,2877]] | bytes=2877 | sha256=27ace8b9440e | truncated"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{Insufficient evidence}\\)\n\nDeborah stated a goal of continuing to teach yoga and support her community, but did not identify specific future projects. [conv-48__session_1#L29-L32] The specific answer about renewable energy projects was given by Jolene, not Deborah. [conv-48__session_22#L21-L24]"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Your draft abstained, while quality verification identified grounded evidence or unread primary lead(s):\nInspect Deborah's entity timeline and read the relevant primary-source passages it identifies, including conv-48__session_15 on her mindfulness and self-care works"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_37284c14483844fda5d0aae5ccddefbe|fc_07d4ec86c891f481016b0ee883645487d08ead42aa87ff56a5",
+          "name": "read_node",
+          "docId": "conv-48__session_15",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_b709fb33a15a48d5b2c5e300f97d01ae|fc_07d4ec86c891f481016b0ee883d83487d0ace72a5e2d341e95",
+          "name": "query_entity_ledger"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_37284c14483844fda5d0aae5ccddefbe|fc_07d4ec86c891f481016b0ee883645487d08ead42aa87ff56a5",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-48__session_15"
+        ],
+        "receiptIds": [
+          "rcpt_e07d2c83961e"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-48__session_15 \"conv-48 Session 15 (7:37 pm on 9 July, 2023)\" | path=\"conv-48 Session 15 (7:37 pm on 9 July, 2023)\"]\n[ReadReceipt: rcpt_e07d2c83961e | doc_cite=[conv-48__session_15#L1-L81] | ranges=[[0,7543]] | bytes=7543 | sha256=518090956deb | truncated=f"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_b709fb33a15a48d5b2c5e300f97d01ae|fc_07d4ec86c891f481016b0ee883d83487d0ace72a5e2d341e95",
+        "toolName": "query_entity_ledger",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[Entity Ledger Query | matches=38]\n[2020] (COMPLETED_SUCCEEDED) Entity=\"Deborah\" | actor=Deborah | source=[conv-48__session_23#L39-L43] | She visited Rio de Janeiro and photographed a stone structure on an excursion.\n[2022] (COMPLETED_SUCCEEDED) Entity=\"Deborah\" | actor=Deborah | source=[conv-48__se"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{\\text{Community and wellness projects, such as yoga, mindfulness and self-care workshops}}\\)\n\nDeborah said she wants to keep teaching yoga and supporting her community, and that she loves organizing workshops that promote well-being and connection. [conv-48__session_1#L29-L32] [conv-48__session_15#L25-L29]"
+    }
+  ]
+}

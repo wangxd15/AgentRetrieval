@@ -1,0 +1,129 @@
+{
+  "main_agent_model": "gpt-6.1-terra",
+  "main_agent_thinking_level": "medium",
+  "queries_path": "<AR_VAR_DIR>/normalized_benchmarks/wixqa/queries.dev.normalized.jsonl,<AR_VAR_DIR>/normalized_benchmarks/wixqa/queries.holdout.normalized.jsonl,<AR_VAR_DIR>/normalized_benchmarks/wixqa/queries.test.normalized.jsonl",
+  "sample_count": 100,
+  "run_dir": "<AR_VAR_DIR>/runs/v13_1_wave2_300q/agent_w5_adaptive_hybrid_wixqa",
+  "pass_rate": 0.76,
+  "pass_count": 76,
+  "total_evaluated": 100,
+  "process_compliance_rate": 1,
+  "mean_evidence_recall_at_k": 0.9067,
+  "mean_nugget_coverage_ratio": 0.7742,
+  "avg_tokens_per_query": 94878.7,
+  "avg_search_calls_per_query": 1.15,
+  "avg_read_node_calls_per_query": 4.54,
+  "avg_wall_clock_ms": 51041.5,
+  "verdict_counts": {
+    "PASS": 76,
+    "FAIL_TOOL_LOOP": 0,
+    "FAIL_TRAJECTORY": 0,
+    "FAIL_OUTCOME_GT": 24
+  },
+  "funnel_counts": {
+    "NONE": 76,
+    "F1_LEXICAL_MISS": 5,
+    "F2_BRIDGE_MISS": 2,
+    "F3_PRUNED_EARLY": 4,
+    "F4_SYNTHESIS_OMISSION": 13,
+    "F5_PREMATURE_OR_LOOP": 0
+  },
+  "diagnostics": {
+    "judge_tier_counts": {
+      "tier1_exact": 0,
+      "tier2_coverage": 31,
+      "tier3_llm_judge": 69,
+      "tier3_offline_fallback": 0
+    },
+    "unanswerable_total": 0,
+    "unanswerable_pass_rate": null,
+    "scope_violations_on_scoped_queries": 0,
+    "total_m3_search_calls": 115,
+    "sag2_activated_calls": 115,
+    "sag2_activation_rate": 1,
+    "total_local_window_hits": 0,
+    "slot_graph_updates": 0,
+    "blocked_slot_attempts": 0,
+    "semantic_verifier_checks": 0,
+    "semantic_verifier_rejections": 0,
+    "settle_repair_count": 80,
+    "schema_or_pairing_errors": 0,
+    "paper_metrics": {
+      "judge_pass_rate": 0.76,
+      "process_compliance_rate": 1,
+      "mean_doc_recall": 0.9067,
+      "mean_nugget_coverage_ratio": 0.7742,
+      "avg_tokens_per_query": 94878.7,
+      "avg_search_calls_per_query": 1.15,
+      "avg_read_node_calls_per_query": 4.54,
+      "avg_total_tool_calls_per_query": 5.69,
+      "exact_match_rate": null,
+      "token_f1": null,
+      "ans_and_all_evidence_rate": 0.69,
+      "joint_ans_sup_f1": null,
+      "exact_eval_count": 0,
+      "sag2_activation_rate": 1,
+      "sag2_avg_hops_executed": 1,
+      "inspect_doc_card_calls": 3,
+      "compute_helper_calls": 0,
+      "tier1_exact_rate": 0,
+      "tier2_coverage_rate": 0.31,
+      "tier3_llm_judge_rate": 0.69
+    },
+    "official_sota_metrics": {
+      "benchmark_id": "wixqa",
+      "official_metric_name": "WixQA ROUGE-L F1 & CorpusMap Quality (0-100)",
+      "official_headline_score_0_100": 73.69,
+      "query_count": 100,
+      "metrics": {
+        "corpusmap_quality_0_100": 73.69,
+        "rouge_l_f1_0_100": 19.84,
+        "token_f1_0_100": 32.67,
+        "answer_em_0_100": 0,
+        "article_recall_discovered_0_100": 90.67,
+        "article_recall_read_0_100": 84.5,
+        "overall_judge_acc_0_100": 76,
+        "official_llm_judge_acc_0_100": 87,
+        "track_b_internal_gate_pass_0_100": 76,
+        "by_subset": {
+          "wixqa_expertwritten": {
+            "count": 50,
+            "corpusmap_quality_0_100": 76.5,
+            "rouge_l_f1_0_100": 23.05,
+            "token_f1_0_100": 38.79,
+            "answer_em_0_100": 0,
+            "article_recall_discovered_0_100": 94,
+            "article_recall_read_0_100": 90,
+            "judge_acc_0_100": 82,
+            "official_llm_judge_acc_0_100": 96,
+            "track_b_internal_gate_pass_0_100": 82
+          },
+          "wixqa_simulated": {
+            "count": 50,
+            "corpusmap_quality_0_100": 70.89,
+            "rouge_l_f1_0_100": 16.62,
+            "token_f1_0_100": 26.56,
+            "answer_em_0_100": 0,
+            "article_recall_discovered_0_100": 87.33,
+            "article_recall_read_0_100": 79,
+            "judge_acc_0_100": 70,
+            "official_llm_judge_acc_0_100": 78,
+            "track_b_internal_gate_pass_0_100": 70
+          },
+          "multi_article_79": {
+            "count": 17,
+            "corpusmap_quality_0_100": 69.4,
+            "rouge_l_f1_0_100": 16.61,
+            "token_f1_0_100": 30.37,
+            "answer_em_0_100": 0,
+            "article_recall_discovered_0_100": 86.27,
+            "article_recall_read_0_100": 73.53,
+            "judge_acc_0_100": 64.71,
+            "official_llm_judge_acc_0_100": 94.12,
+            "track_b_internal_gate_pass_0_100": 64.71
+          }
+        }
+      }
+    }
+  }
+}

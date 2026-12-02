@@ -26,8 +26,12 @@ Every baseline, paper, benchmark, code derivation, and community audit cited in 
 4. **HippoRAG 2** (*"From RAG to Memory: Non-Parametric Continual Learning for Large Language Models"*, Gutiérrez et al., `arXiv:2502.14802`) — <https://arxiv.org/abs/2502.14802> · <https://github.com/OSU-NLP-Group/HippoRAG>
    - Personalized PageRank + heterogeneous entity graph RAG baseline (`62.40 F1 / 51.40 EM` on `MuSiQue`).
 5. **GraphRAG & LazyGraphRAG** (*"From Local to Global: A Graph RAG Approach to Query-Focused Summarization"*, Edge et al., `arXiv:2404.16130`; Microsoft Research *"LazyGraphRAG: Setting a new standard for quality and cost"*) — <https://arxiv.org/abs/2404.16130> · <https://github.com/microsoft/graphrag> · <https://www.microsoft.com/en-us/research/blog/lazygraphrag-setting-a-new-standard-for-quality-and-cost/>
-   - Community-summarized graph RAG baseline (`58.20 F1 / 48.20 EM` on `MuSiQue`) and aligned deferred query-time comprehension design (`LazyGraphRAG` light-preprocessing / test-time-compute philosophy).
-6. **RAPTOR** (*"RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval"*, Sarthi et al., `arXiv:2401.18059`) — <https://arxiv.org/abs/2401.18059> · <https://github.com/parthsarthi03/raptor>
+   - Community-summarized graph RAG baseline (`58.20 F1 / 48.20 EM` on `MuSiQue`); *LazyGraphRAG* **independently converges** with AgentRetrieval's first-principles light-preprocessing / test-time-compute design.
+6. **Raw-RAG** (*"Is Complex Agentic Memory Always Needed? Naive RAG Is Stronger Than We Thought"*, `arXiv:2610.30755`) — <https://arxiv.org/abs/2610.30755>
+   - Concurrent empirical finding (`89.93` on LongMemEval configurations) that **independently converges** with AgentRetrieval's lossless raw-source retrieval thesis (`91.00%` on `LongMemEval-v1` with `0-Wiki`), challenging mandatory write-time graph-mutation memory.
+7. **GEPA** (*"GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning"*, `arXiv:2507.19457`) — <https://arxiv.org/abs/2507.19457> · <https://github.com/gepa-ai/gepa>
+   - Genetic-Pareto natural-language reflective prompt evolution that **independently converges** with AgentRetrieval's Dual-Loop Funnel Attribution (`F1`–`F5`) + 3-Tier Regression Gate + Pareto Harness Evolution architecture.
+8. **RAPTOR** (*"RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval"*, Sarthi et al., `arXiv:2401.18059`) — <https://arxiv.org/abs/2401.18059> · <https://github.com/parthsarthi03/raptor>
    - Recursive tree-organized abstraction baseline (`52.20 F1 / 44.20 EM` on `MuSiQue`).
 7. **Hindsight** (*"Hindsight is 20/20: Building Agent Memory that Retains, Recalls, and Reflects"*, `arXiv:2512.12818`, `MIT`) — <https://arxiv.org/abs/2512.12818> · <https://github.com/vectorize-io/hindsight>
    - Four-network agent memory baseline on `LongMemEval-S` (`94.60%`) and `LoCoMo` (`89.61`).

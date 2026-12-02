@@ -1,0 +1,1153 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "locomo",
+  "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/locomo/snap_locomo_v11_r2_08345fe54d",
+  "query_id": "locomo_conv-43_0188",
+  "eval_track": "ACCURACY_EXACT",
+  "question": "What did Anthony and Tim end up playing during the charity event?",
+  "final_answer_text": "\\(\\boxed{Insufficient evidence}\\)\n\nJohn, not Tim, said he and Anthony took part in a Harry Potter trivia contest at a charity event. [conv-43__session_4#L17-L19]",
+  "wall_clock_ms": 52744,
+  "aborted_or_timed_out": false,
+  "turn_count": 7,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 109661,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 1169,
+    "max_search_calls": 8,
+    "used_search_calls": 2,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 5409,
+    "max_jev_calls": 32,
+    "used_jev_calls": 2,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 52757
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 0,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 8,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Find the charity event and what Anthony and Tim played, checking conversational primary sources.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "game",
+            "qi_text": "Anthony Tim charity event playing played"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-43__session_4",
+          "conv-43__session_27",
+          "conv-43__session_22",
+          "conv-43__session_21",
+          "conv-43__session_5",
+          "conv-43__session_7",
+          "conv-43__session_27",
+          "conv-43__session_28",
+          "conv-43__session_12",
+          "conv-43__session_6",
+          "conv-43__session_26",
+          "conv-43__session_22",
+          "conv-43__session_8",
+          "conv-43__session_4",
+          "conv-43__session_1",
+          "conv-43__session_29",
+          "conv-43__session_19",
+          "conv-43__session_21",
+          "conv-43__session_2",
+          "conv-43__session_14",
+          "conv-43__session_13",
+          "conv-43__session_5",
+          "conv-43__session_3",
+          "conv-43__session_15",
+          "conv-43__session_28"
+        ],
+        "hit_chunk_ids": [
+          "conv-43__session_4::qa_4::c_0",
+          "conv-43__session_27::qa_17::c_0",
+          "conv-43__session_22::qa_3::c_0",
+          "conv-43__session_21::qa_5::c_0",
+          "conv-43__session_5::qa_9::c_0",
+          "conv-43__session_7::qa_1::c_0",
+          "conv-43__session_27::qa_8::c_0",
+          "conv-43__session_28::qa_7::c_0",
+          "conv-43__session_12::qa_2::c_0",
+          "conv-43__session_6::qa_2::c_0",
+          "conv-43__session_26::qa_12::c_0",
+          "conv-43__session_22::qa_8::c_0",
+          "conv-43__session_8::qa_8::c_0",
+          "conv-43__session_4::qa_5::c_0",
+          "conv-43__session_1::qa_10::c_0",
+          "conv-43__session_29::qa_4::c_0",
+          "conv-43__session_19::qa_3::c_0",
+          "conv-43__session_21::qa_7::c_0",
+          "conv-43__session_2::qa_9::c_0",
+          "conv-43__session_14::qa_12::c_0",
+          "conv-43__session_13::qa_2::c_0",
+          "conv-43__session_5::qa_8::c_0",
+          "conv-43__session_3::qa_17::c_0",
+          "conv-43__session_15::qa_15::c_0",
+          "conv-43__session_28::qa_6::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 133,
+        "layer2_hits": 0,
+        "timing_ms": 2603.96
+      },
+      {
+        "turn_index": 2,
+        "reason": "Check whether a different event actually involved Anthony and Tim, rather than John and Anthony.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "event",
+            "qi_text": "Anthony charity trivia Tim"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "event",
+            "qi_text": "Tim Anthony fundraiser game charity"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-43__session_4",
+          "conv-43__session_28",
+          "conv-43__session_19",
+          "conv-43__session_22",
+          "conv-43__session_5",
+          "conv-43__session_27",
+          "conv-43__session_26",
+          "conv-43__session_28",
+          "conv-43__session_2",
+          "conv-43__session_4",
+          "conv-43__session_3",
+          "conv-43__session_13",
+          "conv-43__session_6",
+          "conv-43__session_29",
+          "conv-43__session_8",
+          "conv-43__session_19",
+          "conv-43__session_1",
+          "conv-43__session_21",
+          "conv-43__session_27",
+          "conv-43__session_26",
+          "conv-43__session_16",
+          "conv-43__session_24",
+          "conv-43__session_10",
+          "conv-43__session_23",
+          "conv-43__session_3"
+        ],
+        "hit_chunk_ids": [
+          "conv-43__session_4::qa_4::c_0",
+          "conv-43__session_28::qa_6::c_0",
+          "conv-43__session_19::qa_4::c_0",
+          "conv-43__session_22::qa_1::c_0",
+          "conv-43__session_5::qa_1::c_0",
+          "conv-43__session_27::qa_10::c_0",
+          "conv-43__session_26::qa_10::c_0",
+          "conv-43__session_28::qa_5::c_0",
+          "conv-43__session_2::qa_9::c_0",
+          "conv-43__session_4::root::c_0",
+          "conv-43__session_3::qa_3::c_0",
+          "conv-43__session_13::qa_2::c_0",
+          "conv-43__session_6::qa_8::c_0",
+          "conv-43__session_29::qa_2::c_0",
+          "conv-43__session_8::qa_18::c_0",
+          "conv-43__session_19::qa_3::c_0",
+          "conv-43__session_1::qa_10::c_0",
+          "conv-43__session_21::qa_4::c_0",
+          "conv-43__session_27::qa_14::c_0",
+          "conv-43__session_26::qa_15::c_0",
+          "conv-43__session_16::qa_5::c_0",
+          "conv-43__session_24::qa_2::c_0",
+          "conv-43__session_10::qa_6::c_0",
+          "conv-43__session_23::qa_7::c_0",
+          "conv-43__session_3::qa_2::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 115,
+        "layer2_hits": 1,
+        "timing_ms": 1251.62
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-43__session_4",
+        "section_id": "conv-43__session_4::qa_4",
+        "receipt_id": "rcpt_3014adf60582",
+        "bytes_read": 541,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-43__session_27",
+        "section_id": "conv-43__session_27::qa_10",
+        "receipt_id": "rcpt_65eefa7200e1",
+        "bytes_read": 389,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-43__session_28",
+        "section_id": "conv-43__session_28::qa_6",
+        "receipt_id": "rcpt_9d2eec2bf8a0",
+        "bytes_read": 258,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-43__session_22",
+        "section_id": "conv-43__session_22::qa_1",
+        "receipt_id": "rcpt_ce78c3c94142",
+        "bytes_read": 520,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-43__session_19",
+        "section_id": "conv-43__session_19::qa_4",
+        "receipt_id": "rcpt_69166354c271",
+        "bytes_read": 536,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-43__session_21",
+        "section_id": "conv-43__session_21::qa_4",
+        "receipt_id": "rcpt_b7325137704c",
+        "bytes_read": 469,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "INSPECT_DOC_CARD",
+        "doc_id": "conv-43__session_28",
+        "section_id": "conv-43__session_28::root",
+        "receipt_id": "rcpt_cd7c25695b57",
+        "bytes_read": 540,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "INSPECT_DOC_CARD",
+        "doc_id": "conv-43__session_27",
+        "section_id": "conv-43__session_27::root",
+        "receipt_id": "rcpt_d85938301353",
+        "bytes_read": 540,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "INSPECT_DOC_CARD",
+        "doc_id": "conv-43__session_22",
+        "section_id": "conv-43__session_22::root",
+        "receipt_id": "rcpt_8115d53f253c",
+        "bytes_read": 538,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "INSPECT_DOC_CARD",
+        "doc_id": "conv-43__session_19",
+        "section_id": "conv-43__session_19::root",
+        "receipt_id": "rcpt_f3ffdb286355",
+        "bytes_read": 540,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "INSPECT_DOC_CARD",
+        "doc_id": "conv-43__session_21",
+        "section_id": "conv-43__session_21::root",
+        "receipt_id": "rcpt_52083097510f",
+        "bytes_read": 538,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Find the charity event and what Anthony and Tim played, checking conversational primary sources.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 133,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "harry potter",
+          "trivia",
+          "contest",
+          "ended",
+          "intense",
+          "dad",
+          "speaking",
+          "2024",
+          "adventure",
+          "d28",
+          "raise",
+          "college",
+          "fun",
+          "league",
+          "money",
+          "organizing",
+          "time",
+          "34",
+          "d21",
+          "january"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-43__session_4",
+          "conv-43__session_21",
+          "conv-43__session_28",
+          "conv-43__session_27",
+          "conv-43__session_22",
+          "conv-43__session_5",
+          "conv-43__session_7"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-43__session_4",
+          "conv-43__session_27",
+          "conv-43__session_22",
+          "conv-43__session_21",
+          "conv-43__session_5",
+          "conv-43__session_7",
+          "conv-43__session_27",
+          "conv-43__session_28",
+          "conv-43__session_12",
+          "conv-43__session_6",
+          "conv-43__session_26",
+          "conv-43__session_22",
+          "conv-43__session_8",
+          "conv-43__session_4",
+          "conv-43__session_1",
+          "conv-43__session_29",
+          "conv-43__session_19",
+          "conv-43__session_21",
+          "conv-43__session_2",
+          "conv-43__session_14",
+          "conv-43__session_13",
+          "conv-43__session_5",
+          "conv-43__session_3",
+          "conv-43__session_15",
+          "conv-43__session_28"
+        ],
+        "hit_chunk_ids": [
+          "conv-43__session_4::qa_4::c_0",
+          "conv-43__session_27::qa_17::c_0",
+          "conv-43__session_22::qa_3::c_0",
+          "conv-43__session_21::qa_5::c_0",
+          "conv-43__session_5::qa_9::c_0",
+          "conv-43__session_7::qa_1::c_0",
+          "conv-43__session_27::qa_8::c_0",
+          "conv-43__session_28::qa_7::c_0",
+          "conv-43__session_12::qa_2::c_0",
+          "conv-43__session_6::qa_2::c_0",
+          "conv-43__session_26::qa_12::c_0",
+          "conv-43__session_22::qa_8::c_0",
+          "conv-43__session_8::qa_8::c_0",
+          "conv-43__session_4::qa_5::c_0",
+          "conv-43__session_1::qa_10::c_0",
+          "conv-43__session_29::qa_4::c_0",
+          "conv-43__session_19::qa_3::c_0",
+          "conv-43__session_21::qa_7::c_0",
+          "conv-43__session_2::qa_9::c_0",
+          "conv-43__session_14::qa_12::c_0",
+          "conv-43__session_13::qa_2::c_0",
+          "conv-43__session_5::qa_8::c_0",
+          "conv-43__session_3::qa_17::c_0",
+          "conv-43__session_15::qa_15::c_0",
+          "conv-43__session_28::qa_6::c_0"
+        ],
+        "timing_ms": 2603.96
+      },
+      {
+        "reason": "Check whether a different event actually involved Anthony and Tim, rather than John and Anthony.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 115,
+        "layer2_hits": 1,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "harry potter",
+          "contest",
+          "ended",
+          "intense",
+          "fun",
+          "event",
+          "time",
+          "thrones",
+          "court",
+          "raise",
+          "hooked",
+          "kick",
+          "money",
+          "inspiring",
+          "d4",
+          "difference",
+          "conv-43",
+          "able",
+          "2024",
+          "total"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-43__session_4",
+          "conv-43__session_28",
+          "conv-43__session_22",
+          "conv-43__session_6",
+          "conv-43__session_11",
+          "conv-43__session_21"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-43__session_4",
+          "conv-43__session_28",
+          "conv-43__session_19",
+          "conv-43__session_22",
+          "conv-43__session_5",
+          "conv-43__session_27",
+          "conv-43__session_26",
+          "conv-43__session_28",
+          "conv-43__session_2",
+          "conv-43__session_4",
+          "conv-43__session_3",
+          "conv-43__session_13",
+          "conv-43__session_6",
+          "conv-43__session_29",
+          "conv-43__session_8",
+          "conv-43__session_19",
+          "conv-43__session_1",
+          "conv-43__session_21",
+          "conv-43__session_27",
+          "conv-43__session_26",
+          "conv-43__session_16",
+          "conv-43__session_24",
+          "conv-43__session_10",
+          "conv-43__session_23",
+          "conv-43__session_3"
+        ],
+        "hit_chunk_ids": [
+          "conv-43__session_4::qa_4::c_0",
+          "conv-43__session_28::qa_6::c_0",
+          "conv-43__session_19::qa_4::c_0",
+          "conv-43__session_22::qa_1::c_0",
+          "conv-43__session_5::qa_1::c_0",
+          "conv-43__session_27::qa_10::c_0",
+          "conv-43__session_26::qa_10::c_0",
+          "conv-43__session_28::qa_5::c_0",
+          "conv-43__session_2::qa_9::c_0",
+          "conv-43__session_4::root::c_0",
+          "conv-43__session_3::qa_3::c_0",
+          "conv-43__session_13::qa_2::c_0",
+          "conv-43__session_6::qa_8::c_0",
+          "conv-43__session_29::qa_2::c_0",
+          "conv-43__session_8::qa_18::c_0",
+          "conv-43__session_19::qa_3::c_0",
+          "conv-43__session_1::qa_10::c_0",
+          "conv-43__session_21::qa_4::c_0",
+          "conv-43__session_27::qa_14::c_0",
+          "conv-43__session_26::qa_15::c_0",
+          "conv-43__session_16::qa_5::c_0",
+          "conv-43__session_24::qa_2::c_0",
+          "conv-43__session_10::qa_6::c_0",
+          "conv-43__session_23::qa_7::c_0",
+          "conv-43__session_3::qa_2::c_0"
+        ],
+        "timing_ms": 1251.62
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6300,
+        "output": 115,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6415
+      },
+      {
+        "turn_index": 1,
+        "input": 6805,
+        "output": 75,
+        "cache_read": 6272,
+        "cache_write": 0,
+        "total_tokens": 13152
+      },
+      {
+        "turn_index": 2,
+        "input": 609,
+        "output": 182,
+        "cache_read": 13056,
+        "cache_write": 0,
+        "total_tokens": 13847
+      },
+      {
+        "turn_index": 3,
+        "input": 6221,
+        "output": 49,
+        "cache_read": 13696,
+        "cache_write": 0,
+        "total_tokens": 19966
+      },
+      {
+        "turn_index": 0,
+        "input": 7402,
+        "output": 282,
+        "cache_read": 6272,
+        "cache_write": 0,
+        "total_tokens": 13956
+      },
+      {
+        "turn_index": 1,
+        "input": 3825,
+        "output": 234,
+        "cache_read": 6272,
+        "cache_write": 0,
+        "total_tokens": 10331
+      },
+      {
+        "turn_index": 2,
+        "input": 9113,
+        "output": 50,
+        "cache_read": 10240,
+        "cache_write": 0,
+        "total_tokens": 19403
+      },
+      {
+        "turn_index": 7,
+        "input": 8109,
+        "output": 133,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 11442
+      },
+      {
+        "turn_index": 7,
+        "input": 2269,
+        "output": 49,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 2318
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_3014adf60582",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-43__session_4",
+      "doc_version": "dv_3dbbaed8c5",
+      "section_id": "conv-43__session_4::qa_4",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          1179,
+          1720
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "616f431082da"
+    },
+    {
+      "receipt_id": "rcpt_65eefa7200e1",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-43__session_27",
+      "doc_version": "dv_f2f184fbd9",
+      "section_id": "conv-43__session_27::qa_10",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          4171,
+          4560
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "4a930d929f4a"
+    },
+    {
+      "receipt_id": "rcpt_9d2eec2bf8a0",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-43__session_28",
+      "doc_version": "dv_f560f24cc9",
+      "section_id": "conv-43__session_28::qa_6",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          1715,
+          1973
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "9e22fc2c4a20"
+    },
+    {
+      "receipt_id": "rcpt_ce78c3c94142",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-43__session_22",
+      "doc_version": "dv_4158726702",
+      "section_id": "conv-43__session_22::qa_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          164,
+          684
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "cdfcfe229e80"
+    },
+    {
+      "receipt_id": "rcpt_69166354c271",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-43__session_19",
+      "doc_version": "dv_20a4ee20b8",
+      "section_id": "conv-43__session_19::qa_4",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          1776,
+          2312
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "64801eaeb3d7"
+    },
+    {
+      "receipt_id": "rcpt_b7325137704c",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-43__session_21",
+      "doc_version": "dv_87045f97cf",
+      "section_id": "conv-43__session_21::qa_4",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          1305,
+          1774
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "754b95095c53"
+    },
+    {
+      "receipt_id": "rcpt_cd7c25695b57",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-43__session_28",
+      "doc_version": "dv_f560f24cc9",
+      "section_id": "conv-43__session_28::root",
+      "read_scope": "DOC_INSPECT_CARD",
+      "actual_read_ranges": [],
+      "unread_child_section_ids": [
+        "conv-43__session_28::qa_1",
+        "conv-43__session_28::qa_2",
+        "conv-43__session_28::qa_3",
+        "conv-43__session_28::qa_4",
+        "conv-43__session_28::qa_5",
+        "conv-43__session_28::qa_6",
+        "conv-43__session_28::qa_7",
+        "conv-43__session_28::qa_8",
+        "conv-43__session_28::qa_9",
+        "conv-43__session_28::qa_10",
+        "conv-43__session_28::qa_11"
+      ],
+      "is_truncated": true,
+      "sha256_prefix": "a14fbb16450c"
+    },
+    {
+      "receipt_id": "rcpt_d85938301353",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-43__session_27",
+      "doc_version": "dv_f2f184fbd9",
+      "section_id": "conv-43__session_27::root",
+      "read_scope": "DOC_INSPECT_CARD",
+      "actual_read_ranges": [],
+      "unread_child_section_ids": [
+        "conv-43__session_27::qa_1",
+        "conv-43__session_27::qa_2",
+        "conv-43__session_27::qa_3",
+        "conv-43__session_27::qa_4",
+        "conv-43__session_27::qa_5",
+        "conv-43__session_27::qa_6",
+        "conv-43__session_27::qa_7",
+        "conv-43__session_27::qa_8",
+        "conv-43__session_27::qa_9",
+        "conv-43__session_27::qa_10",
+        "conv-43__session_27::qa_11",
+        "conv-43__session_27::qa_12",
+        "conv-43__session_27::qa_13",
+        "conv-43__session_27::qa_14",
+        "conv-43__session_27::qa_15",
+        "conv-43__session_27::qa_16",
+        "conv-43__session_27::qa_17",
+        "conv-43__session_27::qa_18",
+        "conv-43__session_27::qa_19",
+        "conv-43__session_27::qa_20"
+      ],
+      "is_truncated": true,
+      "sha256_prefix": "5e56db5e2a99"
+    },
+    {
+      "receipt_id": "rcpt_8115d53f253c",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-43__session_22",
+      "doc_version": "dv_4158726702",
+      "section_id": "conv-43__session_22::root",
+      "read_scope": "DOC_INSPECT_CARD",
+      "actual_read_ranges": [],
+      "unread_child_section_ids": [
+        "conv-43__session_22::qa_1",
+        "conv-43__session_22::qa_2",
+        "conv-43__session_22::qa_3",
+        "conv-43__session_22::qa_4",
+        "conv-43__session_22::qa_5",
+        "conv-43__session_22::qa_6",
+        "conv-43__session_22::qa_7",
+        "conv-43__session_22::qa_8",
+        "conv-43__session_22::qa_9"
+      ],
+      "is_truncated": true,
+      "sha256_prefix": "12ccb609d3f8"
+    },
+    {
+      "receipt_id": "rcpt_f3ffdb286355",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-43__session_19",
+      "doc_version": "dv_20a4ee20b8",
+      "section_id": "conv-43__session_19::root",
+      "read_scope": "DOC_INSPECT_CARD",
+      "actual_read_ranges": [],
+      "unread_child_section_ids": [
+        "conv-43__session_19::qa_1",
+        "conv-43__session_19::qa_2",
+        "conv-43__session_19::qa_3",
+        "conv-43__session_19::qa_4",
+        "conv-43__session_19::qa_5",
+        "conv-43__session_19::qa_6",
+        "conv-43__session_19::qa_7",
+        "conv-43__session_19::qa_8",
+        "conv-43__session_19::qa_9",
+        "conv-43__session_19::qa_10",
+        "conv-43__session_19::qa_11",
+        "conv-43__session_19::qa_12"
+      ],
+      "is_truncated": true,
+      "sha256_prefix": "7df35b5ceb6f"
+    },
+    {
+      "receipt_id": "rcpt_52083097510f",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-43__session_21",
+      "doc_version": "dv_87045f97cf",
+      "section_id": "conv-43__session_21::root",
+      "read_scope": "DOC_INSPECT_CARD",
+      "actual_read_ranges": [],
+      "unread_child_section_ids": [
+        "conv-43__session_21::qa_1",
+        "conv-43__session_21::qa_2",
+        "conv-43__session_21::qa_3",
+        "conv-43__session_21::qa_4",
+        "conv-43__session_21::qa_5",
+        "conv-43__session_21::qa_6",
+        "conv-43__session_21::qa_7",
+        "conv-43__session_21::qa_8",
+        "conv-43__session_21::qa_9",
+        "conv-43__session_21::qa_10"
+      ],
+      "is_truncated": true,
+      "sha256_prefix": "2c064a997b94"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_2fcc4dc62ee14b6da9d0a890790c9f26|fc_03e0e9fc614c800c016b0ef3b1a50487d089364ff9503ca596",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_2fcc4dc62ee14b6da9d0a890790c9f26|fc_03e0e9fc614c800c016b0ef3b1a50487d089364ff9503ca596",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-43__session_4",
+          "conv-43__session_27",
+          "conv-43__session_22",
+          "conv-43__session_21",
+          "conv-43__session_5",
+          "conv-43__session_7",
+          "conv-43__session_28",
+          "conv-43__session_12",
+          "conv-43__session_6",
+          "conv-43__session_26",
+          "conv-43__session_8",
+          "conv-43__session_1",
+          "conv-43__session_29",
+          "conv-43__session_19",
+          "conv-43__session_2",
+          "conv-43__session_14",
+          "conv-43__session_13",
+          "conv-43__session_3",
+          "conv-43__session_15"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-19/19 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=133) | mode=SORT_ONLY | jev_reranked=true | 2603.96ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=19 | candidate_pool=133 | Advice: Hits span "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_29e637011b6944018dcd9a860550bd6e|fc_03e0e9fc614c800c016b0ef3ba5a7087d0a29fc0adc1e5f6be",
+          "name": "read_node",
+          "docId": "conv-43__session_4",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_29e637011b6944018dcd9a860550bd6e|fc_03e0e9fc614c800c016b0ef3ba5a7087d0a29fc0adc1e5f6be",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-43__session_4"
+        ],
+        "receiptIds": [
+          "rcpt_3014adf60582"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-43__session_4 \"conv-43 Session 4 (4:17 pm on 2 August, 2023)\" | path=\"conv-43 Session 4 (4:17 pm on 2 August, 2023) > Turn 4: [D4:7] [Tim | 4:17 pm on 2 August, 2023] For sure! Harry Potter \"]\n[ReadReceipt: rcpt_3014adf60582 | doc_cite=[conv-43__session_4#L"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_ec81fa3fe70a416daef77405aa8f9fee|fc_03e0e9fc614c800c016b0ef3bcd22087d09a416e047f046341",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ec81fa3fe70a416daef77405aa8f9fee|fc_03e0e9fc614c800c016b0ef3bcd22087d09a416e047f046341",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-43__session_4",
+          "conv-43__session_28",
+          "conv-43__session_19",
+          "conv-43__session_22",
+          "conv-43__session_5",
+          "conv-43__session_27",
+          "conv-43__session_26",
+          "conv-43__session_2",
+          "conv-43__session_3",
+          "conv-43__session_13",
+          "conv-43__session_6",
+          "conv-43__session_29",
+          "conv-43__session_8",
+          "conv-43__session_1",
+          "conv-43__session_21",
+          "conv-43__session_16",
+          "conv-43__session_24",
+          "conv-43__session_10",
+          "conv-43__session_23"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-19/19 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=115) | mode=SORT_ONLY | jev_reranked=true | 1251.62ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=19 | candidate_pool=115 | Advice: Hits span "
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{Insufficient evidence}\\)\n\nJohn, not Tim, said he and Anthony took part in a Harry Potter trivia contest at a charity event. [conv-43__session_4#L17-L20]"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Abstention Unread Guard] Before concluding Insufficient evidence, high-ranked surfaced candidate document(s) remain unread via `read_node`:\n  - #2 doc=conv-43__session_27 \"conv-43 Session 27 (5:26 pm on 2 January, 2024)\"\n  - #2 doc=conv-43__session_28 \"conv-43 Session 28 (5:24 pm on 7 January, "
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_c8c5a57d50a74d9f8fe7d3cf558bafb7|fc_06e06ac6956d458f016b0ef3c75ab887d0b668d9f2350ba39d",
+          "name": "read_node",
+          "docId": "conv-43__session_27",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_26c86427b14a4235960a4a22c0c66f1f|fc_06e06ac6956d458f016b0ef3cc200c87d092fc40a86f82999a",
+          "name": "read_node",
+          "docId": "conv-43__session_28",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_140a98e2fcbe4d778ff7da0ac379278e|fc_06e06ac6956d458f016b0ef3cc200c87d08aae7acd8546c8f3",
+          "name": "read_node",
+          "docId": "conv-43__session_22",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_b5b5daea451a4ae4afb11705eebb40ee|fc_06e06ac6956d458f016b0ef3cc200c87d0a7e1174623daf194",
+          "name": "read_node",
+          "docId": "conv-43__session_19",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_98a06dfc42ac430496a42362380ac448|fc_06e06ac6956d458f016b0ef3cc200c87d0a68beef692a82900",
+          "name": "read_node",
+          "docId": "conv-43__session_21",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c8c5a57d50a74d9f8fe7d3cf558bafb7|fc_06e06ac6956d458f016b0ef3c75ab887d0b668d9f2350ba39d",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-43__session_27"
+        ],
+        "receiptIds": [
+          "rcpt_65eefa7200e1"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-43__session_27 \"conv-43 Session 27 (5:26 pm on 2 January, 2024)\" | path=\"conv-43 Session 27 (5:26 pm on 2 January, 2024) > Turn 10: [D27:19] [Tim | 5:26 pm on 2 January, 2024] Harry Potter is my f\"]\n[ReadReceipt: rcpt_65eefa7200e1 | doc_cite=[conv-43__sessi"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_26c86427b14a4235960a4a22c0c66f1f|fc_06e06ac6956d458f016b0ef3cc200c87d092fc40a86f82999a",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-43__session_28"
+        ],
+        "receiptIds": [
+          "rcpt_9d2eec2bf8a0"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-43__session_28 \"conv-43 Session 28 (5:24 pm on 7 January, 2024)\" | path=\"conv-43 Session 28 (5:24 pm on 7 January, 2024) > Turn 6: [D28:11] [Tim | 5:24 pm on 7 January, 2024] Wow! How did the gam\"]\n[ReadReceipt: rcpt_9d2eec2bf8a0 | doc_cite=[conv-43__sessio"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_140a98e2fcbe4d778ff7da0ac379278e|fc_06e06ac6956d458f016b0ef3cc200c87d08aae7acd8546c8f3",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-43__session_22"
+        ],
+        "receiptIds": [
+          "rcpt_ce78c3c94142"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-43__session_22 \"conv-43 Session 22 (7:42 pm on 8 December, 2023)\" | path=\"conv-43 Session 22 (7:42 pm on 8 December, 2023) > Turn 1: [D22:1] [Tim | 7:42 pm on 8 December, 2023] Hey John! Long time \"]\n[ReadReceipt: rcpt_ce78c3c94142 | doc_cite=[conv-43__sess"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_b5b5daea451a4ae4afb11705eebb40ee|fc_06e06ac6956d458f016b0ef3cc200c87d0a7e1174623daf194",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-43__session_19"
+        ],
+        "receiptIds": [
+          "rcpt_69166354c271"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-43__session_19 \"conv-43 Session 19 (10:22 am on 21 November, 2023)\" | path=\"conv-43 Session 19 (10:22 am on 21 November, 2023) > Turn 4: [D19:7] [Tim | 10:22 am on 21 November, 2023] That must have bee\"]\n[ReadReceipt: rcpt_69166354c271 | doc_cite=[conv-43__"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_98a06dfc42ac430496a42362380ac448|fc_06e06ac6956d458f016b0ef3cc200c87d0a68beef692a82900",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-43__session_21"
+        ],
+        "receiptIds": [
+          "rcpt_b7325137704c"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-43__session_21 \"conv-43 Session 21 (5:34 pm on 6 December, 2023)\" | path=\"conv-43 Session 21 (5:34 pm on 6 December, 2023) > Turn 4: [D21:7] [Tim | 5:34 pm on 6 December, 2023] Cool! Glad to hear t\"]\n[ReadReceipt: rcpt_b7325137704c | doc_cite=[conv-43__sess"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_60bbdd1152de4a10a206b0af11942ec8|fc_07c9116f4c5bc075016b0ef3d297fc87d0b2ada81c4afd4572",
+          "name": "read_node",
+          "docId": "conv-43__session_28",
+          "action": "INSPECT_DOC_CARD"
+        },
+        {
+          "id": "call_858ff4ca8d3b485cba41fccb515e4f26|fc_07c9116f4c5bc075016b0ef3d29c0887d0908d26de8792c578",
+          "name": "read_node",
+          "docId": "conv-43__session_27",
+          "action": "INSPECT_DOC_CARD"
+        },
+        {
+          "id": "call_1729f87360aa4b0a895f6bc0eaea5c92|fc_07c9116f4c5bc075016b0ef3d29c0887d0a7b3d6ecdc535684",
+          "name": "read_node",
+          "docId": "conv-43__session_22",
+          "action": "INSPECT_DOC_CARD"
+        },
+        {
+          "id": "call_26f602874caf4779abacdb714d5b94b1|fc_07c9116f4c5bc075016b0ef3d29c0887d0925771611ddc7e0d",
+          "name": "read_node",
+          "docId": "conv-43__session_19",
+          "action": "INSPECT_DOC_CARD"
+        },
+        {
+          "id": "call_9dc0c058ac29414bbe3fc1f18e507f88|fc_07c9116f4c5bc075016b0ef3d29c0887d0bf7978ddd2f2870c",
+          "name": "read_node",
+          "docId": "conv-43__session_21",
+          "action": "INSPECT_DOC_CARD"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_60bbdd1152de4a10a206b0af11942ec8|fc_07c9116f4c5bc075016b0ef3d297fc87d0b2ada81c4afd4572",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-43__session_28"
+        ],
+        "receiptIds": [
+          "rcpt_cd7c25695b57"
+        ],
+        "textPreview": "[read_node INSPECT_DOC_CARD | doc=conv-43__session_28 \"conv-43 Session 28 (5:24 pm on 7 January, 2024)\" | path=\"conv-43 Session 28 (5:24 pm on 7 January, 2024)\"]\n[ReadReceipt: rcpt_cd7c25695b57 | ranges=[] | bytes=540 | sha256=a14fbb16450c | truncated=true]\n[Document Navigation Map]\nAI_Nav_Hint (non"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_858ff4ca8d3b485cba41fccb515e4f26|fc_07c9116f4c5bc075016b0ef3d29c0887d0908d26de8792c578",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-43__session_27"
+        ],
+        "receiptIds": [
+          "rcpt_d85938301353"
+        ],
+        "textPreview": "[read_node INSPECT_DOC_CARD | doc=conv-43__session_27 \"conv-43 Session 27 (5:26 pm on 2 January, 2024)\" | path=\"conv-43 Session 27 (5:26 pm on 2 January, 2024)\"]\n[ReadReceipt: rcpt_d85938301353 | ranges=[] | bytes=540 | sha256=5e56db5e2a99 | truncated=true]\n[Document Navigation Map]\nAI_Nav_Hint (non"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_1729f87360aa4b0a895f6bc0eaea5c92|fc_07c9116f4c5bc075016b0ef3d29c0887d0a7b3d6ecdc535684",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-43__session_22"
+        ],
+        "receiptIds": [
+          "rcpt_8115d53f253c"
+        ],
+        "textPreview": "[read_node INSPECT_DOC_CARD | doc=conv-43__session_22 \"conv-43 Session 22 (7:42 pm on 8 December, 2023)\" | path=\"conv-43 Session 22 (7:42 pm on 8 December, 2023)\"]\n[ReadReceipt: rcpt_8115d53f253c | ranges=[] | bytes=538 | sha256=12ccb609d3f8 | truncated=true]\n[Document Navigation Map]\nAI_Nav_Hint (n"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_26f602874caf4779abacdb714d5b94b1|fc_07c9116f4c5bc075016b0ef3d29c0887d0925771611ddc7e0d",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-43__session_19"
+        ],
+        "receiptIds": [
+          "rcpt_f3ffdb286355"
+        ],
+        "textPreview": "[read_node INSPECT_DOC_CARD | doc=conv-43__session_19 \"conv-43 Session 19 (10:22 am on 21 November, 2023)\" | path=\"conv-43 Session 19 (10:22 am on 21 November, 2023)\"]\n[ReadReceipt: rcpt_f3ffdb286355 | ranges=[] | bytes=540 | sha256=7df35b5ceb6f | truncated=true]\n[Document Navigation Map]\nAI_Nav_Hin"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_9dc0c058ac29414bbe3fc1f18e507f88|fc_07c9116f4c5bc075016b0ef3d29c0887d0bf7978ddd2f2870c",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-43__session_21"
+        ],
+        "receiptIds": [
+          "rcpt_52083097510f"
+        ],
+        "textPreview": "[read_node INSPECT_DOC_CARD | doc=conv-43__session_21 \"conv-43 Session 21 (5:34 pm on 6 December, 2023)\" | path=\"conv-43 Session 21 (5:34 pm on 6 December, 2023)\"]\n[ReadReceipt: rcpt_52083097510f | ranges=[] | bytes=538 | sha256=2c064a997b94 | truncated=true]\n[Document Navigation Map]\nAI_Nav_Hint (n"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{Insufficient evidence}\\)\n\nJohn, not Tim, said that he and Anthony took part in a Harry Potter trivia contest at a charity event. [conv-43__session_4#L17-L20]"
+    }
+  ]
+}

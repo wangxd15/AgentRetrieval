@@ -1,0 +1,610 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "wixqa",
+  "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/wixqa/snap_wixqa_w15m1_terra_full_17fd55a6cf",
+  "query_id": "sim_0111",
+  "eval_track": "COVERAGE_NUGGETS",
+  "question": "Can we update both GST rates according to the product in Wix Stores?",
+  "final_answer_text": "\\(\\boxed{Yes}\\). Wix Stores lets you assign different GST rates to different products using **tax groups**. [f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0#L37-L46]\n\n### Different rates for different products\n\nWith **manual tax calculation**, use the default rate for one set of products and create a tax group for products needing a different rate:\n\n1. On a desktop, go to **Tax** in your site dashboard. Under **Tax groups**, click **+Add Group**, name it and click **Add**.\n2. Select a tax location, enter the appropriate rate for the new group and click **Save**. Repeat for every other tax location.\n3. Under **Tax groups**, hover over the group and click **Add Products**. Select the applicable products and save. Alternatively, open an individual product in **Products** and choose its **Product tax group**. [f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0#L49-L126] [b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d#L203-L207]\n\n**Important:** A new manual tax group defaults to **0% in every location**, so enter the correct rate for each location. New products are assigned to the default group unless you select another group. You must update manual rates when they change. [f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0#L70-L90] [f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0#L154-L166] [b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d#L153-L160]\n\n### Two tax components in the same location\n\nIf “both GST rates” instead means **two separate named tax components**, rather than different rates for different products, select the location in **Tax** and enable **Advanced mode**. Click **Add rate**, enter its name and percentage, and optionally select **Add to all tax groups in this location** before clicking **Add**. Enter the other name and rate as applicable. [b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d#L102-L135]\n\nIf you use **Avalara automatic tax calculation**, you can assign an Avalara tax code to a group instead; Avalara calculates the applicable rates and updates them as they change. This requires a plan supporting automated sales tax. Consult your accountant or tax authority about the rates and components that apply to your products and locations. [a78edc5684ea21c059f1ac6f5cd22f52ad7804973dde8b45733f3261953a5e0e#L35-L74] [f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0#L175-L183]",
+  "wall_clock_ms": 67492,
+  "aborted_or_timed_out": false,
+  "turn_count": 6,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 131318,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 2591,
+    "max_search_calls": 8,
+    "used_search_calls": 1,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 28519,
+    "max_jev_calls": 32,
+    "used_jev_calls": 1,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 67519
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 2,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 0,
+    "cleanFinalizerAccepted": 0,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 2,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Find Wix Stores documentation on GST rates per product and whether multiple rates can be updated.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "answer",
+            "qi_text": "Wix Stores update both GST rates according to product"
+          }
+        ],
+        "hit_doc_ids": [
+          "f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0",
+          "f7dffd2675edffc3b65e4dabb9a5a676626987bb41a060e84763631abad871d7",
+          "a78edc5684ea21c059f1ac6f5cd22f52ad7804973dde8b45733f3261953a5e0e",
+          "b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d",
+          "167557038829212c4ba869fcdcbbe1f079adb32e01d9a4303fb05a48315b0e71",
+          "f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0",
+          "b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d",
+          "b219e4427ccc214b75584b59eaeafbc1512c6a5ace32696f9a5dae4ebd1ae2c0",
+          "a78edc5684ea21c059f1ac6f5cd22f52ad7804973dde8b45733f3261953a5e0e",
+          "bf9901184083a0945f8cbdd65c3e3d42a467187c8aff922fe04a9e29e02c6e30",
+          "dc681b8b2f26aab48068170ae2b5cd628509cdb172dcedd633dd4de83b5d95b5",
+          "31643e92f1b210c0c217d1357b8921021fa7e06f194df347d543f8a041f98200",
+          "5ddec9684c73a68ba8c5409696bf9af9a0ac8c519451eeb46b4cc2c9bb0c383d",
+          "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8",
+          "88374b1a9db46ecf82e45829121d84d5dfc024a46a2600097de95b44b43d43ae",
+          "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae",
+          "003ff422d0507a32504a3ba27277b532c159f5412a1228d692cd0611930b4f83",
+          "426ffaef213dd95ab39875ab8d7be8aa6bcd128285935401fd6289e64f405f8c",
+          "ad7bec2193de7f63b6ce8ae166f6ebf2c5bb112fb3b2b805afcde57836634d46",
+          "a513a215c1798f329293330cb5f5e975a18978954b5ee27d84441e029f900d51",
+          "167557038829212c4ba869fcdcbbe1f079adb32e01d9a4303fb05a48315b0e71",
+          "478b7e3dcac0440fbe95127402e64c24484dd9b555582f17cc2658e6948bf7c4",
+          "805d23b516d4170590d3a13f17fb7b3c42f6676a69f4cd6c3d92d5459929db69",
+          "e7eb2bcec00f060a147ece70afa6ff14e94de9818aec77bd6e664d73a7c98fce",
+          "9e230552c57c597d79764383be9d3e6adbcbff05f4922ee80f5e022d243b236e"
+        ],
+        "hit_chunk_ids": [
+          "f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0::sec_8::c_0",
+          "f7dffd2675edffc3b65e4dabb9a5a676626987bb41a060e84763631abad871d7::sec_5::c_0",
+          "a78edc5684ea21c059f1ac6f5cd22f52ad7804973dde8b45733f3261953a5e0e::sec_6::c_0",
+          "b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d::sec_6::c_0",
+          "167557038829212c4ba869fcdcbbe1f079adb32e01d9a4303fb05a48315b0e71::sec_6::c_0",
+          "f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0::root::c_0",
+          "b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d::sec_5::c_0",
+          "b219e4427ccc214b75584b59eaeafbc1512c6a5ace32696f9a5dae4ebd1ae2c0::sec_14::c_0",
+          "a78edc5684ea21c059f1ac6f5cd22f52ad7804973dde8b45733f3261953a5e0e::sec_1::c_0",
+          "bf9901184083a0945f8cbdd65c3e3d42a467187c8aff922fe04a9e29e02c6e30::root::c_0",
+          "dc681b8b2f26aab48068170ae2b5cd628509cdb172dcedd633dd4de83b5d95b5::sec_7::c_0",
+          "31643e92f1b210c0c217d1357b8921021fa7e06f194df347d543f8a041f98200::root::c_0",
+          "5ddec9684c73a68ba8c5409696bf9af9a0ac8c519451eeb46b4cc2c9bb0c383d::sec_1::c_0",
+          "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8::sec_14::c_0",
+          "88374b1a9db46ecf82e45829121d84d5dfc024a46a2600097de95b44b43d43ae::sec_13::c_0",
+          "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae::sec_5::c_0",
+          "003ff422d0507a32504a3ba27277b532c159f5412a1228d692cd0611930b4f83::root::c_0",
+          "426ffaef213dd95ab39875ab8d7be8aa6bcd128285935401fd6289e64f405f8c::root::c_0",
+          "ad7bec2193de7f63b6ce8ae166f6ebf2c5bb112fb3b2b805afcde57836634d46::root::c_0",
+          "a513a215c1798f329293330cb5f5e975a18978954b5ee27d84441e029f900d51::sec_11::c_0",
+          "167557038829212c4ba869fcdcbbe1f079adb32e01d9a4303fb05a48315b0e71::sec_8::c_0",
+          "478b7e3dcac0440fbe95127402e64c24484dd9b555582f17cc2658e6948bf7c4::root::c_0",
+          "805d23b516d4170590d3a13f17fb7b3c42f6676a69f4cd6c3d92d5459929db69::root::c_0",
+          "e7eb2bcec00f060a147ece70afa6ff14e94de9818aec77bd6e664d73a7c98fce::sec_4::c_0",
+          "9e230552c57c597d79764383be9d3e6adbcbff05f4922ee80f5e022d243b236e::root::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 147,
+        "layer2_hits": 0,
+        "timing_ms": 3414.27
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0",
+        "section_id": "f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0::root",
+        "receipt_id": "rcpt_b5be49a9d26d",
+        "bytes_read": 8192,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d",
+        "section_id": "b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d::root",
+        "receipt_id": "rcpt_82a1ab068f3d",
+        "bytes_read": 8192,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "a78edc5684ea21c059f1ac6f5cd22f52ad7804973dde8b45733f3261953a5e0e",
+        "section_id": "a78edc5684ea21c059f1ac6f5cd22f52ad7804973dde8b45733f3261953a5e0e::root",
+        "receipt_id": "rcpt_a2e9c5b48c5b",
+        "bytes_read": 7412,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0",
+        "section_id": "f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0::sec_11",
+        "receipt_id": "rcpt_954765afa7a3",
+        "bytes_read": 1789,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d",
+        "section_id": "b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d::sec_10",
+        "receipt_id": "rcpt_460a7e607890",
+        "bytes_read": 2934,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Find Wix Stores documentation on GST rates per product and whether multiple rates can be updated.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 147,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "tax",
+          "taxed",
+          "groups",
+          "correct",
+          "group",
+          "special",
+          "selling",
+          "products",
+          "solution",
+          "vary",
+          "rate",
+          "different",
+          "merchants",
+          "country",
+          "province",
+          "additional",
+          "tax rules",
+          "wix stores pos",
+          "compliant",
+          "mobile point"
+        ],
+        "protected_seed_doc_ids": [
+          "b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d",
+          "bf8f3de883bd246da8cb561aac6f055daf0eb319fd5dc45a66450b61fd383848",
+          "e7eb2bcec00f060a147ece70afa6ff14e94de9818aec77bd6e664d73a7c98fce",
+          "f7dffd2675edffc3b65e4dabb9a5a676626987bb41a060e84763631abad871d7",
+          "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae",
+          "3e9ab42858d429c3091f046d5b53f5f00b2fdf6f34c4d26daaa05ec06a89ce80"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0",
+          "f7dffd2675edffc3b65e4dabb9a5a676626987bb41a060e84763631abad871d7",
+          "a78edc5684ea21c059f1ac6f5cd22f52ad7804973dde8b45733f3261953a5e0e",
+          "b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d",
+          "167557038829212c4ba869fcdcbbe1f079adb32e01d9a4303fb05a48315b0e71",
+          "f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0",
+          "b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d",
+          "b219e4427ccc214b75584b59eaeafbc1512c6a5ace32696f9a5dae4ebd1ae2c0",
+          "a78edc5684ea21c059f1ac6f5cd22f52ad7804973dde8b45733f3261953a5e0e",
+          "bf9901184083a0945f8cbdd65c3e3d42a467187c8aff922fe04a9e29e02c6e30",
+          "dc681b8b2f26aab48068170ae2b5cd628509cdb172dcedd633dd4de83b5d95b5",
+          "31643e92f1b210c0c217d1357b8921021fa7e06f194df347d543f8a041f98200",
+          "5ddec9684c73a68ba8c5409696bf9af9a0ac8c519451eeb46b4cc2c9bb0c383d",
+          "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8",
+          "88374b1a9db46ecf82e45829121d84d5dfc024a46a2600097de95b44b43d43ae",
+          "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae",
+          "003ff422d0507a32504a3ba27277b532c159f5412a1228d692cd0611930b4f83",
+          "426ffaef213dd95ab39875ab8d7be8aa6bcd128285935401fd6289e64f405f8c",
+          "ad7bec2193de7f63b6ce8ae166f6ebf2c5bb112fb3b2b805afcde57836634d46",
+          "a513a215c1798f329293330cb5f5e975a18978954b5ee27d84441e029f900d51",
+          "167557038829212c4ba869fcdcbbe1f079adb32e01d9a4303fb05a48315b0e71",
+          "478b7e3dcac0440fbe95127402e64c24484dd9b555582f17cc2658e6948bf7c4",
+          "805d23b516d4170590d3a13f17fb7b3c42f6676a69f4cd6c3d92d5459929db69",
+          "e7eb2bcec00f060a147ece70afa6ff14e94de9818aec77bd6e664d73a7c98fce",
+          "9e230552c57c597d79764383be9d3e6adbcbff05f4922ee80f5e022d243b236e"
+        ],
+        "hit_chunk_ids": [
+          "f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0::sec_8::c_0",
+          "f7dffd2675edffc3b65e4dabb9a5a676626987bb41a060e84763631abad871d7::sec_5::c_0",
+          "a78edc5684ea21c059f1ac6f5cd22f52ad7804973dde8b45733f3261953a5e0e::sec_6::c_0",
+          "b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d::sec_6::c_0",
+          "167557038829212c4ba869fcdcbbe1f079adb32e01d9a4303fb05a48315b0e71::sec_6::c_0",
+          "f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0::root::c_0",
+          "b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d::sec_5::c_0",
+          "b219e4427ccc214b75584b59eaeafbc1512c6a5ace32696f9a5dae4ebd1ae2c0::sec_14::c_0",
+          "a78edc5684ea21c059f1ac6f5cd22f52ad7804973dde8b45733f3261953a5e0e::sec_1::c_0",
+          "bf9901184083a0945f8cbdd65c3e3d42a467187c8aff922fe04a9e29e02c6e30::root::c_0",
+          "dc681b8b2f26aab48068170ae2b5cd628509cdb172dcedd633dd4de83b5d95b5::sec_7::c_0",
+          "31643e92f1b210c0c217d1357b8921021fa7e06f194df347d543f8a041f98200::root::c_0",
+          "5ddec9684c73a68ba8c5409696bf9af9a0ac8c519451eeb46b4cc2c9bb0c383d::sec_1::c_0",
+          "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8::sec_14::c_0",
+          "88374b1a9db46ecf82e45829121d84d5dfc024a46a2600097de95b44b43d43ae::sec_13::c_0",
+          "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae::sec_5::c_0",
+          "003ff422d0507a32504a3ba27277b532c159f5412a1228d692cd0611930b4f83::root::c_0",
+          "426ffaef213dd95ab39875ab8d7be8aa6bcd128285935401fd6289e64f405f8c::root::c_0",
+          "ad7bec2193de7f63b6ce8ae166f6ebf2c5bb112fb3b2b805afcde57836634d46::root::c_0",
+          "a513a215c1798f329293330cb5f5e975a18978954b5ee27d84441e029f900d51::sec_11::c_0",
+          "167557038829212c4ba869fcdcbbe1f079adb32e01d9a4303fb05a48315b0e71::sec_8::c_0",
+          "478b7e3dcac0440fbe95127402e64c24484dd9b555582f17cc2658e6948bf7c4::root::c_0",
+          "805d23b516d4170590d3a13f17fb7b3c42f6676a69f4cd6c3d92d5459929db69::root::c_0",
+          "e7eb2bcec00f060a147ece70afa6ff14e94de9818aec77bd6e664d73a7c98fce::sec_4::c_0",
+          "9e230552c57c597d79764383be9d3e6adbcbff05f4922ee80f5e022d243b236e::root::c_0"
+        ],
+        "timing_ms": 3414.27
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6017,
+        "output": 122,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6139
+      },
+      {
+        "turn_index": 1,
+        "input": 7518,
+        "output": 350,
+        "cache_read": 6016,
+        "cache_write": 0,
+        "total_tokens": 13884
+      },
+      {
+        "turn_index": 2,
+        "input": 8438,
+        "output": 422,
+        "cache_read": 13696,
+        "cache_write": 0,
+        "total_tokens": 22556
+      },
+      {
+        "turn_index": 0,
+        "input": 275,
+        "output": 420,
+        "cache_read": 22400,
+        "cache_write": 0,
+        "total_tokens": 23095
+      },
+      {
+        "turn_index": 4,
+        "input": 14521,
+        "output": 285,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 18006
+      },
+      {
+        "turn_index": 0,
+        "input": 484,
+        "output": 245,
+        "cache_read": 22912,
+        "cache_write": 0,
+        "total_tokens": 23641
+      },
+      {
+        "turn_index": 1,
+        "input": 2289,
+        "output": 747,
+        "cache_read": 23552,
+        "cache_write": 0,
+        "total_tokens": 26588
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_b5be49a9d26d",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0",
+      "doc_version": "dv_13dd58918f",
+      "section_id": "f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8192
+        ]
+      ],
+      "unread_child_section_ids": [
+        "f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0::sec_11"
+      ],
+      "is_truncated": true,
+      "sha256_prefix": "2c01aba860a8"
+    },
+    {
+      "receipt_id": "rcpt_82a1ab068f3d",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d",
+      "doc_version": "dv_479e0e3dde",
+      "section_id": "b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8192
+        ]
+      ],
+      "unread_child_section_ids": [
+        "b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d::sec_10"
+      ],
+      "is_truncated": true,
+      "sha256_prefix": "29ecccd2783a"
+    },
+    {
+      "receipt_id": "rcpt_a2e9c5b48c5b",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "a78edc5684ea21c059f1ac6f5cd22f52ad7804973dde8b45733f3261953a5e0e",
+      "doc_version": "dv_fd479a0b49",
+      "section_id": "a78edc5684ea21c059f1ac6f5cd22f52ad7804973dde8b45733f3261953a5e0e::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          7412
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "fd479a0b4931"
+    },
+    {
+      "receipt_id": "rcpt_954765afa7a3",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0",
+      "doc_version": "dv_13dd58918f",
+      "section_id": "f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0::sec_11",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          6815,
+          8604
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "b1ff7c414d61"
+    },
+    {
+      "receipt_id": "rcpt_460a7e607890",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d",
+      "doc_version": "dv_479e0e3dde",
+      "section_id": "b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d::sec_10",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          6753,
+          9687
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "857c06fcd08b"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_cdb6111f639b4a768f93cd105acbc633|fc_0871a259e26fca7e016b0f1ecef36887d0aec8a29b94e448b7",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_cdb6111f639b4a768f93cd105acbc633|fc_0871a259e26fca7e016b0f1ecef36887d0aec8a29b94e448b7",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0",
+          "f7dffd2675edffc3b65e4dabb9a5a676626987bb41a060e84763631abad871d7",
+          "a78edc5684ea21c059f1ac6f5cd22f52ad7804973dde8b45733f3261953a5e0e",
+          "b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d",
+          "167557038829212c4ba869fcdcbbe1f079adb32e01d9a4303fb05a48315b0e71",
+          "b219e4427ccc214b75584b59eaeafbc1512c6a5ace32696f9a5dae4ebd1ae2c0",
+          "bf9901184083a0945f8cbdd65c3e3d42a467187c8aff922fe04a9e29e02c6e30",
+          "dc681b8b2f26aab48068170ae2b5cd628509cdb172dcedd633dd4de83b5d95b5",
+          "31643e92f1b210c0c217d1357b8921021fa7e06f194df347d543f8a041f98200",
+          "5ddec9684c73a68ba8c5409696bf9af9a0ac8c519451eeb46b4cc2c9bb0c383d",
+          "b4717557702f3383d3d4d7bf071c2ab5558b34fc62860d2879f9d48f86ec2de8",
+          "88374b1a9db46ecf82e45829121d84d5dfc024a46a2600097de95b44b43d43ae",
+          "d0429a7fff33bc6fc4a198bcf0d080f7403a52fd95637a482bac159258b891ae",
+          "003ff422d0507a32504a3ba27277b532c159f5412a1228d692cd0611930b4f83",
+          "426ffaef213dd95ab39875ab8d7be8aa6bcd128285935401fd6289e64f405f8c",
+          "ad7bec2193de7f63b6ce8ae166f6ebf2c5bb112fb3b2b805afcde57836634d46",
+          "a513a215c1798f329293330cb5f5e975a18978954b5ee27d84441e029f900d51",
+          "478b7e3dcac0440fbe95127402e64c24484dd9b555582f17cc2658e6948bf7c4",
+          "805d23b516d4170590d3a13f17fb7b3c42f6676a69f4cd6c3d92d5459929db69",
+          "e7eb2bcec00f060a147ece70afa6ff14e94de9818aec77bd6e664d73a7c98fce",
+          "9e230552c57c597d79764383be9d3e6adbcbff05f4922ee80f5e022d243b236e"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/21 | snapshot=snap_wixqa_w15m1_terra_full_17fd55a6cf | profile=adaptive_hybrid | raw_hits=25 (pool=147) | mode=SORT_ONLY | jev_reranked=true | 3414.27ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=21 | candidate_pool=147 | Advice: H"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_c32484be18114851a1fc264ca09184c6|fc_072249f85d49fa01016b0f1ed6f4f087d098f57f0ac4897114",
+          "name": "read_node",
+          "docId": "f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_79f215516a404e0da9eb8ba49ea17b34|fc_072249f85d49fa01016b0f1edcf35087d0ba521c8e443c4041",
+          "name": "read_node",
+          "docId": "b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_dc95cef5dd7541a3a5db967fe8245169|fc_072249f85d49fa01016b0f1edcf35087d0b54a946b27070071",
+          "name": "read_node",
+          "docId": "a78edc5684ea21c059f1ac6f5cd22f52ad7804973dde8b45733f3261953a5e0e",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c32484be18114851a1fc264ca09184c6|fc_072249f85d49fa01016b0f1ed6f4f087d098f57f0ac4897114",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0"
+        ],
+        "receiptIds": [
+          "rcpt_b5be49a9d26d"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0 \"Setting Up Tax Groups Using Manual Tax Calculation\" | path=\"Setting Up Tax Groups Using Manual Tax Calculation\"]\n[ReadReceipt: rcpt_b5be49a9d26d | doc_cite=[f552706f3d9a25765946fe329c65b633a365d89"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_79f215516a404e0da9eb8ba49ea17b34|fc_072249f85d49fa01016b0f1edcf35087d0ba521c8e443c4041",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d"
+        ],
+        "receiptIds": [
+          "rcpt_82a1ab068f3d"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d \"Setting Up Tax Calculation Using the Manual Method\" | path=\"Setting Up Tax Calculation Using the Manual Method\"]\n[ReadReceipt: rcpt_82a1ab068f3d | doc_cite=[b2ee19ed6bc8216453d78e92e12ac445d164ea2"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_dc95cef5dd7541a3a5db967fe8245169|fc_072249f85d49fa01016b0f1edcf35087d0b54a946b27070071",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "a78edc5684ea21c059f1ac6f5cd22f52ad7804973dde8b45733f3261953a5e0e"
+        ],
+        "receiptIds": [
+          "rcpt_a2e9c5b48c5b"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=a78edc5684ea21c059f1ac6f5cd22f52ad7804973dde8b45733f3261953a5e0e \"Setting Up Tax Groups Using Automatic Tax Calculation\" | path=\"Setting Up Tax Groups Using Automatic Tax Calculation\"]\n[ReadReceipt: rcpt_a2e9c5b48c5b | doc_cite=[a78edc5684ea21c059f1ac6f5cd22f52a"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{\\text{Yes}}\\). You can use **tax groups** to apply different GST rates to different products in Wix Stores. [f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0#L37-L46]\n\nWith **manual tax calculation**:\n\n1. In your site dashboard, go to **Tax** and add a tax group for products that need a different rate.\n2. Select each tax location and enter the appropriate rate for the group, then save.\n3. Under **Tax groups**, hover over the group, select **Add Products**, choose the products and save. Alternatively, select the group from an individual product’s **Product tax group** d"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Format Guard] Do NOT use LaTeX wrappers (`\\text{...}`, `\\$`) inside `\\boxed{...}`. Re-output your complete standalone final answer with ONLY the minimal plain-text verbatim answer inside `\\boxed{...}` (no parenthetical glosses or TeX commands) and keep citations/explanation outside `\\boxed{...}`.\n\n"
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{Yes}\\). You can use **tax groups** to apply different GST rates to different products in Wix Stores. [f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0#L37-L46]\n\nWith **manual tax calculation**:\n\n1. In your site dashboard, go to **Tax** and add a tax group for products that need a different rate.\n2. Select each tax location and enter the appropriate rate for the group, then save.\n3. Under **Tax groups**, hover over the group, select **Add Products**, choose the products and save. Alternatively, select the group from an individual product’s **Product tax group** dropdown"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nInspect the unread ends of both partially read manual-tax guides for relevant qualifications. In the Advanced mode explanation, include the optional 'Add to all tax groups in this location' checkbox,"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_c4492bfe52104508b199e9594f8d1d4f|fc_0573ea100d9fac9f016b0f1efa065887d0865652fffd725e39",
+          "name": "read_node",
+          "docId": "f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_52025a5a08ac4727948fa6e74f27e62c|fc_0573ea100d9fac9f016b0f1efe214087d09d98ef179c403a28",
+          "name": "read_node",
+          "docId": "b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c4492bfe52104508b199e9594f8d1d4f|fc_0573ea100d9fac9f016b0f1efa065887d0865652fffd725e39",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0"
+        ],
+        "receiptIds": [
+          "rcpt_954765afa7a3"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0 \"Setting Up Tax Groups Using Manual Tax Calculation\" | path=\"Setting Up Tax Groups Using Manual Tax Calculation > FAQs\"]\n[ReadReceipt: rcpt_954765afa7a3 | doc_cite=[f552706f3d9a25765946fe329c65b633"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_52025a5a08ac4727948fa6e74f27e62c|fc_0573ea100d9fac9f016b0f1efe214087d09d98ef179c403a28",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d"
+        ],
+        "receiptIds": [
+          "rcpt_460a7e607890"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=b2ee19ed6bc8216453d78e92e12ac445d164ea29a5e8ec272ff2f972143c8b9d \"Setting Up Tax Calculation Using the Manual Method\" | path=\"Setting Up Tax Calculation Using the Manual Method > FAQs\"]\n[ReadReceipt: rcpt_460a7e607890 | doc_cite=[b2ee19ed6bc8216453d78e92e12ac445"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{Yes}\\). Wix Stores lets you assign different GST rates to different products using **tax groups**. [f552706f3d9a25765946fe329c65b633a365d895ee108571c6b72611501240d0#L37-L46]\n\n### Different rates for different products\n\nWith **manual tax calculation**, use the default rate for one set of products and create a tax group for products needing a different rate:\n\n1. On a desktop, go to **Tax** in your site dashboard. Under **Tax groups**, click **+Add Group**, name it and click **Add**.\n2. Select a tax location, enter the appropriate rate for the new group and click **Save**. Repeat for eve"
+    }
+  ]
+}

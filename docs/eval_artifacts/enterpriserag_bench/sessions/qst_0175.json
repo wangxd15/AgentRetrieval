@@ -1,0 +1,1144 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "enterpriserag_bench",
+  "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/enterpriserag_bench/snap_enterpriserag_bench_full512k_83317781ec",
+  "query_id": "qst_0175",
+  "eval_track": "HYBRID",
+  "question": "What keyboard-only interaction model is required for the compact dashboard widgets, including how focus enters the card and how users move and activate controls inside it?",
+  "final_answer_text": "The compact widgets require a **keyboard-first, predictable focus flow**:\n\n1. **Tab into the card.** Focus lands on its container. The sequence across widgets must be deterministic and reversible with **Shift+Tab**, with a visible focus indicator. For metric cards, the logical order is container → primary metric → actions menu → overflow details. [dsid_16ba66ba475d47548c378d106e28cf6d#L4-L6] [dsid_16ba66ba475d47548c378d106e28cf6d#L12-L13] [dsid_7f91eb95f56c473180e29ef5c75b1a8d#L4-L5] [dsid_1435943a1cca49fe93d9c69ad4cbab72#L5-L6]\n2. **Navigate and activate.** Use **arrow keys** to move among internal controls and **Enter or Space** to activate the primary action. A roving `tabindex` on the widget toolbar is recommended to preserve the dashboard’s Tab order. [dsid_f02a338c2dd546b3b025b5d5d429ad4e#L4-L5] [dsid_f02a338c2dd546b3b025b5d5d429ad4e#L13-L15]\n3. **Expand and return.** For an inline metric-card disclosure, **Enter** expands it, arrows move focus among its elements, and **Escape** collapses it and returns focus to the card. A space-constrained accessible disclosure must also be available with Enter or Space. [dsid_16ba66ba475d47548c378d106e28cf6d#L9-L13]\n4. **Handle nested inspectors.** When a rollout inspector opens, focus stays inside it until it closes, then returns to the control that opened it. [dsid_7f91eb95f56c473180e29ef5c75b1a8d#L4-L6]\n\nArrow-key handling should be used for a **genuine composite widget** with appropriate roving-focus behavior, not hijacked on plain cards. In RTL locales, the layout and focus order must mirror logically. [dsid_3be1bece4b5547b78856daaaa8ca68ed#L24-L26] [dsid_f02a338c2dd546b3b025b5d5d429ad4e#L5-L7]",
+  "wall_clock_ms": 39308,
+  "aborted_or_timed_out": false,
+  "turn_count": 5,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 110565,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 3037,
+    "max_search_calls": 8,
+    "used_search_calls": 1,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 37082,
+    "max_jev_calls": 32,
+    "used_jev_calls": 1,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 39332
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 0,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Find primary specifications for compact dashboard widget keyboard focus and interaction.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "model",
+            "qi_text": "compact dashboard widgets keyboard focus card controls navigation activation"
+          }
+        ],
+        "hit_doc_ids": [
+          "dsid_f02a338c2dd546b3b025b5d5d429ad4e",
+          "dsid_b8f4a0de54644cc78a989337f1837178",
+          "dsid_c7cda225de7f418d9ab69749a60d355d",
+          "dsid_16ba66ba475d47548c378d106e28cf6d",
+          "dsid_e6b74715b7cb4decb8556a471452566e",
+          "dsid_212d49d14a944a24bbbd727c4c75eb72",
+          "dsid_e06b8605663549149f0bc62fec77d158",
+          "dsid_3be1bece4b5547b78856daaaa8ca68ed",
+          "dsid_b6e53968eece438cb5e393a48c18d0ed",
+          "dsid_3dbc06ee842e4b438320aed6424e5f45",
+          "dsid_1435943a1cca49fe93d9c69ad4cbab72",
+          "dsid_f6ad5443c4434631854c0a4c654d4e9a",
+          "dsid_7f91eb95f56c473180e29ef5c75b1a8d",
+          "dsid_967a456b9e3a4df488f60028f38cbf88",
+          "dsid_1fd3bde648e547a7a373e4cafaadc0f0",
+          "dsid_b2f14fe0d0334595813ff4ed4cd51a4c",
+          "dsid_6194ac4f84dd4316af6cd77e3fd57d31",
+          "dsid_8dcd9870437042e99abae124fed59d00",
+          "dsid_819dfec8e8634e9c939222245bc19b8b",
+          "dsid_ca7a8842a03b41cbb2ed2257a2b06e0f",
+          "dsid_03a2806d945b40f3956a48c86fc2a69b",
+          "dsid_0ac3550862ae481184671252bbcb844e",
+          "dsid_e71275ce78b54e56b4119ca0f1f80fc3",
+          "dsid_288334c4d4694e2fa87a9a44e2c57fc3",
+          "dsid_ae7549c786334036a4cbe774e49b100a",
+          "dsid_fa88638804cf4a5087d8b6a056f1d197",
+          "dsid_130f959abf0a405099e7ec532f19a596",
+          "dsid_cf30f8aaf0f647c0af43cc4cf4715c68",
+          "dsid_40307f4eb88c42a091ca9cad6074f530",
+          "dsid_29cdbbb0bb11403c99a193d462bbf359",
+          "dsid_2e72621875e44ec5b896aa825650f3a6",
+          "dsid_8c9e0690109e4c33b16fcf80b9d77389",
+          "dsid_cd9417422ee843f0999154525cef083c",
+          "dsid_8f8c20d2a4984a8da08528519b35216f",
+          "dsid_25c6f600e5904841b5447f673d15595e",
+          "dsid_1aeb844a2e2d4ab7b52cad8a5ad0a65d",
+          "dsid_12eed8f9b106427c9cb28a75a1e55beb",
+          "dsid_5dda5571b05c43369c31f976577aaa5d",
+          "dsid_b4260e37591d435593c020cfdefa91cf",
+          "dsid_c5e6bae04e26413f94c54320b9eaee9a",
+          "dsid_97fbbff5b5b14aaa95434df1d1c8cd89",
+          "dsid_e62d677a32cd40109dd24794476a6abf",
+          "dsid_2ff5cd80efda4381871b8037b04d9bf2",
+          "dsid_df4187ea7cbb4286a46f7270fd6210cf",
+          "dsid_61da176e050d46feb0d017e17437290a",
+          "dsid_b18dbf19668c48c9b991e9ec161228fd",
+          "dsid_fc6c166cc88c40ac9ac60b265f5d557c",
+          "dsid_b03cc0ae9caf42d9a19af3f8339f42e9",
+          "dsid_0640b3c7a1fb477f8f6399c79628842d",
+          "dsid_e8c6fd9eb4274a4d93103d0d7b1565fb",
+          "dsid_1e4dd924b4ad49339ee0319fe00c3ec9",
+          "dsid_fb4b686979454daaa4e3f4624396f35b",
+          "dsid_1e526dcc22474f50936fdafe9a98829a",
+          "dsid_3326e5c43ab543fe8f42479aa0210a94",
+          "dsid_dfe36c6ab60a4c8b8e2ebd3c58c6d0bd",
+          "dsid_8f1578fd311c42d1ab31e677e74b194a",
+          "dsid_232eed4beec544da98f528ab6fbc289d",
+          "dsid_e224b376c23a4f46ba9c2f4b1a32ba1c",
+          "dsid_38600a8dde984b02948b083c83db1649",
+          "dsid_b3fbbad8d4544d57bceb370951c65883",
+          "dsid_ed8adc9e195243d1ab94b736795bc74f",
+          "dsid_8ad1314410914292833b808a2cb63756",
+          "dsid_78ff9f6518e649df9f6bbe61d6d53fa3",
+          "dsid_c453aed75e96459c95a448f7a59227b2",
+          "dsid_8c9fc9bf6bcd4aa4a35b47e81413bca7",
+          "dsid_fe96a14e69904aa58a42251bceb8401f",
+          "dsid_82fc8cb31b184c2a93cb49ae937c4687",
+          "dsid_ddf3881d5a944466b81fd5d43ea03738",
+          "dsid_128240feefc14fb39a1c8c0b9ad9f8af",
+          "dsid_b2b58499bd844ec3a41e287049559716",
+          "dsid_730a4df0b3064992b442e1935fb77ac8",
+          "dsid_0c26723cb88944f0a7bc08d7eacb4217"
+        ],
+        "hit_chunk_ids": [
+          "dsid_f02a338c2dd546b3b025b5d5d429ad4e::root::c_0",
+          "dsid_b8f4a0de54644cc78a989337f1837178::root::c_0",
+          "dsid_c7cda225de7f418d9ab69749a60d355d::root::c_0",
+          "dsid_16ba66ba475d47548c378d106e28cf6d::root::c_0",
+          "dsid_e6b74715b7cb4decb8556a471452566e::root::c_0",
+          "dsid_212d49d14a944a24bbbd727c4c75eb72::root::c_0",
+          "dsid_e06b8605663549149f0bc62fec77d158::root::c_0",
+          "dsid_3be1bece4b5547b78856daaaa8ca68ed::root::c_1",
+          "dsid_b6e53968eece438cb5e393a48c18d0ed::root::c_0",
+          "dsid_3dbc06ee842e4b438320aed6424e5f45::root::c_0",
+          "dsid_1435943a1cca49fe93d9c69ad4cbab72::root::c_0",
+          "dsid_f6ad5443c4434631854c0a4c654d4e9a::root::c_0",
+          "dsid_7f91eb95f56c473180e29ef5c75b1a8d::root::c_0",
+          "dsid_967a456b9e3a4df488f60028f38cbf88::root::c_0",
+          "dsid_1fd3bde648e547a7a373e4cafaadc0f0::root::c_0",
+          "dsid_b2f14fe0d0334595813ff4ed4cd51a4c::root::c_0",
+          "dsid_6194ac4f84dd4316af6cd77e3fd57d31::root::c_0",
+          "dsid_8dcd9870437042e99abae124fed59d00::root::c_0",
+          "dsid_819dfec8e8634e9c939222245bc19b8b::root::c_0",
+          "dsid_ca7a8842a03b41cbb2ed2257a2b06e0f::root::c_0",
+          "dsid_03a2806d945b40f3956a48c86fc2a69b::root::c_0",
+          "dsid_0ac3550862ae481184671252bbcb844e::root::c_0",
+          "dsid_e71275ce78b54e56b4119ca0f1f80fc3::root::c_0",
+          "dsid_288334c4d4694e2fa87a9a44e2c57fc3::root::c_1",
+          "dsid_ae7549c786334036a4cbe774e49b100a::root::c_0",
+          "dsid_fa88638804cf4a5087d8b6a056f1d197::root::c_0",
+          "dsid_130f959abf0a405099e7ec532f19a596::root::c_1",
+          "dsid_cf30f8aaf0f647c0af43cc4cf4715c68::root::c_0",
+          "dsid_40307f4eb88c42a091ca9cad6074f530::root::c_0",
+          "dsid_29cdbbb0bb11403c99a193d462bbf359::root::c_0",
+          "dsid_2e72621875e44ec5b896aa825650f3a6::root::c_0",
+          "dsid_8c9e0690109e4c33b16fcf80b9d77389::root::c_0",
+          "dsid_cd9417422ee843f0999154525cef083c::root::c_0",
+          "dsid_8f8c20d2a4984a8da08528519b35216f::root::c_0",
+          "dsid_25c6f600e5904841b5447f673d15595e::root::c_0",
+          "dsid_1aeb844a2e2d4ab7b52cad8a5ad0a65d::root::c_0",
+          "dsid_12eed8f9b106427c9cb28a75a1e55beb::root::c_0",
+          "dsid_5dda5571b05c43369c31f976577aaa5d::root::c_0",
+          "dsid_b4260e37591d435593c020cfdefa91cf::root::c_0",
+          "dsid_c5e6bae04e26413f94c54320b9eaee9a::root::c_0",
+          "dsid_97fbbff5b5b14aaa95434df1d1c8cd89::root::c_0",
+          "dsid_e62d677a32cd40109dd24794476a6abf::root::c_0",
+          "dsid_2ff5cd80efda4381871b8037b04d9bf2::root::c_1",
+          "dsid_df4187ea7cbb4286a46f7270fd6210cf::root::c_0",
+          "dsid_61da176e050d46feb0d017e17437290a::root::c_0",
+          "dsid_b18dbf19668c48c9b991e9ec161228fd::root::c_0",
+          "dsid_fc6c166cc88c40ac9ac60b265f5d557c::root::c_0",
+          "dsid_b03cc0ae9caf42d9a19af3f8339f42e9::root::c_0",
+          "dsid_0640b3c7a1fb477f8f6399c79628842d::root::c_0",
+          "dsid_e8c6fd9eb4274a4d93103d0d7b1565fb::root::c_0",
+          "dsid_1e4dd924b4ad49339ee0319fe00c3ec9::root::c_0",
+          "dsid_fb4b686979454daaa4e3f4624396f35b::root::c_0",
+          "dsid_1e526dcc22474f50936fdafe9a98829a::root::c_0",
+          "dsid_3326e5c43ab543fe8f42479aa0210a94::root::c_1",
+          "dsid_dfe36c6ab60a4c8b8e2ebd3c58c6d0bd::root::c_0",
+          "dsid_8f1578fd311c42d1ab31e677e74b194a::root::c_0",
+          "dsid_232eed4beec544da98f528ab6fbc289d::root::c_1",
+          "dsid_e224b376c23a4f46ba9c2f4b1a32ba1c::root::c_0",
+          "dsid_38600a8dde984b02948b083c83db1649::root::c_0",
+          "dsid_b3fbbad8d4544d57bceb370951c65883::root::c_0",
+          "dsid_ed8adc9e195243d1ab94b736795bc74f::root::c_0",
+          "dsid_8ad1314410914292833b808a2cb63756::root::c_0",
+          "dsid_78ff9f6518e649df9f6bbe61d6d53fa3::root::c_0",
+          "dsid_c453aed75e96459c95a448f7a59227b2::root::c_0",
+          "dsid_8c9fc9bf6bcd4aa4a35b47e81413bca7::root::c_0",
+          "dsid_fe96a14e69904aa58a42251bceb8401f::root::c_0",
+          "dsid_82fc8cb31b184c2a93cb49ae937c4687::root::c_0",
+          "dsid_ddf3881d5a944466b81fd5d43ea03738::root::c_0",
+          "dsid_128240feefc14fb39a1c8c0b9ad9f8af::root::c_0",
+          "dsid_b2b58499bd844ec3a41e287049559716::root::c_0",
+          "dsid_730a4df0b3064992b442e1935fb77ac8::root::c_0",
+          "dsid_0c26723cb88944f0a7bc08d7eacb4217::root::c_0"
+        ],
+        "retrieved_count": 72,
+        "jev_reranked": true,
+        "total_candidates": 524,
+        "layer2_hits": 0,
+        "timing_ms": 4244.53
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_f02a338c2dd546b3b025b5d5d429ad4e",
+        "section_id": "dsid_f02a338c2dd546b3b025b5d5d429ad4e::root",
+        "receipt_id": "rcpt_a91aa0e01938",
+        "bytes_read": 3047,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_7f91eb95f56c473180e29ef5c75b1a8d",
+        "section_id": "dsid_7f91eb95f56c473180e29ef5c75b1a8d::root",
+        "receipt_id": "rcpt_03f3613cd968",
+        "bytes_read": 3375,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_16ba66ba475d47548c378d106e28cf6d",
+        "section_id": "dsid_16ba66ba475d47548c378d106e28cf6d::root",
+        "receipt_id": "rcpt_1e0e39e30af5",
+        "bytes_read": 4378,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_e06b8605663549149f0bc62fec77d158",
+        "section_id": "dsid_e06b8605663549149f0bc62fec77d158::root",
+        "receipt_id": "rcpt_a3b516f07d7c",
+        "bytes_read": 4637,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_1435943a1cca49fe93d9c69ad4cbab72",
+        "section_id": "dsid_1435943a1cca49fe93d9c69ad4cbab72::root",
+        "receipt_id": "rcpt_ec802badac4d",
+        "bytes_read": 4527,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_b2f14fe0d0334595813ff4ed4cd51a4c",
+        "section_id": "dsid_b2f14fe0d0334595813ff4ed4cd51a4c::root",
+        "receipt_id": "rcpt_9f8a3a291f30",
+        "bytes_read": 1911,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_3dbc06ee842e4b438320aed6424e5f45",
+        "section_id": "dsid_3dbc06ee842e4b438320aed6424e5f45::root",
+        "receipt_id": "rcpt_974205ac1b74",
+        "bytes_read": 3539,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_b8f4a0de54644cc78a989337f1837178",
+        "section_id": "dsid_b8f4a0de54644cc78a989337f1837178::root",
+        "receipt_id": "rcpt_88a3a41d3e99",
+        "bytes_read": 2522,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_c7cda225de7f418d9ab69749a60d355d",
+        "section_id": "dsid_c7cda225de7f418d9ab69749a60d355d::root",
+        "receipt_id": "rcpt_1722e52df5fa",
+        "bytes_read": 2942,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_e6b74715b7cb4decb8556a471452566e",
+        "section_id": "dsid_e6b74715b7cb4decb8556a471452566e::root",
+        "receipt_id": "rcpt_8afb1851fd80",
+        "bytes_read": 1860,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_3be1bece4b5547b78856daaaa8ca68ed",
+        "section_id": "dsid_3be1bece4b5547b78856daaaa8ca68ed::root",
+        "receipt_id": "rcpt_b53810f6f52e",
+        "bytes_read": 4344,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Find primary specifications for compact dashboard widget keyboard focus and interaction.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 524,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "gestureless",
+          "metric-dense",
+          "non-hover-dependent",
+          "pin-to-favorites",
+          "operable",
+          "hover",
+          "arrow",
+          "carousel-like",
+          "corrid",
+          "tabbable",
+          "hover-only",
+          "dashboard-card",
+          "mini-widget",
+          "widget",
+          "tabindex",
+          "wrapper",
+          "color-deltas",
+          "favorites",
+          "tab",
+          "dense"
+        ],
+        "protected_seed_doc_ids": [
+          "dsid_f02a338c2dd546b3b025b5d5d429ad4e",
+          "dsid_7f91eb95f56c473180e29ef5c75b1a8d",
+          "dsid_1e526dcc22474f50936fdafe9a98829a",
+          "dsid_b2b58499bd844ec3a41e287049559716",
+          "dsid_967a456b9e3a4df488f60028f38cbf88"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "dsid_f02a338c2dd546b3b025b5d5d429ad4e",
+          "dsid_b8f4a0de54644cc78a989337f1837178",
+          "dsid_c7cda225de7f418d9ab69749a60d355d",
+          "dsid_16ba66ba475d47548c378d106e28cf6d",
+          "dsid_e6b74715b7cb4decb8556a471452566e",
+          "dsid_212d49d14a944a24bbbd727c4c75eb72",
+          "dsid_e06b8605663549149f0bc62fec77d158",
+          "dsid_3be1bece4b5547b78856daaaa8ca68ed",
+          "dsid_b6e53968eece438cb5e393a48c18d0ed",
+          "dsid_3dbc06ee842e4b438320aed6424e5f45",
+          "dsid_1435943a1cca49fe93d9c69ad4cbab72",
+          "dsid_f6ad5443c4434631854c0a4c654d4e9a",
+          "dsid_7f91eb95f56c473180e29ef5c75b1a8d",
+          "dsid_967a456b9e3a4df488f60028f38cbf88",
+          "dsid_1fd3bde648e547a7a373e4cafaadc0f0",
+          "dsid_b2f14fe0d0334595813ff4ed4cd51a4c",
+          "dsid_6194ac4f84dd4316af6cd77e3fd57d31",
+          "dsid_8dcd9870437042e99abae124fed59d00",
+          "dsid_819dfec8e8634e9c939222245bc19b8b",
+          "dsid_ca7a8842a03b41cbb2ed2257a2b06e0f",
+          "dsid_03a2806d945b40f3956a48c86fc2a69b",
+          "dsid_0ac3550862ae481184671252bbcb844e",
+          "dsid_e71275ce78b54e56b4119ca0f1f80fc3",
+          "dsid_288334c4d4694e2fa87a9a44e2c57fc3",
+          "dsid_ae7549c786334036a4cbe774e49b100a",
+          "dsid_fa88638804cf4a5087d8b6a056f1d197",
+          "dsid_130f959abf0a405099e7ec532f19a596",
+          "dsid_cf30f8aaf0f647c0af43cc4cf4715c68",
+          "dsid_40307f4eb88c42a091ca9cad6074f530",
+          "dsid_29cdbbb0bb11403c99a193d462bbf359",
+          "dsid_2e72621875e44ec5b896aa825650f3a6",
+          "dsid_8c9e0690109e4c33b16fcf80b9d77389",
+          "dsid_cd9417422ee843f0999154525cef083c",
+          "dsid_8f8c20d2a4984a8da08528519b35216f",
+          "dsid_25c6f600e5904841b5447f673d15595e",
+          "dsid_1aeb844a2e2d4ab7b52cad8a5ad0a65d",
+          "dsid_12eed8f9b106427c9cb28a75a1e55beb",
+          "dsid_5dda5571b05c43369c31f976577aaa5d",
+          "dsid_b4260e37591d435593c020cfdefa91cf",
+          "dsid_c5e6bae04e26413f94c54320b9eaee9a",
+          "dsid_97fbbff5b5b14aaa95434df1d1c8cd89",
+          "dsid_e62d677a32cd40109dd24794476a6abf",
+          "dsid_2ff5cd80efda4381871b8037b04d9bf2",
+          "dsid_df4187ea7cbb4286a46f7270fd6210cf",
+          "dsid_61da176e050d46feb0d017e17437290a",
+          "dsid_b18dbf19668c48c9b991e9ec161228fd",
+          "dsid_fc6c166cc88c40ac9ac60b265f5d557c",
+          "dsid_b03cc0ae9caf42d9a19af3f8339f42e9",
+          "dsid_0640b3c7a1fb477f8f6399c79628842d",
+          "dsid_e8c6fd9eb4274a4d93103d0d7b1565fb",
+          "dsid_1e4dd924b4ad49339ee0319fe00c3ec9",
+          "dsid_fb4b686979454daaa4e3f4624396f35b",
+          "dsid_1e526dcc22474f50936fdafe9a98829a",
+          "dsid_3326e5c43ab543fe8f42479aa0210a94",
+          "dsid_dfe36c6ab60a4c8b8e2ebd3c58c6d0bd",
+          "dsid_8f1578fd311c42d1ab31e677e74b194a",
+          "dsid_232eed4beec544da98f528ab6fbc289d",
+          "dsid_e224b376c23a4f46ba9c2f4b1a32ba1c",
+          "dsid_38600a8dde984b02948b083c83db1649",
+          "dsid_b3fbbad8d4544d57bceb370951c65883",
+          "dsid_ed8adc9e195243d1ab94b736795bc74f",
+          "dsid_8ad1314410914292833b808a2cb63756",
+          "dsid_78ff9f6518e649df9f6bbe61d6d53fa3",
+          "dsid_c453aed75e96459c95a448f7a59227b2",
+          "dsid_8c9fc9bf6bcd4aa4a35b47e81413bca7",
+          "dsid_fe96a14e69904aa58a42251bceb8401f",
+          "dsid_82fc8cb31b184c2a93cb49ae937c4687",
+          "dsid_ddf3881d5a944466b81fd5d43ea03738",
+          "dsid_128240feefc14fb39a1c8c0b9ad9f8af",
+          "dsid_b2b58499bd844ec3a41e287049559716",
+          "dsid_730a4df0b3064992b442e1935fb77ac8",
+          "dsid_0c26723cb88944f0a7bc08d7eacb4217"
+        ],
+        "hit_chunk_ids": [
+          "dsid_f02a338c2dd546b3b025b5d5d429ad4e::root::c_0",
+          "dsid_b8f4a0de54644cc78a989337f1837178::root::c_0",
+          "dsid_c7cda225de7f418d9ab69749a60d355d::root::c_0",
+          "dsid_16ba66ba475d47548c378d106e28cf6d::root::c_0",
+          "dsid_e6b74715b7cb4decb8556a471452566e::root::c_0",
+          "dsid_212d49d14a944a24bbbd727c4c75eb72::root::c_0",
+          "dsid_e06b8605663549149f0bc62fec77d158::root::c_0",
+          "dsid_3be1bece4b5547b78856daaaa8ca68ed::root::c_1",
+          "dsid_b6e53968eece438cb5e393a48c18d0ed::root::c_0",
+          "dsid_3dbc06ee842e4b438320aed6424e5f45::root::c_0",
+          "dsid_1435943a1cca49fe93d9c69ad4cbab72::root::c_0",
+          "dsid_f6ad5443c4434631854c0a4c654d4e9a::root::c_0",
+          "dsid_7f91eb95f56c473180e29ef5c75b1a8d::root::c_0",
+          "dsid_967a456b9e3a4df488f60028f38cbf88::root::c_0",
+          "dsid_1fd3bde648e547a7a373e4cafaadc0f0::root::c_0",
+          "dsid_b2f14fe0d0334595813ff4ed4cd51a4c::root::c_0",
+          "dsid_6194ac4f84dd4316af6cd77e3fd57d31::root::c_0",
+          "dsid_8dcd9870437042e99abae124fed59d00::root::c_0",
+          "dsid_819dfec8e8634e9c939222245bc19b8b::root::c_0",
+          "dsid_ca7a8842a03b41cbb2ed2257a2b06e0f::root::c_0",
+          "dsid_03a2806d945b40f3956a48c86fc2a69b::root::c_0",
+          "dsid_0ac3550862ae481184671252bbcb844e::root::c_0",
+          "dsid_e71275ce78b54e56b4119ca0f1f80fc3::root::c_0",
+          "dsid_288334c4d4694e2fa87a9a44e2c57fc3::root::c_1",
+          "dsid_ae7549c786334036a4cbe774e49b100a::root::c_0",
+          "dsid_fa88638804cf4a5087d8b6a056f1d197::root::c_0",
+          "dsid_130f959abf0a405099e7ec532f19a596::root::c_1",
+          "dsid_cf30f8aaf0f647c0af43cc4cf4715c68::root::c_0",
+          "dsid_40307f4eb88c42a091ca9cad6074f530::root::c_0",
+          "dsid_29cdbbb0bb11403c99a193d462bbf359::root::c_0",
+          "dsid_2e72621875e44ec5b896aa825650f3a6::root::c_0",
+          "dsid_8c9e0690109e4c33b16fcf80b9d77389::root::c_0",
+          "dsid_cd9417422ee843f0999154525cef083c::root::c_0",
+          "dsid_8f8c20d2a4984a8da08528519b35216f::root::c_0",
+          "dsid_25c6f600e5904841b5447f673d15595e::root::c_0",
+          "dsid_1aeb844a2e2d4ab7b52cad8a5ad0a65d::root::c_0",
+          "dsid_12eed8f9b106427c9cb28a75a1e55beb::root::c_0",
+          "dsid_5dda5571b05c43369c31f976577aaa5d::root::c_0",
+          "dsid_b4260e37591d435593c020cfdefa91cf::root::c_0",
+          "dsid_c5e6bae04e26413f94c54320b9eaee9a::root::c_0",
+          "dsid_97fbbff5b5b14aaa95434df1d1c8cd89::root::c_0",
+          "dsid_e62d677a32cd40109dd24794476a6abf::root::c_0",
+          "dsid_2ff5cd80efda4381871b8037b04d9bf2::root::c_1",
+          "dsid_df4187ea7cbb4286a46f7270fd6210cf::root::c_0",
+          "dsid_61da176e050d46feb0d017e17437290a::root::c_0",
+          "dsid_b18dbf19668c48c9b991e9ec161228fd::root::c_0",
+          "dsid_fc6c166cc88c40ac9ac60b265f5d557c::root::c_0",
+          "dsid_b03cc0ae9caf42d9a19af3f8339f42e9::root::c_0",
+          "dsid_0640b3c7a1fb477f8f6399c79628842d::root::c_0",
+          "dsid_e8c6fd9eb4274a4d93103d0d7b1565fb::root::c_0",
+          "dsid_1e4dd924b4ad49339ee0319fe00c3ec9::root::c_0",
+          "dsid_fb4b686979454daaa4e3f4624396f35b::root::c_0",
+          "dsid_1e526dcc22474f50936fdafe9a98829a::root::c_0",
+          "dsid_3326e5c43ab543fe8f42479aa0210a94::root::c_1",
+          "dsid_dfe36c6ab60a4c8b8e2ebd3c58c6d0bd::root::c_0",
+          "dsid_8f1578fd311c42d1ab31e677e74b194a::root::c_0",
+          "dsid_232eed4beec544da98f528ab6fbc289d::root::c_1",
+          "dsid_e224b376c23a4f46ba9c2f4b1a32ba1c::root::c_0",
+          "dsid_38600a8dde984b02948b083c83db1649::root::c_0",
+          "dsid_b3fbbad8d4544d57bceb370951c65883::root::c_0",
+          "dsid_ed8adc9e195243d1ab94b736795bc74f::root::c_0",
+          "dsid_8ad1314410914292833b808a2cb63756::root::c_0",
+          "dsid_78ff9f6518e649df9f6bbe61d6d53fa3::root::c_0",
+          "dsid_c453aed75e96459c95a448f7a59227b2::root::c_0",
+          "dsid_8c9fc9bf6bcd4aa4a35b47e81413bca7::root::c_0",
+          "dsid_fe96a14e69904aa58a42251bceb8401f::root::c_0",
+          "dsid_82fc8cb31b184c2a93cb49ae937c4687::root::c_0",
+          "dsid_ddf3881d5a944466b81fd5d43ea03738::root::c_0",
+          "dsid_128240feefc14fb39a1c8c0b9ad9f8af::root::c_0",
+          "dsid_b2b58499bd844ec3a41e287049559716::root::c_0",
+          "dsid_730a4df0b3064992b442e1935fb77ac8::root::c_0",
+          "dsid_0c26723cb88944f0a7bc08d7eacb4217::root::c_0"
+        ],
+        "timing_ms": 4244.53
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6031,
+        "output": 116,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6147
+      },
+      {
+        "turn_index": 1,
+        "input": 6476,
+        "output": 574,
+        "cache_read": 5888,
+        "cache_write": 0,
+        "total_tokens": 12938
+      },
+      {
+        "turn_index": 2,
+        "input": 7412,
+        "output": 366,
+        "cache_read": 12160,
+        "cache_write": 0,
+        "total_tokens": 19938
+      },
+      {
+        "turn_index": 3,
+        "input": 13729,
+        "output": 629,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 17558
+      },
+      {
+        "turn_index": 0,
+        "input": 813,
+        "output": 327,
+        "cache_read": 19456,
+        "cache_write": 0,
+        "total_tokens": 20596
+      },
+      {
+        "turn_index": 1,
+        "input": 4022,
+        "output": 483,
+        "cache_read": 20096,
+        "cache_write": 0,
+        "total_tokens": 24601
+      },
+      {
+        "turn_index": 5,
+        "input": 11282,
+        "output": 542,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 11824
+      }
+    ],
+    "preDeliverySkippedTopRankReasons": [
+      {
+        "doc_id": "dsid_b8f4a0de54644cc78a989337f1837178",
+        "rank": 2,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] candidate is a distinct unread design passage containing keyboard-only interaction discussion."
+      },
+      {
+        "doc_id": "dsid_c7cda225de7f418d9ab69749a60d355d",
+        "rank": 3,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] candidate is a distinct unread design passage containing keyboard-flow discussion."
+      },
+      {
+        "doc_id": "dsid_e6b74715b7cb4decb8556a471452566e",
+        "rank": 5,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] candidate is a distinct unread design passage discussing compact dashboard keyboard order."
+      },
+      {
+        "doc_id": "dsid_3be1bece4b5547b78856daaaa8ca68ed",
+        "rank": 8,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] candidate is a distinct unread design passage that states an arrow-key restriction for non-composite controls."
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_a91aa0e01938",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_f02a338c2dd546b3b025b5d5d429ad4e",
+      "doc_version": "dv_a6428a683e",
+      "section_id": "dsid_f02a338c2dd546b3b025b5d5d429ad4e::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3047
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "a6428a683ebb"
+    },
+    {
+      "receipt_id": "rcpt_03f3613cd968",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_7f91eb95f56c473180e29ef5c75b1a8d",
+      "doc_version": "dv_9d2026772c",
+      "section_id": "dsid_7f91eb95f56c473180e29ef5c75b1a8d::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3375
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "9d2026772c2a"
+    },
+    {
+      "receipt_id": "rcpt_1e0e39e30af5",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_16ba66ba475d47548c378d106e28cf6d",
+      "doc_version": "dv_7266f88eda",
+      "section_id": "dsid_16ba66ba475d47548c378d106e28cf6d::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4378
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "7266f88eda3e"
+    },
+    {
+      "receipt_id": "rcpt_a3b516f07d7c",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_e06b8605663549149f0bc62fec77d158",
+      "doc_version": "dv_2b8ab99d70",
+      "section_id": "dsid_e06b8605663549149f0bc62fec77d158::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4637
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "2b8ab99d70cd"
+    },
+    {
+      "receipt_id": "rcpt_ec802badac4d",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_1435943a1cca49fe93d9c69ad4cbab72",
+      "doc_version": "dv_df1f08b021",
+      "section_id": "dsid_1435943a1cca49fe93d9c69ad4cbab72::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4527
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "df1f08b0216f"
+    },
+    {
+      "receipt_id": "rcpt_9f8a3a291f30",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_b2f14fe0d0334595813ff4ed4cd51a4c",
+      "doc_version": "dv_9c8972b430",
+      "section_id": "dsid_b2f14fe0d0334595813ff4ed4cd51a4c::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1911
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "9c8972b43077"
+    },
+    {
+      "receipt_id": "rcpt_974205ac1b74",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_3dbc06ee842e4b438320aed6424e5f45",
+      "doc_version": "dv_4238de8d45",
+      "section_id": "dsid_3dbc06ee842e4b438320aed6424e5f45::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3539
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "4238de8d451e"
+    },
+    {
+      "receipt_id": "rcpt_88a3a41d3e99",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_b8f4a0de54644cc78a989337f1837178",
+      "doc_version": "dv_9e8557a544",
+      "section_id": "dsid_b8f4a0de54644cc78a989337f1837178::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          2522
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "9e8557a544aa"
+    },
+    {
+      "receipt_id": "rcpt_1722e52df5fa",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_c7cda225de7f418d9ab69749a60d355d",
+      "doc_version": "dv_6e8613833b",
+      "section_id": "dsid_c7cda225de7f418d9ab69749a60d355d::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          2942
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "6e8613833b55"
+    },
+    {
+      "receipt_id": "rcpt_8afb1851fd80",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_e6b74715b7cb4decb8556a471452566e",
+      "doc_version": "dv_391fdd387a",
+      "section_id": "dsid_e6b74715b7cb4decb8556a471452566e::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1860
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "391fdd387a98"
+    },
+    {
+      "receipt_id": "rcpt_b53810f6f52e",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_3be1bece4b5547b78856daaaa8ca68ed",
+      "doc_version": "dv_dd987114b7",
+      "section_id": "dsid_3be1bece4b5547b78856daaaa8ca68ed::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4344
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "dd987114b760"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_196089026fbc4a1f9ee6209271240dc1|fc_0c274732fd4bbbb1016b0ee0e9bbe887d29b5a1974ba4aa8ad",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_196089026fbc4a1f9ee6209271240dc1|fc_0c274732fd4bbbb1016b0ee0e9bbe887d29b5a1974ba4aa8ad",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_f02a338c2dd546b3b025b5d5d429ad4e",
+          "dsid_b8f4a0de54644cc78a989337f1837178",
+          "dsid_c7cda225de7f418d9ab69749a60d355d",
+          "dsid_16ba66ba475d47548c378d106e28cf6d",
+          "dsid_e6b74715b7cb4decb8556a471452566e",
+          "dsid_212d49d14a944a24bbbd727c4c75eb72",
+          "dsid_e06b8605663549149f0bc62fec77d158",
+          "dsid_3be1bece4b5547b78856daaaa8ca68ed",
+          "dsid_b6e53968eece438cb5e393a48c18d0ed",
+          "dsid_3dbc06ee842e4b438320aed6424e5f45",
+          "dsid_1435943a1cca49fe93d9c69ad4cbab72",
+          "dsid_f6ad5443c4434631854c0a4c654d4e9a",
+          "dsid_7f91eb95f56c473180e29ef5c75b1a8d",
+          "dsid_967a456b9e3a4df488f60028f38cbf88",
+          "dsid_1fd3bde648e547a7a373e4cafaadc0f0",
+          "dsid_b2f14fe0d0334595813ff4ed4cd51a4c",
+          "dsid_6194ac4f84dd4316af6cd77e3fd57d31",
+          "dsid_8dcd9870437042e99abae124fed59d00",
+          "dsid_819dfec8e8634e9c939222245bc19b8b",
+          "dsid_ca7a8842a03b41cbb2ed2257a2b06e0f",
+          "dsid_03a2806d945b40f3956a48c86fc2a69b",
+          "dsid_0ac3550862ae481184671252bbcb844e",
+          "dsid_e71275ce78b54e56b4119ca0f1f80fc3",
+          "dsid_288334c4d4694e2fa87a9a44e2c57fc3",
+          "dsid_ae7549c786334036a4cbe774e49b100a",
+          "dsid_fa88638804cf4a5087d8b6a056f1d197",
+          "dsid_130f959abf0a405099e7ec532f19a596",
+          "dsid_cf30f8aaf0f647c0af43cc4cf4715c68",
+          "dsid_40307f4eb88c42a091ca9cad6074f530",
+          "dsid_29cdbbb0bb11403c99a193d462bbf359",
+          "dsid_2e72621875e44ec5b896aa825650f3a6",
+          "dsid_8c9e0690109e4c33b16fcf80b9d77389",
+          "dsid_cd9417422ee843f0999154525cef083c",
+          "dsid_8f8c20d2a4984a8da08528519b35216f",
+          "dsid_25c6f600e5904841b5447f673d15595e",
+          "dsid_1aeb844a2e2d4ab7b52cad8a5ad0a65d",
+          "dsid_12eed8f9b106427c9cb28a75a1e55beb",
+          "dsid_5dda5571b05c43369c31f976577aaa5d",
+          "dsid_b4260e37591d435593c020cfdefa91cf",
+          "dsid_c5e6bae04e26413f94c54320b9eaee9a",
+          "dsid_97fbbff5b5b14aaa95434df1d1c8cd89",
+          "dsid_e62d677a32cd40109dd24794476a6abf",
+          "dsid_2ff5cd80efda4381871b8037b04d9bf2",
+          "dsid_df4187ea7cbb4286a46f7270fd6210cf",
+          "dsid_61da176e050d46feb0d017e17437290a",
+          "dsid_b18dbf19668c48c9b991e9ec161228fd",
+          "dsid_fc6c166cc88c40ac9ac60b265f5d557c",
+          "dsid_b03cc0ae9caf42d9a19af3f8339f42e9",
+          "dsid_0640b3c7a1fb477f8f6399c79628842d",
+          "dsid_e8c6fd9eb4274a4d93103d0d7b1565fb",
+          "dsid_1e4dd924b4ad49339ee0319fe00c3ec9",
+          "dsid_fb4b686979454daaa4e3f4624396f35b",
+          "dsid_1e526dcc22474f50936fdafe9a98829a",
+          "dsid_3326e5c43ab543fe8f42479aa0210a94",
+          "dsid_dfe36c6ab60a4c8b8e2ebd3c58c6d0bd",
+          "dsid_8f1578fd311c42d1ab31e677e74b194a",
+          "dsid_232eed4beec544da98f528ab6fbc289d",
+          "dsid_e224b376c23a4f46ba9c2f4b1a32ba1c",
+          "dsid_38600a8dde984b02948b083c83db1649",
+          "dsid_b3fbbad8d4544d57bceb370951c65883",
+          "dsid_ed8adc9e195243d1ab94b736795bc74f",
+          "dsid_8ad1314410914292833b808a2cb63756",
+          "dsid_78ff9f6518e649df9f6bbe61d6d53fa3",
+          "dsid_c453aed75e96459c95a448f7a59227b2",
+          "dsid_8c9fc9bf6bcd4aa4a35b47e81413bca7",
+          "dsid_fe96a14e69904aa58a42251bceb8401f",
+          "dsid_82fc8cb31b184c2a93cb49ae937c4687",
+          "dsid_ddf3881d5a944466b81fd5d43ea03738",
+          "dsid_128240feefc14fb39a1c8c0b9ad9f8af",
+          "dsid_b2b58499bd844ec3a41e287049559716",
+          "dsid_730a4df0b3064992b442e1935fb77ac8",
+          "dsid_0c26723cb88944f0a7bc08d7eacb4217"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/72 | snapshot=snap_enterpriserag_bench_full512k_83317781ec | profile=adaptive_hybrid | raw_hits=72 (pool=524) | mode=SORT_ONLY | jev_reranked=true | 4244.53ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=72 | distinct_docs=72 | candidate_pool=524 | Adv"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_883c5856821f431d96e1eade6b519f43|fc_0c274732fd4bbbb1016b0ee0effdb487d2b186a05730a89edb",
+          "name": "read_node",
+          "docId": "dsid_f02a338c2dd546b3b025b5d5d429ad4e",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_cde78ae6a8e44bffa1bc4853337d2e31|fc_0c274732fd4bbbb1016b0ee0f32e1c87d287a34f60bed37ae6",
+          "name": "read_node",
+          "docId": "dsid_7f91eb95f56c473180e29ef5c75b1a8d",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_c8bf65a369f348d68c95c24b437d5e08|fc_0c274732fd4bbbb1016b0ee0f32e1c87d2bf3f7d315280dbb4",
+          "name": "read_node",
+          "docId": "dsid_16ba66ba475d47548c378d106e28cf6d",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_d65bff6fd9c64042a0df3fac7690ec11|fc_0c274732fd4bbbb1016b0ee0f32e1c87d2a14a205a1f2e8f32",
+          "name": "read_node",
+          "docId": "dsid_e06b8605663549149f0bc62fec77d158",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_623772399efb47a7928c443f273075e5|fc_0c274732fd4bbbb1016b0ee0f32e1c87d2a28ef5f87fa46d63",
+          "name": "read_node",
+          "docId": "dsid_1435943a1cca49fe93d9c69ad4cbab72",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_86859c8e141c49d48fb33d3f57d6cb37|fc_0c274732fd4bbbb1016b0ee0f32e1c87d2ad0b0d61b6a1f29b",
+          "name": "read_node",
+          "docId": "dsid_b2f14fe0d0334595813ff4ed4cd51a4c",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_0bd02519f2554916bded369deb0bae2a|fc_0c274732fd4bbbb1016b0ee0f32e1c87d2a57598f496544c8d",
+          "name": "read_node",
+          "docId": "dsid_3dbc06ee842e4b438320aed6424e5f45",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_883c5856821f431d96e1eade6b519f43|fc_0c274732fd4bbbb1016b0ee0effdb487d2b186a05730a89edb",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_f02a338c2dd546b3b025b5d5d429ad4e"
+        ],
+        "receiptIds": [
+          "rcpt_a91aa0e01938"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_f02a338c2dd546b3b025b5d5d429ad4e \"Mini-dashboard widgets: keyboard-first flow, RTL mirroring, and adaptive contrast audit\" | path=\"Mini-dashboard widgets: keyboard-first flow, RTL mirroring, and adaptive contrast audit\"]\n[ReadReceipt: rcpt_a91aa0e01938 | do"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_cde78ae6a8e44bffa1bc4853337d2e31|fc_0c274732fd4bbbb1016b0ee0f32e1c87d287a34f60bed37ae6",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_7f91eb95f56c473180e29ef5c75b1a8d"
+        ],
+        "receiptIds": [
+          "rcpt_03f3613cd968"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_7f91eb95f56c473180e29ef5c75b1a8d \"Keyboard focus containment + bilingual contrast guide for compact dashboard widgets\" | path=\"Keyboard focus containment + bilingual contrast guide for compact dashboard widgets\"]\n[ReadReceipt: rcpt_03f3613cd968 | doc_cite=["
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c8bf65a369f348d68c95c24b437d5e08|fc_0c274732fd4bbbb1016b0ee0f32e1c87d2bf3f7d315280dbb4",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_16ba66ba475d47548c378d106e28cf6d"
+        ],
+        "receiptIds": [
+          "rcpt_1e0e39e30af5"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_16ba66ba475d47548c378d106e28cf6d \"Density-aware metric cards — keyboard microflows & localized number truncation a11y review\" | path=\"Density-aware metric cards — keyboard microflows & localized number truncation a11y review\"]\n[ReadReceipt: rcpt_1e0e39e30af"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_d65bff6fd9c64042a0df3fac7690ec11|fc_0c274732fd4bbbb1016b0ee0f32e1c87d2a14a205a1f2e8f32",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_e06b8605663549149f0bc62fec77d158"
+        ],
+        "receiptIds": [
+          "rcpt_a3b516f07d7c"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_e06b8605663549149f0bc62fec77d158 \"Contrast token mapping & bidirectional keyboard-navigation audit for Costview and Rollouts cards\" | path=\"Contrast token mapping & bidirectional keyboard-navigation audit for Costview and Rollouts cards\"]\n[ReadReceipt: rcpt"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_623772399efb47a7928c443f273075e5|fc_0c274732fd4bbbb1016b0ee0f32e1c87d2a28ef5f87fa46d63",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_1435943a1cca49fe93d9c69ad4cbab72"
+        ],
+        "receiptIds": [
+          "rcpt_ec802badac4d"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_1435943a1cca49fe93d9c69ad4cbab72 \"Compact cost cards: keyboard navigation and RTL readiness audit\" | path=\"Compact cost cards: keyboard navigation and RTL readiness audit\"]\n[ReadReceipt: rcpt_ec802badac4d | doc_cite=[dsid_1435943a1cca49fe93d9c69ad4cbab72#L1"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_86859c8e141c49d48fb33d3f57d6cb37|fc_0c274732fd4bbbb1016b0ee0f32e1c87d2ad0b0d61b6a1f29b",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_b2f14fe0d0334595813ff4ed4cd51a4c"
+        ],
+        "receiptIds": [
+          "rcpt_9f8a3a291f30"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_b2f14fe0d0334595813ff4ed4cd51a4c \"design\" | path=\"design\"]\n[ReadReceipt: rcpt_9f8a3a291f30 | doc_cite=[dsid_b2f14fe0d0334595813ff4ed4cd51a4c#L1-L25] | ranges=[[0,1911]] | bytes=1911 | sha256=9c8972b43077 | truncated=false | cite=[dsid_b2f14fe0d0334595813ff4"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_0bd02519f2554916bded369deb0bae2a|fc_0c274732fd4bbbb1016b0ee0f32e1c87d2a57598f496544c8d",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_3dbc06ee842e4b438320aed6424e5f45"
+        ],
+        "receiptIds": [
+          "rcpt_974205ac1b74"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_3dbc06ee842e4b438320aed6424e5f45 \"Interaction language and thematic grid for cost widgets and rollout tiles\" | path=\"Interaction language and thematic grid for cost widgets and rollout tiles\"]\n[ReadReceipt: rcpt_974205ac1b74 | doc_cite=[dsid_3dbc06ee842e4b4"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "The compact dashboard widgets must support a **keyboard-first flow**:\n\n1. **Enter the card with Tab.** The sequence across widgets should be predictable and reversible with **Shift+Tab**. [dsid_f02a338c2dd546b3b025b5d5d429ad4e#L5-L7] [dsid_7f91eb95f56c473180e29ef5c75b1a8d#L5-L7]\n2. **Move among controls with the arrow keys**, then press **Enter or Space** to activate the primary action. The widget toolbar should use a roving `tabindex` to preserve the dashboard’s Tab order. [dsid_f02a338c2dd546b3b025b5d5d429ad4e#L5-L7] [dsid_f02a338c2dd546b3b025b5d5d429ad4e#L15-L17]\n3. **Keep focus visible and"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nRead the four distinct same-title passages and incorporate any applicable qualifications, particularly the restriction on hijacking arrow keys. Correct the final paragraph's citations to include [dsi"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_c3c63b5fd47a4f2b8a8648eef88f5554|fc_0888c19b315e99a1016b0ee1003fb887d28f1f508d1fa6f291",
+          "name": "read_node",
+          "docId": "dsid_b8f4a0de54644cc78a989337f1837178",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_aa4d243d27124e3a85514a58901d97ee|fc_0888c19b315e99a1016b0ee102637887d2a74df57a86d28aca",
+          "name": "read_node",
+          "docId": "dsid_c7cda225de7f418d9ab69749a60d355d",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_142f3f5a85054df982b1f2a4c252aefb|fc_0888c19b315e99a1016b0ee102637887d29ae079e13512cc17",
+          "name": "read_node",
+          "docId": "dsid_e6b74715b7cb4decb8556a471452566e",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_dc555098fb054253806adca86e142a13|fc_0888c19b315e99a1016b0ee102637887d2beefca5546487c47",
+          "name": "read_node",
+          "docId": "dsid_3be1bece4b5547b78856daaaa8ca68ed",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c3c63b5fd47a4f2b8a8648eef88f5554|fc_0888c19b315e99a1016b0ee1003fb887d28f1f508d1fa6f291",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_b8f4a0de54644cc78a989337f1837178"
+        ],
+        "receiptIds": [
+          "rcpt_88a3a41d3e99"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_b8f4a0de54644cc78a989337f1837178 \"design\" | path=\"design\"]\n[ReadReceipt: rcpt_88a3a41d3e99 | doc_cite=[dsid_b8f4a0de54644cc78a989337f1837178#L1-L1] | ranges=[[0,2522]] | bytes=2522 | sha256=9e8557a544aa | truncated=false | cite=[dsid_b8f4a0de54644cc78a98933"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_aa4d243d27124e3a85514a58901d97ee|fc_0888c19b315e99a1016b0ee102637887d2a74df57a86d28aca",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_c7cda225de7f418d9ab69749a60d355d"
+        ],
+        "receiptIds": [
+          "rcpt_1722e52df5fa"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_c7cda225de7f418d9ab69749a60d355d \"design\" | path=\"design\"]\n[ReadReceipt: rcpt_1722e52df5fa | doc_cite=[dsid_c7cda225de7f418d9ab69749a60d355d#L1-L40] | ranges=[[0,2942]] | bytes=2942 | sha256=6e8613833b55 | truncated=false | cite=[dsid_c7cda225de7f418d9ab697"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_142f3f5a85054df982b1f2a4c252aefb|fc_0888c19b315e99a1016b0ee102637887d29ae079e13512cc17",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_e6b74715b7cb4decb8556a471452566e"
+        ],
+        "receiptIds": [
+          "rcpt_8afb1851fd80"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_e6b74715b7cb4decb8556a471452566e \"design\" | path=\"design\"]\n[ReadReceipt: rcpt_8afb1851fd80 | doc_cite=[dsid_e6b74715b7cb4decb8556a471452566e#L1-L21] | ranges=[[0,1860]] | bytes=1860 | sha256=391fdd387a98 | truncated=false | cite=[dsid_e6b74715b7cb4decb8556a"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_dc555098fb054253806adca86e142a13|fc_0888c19b315e99a1016b0ee102637887d2beefca5546487c47",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_3be1bece4b5547b78856daaaa8ca68ed"
+        ],
+        "receiptIds": [
+          "rcpt_b53810f6f52e"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_3be1bece4b5547b78856daaaa8ca68ed \"design\" | path=\"design\"]\n[ReadReceipt: rcpt_b53810f6f52e | doc_cite=[dsid_3be1bece4b5547b78856daaaa8ca68ed#L1-L36] | ranges=[[0,4344]] | bytes=4344 | sha256=dd987114b760 | truncated=false | cite=[dsid_3be1bece4b5547b78856da"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "The compact dashboard widgets require a **keyboard-first interaction model**:\n\n1. **Tab to the card.** Focus order across widgets must be predictable, and **Shift+Tab** must reverse it. Focus must be visibly indicated. [dsid_f02a338c2dd546b3b025b5d5d429ad4e#L5-L7] [dsid_7f91eb95f56c473180e29ef5c75b1a8d#L4-L6] [dsid_1435943a1cca49fe93d9c69ad4cbab72#L5-L7]\n2. **Use arrow keys to navigate internal controls**, and **Enter or Space to activate the primary action**. Roving `tabindex` on the widget toolbar is recommended to preserve the dashboard’s Tab order. [dsid_f02a338c2dd546b3b025b5d5d429ad4e#L5"
+    }
+  ]
+}

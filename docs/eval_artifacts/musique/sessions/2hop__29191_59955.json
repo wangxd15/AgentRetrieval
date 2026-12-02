@@ -1,0 +1,1075 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "musique",
+  "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>_llmwiki_musique500/snapshots/musique/snap_musique_llmwiki500_0a754c410e",
+  "query_id": "2hop__29191_59955",
+  "eval_track": "ACCURACY_EXACT",
+  "question": "What country is between Lithuania and Frederic Chopin's home country?",
+  "final_answer_text": "\\boxed{Russia}\n\nChopin was from Poland. [musique_p_15e0695af983#L1-L1] Russia’s Kaliningrad exclave lies between Poland and Lithuania. [musique_p_8abf14b82bf6#L1-L1]",
+  "wall_clock_ms": 50184,
+  "aborted_or_timed_out": false,
+  "turn_count": 7,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 91615,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 1455,
+    "max_search_calls": 8,
+    "used_search_calls": 3,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 3340,
+    "max_jev_calls": 32,
+    "used_jev_calls": 3,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 50217
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 0,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Identify Chopin's home country and the country geographically between it and Lithuania.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "home",
+            "qi_text": "Frederic Chopin home country composer"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "between",
+            "qi_text": "Lithuania Poland country between border"
+          }
+        ],
+        "hit_doc_ids": [
+          "musique_p_8abf14b82bf6",
+          "musique_p_8b93d09fc86c",
+          "musique_p_b100417071de",
+          "musique_p_6b0b79c2c419",
+          "musique_p_3c74b6598114",
+          "musique_p_353f25e58f09",
+          "musique_p_911b7c3eca84",
+          "musique_p_1a94c23b0184",
+          "musique_p_6a52c805acec",
+          "musique_p_b2085dc2f5d2",
+          "musique_p_a92f5f26a779",
+          "musique_p_c347bbe1360e",
+          "musique_p_3d6fad103d1a",
+          "musique_p_f888cf86312e",
+          "musique_p_a9552c09bcad",
+          "musique_p_47f143e8b806",
+          "musique_p_c6695aed93a6",
+          "musique_p_e2a88714299a",
+          "musique_p_96f48dda20c6",
+          "musique_p_89dcb11f48bf",
+          "musique_p_32f3076c52d8",
+          "musique_p_505d7a5eb1cc",
+          "musique_p_7783a451a67d",
+          "musique_p_ae9120df9a02",
+          "musique_p_8fff481610de"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_8abf14b82bf6::root::c_0",
+          "musique_p_8b93d09fc86c::root::c_0",
+          "musique_p_b100417071de::root::c_0",
+          "musique_p_6b0b79c2c419::root::c_0",
+          "musique_p_3c74b6598114::root::c_0",
+          "musique_p_353f25e58f09::root::c_0",
+          "musique_p_911b7c3eca84::root::c_0",
+          "musique_p_1a94c23b0184::root::c_0",
+          "musique_p_6a52c805acec::root::c_0",
+          "musique_p_b2085dc2f5d2::root::c_0",
+          "musique_p_a92f5f26a779::root::c_0",
+          "musique_p_c347bbe1360e::root::c_0",
+          "musique_p_3d6fad103d1a::root::c_0",
+          "musique_p_f888cf86312e::root::c_0",
+          "musique_p_a9552c09bcad::root::c_0",
+          "musique_p_47f143e8b806::root::c_0",
+          "musique_p_c6695aed93a6::root::c_0",
+          "musique_p_e2a88714299a::root::c_0",
+          "musique_p_96f48dda20c6::root::c_0",
+          "musique_p_89dcb11f48bf::root::c_0",
+          "musique_p_32f3076c52d8::root::c_0",
+          "musique_p_505d7a5eb1cc::root::c_0",
+          "musique_p_7783a451a67d::root::c_0",
+          "musique_p_ae9120df9a02::root::c_0",
+          "musique_p_8fff481610de::root::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 125,
+        "layer2_hits": 0,
+        "timing_ms": 1147.76
+      },
+      {
+        "turn_index": 1,
+        "reason": "Find explicit country name for Kaliningrad exclave and Chopin nationality.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "russia",
+            "qi_text": "Kaliningrad Russia exclave Poland Lithuania"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "chopin",
+            "qi_text": "Frédéric Chopin Polish composer Poland born"
+          }
+        ],
+        "hit_doc_ids": [
+          "musique_p_8abf14b82bf6",
+          "musique_p_0fdfbfce3902",
+          "musique_p_2a2a38e3104f",
+          "musique_p_a216b0ee4b9c",
+          "musique_p_714e36a359df",
+          "musique_p_6b0b79c2c419",
+          "musique_p_8b93d09fc86c",
+          "musique_p_ac899711702c",
+          "musique_p_5019804dd666",
+          "musique_p_b100417071de",
+          "musique_p_5b0b756ba8d1",
+          "musique_p_353f25e58f09",
+          "musique_p_dcb4bcb23ce3",
+          "musique_p_6a52c805acec",
+          "musique_p_f888cf86312e",
+          "musique_p_a9552c09bcad",
+          "musique_p_1a94c23b0184",
+          "musique_p_ae9120df9a02",
+          "musique_p_c6695aed93a6",
+          "musique_p_96f48dda20c6",
+          "musique_p_bb8b0077438a",
+          "musique_p_61a8f07f899f",
+          "musique_p_a92f5f26a779",
+          "musique_p_b2f207d8437f",
+          "musique_p_982e8519d2fa"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_8abf14b82bf6::root::c_0",
+          "musique_p_0fdfbfce3902::root::c_0",
+          "musique_p_2a2a38e3104f::root::c_0",
+          "musique_p_a216b0ee4b9c::root::c_0",
+          "musique_p_714e36a359df::root::c_0",
+          "musique_p_6b0b79c2c419::root::c_0",
+          "musique_p_8b93d09fc86c::root::c_0",
+          "musique_p_ac899711702c::root::c_0",
+          "musique_p_5019804dd666::root::c_0",
+          "musique_p_b100417071de::root::c_0",
+          "musique_p_5b0b756ba8d1::root::c_0",
+          "musique_p_353f25e58f09::root::c_0",
+          "musique_p_dcb4bcb23ce3::root::c_0",
+          "musique_p_6a52c805acec::root::c_0",
+          "musique_p_f888cf86312e::root::c_0",
+          "musique_p_a9552c09bcad::root::c_0",
+          "musique_p_1a94c23b0184::root::c_0",
+          "musique_p_ae9120df9a02::root::c_0",
+          "musique_p_c6695aed93a6::root::c_0",
+          "musique_p_96f48dda20c6::root::c_0",
+          "musique_p_bb8b0077438a::root::c_0",
+          "musique_p_61a8f07f899f::root::c_0",
+          "musique_p_a92f5f26a779::root::c_0",
+          "musique_p_b2f207d8437f::root::c_0",
+          "musique_p_982e8519d2fa::root::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 123,
+        "layer2_hits": 0,
+        "timing_ms": 982.69
+      },
+      {
+        "turn_index": 4,
+        "reason": "Find primary biographical passage establishing Chopin's Polish origin.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "origin",
+            "qi_text": "Frédéric Chopin born Polish composer Poland Warsaw"
+          }
+        ],
+        "hit_doc_ids": [
+          "musique_p_b100417071de",
+          "musique_p_8b93d09fc86c",
+          "musique_p_6b0b79c2c419",
+          "musique_p_1a94c23b0184",
+          "musique_p_353f25e58f09",
+          "musique_p_6a52c805acec",
+          "musique_p_982e8519d2fa",
+          "musique_p_f888cf86312e",
+          "musique_p_f9fa8dce0f16",
+          "musique_p_a836c72df63c",
+          "musique_p_a92f5f26a779",
+          "musique_p_c6695aed93a6",
+          "musique_p_faceee0f8d84",
+          "musique_p_c32ffabff3c4",
+          "musique_p_436bd9ec9797",
+          "musique_p_8fff481610de",
+          "musique_p_878844fe68ea",
+          "musique_p_888d76beac31",
+          "musique_p_a9552c09bcad",
+          "musique_p_15e0695af983",
+          "musique_p_61a8f07f899f",
+          "musique_p_b2f207d8437f",
+          "musique_p_a87b02dedb42",
+          "musique_p_15d618437466",
+          "musique_p_5aaee3cee79d"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_b100417071de::root::c_0",
+          "musique_p_8b93d09fc86c::root::c_0",
+          "musique_p_6b0b79c2c419::root::c_0",
+          "musique_p_1a94c23b0184::root::c_0",
+          "musique_p_353f25e58f09::root::c_0",
+          "musique_p_6a52c805acec::root::c_0",
+          "musique_p_982e8519d2fa::root::c_0",
+          "musique_p_f888cf86312e::root::c_0",
+          "musique_p_f9fa8dce0f16::root::c_0",
+          "musique_p_a836c72df63c::root::c_0",
+          "musique_p_a92f5f26a779::root::c_0",
+          "musique_p_c6695aed93a6::root::c_0",
+          "musique_p_faceee0f8d84::root::c_0",
+          "musique_p_c32ffabff3c4::root::c_0",
+          "musique_p_436bd9ec9797::root::c_0",
+          "musique_p_8fff481610de::root::c_0",
+          "musique_p_878844fe68ea::root::c_0",
+          "musique_p_888d76beac31::root::c_0",
+          "musique_p_a9552c09bcad::root::c_0",
+          "musique_p_15e0695af983::root::c_0",
+          "musique_p_61a8f07f899f::root::c_0",
+          "musique_p_b2f207d8437f::root::c_0",
+          "musique_p_a87b02dedb42::root::c_0",
+          "musique_p_15d618437466::root::c_0",
+          "musique_p_5aaee3cee79d::root::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 105,
+        "layer2_hits": 5,
+        "timing_ms": 1408.26
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "musique_p_8abf14b82bf6",
+        "section_id": "musique_p_8abf14b82bf6::root",
+        "receipt_id": "rcpt_d75e44a9b94a",
+        "bytes_read": 364,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "musique_p_8b93d09fc86c",
+        "section_id": "musique_p_8b93d09fc86c::root",
+        "receipt_id": "rcpt_0634dd69272a",
+        "bytes_read": 534,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "musique_p_dcb4bcb23ce3",
+        "section_id": "musique_p_dcb4bcb23ce3::root",
+        "receipt_id": "rcpt_1c5fa756747d",
+        "bytes_read": 294,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "musique_p_15e0695af983",
+        "section_id": "musique_p_15e0695af983::root",
+        "receipt_id": "rcpt_7b52a3824d7e",
+        "bytes_read": 1590,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "musique_p_6a52c805acec",
+        "section_id": "musique_p_6a52c805acec::root",
+        "receipt_id": "rcpt_4150744e7531",
+        "bytes_read": 558,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Identify Chopin's home country and the country geographically between it and Lithuania.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 125,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "lithuanian",
+          "international chopin piano competition",
+          "monographic",
+          "ludwika",
+          "schumann",
+          "sand",
+          "russian",
+          "music",
+          "lists",
+          "liszt",
+          "klaip",
+          "ė",
+          "knigsberg",
+          "kunnegsgarbs",
+          "kyonigsberg",
+          "twangste",
+          "1927",
+          "warsaw",
+          "kaliningrad oblast",
+          "urn"
+        ],
+        "protected_seed_doc_ids": [
+          "musique_p_f888cf86312e",
+          "musique_p_1a94c23b0184",
+          "musique_p_a9552c09bcad",
+          "musique_p_8abf14b82bf6",
+          "musique_p_96f48dda20c6"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "musique_p_8abf14b82bf6",
+          "musique_p_8b93d09fc86c",
+          "musique_p_b100417071de",
+          "musique_p_6b0b79c2c419",
+          "musique_p_3c74b6598114",
+          "musique_p_353f25e58f09",
+          "musique_p_911b7c3eca84",
+          "musique_p_1a94c23b0184",
+          "musique_p_6a52c805acec",
+          "musique_p_b2085dc2f5d2",
+          "musique_p_a92f5f26a779",
+          "musique_p_c347bbe1360e",
+          "musique_p_3d6fad103d1a",
+          "musique_p_f888cf86312e",
+          "musique_p_a9552c09bcad",
+          "musique_p_47f143e8b806",
+          "musique_p_c6695aed93a6",
+          "musique_p_e2a88714299a",
+          "musique_p_96f48dda20c6",
+          "musique_p_89dcb11f48bf",
+          "musique_p_32f3076c52d8",
+          "musique_p_505d7a5eb1cc",
+          "musique_p_7783a451a67d",
+          "musique_p_ae9120df9a02",
+          "musique_p_8fff481610de"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_8abf14b82bf6::root::c_0",
+          "musique_p_8b93d09fc86c::root::c_0",
+          "musique_p_b100417071de::root::c_0",
+          "musique_p_6b0b79c2c419::root::c_0",
+          "musique_p_3c74b6598114::root::c_0",
+          "musique_p_353f25e58f09::root::c_0",
+          "musique_p_911b7c3eca84::root::c_0",
+          "musique_p_1a94c23b0184::root::c_0",
+          "musique_p_6a52c805acec::root::c_0",
+          "musique_p_b2085dc2f5d2::root::c_0",
+          "musique_p_a92f5f26a779::root::c_0",
+          "musique_p_c347bbe1360e::root::c_0",
+          "musique_p_3d6fad103d1a::root::c_0",
+          "musique_p_f888cf86312e::root::c_0",
+          "musique_p_a9552c09bcad::root::c_0",
+          "musique_p_47f143e8b806::root::c_0",
+          "musique_p_c6695aed93a6::root::c_0",
+          "musique_p_e2a88714299a::root::c_0",
+          "musique_p_96f48dda20c6::root::c_0",
+          "musique_p_89dcb11f48bf::root::c_0",
+          "musique_p_32f3076c52d8::root::c_0",
+          "musique_p_505d7a5eb1cc::root::c_0",
+          "musique_p_7783a451a67d::root::c_0",
+          "musique_p_ae9120df9a02::root::c_0",
+          "musique_p_8fff481610de::root::c_0"
+        ],
+        "timing_ms": 1147.76
+      },
+      {
+        "reason": "Find explicit country name for Kaliningrad exclave and Chopin nationality.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 123,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "russian",
+          "knigsberg",
+          "kunnegsgarbs",
+          "kyonigsberg",
+          "twangste",
+          "kaliningrad oblast",
+          "old prussian",
+          "baltic sea",
+          "г",
+          "и",
+          "н",
+          "ג",
+          "ע",
+          "administrative",
+          "agoult",
+          "lists",
+          "к",
+          "р",
+          "center",
+          "а"
+        ],
+        "protected_seed_doc_ids": [
+          "musique_p_f888cf86312e",
+          "musique_p_a9552c09bcad",
+          "musique_p_61a8f07f899f",
+          "musique_p_8abf14b82bf6",
+          "musique_p_b100417071de"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "musique_p_8abf14b82bf6",
+          "musique_p_0fdfbfce3902",
+          "musique_p_2a2a38e3104f",
+          "musique_p_a216b0ee4b9c",
+          "musique_p_714e36a359df",
+          "musique_p_6b0b79c2c419",
+          "musique_p_8b93d09fc86c",
+          "musique_p_ac899711702c",
+          "musique_p_5019804dd666",
+          "musique_p_b100417071de",
+          "musique_p_5b0b756ba8d1",
+          "musique_p_353f25e58f09",
+          "musique_p_dcb4bcb23ce3",
+          "musique_p_6a52c805acec",
+          "musique_p_f888cf86312e",
+          "musique_p_a9552c09bcad",
+          "musique_p_1a94c23b0184",
+          "musique_p_ae9120df9a02",
+          "musique_p_c6695aed93a6",
+          "musique_p_96f48dda20c6",
+          "musique_p_bb8b0077438a",
+          "musique_p_61a8f07f899f",
+          "musique_p_a92f5f26a779",
+          "musique_p_b2f207d8437f",
+          "musique_p_982e8519d2fa"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_8abf14b82bf6::root::c_0",
+          "musique_p_0fdfbfce3902::root::c_0",
+          "musique_p_2a2a38e3104f::root::c_0",
+          "musique_p_a216b0ee4b9c::root::c_0",
+          "musique_p_714e36a359df::root::c_0",
+          "musique_p_6b0b79c2c419::root::c_0",
+          "musique_p_8b93d09fc86c::root::c_0",
+          "musique_p_ac899711702c::root::c_0",
+          "musique_p_5019804dd666::root::c_0",
+          "musique_p_b100417071de::root::c_0",
+          "musique_p_5b0b756ba8d1::root::c_0",
+          "musique_p_353f25e58f09::root::c_0",
+          "musique_p_dcb4bcb23ce3::root::c_0",
+          "musique_p_6a52c805acec::root::c_0",
+          "musique_p_f888cf86312e::root::c_0",
+          "musique_p_a9552c09bcad::root::c_0",
+          "musique_p_1a94c23b0184::root::c_0",
+          "musique_p_ae9120df9a02::root::c_0",
+          "musique_p_c6695aed93a6::root::c_0",
+          "musique_p_96f48dda20c6::root::c_0",
+          "musique_p_bb8b0077438a::root::c_0",
+          "musique_p_61a8f07f899f::root::c_0",
+          "musique_p_a92f5f26a779::root::c_0",
+          "musique_p_b2f207d8437f::root::c_0",
+          "musique_p_982e8519d2fa::root::c_0"
+        ],
+        "timing_ms": 982.69
+      },
+      {
+        "reason": "Find primary biographical passage establishing Chopin's Polish origin.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 105,
+        "layer2_hits": 5,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "franz liszt",
+          "igor stravinsky",
+          "jacques offenbach",
+          "include",
+          "hungary",
+          "lists",
+          "liszt",
+          "russia",
+          "agoult",
+          "ludwika",
+          "grzyma",
+          "maria wodzi ń ska",
+          "germany",
+          "fryderyk chopin institute",
+          "sand",
+          "world-wide",
+          "affair",
+          "music",
+          "eighty",
+          "transcribed"
+        ],
+        "protected_seed_doc_ids": [
+          "musique_p_b100417071de",
+          "musique_p_8b93d09fc86c",
+          "musique_p_353f25e58f09",
+          "musique_p_6b0b79c2c419",
+          "musique_p_6a52c805acec"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "musique_p_b100417071de",
+          "musique_p_8b93d09fc86c",
+          "musique_p_6b0b79c2c419",
+          "musique_p_1a94c23b0184",
+          "musique_p_353f25e58f09",
+          "musique_p_6a52c805acec",
+          "musique_p_982e8519d2fa",
+          "musique_p_f888cf86312e",
+          "musique_p_f9fa8dce0f16",
+          "musique_p_a836c72df63c",
+          "musique_p_a92f5f26a779",
+          "musique_p_c6695aed93a6",
+          "musique_p_faceee0f8d84",
+          "musique_p_c32ffabff3c4",
+          "musique_p_436bd9ec9797",
+          "musique_p_8fff481610de",
+          "musique_p_878844fe68ea",
+          "musique_p_888d76beac31",
+          "musique_p_a9552c09bcad",
+          "musique_p_15e0695af983",
+          "musique_p_61a8f07f899f",
+          "musique_p_b2f207d8437f",
+          "musique_p_a87b02dedb42",
+          "musique_p_15d618437466",
+          "musique_p_5aaee3cee79d"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_b100417071de::root::c_0",
+          "musique_p_8b93d09fc86c::root::c_0",
+          "musique_p_6b0b79c2c419::root::c_0",
+          "musique_p_1a94c23b0184::root::c_0",
+          "musique_p_353f25e58f09::root::c_0",
+          "musique_p_6a52c805acec::root::c_0",
+          "musique_p_982e8519d2fa::root::c_0",
+          "musique_p_f888cf86312e::root::c_0",
+          "musique_p_f9fa8dce0f16::root::c_0",
+          "musique_p_a836c72df63c::root::c_0",
+          "musique_p_a92f5f26a779::root::c_0",
+          "musique_p_c6695aed93a6::root::c_0",
+          "musique_p_faceee0f8d84::root::c_0",
+          "musique_p_c32ffabff3c4::root::c_0",
+          "musique_p_436bd9ec9797::root::c_0",
+          "musique_p_8fff481610de::root::c_0",
+          "musique_p_878844fe68ea::root::c_0",
+          "musique_p_888d76beac31::root::c_0",
+          "musique_p_a9552c09bcad::root::c_0",
+          "musique_p_15e0695af983::root::c_0",
+          "musique_p_61a8f07f899f::root::c_0",
+          "musique_p_b2f207d8437f::root::c_0",
+          "musique_p_a87b02dedb42::root::c_0",
+          "musique_p_15d618437466::root::c_0",
+          "musique_p_5aaee3cee79d::root::c_0"
+        ],
+        "timing_ms": 1408.26
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6202,
+        "output": 151,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6353
+      },
+      {
+        "turn_index": 1,
+        "input": 4553,
+        "output": 314,
+        "cache_read": 6272,
+        "cache_write": 0,
+        "total_tokens": 11139
+      },
+      {
+        "turn_index": 2,
+        "input": 4678,
+        "output": 66,
+        "cache_read": 11008,
+        "cache_write": 0,
+        "total_tokens": 15752
+      },
+      {
+        "turn_index": 3,
+        "input": 5327,
+        "output": 58,
+        "cache_read": 6272,
+        "cache_write": 0,
+        "total_tokens": 11657
+      },
+      {
+        "turn_index": 4,
+        "input": 6890,
+        "output": 445,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 7335
+      },
+      {
+        "turn_index": 0,
+        "input": 402,
+        "output": 138,
+        "cache_read": 11520,
+        "cache_write": 0,
+        "total_tokens": 12060
+      },
+      {
+        "turn_index": 1,
+        "input": 5986,
+        "output": 137,
+        "cache_read": 6272,
+        "cache_write": 0,
+        "total_tokens": 12395
+      },
+      {
+        "turn_index": 2,
+        "input": 13176,
+        "output": 82,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 13258
+      },
+      {
+        "turn_index": 7,
+        "input": 3057,
+        "output": 64,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 3121
+      }
+    ],
+    "preDeliverySkippedTopRankReasons": [
+      {
+        "doc_id": "musique_p_b100417071de",
+        "rank": 3,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] candidate is a distinct Chopin passage."
+      },
+      {
+        "doc_id": "musique_p_6b0b79c2c419",
+        "rank": 4,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] candidate is a distinct Chopin passage."
+      },
+      {
+        "doc_id": "musique_p_353f25e58f09",
+        "rank": 6,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] candidate is a distinct Chopin passage."
+      },
+      {
+        "doc_id": "musique_p_6a52c805acec",
+        "rank": 9,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] candidate is a distinct Chopin passage."
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_d75e44a9b94a",
+      "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+      "doc_id": "musique_p_8abf14b82bf6",
+      "doc_version": "dv_e2dd6146b4",
+      "section_id": "musique_p_8abf14b82bf6::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          364
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "e2dd6146b40e"
+    },
+    {
+      "receipt_id": "rcpt_0634dd69272a",
+      "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+      "doc_id": "musique_p_8b93d09fc86c",
+      "doc_version": "dv_5107156be7",
+      "section_id": "musique_p_8b93d09fc86c::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          534
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "5107156be773"
+    },
+    {
+      "receipt_id": "rcpt_1c5fa756747d",
+      "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+      "doc_id": "musique_p_dcb4bcb23ce3",
+      "doc_version": "dv_9bba228fb5",
+      "section_id": "musique_p_dcb4bcb23ce3::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          294
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "9bba228fb587"
+    },
+    {
+      "receipt_id": "rcpt_7b52a3824d7e",
+      "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+      "doc_id": "musique_p_15e0695af983",
+      "doc_version": "dv_9afea93821",
+      "section_id": "musique_p_15e0695af983::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1590
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "9afea9382140"
+    },
+    {
+      "receipt_id": "rcpt_4150744e7531",
+      "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+      "doc_id": "musique_p_6a52c805acec",
+      "doc_version": "dv_1716686582",
+      "section_id": "musique_p_6a52c805acec::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          558
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "17166865827b"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_ac79f36a099f470eb4bc7bc90d4a3e93|fc_045ea2663345fedb016b0f1387005087d09d6ecd5a492715ee",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ac79f36a099f470eb4bc7bc90d4a3e93|fc_045ea2663345fedb016b0f1387005087d09d6ecd5a492715ee",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_8abf14b82bf6",
+          "musique_p_8b93d09fc86c",
+          "musique_p_b100417071de",
+          "musique_p_6b0b79c2c419",
+          "musique_p_3c74b6598114",
+          "musique_p_353f25e58f09",
+          "musique_p_911b7c3eca84",
+          "musique_p_1a94c23b0184",
+          "musique_p_6a52c805acec",
+          "musique_p_b2085dc2f5d2",
+          "musique_p_a92f5f26a779",
+          "musique_p_c347bbe1360e",
+          "musique_p_3d6fad103d1a",
+          "musique_p_f888cf86312e",
+          "musique_p_a9552c09bcad",
+          "musique_p_47f143e8b806",
+          "musique_p_c6695aed93a6",
+          "musique_p_e2a88714299a",
+          "musique_p_96f48dda20c6",
+          "musique_p_89dcb11f48bf",
+          "musique_p_32f3076c52d8",
+          "musique_p_505d7a5eb1cc",
+          "musique_p_7783a451a67d",
+          "musique_p_ae9120df9a02",
+          "musique_p_8fff481610de"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_musique_llmwiki500_0a754c410e | profile=adaptive_hybrid | raw_hits=25 (pool=125) | mode=SORT_ONLY | jev_reranked=true | 1147.76ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=125 | Advice: Hits "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_8828ff494058423bb3670fa1952065ef|fc_0d905581400b6658016b0f1391147487d0aa30c1744fe46689",
+          "name": "read_node",
+          "docId": "musique_p_8abf14b82bf6",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_ca4b34bbc95242bd95f494e5b7edeaf7|fc_0d905581400b6658016b0f1392c3a887d0861ef2a6311d72a8",
+          "name": "read_node",
+          "docId": "musique_p_8b93d09fc86c",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_c3f3b06f5a2a4ff3b4cbe5a7405304a7|fc_0d905581400b6658016b0f1392c3a887d08142847e68d26a76",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_8828ff494058423bb3670fa1952065ef|fc_0d905581400b6658016b0f1391147487d0aa30c1744fe46689",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_8abf14b82bf6"
+        ],
+        "receiptIds": [
+          "rcpt_d75e44a9b94a"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_8abf14b82bf6 \"Kaliningrad\" | path=\"Kaliningrad\"]\n[ReadReceipt: rcpt_d75e44a9b94a | doc_cite=[musique_p_8abf14b82bf6#L1-L1] | ranges=[[0,364]] | bytes=364 | sha256=e2dd6146b40e | truncated=false | cite=[musique_p_8abf14b82bf6:musique_p_8abf14b82bf6::roo"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ca4b34bbc95242bd95f494e5b7edeaf7|fc_0d905581400b6658016b0f1392c3a887d0861ef2a6311d72a8",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_8b93d09fc86c"
+        ],
+        "receiptIds": [
+          "rcpt_0634dd69272a"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_8b93d09fc86c \"Frédéric Chopin\" | path=\"Frédéric Chopin\"]\n[ReadReceipt: rcpt_0634dd69272a | doc_cite=[musique_p_8b93d09fc86c#L1-L1] | ranges=[[0,534]] | bytes=534 | sha256=5107156be773 | truncated=false | cite=[musique_p_8b93d09fc86c:musique_p_8b93d09fc"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c3f3b06f5a2a4ff3b4cbe5a7405304a7|fc_0d905581400b6658016b0f1392c3a887d08142847e68d26a76",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_8abf14b82bf6",
+          "musique_p_0fdfbfce3902",
+          "musique_p_2a2a38e3104f",
+          "musique_p_a216b0ee4b9c",
+          "musique_p_714e36a359df",
+          "musique_p_6b0b79c2c419",
+          "musique_p_8b93d09fc86c",
+          "musique_p_ac899711702c",
+          "musique_p_5019804dd666",
+          "musique_p_b100417071de",
+          "musique_p_5b0b756ba8d1",
+          "musique_p_353f25e58f09",
+          "musique_p_dcb4bcb23ce3",
+          "musique_p_6a52c805acec",
+          "musique_p_f888cf86312e",
+          "musique_p_a9552c09bcad",
+          "musique_p_1a94c23b0184",
+          "musique_p_ae9120df9a02",
+          "musique_p_c6695aed93a6",
+          "musique_p_96f48dda20c6",
+          "musique_p_bb8b0077438a",
+          "musique_p_61a8f07f899f",
+          "musique_p_a92f5f26a779",
+          "musique_p_b2f207d8437f",
+          "musique_p_982e8519d2fa"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_musique_llmwiki500_0a754c410e | profile=adaptive_hybrid | raw_hits=25 (pool=123) | mode=SORT_ONLY | jev_reranked=true | 982.69ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=123 | Advice: Hits s"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_9ba9cc1104d948fdac0053a1e18297ff|fc_0866ca73ea9cc1bd016b0f1395a1cc87d08956398012eb106f",
+          "name": "read_node",
+          "docId": "musique_p_dcb4bcb23ce3",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_9ba9cc1104d948fdac0053a1e18297ff|fc_0866ca73ea9cc1bd016b0f1395a1cc87d08956398012eb106f",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_dcb4bcb23ce3"
+        ],
+        "receiptIds": [
+          "rcpt_1c5fa756747d"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_dcb4bcb23ce3 \"Rodnowo\" | path=\"Rodnowo\"]\n[ReadReceipt: rcpt_1c5fa756747d | doc_cite=[musique_p_dcb4bcb23ce3#L1-L1] | ranges=[[0,294]] | bytes=294 | sha256=9bba228fb587 | truncated=false | cite=[musique_p_dcb4bcb23ce3:musique_p_dcb4bcb23ce3::root:sectio"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\boxed{Russia}\n\nIts Kaliningrad exclave lies between Poland and Lithuania. [musique_p_8abf14b82bf6#L1-L1] [musique_p_dcb4bcb23ce3#L1-L1]"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nRead the distinct Chopin passages and cite a passage establishing Poland as his home country if available. Retain Russia as the answer, supported by the Kaliningrad excerpts.\nInspect any named unread"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_b4483b1915bc4967ba66b488c6463273|fc_0ab9a5df854ebc8b016b0f13a868fc87d08fc918b706f92550",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_b4483b1915bc4967ba66b488c6463273|fc_0ab9a5df854ebc8b016b0f13a868fc87d08fc918b706f92550",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_b100417071de",
+          "musique_p_8b93d09fc86c",
+          "musique_p_6b0b79c2c419",
+          "musique_p_1a94c23b0184",
+          "musique_p_353f25e58f09",
+          "musique_p_6a52c805acec",
+          "musique_p_982e8519d2fa",
+          "musique_p_f888cf86312e",
+          "musique_p_f9fa8dce0f16",
+          "musique_p_a836c72df63c",
+          "musique_p_a92f5f26a779",
+          "musique_p_c6695aed93a6",
+          "musique_p_faceee0f8d84",
+          "musique_p_c32ffabff3c4",
+          "musique_p_436bd9ec9797",
+          "musique_p_8fff481610de",
+          "musique_p_878844fe68ea",
+          "musique_p_888d76beac31",
+          "musique_p_a9552c09bcad",
+          "musique_p_15e0695af983",
+          "musique_p_61a8f07f899f",
+          "musique_p_b2f207d8437f",
+          "musique_p_a87b02dedb42",
+          "musique_p_15d618437466",
+          "musique_p_5aaee3cee79d"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_musique_llmwiki500_0a754c410e | profile=adaptive_hybrid | raw_hits=25 (pool=105) | mode=SORT_ONLY | jev_reranked=true | 1408.26ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=105 | Advice: Hits "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_e653ece2e12d4946b9e9728fec1f7d0c|fc_05627f4ac8e57d9d016b0f13ae4c6087d0ae38a318d775140d",
+          "name": "read_node",
+          "docId": "musique_p_15e0695af983",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_216c5945aac547f7bccc257f44bbfa7b|fc_05627f4ac8e57d9d016b0f13b06c4487d0a3286ee64cba1826",
+          "name": "read_node",
+          "docId": "musique_p_6a52c805acec",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_e653ece2e12d4946b9e9728fec1f7d0c|fc_05627f4ac8e57d9d016b0f13ae4c6087d0ae38a318d775140d",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_15e0695af983"
+        ],
+        "receiptIds": [
+          "rcpt_7b52a3824d7e"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_15e0695af983 \"Paris\" | path=\"Paris\"]\n[ReadReceipt: rcpt_7b52a3824d7e | doc_cite=[musique_p_15e0695af983#L1-L1] | ranges=[[0,1590]] | bytes=1590 | sha256=9afea9382140 | truncated=false | cite=[musique_p_15e0695af983:musique_p_15e0695af983::root:section@"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_216c5945aac547f7bccc257f44bbfa7b|fc_05627f4ac8e57d9d016b0f13b06c4487d0a3286ee64cba1826",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_6a52c805acec"
+        ],
+        "receiptIds": [
+          "rcpt_4150744e7531"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_6a52c805acec \"Frédéric Chopin\" | path=\"Frédéric Chopin\"]\n[ReadReceipt: rcpt_4150744e7531 | doc_cite=[musique_p_6a52c805acec#L1-L1] | ranges=[[0,558]] | bytes=558 | sha256=17166865827b | truncated=false | cite=[musique_p_6a52c805acec:musique_p_6a52c805a"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\boxed{Russia}\n\nChopin was from Poland. [musique_p_15e0695af983#L1-L1] Russia’s Kaliningrad exclave lies between Poland and Lithuania. [musique_p_8abf14b82bf6#L1-L1] [musique_p_dcb4bcb23ce3#L1-L1]"
+    }
+  ]
+}

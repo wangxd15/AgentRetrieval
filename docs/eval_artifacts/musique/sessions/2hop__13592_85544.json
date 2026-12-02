@@ -1,0 +1,782 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "musique",
+  "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>_llmwiki_musique500/snapshots/musique/snap_musique_llmwiki500_0a754c410e",
+  "query_id": "2hop__13592_85544",
+  "eval_track": "ACCURACY_EXACT",
+  "question": "How many games do team in the league where Barcelona won titles in 1948 and 1949 play?",
+  "final_answer_text": "\\boxed{38}\n\nBarcelona won back-to-back La Liga titles in 1948 and 1949. [musique_p_f30f1e2cb52e#L1-L1] Each club plays on 38 matchdays per season, facing every other club once at home and once away. [musique_p_b8f8af7a77d3#L1-L1]",
+  "wall_clock_ms": 26661,
+  "aborted_or_timed_out": false,
+  "turn_count": 5,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 65678,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 1064,
+    "max_search_calls": 8,
+    "used_search_calls": 2,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 2640,
+    "max_jev_calls": 32,
+    "used_jev_calls": 2,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 26675
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 0,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 0,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 0,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Identify the league in which Barcelona won 1948 and 1949 titles and its games per team.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "league",
+            "qi_text": "Barcelona titles 1948 1949 league"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "games",
+            "qi_text": "Barcelona league teams play games season"
+          }
+        ],
+        "hit_doc_ids": [
+          "musique_p_f30f1e2cb52e",
+          "musique_p_3fba6a484279",
+          "musique_p_edd83392ed0f",
+          "musique_p_c99f9cbf68fe",
+          "musique_p_481d44a28905",
+          "musique_p_e013fc3689be",
+          "musique_p_1c4e749f0223",
+          "musique_p_5b581f11747a",
+          "musique_p_46b6e44784dd",
+          "musique_p_74afe68692e7",
+          "musique_p_7f65a9fcc2e0",
+          "musique_p_911b7c3eca84",
+          "musique_p_80f271979803",
+          "musique_p_9dcff607183b",
+          "musique_p_3c74b6598114",
+          "musique_p_3d6fad103d1a",
+          "musique_p_646087537e9c",
+          "musique_p_2376b0a5c308",
+          "musique_p_e8a633918a42",
+          "musique_p_0723bbe90c9a",
+          "musique_p_a1bde0bd9138",
+          "musique_p_342273d86c0c",
+          "musique_p_34042c6f4723",
+          "musique_p_931fddf50108",
+          "musique_p_5c118d61f58f"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_f30f1e2cb52e::root::c_0",
+          "musique_p_3fba6a484279::root::c_0",
+          "musique_p_edd83392ed0f::root::c_0",
+          "musique_p_c99f9cbf68fe::root::c_0",
+          "musique_p_481d44a28905::root::c_0",
+          "musique_p_e013fc3689be::root::c_0",
+          "musique_p_1c4e749f0223::root::c_0",
+          "musique_p_5b581f11747a::root::c_0",
+          "musique_p_46b6e44784dd::root::c_0",
+          "musique_p_74afe68692e7::root::c_0",
+          "musique_p_7f65a9fcc2e0::root::c_0",
+          "musique_p_911b7c3eca84::root::c_0",
+          "musique_p_80f271979803::root::c_0",
+          "musique_p_9dcff607183b::root::c_0",
+          "musique_p_3c74b6598114::root::c_0",
+          "musique_p_3d6fad103d1a::root::c_0",
+          "musique_p_646087537e9c::root::c_0",
+          "musique_p_2376b0a5c308::root::c_0",
+          "musique_p_e8a633918a42::root::c_0",
+          "musique_p_0723bbe90c9a::root::c_0",
+          "musique_p_a1bde0bd9138::root::c_0",
+          "musique_p_342273d86c0c::root::c_0",
+          "musique_p_34042c6f4723::root::c_0",
+          "musique_p_931fddf50108::root::c_0",
+          "musique_p_5c118d61f58f::root::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 121,
+        "layer2_hits": 0,
+        "timing_ms": 1111.88
+      },
+      {
+        "turn_index": 2,
+        "reason": "Find La Liga competition format and explicit number of games per team.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "games",
+            "qi_text": "La Liga each team plays 38 matches season"
+          }
+        ],
+        "hit_doc_ids": [
+          "musique_p_b8f8af7a77d3",
+          "musique_p_46b6e44784dd",
+          "musique_p_74afe68692e7",
+          "musique_p_edd83392ed0f",
+          "musique_p_b6fe35663177",
+          "musique_p_5db4c8d04e4f",
+          "musique_p_3fba6a484279",
+          "musique_p_ed992bf1e51e",
+          "musique_p_481d44a28905",
+          "musique_p_a70c3de663b5",
+          "musique_p_2376b0a5c308",
+          "musique_p_df8a868ef1a0",
+          "musique_p_85e8aad3d373",
+          "musique_p_ca68f42e306b",
+          "musique_p_5c7a87db1ef5",
+          "musique_p_c445a7a5f8ca",
+          "musique_p_e013fc3689be",
+          "musique_p_646c6be9197b",
+          "musique_p_a023d2775280",
+          "musique_p_e8a633918a42",
+          "musique_p_9dcff607183b",
+          "musique_p_34042c6f4723",
+          "musique_p_1e94589d7ab3",
+          "musique_p_edf1e4076131",
+          "musique_p_e1e0891fa362"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_b8f8af7a77d3::root::c_0",
+          "musique_p_46b6e44784dd::root::c_0",
+          "musique_p_74afe68692e7::root::c_0",
+          "musique_p_edd83392ed0f::root::c_0",
+          "musique_p_b6fe35663177::root::c_0",
+          "musique_p_5db4c8d04e4f::root::c_0",
+          "musique_p_3fba6a484279::root::c_0",
+          "musique_p_ed992bf1e51e::root::c_0",
+          "musique_p_481d44a28905::root::c_0",
+          "musique_p_a70c3de663b5::root::c_0",
+          "musique_p_2376b0a5c308::root::c_0",
+          "musique_p_df8a868ef1a0::root::c_0",
+          "musique_p_85e8aad3d373::root::c_0",
+          "musique_p_ca68f42e306b::root::c_0",
+          "musique_p_5c7a87db1ef5::root::c_0",
+          "musique_p_c445a7a5f8ca::root::c_0",
+          "musique_p_e013fc3689be::root::c_0",
+          "musique_p_646c6be9197b::root::c_0",
+          "musique_p_a023d2775280::root::c_0",
+          "musique_p_e8a633918a42::root::c_0",
+          "musique_p_9dcff607183b::root::c_0",
+          "musique_p_34042c6f4723::root::c_0",
+          "musique_p_1e94589d7ab3::root::c_0",
+          "musique_p_edf1e4076131::root::c_0",
+          "musique_p_e1e0891fa362::root::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 117,
+        "layer2_hits": 0,
+        "timing_ms": 1272.35
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "musique_p_f30f1e2cb52e",
+        "section_id": "musique_p_f30f1e2cb52e::root",
+        "receipt_id": "rcpt_fcdc028cf00a",
+        "bytes_read": 708,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "musique_p_3fba6a484279",
+        "section_id": "musique_p_3fba6a484279::root",
+        "receipt_id": "rcpt_27d719e11b25",
+        "bytes_read": 760,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "musique_p_e013fc3689be",
+        "section_id": "musique_p_e013fc3689be::root",
+        "receipt_id": "rcpt_56484583d254",
+        "bytes_read": 760,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "musique_p_b8f8af7a77d3",
+        "section_id": "musique_p_b8f8af7a77d3::root",
+        "receipt_id": "rcpt_b1d4c9a6f702",
+        "bytes_read": 412,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Identify the league in which Barcelona won 1948 and 1949 titles and its games per team.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 121,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "treble",
+          "real madrid",
+          "la liga",
+          "trophies",
+          "uefa champions league",
+          "rey",
+          "196",
+          "back-to-back",
+          "copa",
+          "crowds",
+          "256",
+          "del",
+          "accomplishing",
+          "back",
+          "six",
+          "signing",
+          "pep guardiola",
+          "club",
+          "after athletic bilbao",
+          "real sociedad"
+        ],
+        "protected_seed_doc_ids": [
+          "musique_p_481d44a28905",
+          "musique_p_46b6e44784dd",
+          "musique_p_3fba6a484279",
+          "musique_p_edd83392ed0f",
+          "musique_p_9dcff607183b"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "musique_p_f30f1e2cb52e",
+          "musique_p_3fba6a484279",
+          "musique_p_edd83392ed0f",
+          "musique_p_c99f9cbf68fe",
+          "musique_p_481d44a28905",
+          "musique_p_e013fc3689be",
+          "musique_p_1c4e749f0223",
+          "musique_p_5b581f11747a",
+          "musique_p_46b6e44784dd",
+          "musique_p_74afe68692e7",
+          "musique_p_7f65a9fcc2e0",
+          "musique_p_911b7c3eca84",
+          "musique_p_80f271979803",
+          "musique_p_9dcff607183b",
+          "musique_p_3c74b6598114",
+          "musique_p_3d6fad103d1a",
+          "musique_p_646087537e9c",
+          "musique_p_2376b0a5c308",
+          "musique_p_e8a633918a42",
+          "musique_p_0723bbe90c9a",
+          "musique_p_a1bde0bd9138",
+          "musique_p_342273d86c0c",
+          "musique_p_34042c6f4723",
+          "musique_p_931fddf50108",
+          "musique_p_5c118d61f58f"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_f30f1e2cb52e::root::c_0",
+          "musique_p_3fba6a484279::root::c_0",
+          "musique_p_edd83392ed0f::root::c_0",
+          "musique_p_c99f9cbf68fe::root::c_0",
+          "musique_p_481d44a28905::root::c_0",
+          "musique_p_e013fc3689be::root::c_0",
+          "musique_p_1c4e749f0223::root::c_0",
+          "musique_p_5b581f11747a::root::c_0",
+          "musique_p_46b6e44784dd::root::c_0",
+          "musique_p_74afe68692e7::root::c_0",
+          "musique_p_7f65a9fcc2e0::root::c_0",
+          "musique_p_911b7c3eca84::root::c_0",
+          "musique_p_80f271979803::root::c_0",
+          "musique_p_9dcff607183b::root::c_0",
+          "musique_p_3c74b6598114::root::c_0",
+          "musique_p_3d6fad103d1a::root::c_0",
+          "musique_p_646087537e9c::root::c_0",
+          "musique_p_2376b0a5c308::root::c_0",
+          "musique_p_e8a633918a42::root::c_0",
+          "musique_p_0723bbe90c9a::root::c_0",
+          "musique_p_a1bde0bd9138::root::c_0",
+          "musique_p_342273d86c0c::root::c_0",
+          "musique_p_34042c6f4723::root::c_0",
+          "musique_p_931fddf50108::root::c_0",
+          "musique_p_5c118d61f58f::root::c_0"
+        ],
+        "timing_ms": 1111.88
+      },
+      {
+        "reason": "Find La Liga competition format and explicit number of games per team.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 117,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "matchdays",
+          "club",
+          "treble",
+          "real madrid",
+          "lasts",
+          "barcelona",
+          "wins",
+          "uefa champions league",
+          "serie",
+          "course",
+          "competitive",
+          "rey",
+          "runners-up",
+          "copa",
+          "exhibition",
+          "twice",
+          "lionel messi",
+          "runners",
+          "table",
+          "away"
+        ],
+        "protected_seed_doc_ids": [
+          "musique_p_b8f8af7a77d3",
+          "musique_p_3fba6a484279",
+          "musique_p_e013fc3689be",
+          "musique_p_ed992bf1e51e",
+          "musique_p_a023d2775280"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "musique_p_b8f8af7a77d3",
+          "musique_p_46b6e44784dd",
+          "musique_p_74afe68692e7",
+          "musique_p_edd83392ed0f",
+          "musique_p_b6fe35663177",
+          "musique_p_5db4c8d04e4f",
+          "musique_p_3fba6a484279",
+          "musique_p_ed992bf1e51e",
+          "musique_p_481d44a28905",
+          "musique_p_a70c3de663b5",
+          "musique_p_2376b0a5c308",
+          "musique_p_df8a868ef1a0",
+          "musique_p_85e8aad3d373",
+          "musique_p_ca68f42e306b",
+          "musique_p_5c7a87db1ef5",
+          "musique_p_c445a7a5f8ca",
+          "musique_p_e013fc3689be",
+          "musique_p_646c6be9197b",
+          "musique_p_a023d2775280",
+          "musique_p_e8a633918a42",
+          "musique_p_9dcff607183b",
+          "musique_p_34042c6f4723",
+          "musique_p_1e94589d7ab3",
+          "musique_p_edf1e4076131",
+          "musique_p_e1e0891fa362"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_b8f8af7a77d3::root::c_0",
+          "musique_p_46b6e44784dd::root::c_0",
+          "musique_p_74afe68692e7::root::c_0",
+          "musique_p_edd83392ed0f::root::c_0",
+          "musique_p_b6fe35663177::root::c_0",
+          "musique_p_5db4c8d04e4f::root::c_0",
+          "musique_p_3fba6a484279::root::c_0",
+          "musique_p_ed992bf1e51e::root::c_0",
+          "musique_p_481d44a28905::root::c_0",
+          "musique_p_a70c3de663b5::root::c_0",
+          "musique_p_2376b0a5c308::root::c_0",
+          "musique_p_df8a868ef1a0::root::c_0",
+          "musique_p_85e8aad3d373::root::c_0",
+          "musique_p_ca68f42e306b::root::c_0",
+          "musique_p_5c7a87db1ef5::root::c_0",
+          "musique_p_c445a7a5f8ca::root::c_0",
+          "musique_p_e013fc3689be::root::c_0",
+          "musique_p_646c6be9197b::root::c_0",
+          "musique_p_a023d2775280::root::c_0",
+          "musique_p_e8a633918a42::root::c_0",
+          "musique_p_9dcff607183b::root::c_0",
+          "musique_p_34042c6f4723::root::c_0",
+          "musique_p_1e94589d7ab3::root::c_0",
+          "musique_p_edf1e4076131::root::c_0",
+          "musique_p_e1e0891fa362::root::c_0"
+        ],
+        "timing_ms": 1272.35
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6206,
+        "output": 158,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6364
+      },
+      {
+        "turn_index": 1,
+        "input": 4668,
+        "output": 191,
+        "cache_read": 6016,
+        "cache_write": 0,
+        "total_tokens": 10875
+      },
+      {
+        "turn_index": 2,
+        "input": 1264,
+        "output": 132,
+        "cache_read": 10496,
+        "cache_write": 0,
+        "total_tokens": 11892
+      },
+      {
+        "turn_index": 3,
+        "input": 11833,
+        "output": 70,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 11903
+      },
+      {
+        "turn_index": 4,
+        "input": 528,
+        "output": 74,
+        "cache_read": 11648,
+        "cache_write": 0,
+        "total_tokens": 12250
+      },
+      {
+        "turn_index": 5,
+        "input": 7370,
+        "output": 352,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 10922
+      },
+      {
+        "turn_index": 5,
+        "input": 2449,
+        "output": 87,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 2536
+      }
+    ],
+    "preDeliverySkippedTopRankReasons": [
+      {
+        "doc_id": "musique_p_edd83392ed0f",
+        "rank": 3,
+        "verdict": "EXCLUDE",
+        "reason": "This [SAME_TITLE_AS_READ] sibling concerns Barcelona's 2012 management, a different period from the cited 1948–49 titles."
+      },
+      {
+        "doc_id": "musique_p_481d44a28905",
+        "rank": 5,
+        "verdict": "EXCLUDE",
+        "reason": "This [SAME_TITLE_AS_READ] sibling concerns Barcelona's 2014–15 treble and does not appear to add to the grounded answer."
+      },
+      {
+        "doc_id": "musique_p_5b581f11747a",
+        "rank": 8,
+        "verdict": "EXCLUDE",
+        "reason": "This [SAME_TITLE_AS_READ] sibling concerns a 2016 transfer ban and player registration, not the league schedule."
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_fcdc028cf00a",
+      "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+      "doc_id": "musique_p_f30f1e2cb52e",
+      "doc_version": "dv_1b8e485dcb",
+      "section_id": "musique_p_f30f1e2cb52e::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          708
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "1b8e485dcb3d"
+    },
+    {
+      "receipt_id": "rcpt_27d719e11b25",
+      "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+      "doc_id": "musique_p_3fba6a484279",
+      "doc_version": "dv_22a334164d",
+      "section_id": "musique_p_3fba6a484279::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          760
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "22a334164d57"
+    },
+    {
+      "receipt_id": "rcpt_56484583d254",
+      "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+      "doc_id": "musique_p_e013fc3689be",
+      "doc_version": "dv_4ced79abc5",
+      "section_id": "musique_p_e013fc3689be::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          760
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "4ced79abc553"
+    },
+    {
+      "receipt_id": "rcpt_b1d4c9a6f702",
+      "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+      "doc_id": "musique_p_b8f8af7a77d3",
+      "doc_version": "dv_6e155a13be",
+      "section_id": "musique_p_b8f8af7a77d3::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          412
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "6e155a13be3e"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_73e1488151a74c0bb8e838c859596b9f|fc_0b1d61e7bd862e57016b0f16c1778087d0831d3aece85c291f",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_73e1488151a74c0bb8e838c859596b9f|fc_0b1d61e7bd862e57016b0f16c1778087d0831d3aece85c291f",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_f30f1e2cb52e",
+          "musique_p_3fba6a484279",
+          "musique_p_edd83392ed0f",
+          "musique_p_c99f9cbf68fe",
+          "musique_p_481d44a28905",
+          "musique_p_e013fc3689be",
+          "musique_p_1c4e749f0223",
+          "musique_p_5b581f11747a",
+          "musique_p_46b6e44784dd",
+          "musique_p_74afe68692e7",
+          "musique_p_7f65a9fcc2e0",
+          "musique_p_911b7c3eca84",
+          "musique_p_80f271979803",
+          "musique_p_9dcff607183b",
+          "musique_p_3c74b6598114",
+          "musique_p_3d6fad103d1a",
+          "musique_p_646087537e9c",
+          "musique_p_2376b0a5c308",
+          "musique_p_e8a633918a42",
+          "musique_p_0723bbe90c9a",
+          "musique_p_a1bde0bd9138",
+          "musique_p_342273d86c0c",
+          "musique_p_34042c6f4723",
+          "musique_p_931fddf50108",
+          "musique_p_5c118d61f58f"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_musique_llmwiki500_0a754c410e | profile=adaptive_hybrid | raw_hits=25 (pool=121) | mode=SORT_ONLY | jev_reranked=true | 1111.88ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=121 | Advice: Hits "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_832b5682df1045c28e76d10c052ac95a|fc_0b1d61e7bd862e57016b0f16c5424487d0b7fe805bae3a789b",
+          "name": "read_node",
+          "docId": "musique_p_f30f1e2cb52e",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_29f0ff0d277a4ebb8c2adbc644d2c993|fc_0b1d61e7bd862e57016b0f16c624b487d0999229d6c905a8f0",
+          "name": "read_node",
+          "docId": "musique_p_3fba6a484279",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_2c9160f76abe4620be4117ca4f7c79bd|fc_0b1d61e7bd862e57016b0f16c624b487d0b258b63c8bf4c66c",
+          "name": "read_node",
+          "docId": "musique_p_e013fc3689be",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_832b5682df1045c28e76d10c052ac95a|fc_0b1d61e7bd862e57016b0f16c5424487d0b7fe805bae3a789b",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_f30f1e2cb52e"
+        ],
+        "receiptIds": [
+          "rcpt_fcdc028cf00a"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_f30f1e2cb52e \"FC Barcelona\" | path=\"FC Barcelona\"]\n[ReadReceipt: rcpt_fcdc028cf00a | doc_cite=[musique_p_f30f1e2cb52e#L1-L1] | ranges=[[0,708]] | bytes=708 | sha256=1b8e485dcb3d | truncated=false | cite=[musique_p_f30f1e2cb52e:musique_p_f30f1e2cb52e::r"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_29f0ff0d277a4ebb8c2adbc644d2c993|fc_0b1d61e7bd862e57016b0f16c624b487d0999229d6c905a8f0",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_3fba6a484279"
+        ],
+        "receiptIds": [
+          "rcpt_27d719e11b25"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_3fba6a484279 \"La Liga\" | path=\"La Liga\"]\n[ReadReceipt: rcpt_27d719e11b25 | doc_cite=[musique_p_3fba6a484279#L1-L1] | ranges=[[0,760]] | bytes=760 | sha256=22a334164d57 | truncated=false | cite=[musique_p_3fba6a484279:musique_p_3fba6a484279::root:sectio"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_2c9160f76abe4620be4117ca4f7c79bd|fc_0b1d61e7bd862e57016b0f16c624b487d0b258b63c8bf4c66c",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_e013fc3689be"
+        ],
+        "receiptIds": [
+          "rcpt_56484583d254"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_e013fc3689be \"La Liga\" | path=\"La Liga\"]\n[ReadReceipt: rcpt_56484583d254 | doc_cite=[musique_p_e013fc3689be#L1-L1] | ranges=[[0,760]] | bytes=760 | sha256=4ced79abc553 | truncated=false | cite=[musique_p_e013fc3689be:musique_p_e013fc3689be::root:sectio"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_3eb8bc7b765c406a9f6ab2f38fd37cee|fc_019673e8da128de2016b0f16c79b9c87d09e3e3949c390a8e1",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_3eb8bc7b765c406a9f6ab2f38fd37cee|fc_019673e8da128de2016b0f16c79b9c87d09e3e3949c390a8e1",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_b8f8af7a77d3",
+          "musique_p_46b6e44784dd",
+          "musique_p_74afe68692e7",
+          "musique_p_edd83392ed0f",
+          "musique_p_b6fe35663177",
+          "musique_p_5db4c8d04e4f",
+          "musique_p_3fba6a484279",
+          "musique_p_ed992bf1e51e",
+          "musique_p_481d44a28905",
+          "musique_p_a70c3de663b5",
+          "musique_p_2376b0a5c308",
+          "musique_p_df8a868ef1a0",
+          "musique_p_85e8aad3d373",
+          "musique_p_ca68f42e306b",
+          "musique_p_5c7a87db1ef5",
+          "musique_p_c445a7a5f8ca",
+          "musique_p_e013fc3689be",
+          "musique_p_646c6be9197b",
+          "musique_p_a023d2775280",
+          "musique_p_e8a633918a42",
+          "musique_p_9dcff607183b",
+          "musique_p_34042c6f4723",
+          "musique_p_1e94589d7ab3",
+          "musique_p_edf1e4076131",
+          "musique_p_e1e0891fa362"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_musique_llmwiki500_0a754c410e | profile=adaptive_hybrid | raw_hits=25 (pool=117) | mode=SORT_ONLY | jev_reranked=true | 1272.35ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=117 | Advice: Hits "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_50b2b0a373e44b3f95d739433c391226|fc_0415d646efd44f05016b0f16cb648887d09a10e427bddb2b6a",
+          "name": "read_node",
+          "docId": "musique_p_b8f8af7a77d3",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_50b2b0a373e44b3f95d739433c391226|fc_0415d646efd44f05016b0f16cb648887d09a10e427bddb2b6a",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_b8f8af7a77d3"
+        ],
+        "receiptIds": [
+          "rcpt_b1d4c9a6f702"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_b8f8af7a77d3 \"La Liga\" | path=\"La Liga\"]\n[ReadReceipt: rcpt_b1d4c9a6f702 | doc_cite=[musique_p_b8f8af7a77d3#L1-L1] | ranges=[[0,412]] | bytes=412 | sha256=6e155a13be3e | truncated=false | cite=[musique_p_b8f8af7a77d3:musique_p_b8f8af7a77d3::root:sectio"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\boxed{38}\n\nBarcelona won the La Liga title in 1948 and 1949. Each club plays on 38 matchdays per season. [musique_p_f30f1e2cb52e#L1-L1] [musique_p_b8f8af7a77d3#L1-L1]"
+    }
+  ]
+}

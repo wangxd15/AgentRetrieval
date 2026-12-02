@@ -1,0 +1,549 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "wixqa",
+  "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/wixqa/snap_wixqa_w15m1_terra_full_17fd55a6cf",
+  "query_id": "sim_0042",
+  "eval_track": "COVERAGE_NUGGETS",
+  "question": "How can I add an MX record to Wix for a domain connected via name servers?",
+  "final_answer_text": "For a domain connected to Wix **via name servers**, you can add your email provider’s MX records from your Wix account:\n\n1. Go to **Domains** and click the **Domain Actions** icon next to the relevant domain.\n2. Select **Edit MX Records**. For email purchased outside Wix, you may also see **Connect an email purchased outside of Wix**. [67a1ead59779fb94271c1d295e7fd159b79c78fe8baa8c628dc980c12818567c#L15-L21] [cf18d0def5791d095b0b422d562fa99eae8e40d0821d65ae59ea60fb51de48d2#L60-L66]\n3. Check the provider dropdown:\n   - **Provider listed:** Select it and click **Start Connecting**. Wix adds its MX records, so you don’t need to enter them manually. For Google Workspace, Wix’s instructions say to select **Google Workspace** and click **Save**. [67a1ead59779fb94271c1d295e7fd159b79c78fe8baa8c628dc980c12818567c#L23-L25] [83941d6c96672b8a3197f61b76ca28195877523543085a5f3735cccb4550382d#L14-L24]\n   - **Provider not listed:** Select **Other (provider not on the list)** and obtain the MX records and any other required DNS records from your email provider. [67a1ead59779fb94271c1d295e7fd159b79c78fe8baa8c628dc980c12818567c#L27-L29]\n4. If entering records manually:\n   - Enter the first mail server address in **Points to**.\n   - For additional records, click **+ Add Another** and enter each address. Add the record with the **lowest priority value first**, then continue in ascending priority order.\n   - Click **Connect Business Email** or **Save**, depending on the option shown. [67a1ead59779fb94271c1d295e7fd159b79c78fe8baa8c628dc980c12818567c#L36-L52] [cf18d0def5791d095b0b422d562fa99eae8e40d0821d65ae59ea60fb51de48d2#L74-L84]\n\nWix assigns priority values automatically according to the order entered: the first gets **10**, the next **20**, and so on. You cannot change those values; they don’t have to match your provider’s numbers, but the **record order must match**. [8d3f39665bd6dbd693afe7eb97d59984cc4c061eb430f36b3de3d08838ddbe48#L9-L14]\n\nIf your provider requires other DNS records, such as CNAME or TXT, click **Show More** and select **Manage DNS Records**. Under the relevant record type, click **+ Add Record**, enter the details, then click **Save** and **Save Changes** in the pop-up. Repeat for any additional records. [67a1ead59779fb94271c1d295e7fd159b79c78fe8baa8c628dc980c12818567c#L54-L66]\n\n**Limitations:** The MX **Host name** field cannot be edited, and Wix does not currently support connecting a business email to a subdomain. If the domain is connected by **pointing** rather than name servers, configure the records with your domain host instead of Wix. [cf18d0def5791d095b0b422d562fa99eae8e40d0821d65ae59ea60fb51de48d2#L68-L72] [67a1ead59779fb94271c1d295e7fd159b79c78fe8baa8c628dc980c12818567c#L11-L13]",
+  "wall_clock_ms": 37277,
+  "aborted_or_timed_out": false,
+  "turn_count": 5,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 93773,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 2928,
+    "max_search_calls": 8,
+    "used_search_calls": 1,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 8312,
+    "max_jev_calls": 32,
+    "used_jev_calls": 1,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 37287
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 0,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Find Wix instructions for adding MX records to domains connected via name servers, including prerequisites and steps.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "steps",
+            "qi_text": "Wix add MX record domain connected name servers DNS email"
+          }
+        ],
+        "hit_doc_ids": [
+          "67a1ead59779fb94271c1d295e7fd159b79c78fe8baa8c628dc980c12818567c",
+          "e6c75e305dee6a7b7c825546d563986086aee0ccf497b6adda458d53cd0ef1ef",
+          "cf18d0def5791d095b0b422d562fa99eae8e40d0821d65ae59ea60fb51de48d2",
+          "83941d6c96672b8a3197f61b76ca28195877523543085a5f3735cccb4550382d",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523",
+          "67a1ead59779fb94271c1d295e7fd159b79c78fe8baa8c628dc980c12818567c",
+          "cf18d0def5791d095b0b422d562fa99eae8e40d0821d65ae59ea60fb51de48d2",
+          "e6c75e305dee6a7b7c825546d563986086aee0ccf497b6adda458d53cd0ef1ef",
+          "db6a6c4be5c11fae531b4fdd546601bab6d4a26b669a8a7ea6063c62a045e9d4",
+          "58a8c12fee654106b4b102a102fc1849dd84c65307d7fd5631b11e425533d6ed",
+          "b04d70eee300e05d32a3690a44f947cdeb5bc389edf039bc8538873d2c5f5d01",
+          "8ec364c26f7fe2f167eb973bd9b09703f06c9cb1896705c18dc6fc212495d998",
+          "a02b17764fef898d3f2024cecf1c85da0819e0c5caa18795fa1a1f450048c9fb",
+          "8168f8d1f6f706668156c9b10c6a2275a290ffce3f383577cc17b3ce67318258",
+          "8a5d43f98c713e756106a2550c8ead9e4a16c91d2b55f9a240f82bb75fd12782",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523",
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9",
+          "501e36854daad9734507fe4018e52a61843b992b523e7725f8f0024117d856d0",
+          "65806b123ff355cef16c8abe4301f1df982e2c3bddcd33b81ed446b92a79e336",
+          "f5c9f44a576976e96ae75ac06e549213af0178daa4bdfd6c89e1bd4fce5fbc95",
+          "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3",
+          "1f721a5b745bd7012af0a43f6002a1c208cf1d918392d16c0d07df32bd171c4e",
+          "4c51ffc230aff4c691dd9b2a0df42766a70a4e35071b688219e5f4780bec3b13",
+          "58a8c12fee654106b4b102a102fc1849dd84c65307d7fd5631b11e425533d6ed",
+          "fae51272469b91d2699bbbc54358c896a6537e6bc71615a5d2cf0bf1e156787d"
+        ],
+        "hit_chunk_ids": [
+          "67a1ead59779fb94271c1d295e7fd159b79c78fe8baa8c628dc980c12818567c::sec_1::c_0",
+          "e6c75e305dee6a7b7c825546d563986086aee0ccf497b6adda458d53cd0ef1ef::sec_7::c_0",
+          "cf18d0def5791d095b0b422d562fa99eae8e40d0821d65ae59ea60fb51de48d2::sec_5::c_0",
+          "83941d6c96672b8a3197f61b76ca28195877523543085a5f3735cccb4550382d::root::c_0",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523::sec_3::c_0",
+          "67a1ead59779fb94271c1d295e7fd159b79c78fe8baa8c628dc980c12818567c::sec_3::c_0",
+          "cf18d0def5791d095b0b422d562fa99eae8e40d0821d65ae59ea60fb51de48d2::sec_10::c_0",
+          "e6c75e305dee6a7b7c825546d563986086aee0ccf497b6adda458d53cd0ef1ef::sec_3::c_0",
+          "db6a6c4be5c11fae531b4fdd546601bab6d4a26b669a8a7ea6063c62a045e9d4::root::c_0",
+          "58a8c12fee654106b4b102a102fc1849dd84c65307d7fd5631b11e425533d6ed::sec_8::c_0",
+          "b04d70eee300e05d32a3690a44f947cdeb5bc389edf039bc8538873d2c5f5d01::sec_1::c_0",
+          "8ec364c26f7fe2f167eb973bd9b09703f06c9cb1896705c18dc6fc212495d998::root::c_0",
+          "a02b17764fef898d3f2024cecf1c85da0819e0c5caa18795fa1a1f450048c9fb::sec_1::c_0",
+          "8168f8d1f6f706668156c9b10c6a2275a290ffce3f383577cc17b3ce67318258::sec_8::c_0",
+          "8a5d43f98c713e756106a2550c8ead9e4a16c91d2b55f9a240f82bb75fd12782::sec_3::c_0",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523::sec_1::c_0",
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9::root::c_0",
+          "501e36854daad9734507fe4018e52a61843b992b523e7725f8f0024117d856d0::sec_1::c_0",
+          "65806b123ff355cef16c8abe4301f1df982e2c3bddcd33b81ed446b92a79e336::sec_1::c_0",
+          "f5c9f44a576976e96ae75ac06e549213af0178daa4bdfd6c89e1bd4fce5fbc95::sec_8::c_0",
+          "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3::root::c_0",
+          "1f721a5b745bd7012af0a43f6002a1c208cf1d918392d16c0d07df32bd171c4e::sec_1::c_0",
+          "4c51ffc230aff4c691dd9b2a0df42766a70a4e35071b688219e5f4780bec3b13::root::c_0",
+          "58a8c12fee654106b4b102a102fc1849dd84c65307d7fd5631b11e425533d6ed::sec_3::c_0",
+          "fae51272469b91d2699bbbc54358c896a6537e6bc71615a5d2cf0bf1e156787d::sec_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 107,
+        "layer2_hits": 0,
+        "timing_ms": 3323.18
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "67a1ead59779fb94271c1d295e7fd159b79c78fe8baa8c628dc980c12818567c",
+        "section_id": "67a1ead59779fb94271c1d295e7fd159b79c78fe8baa8c628dc980c12818567c::root",
+        "receipt_id": "rcpt_ce15d7d5b1d8",
+        "bytes_read": 4326,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "cf18d0def5791d095b0b422d562fa99eae8e40d0821d65ae59ea60fb51de48d2",
+        "section_id": "cf18d0def5791d095b0b422d562fa99eae8e40d0821d65ae59ea60fb51de48d2::sec_5",
+        "receipt_id": "rcpt_dc4d3ac14493",
+        "bytes_read": 1004,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "83941d6c96672b8a3197f61b76ca28195877523543085a5f3735cccb4550382d",
+        "section_id": "83941d6c96672b8a3197f61b76ca28195877523543085a5f3735cccb4550382d::root",
+        "receipt_id": "rcpt_ef9b21ee445b",
+        "bytes_read": 1496,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "8d3f39665bd6dbd693afe7eb97d59984cc4c061eb430f36b3de3d08838ddbe48",
+        "section_id": "8d3f39665bd6dbd693afe7eb97d59984cc4c061eb430f36b3de3d08838ddbe48::root",
+        "receipt_id": "rcpt_bfee4ab30af9",
+        "bytes_read": 1486,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Find Wix instructions for adding MX records to domains connected via name servers, including prerequisites and steps.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 107,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "records",
+          "dns",
+          "host",
+          "pointing",
+          "required",
+          "provider",
+          "imports",
+          "email",
+          "purchased",
+          "domains",
+          "mail-related",
+          "edit mx records",
+          "mail",
+          "server",
+          "contact",
+          "cname",
+          "mail exchange",
+          "txt",
+          "listed",
+          "your mx records"
+        ],
+        "protected_seed_doc_ids": [
+          "67a1ead59779fb94271c1d295e7fd159b79c78fe8baa8c628dc980c12818567c",
+          "e6c75e305dee6a7b7c825546d563986086aee0ccf497b6adda458d53cd0ef1ef",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523",
+          "cf18d0def5791d095b0b422d562fa99eae8e40d0821d65ae59ea60fb51de48d2",
+          "db6a6c4be5c11fae531b4fdd546601bab6d4a26b669a8a7ea6063c62a045e9d4"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "67a1ead59779fb94271c1d295e7fd159b79c78fe8baa8c628dc980c12818567c",
+          "e6c75e305dee6a7b7c825546d563986086aee0ccf497b6adda458d53cd0ef1ef",
+          "cf18d0def5791d095b0b422d562fa99eae8e40d0821d65ae59ea60fb51de48d2",
+          "83941d6c96672b8a3197f61b76ca28195877523543085a5f3735cccb4550382d",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523",
+          "67a1ead59779fb94271c1d295e7fd159b79c78fe8baa8c628dc980c12818567c",
+          "cf18d0def5791d095b0b422d562fa99eae8e40d0821d65ae59ea60fb51de48d2",
+          "e6c75e305dee6a7b7c825546d563986086aee0ccf497b6adda458d53cd0ef1ef",
+          "db6a6c4be5c11fae531b4fdd546601bab6d4a26b669a8a7ea6063c62a045e9d4",
+          "58a8c12fee654106b4b102a102fc1849dd84c65307d7fd5631b11e425533d6ed",
+          "b04d70eee300e05d32a3690a44f947cdeb5bc389edf039bc8538873d2c5f5d01",
+          "8ec364c26f7fe2f167eb973bd9b09703f06c9cb1896705c18dc6fc212495d998",
+          "a02b17764fef898d3f2024cecf1c85da0819e0c5caa18795fa1a1f450048c9fb",
+          "8168f8d1f6f706668156c9b10c6a2275a290ffce3f383577cc17b3ce67318258",
+          "8a5d43f98c713e756106a2550c8ead9e4a16c91d2b55f9a240f82bb75fd12782",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523",
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9",
+          "501e36854daad9734507fe4018e52a61843b992b523e7725f8f0024117d856d0",
+          "65806b123ff355cef16c8abe4301f1df982e2c3bddcd33b81ed446b92a79e336",
+          "f5c9f44a576976e96ae75ac06e549213af0178daa4bdfd6c89e1bd4fce5fbc95",
+          "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3",
+          "1f721a5b745bd7012af0a43f6002a1c208cf1d918392d16c0d07df32bd171c4e",
+          "4c51ffc230aff4c691dd9b2a0df42766a70a4e35071b688219e5f4780bec3b13",
+          "58a8c12fee654106b4b102a102fc1849dd84c65307d7fd5631b11e425533d6ed",
+          "fae51272469b91d2699bbbc54358c896a6537e6bc71615a5d2cf0bf1e156787d"
+        ],
+        "hit_chunk_ids": [
+          "67a1ead59779fb94271c1d295e7fd159b79c78fe8baa8c628dc980c12818567c::sec_1::c_0",
+          "e6c75e305dee6a7b7c825546d563986086aee0ccf497b6adda458d53cd0ef1ef::sec_7::c_0",
+          "cf18d0def5791d095b0b422d562fa99eae8e40d0821d65ae59ea60fb51de48d2::sec_5::c_0",
+          "83941d6c96672b8a3197f61b76ca28195877523543085a5f3735cccb4550382d::root::c_0",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523::sec_3::c_0",
+          "67a1ead59779fb94271c1d295e7fd159b79c78fe8baa8c628dc980c12818567c::sec_3::c_0",
+          "cf18d0def5791d095b0b422d562fa99eae8e40d0821d65ae59ea60fb51de48d2::sec_10::c_0",
+          "e6c75e305dee6a7b7c825546d563986086aee0ccf497b6adda458d53cd0ef1ef::sec_3::c_0",
+          "db6a6c4be5c11fae531b4fdd546601bab6d4a26b669a8a7ea6063c62a045e9d4::root::c_0",
+          "58a8c12fee654106b4b102a102fc1849dd84c65307d7fd5631b11e425533d6ed::sec_8::c_0",
+          "b04d70eee300e05d32a3690a44f947cdeb5bc389edf039bc8538873d2c5f5d01::sec_1::c_0",
+          "8ec364c26f7fe2f167eb973bd9b09703f06c9cb1896705c18dc6fc212495d998::root::c_0",
+          "a02b17764fef898d3f2024cecf1c85da0819e0c5caa18795fa1a1f450048c9fb::sec_1::c_0",
+          "8168f8d1f6f706668156c9b10c6a2275a290ffce3f383577cc17b3ce67318258::sec_8::c_0",
+          "8a5d43f98c713e756106a2550c8ead9e4a16c91d2b55f9a240f82bb75fd12782::sec_3::c_0",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523::sec_1::c_0",
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9::root::c_0",
+          "501e36854daad9734507fe4018e52a61843b992b523e7725f8f0024117d856d0::sec_1::c_0",
+          "65806b123ff355cef16c8abe4301f1df982e2c3bddcd33b81ed446b92a79e336::sec_1::c_0",
+          "f5c9f44a576976e96ae75ac06e549213af0178daa4bdfd6c89e1bd4fce5fbc95::sec_8::c_0",
+          "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3::root::c_0",
+          "1f721a5b745bd7012af0a43f6002a1c208cf1d918392d16c0d07df32bd171c4e::sec_1::c_0",
+          "4c51ffc230aff4c691dd9b2a0df42766a70a4e35071b688219e5f4780bec3b13::root::c_0",
+          "58a8c12fee654106b4b102a102fc1849dd84c65307d7fd5631b11e425533d6ed::sec_3::c_0",
+          "fae51272469b91d2699bbbc54358c896a6537e6bc71615a5d2cf0bf1e156787d::sec_1::c_0"
+        ],
+        "timing_ms": 3323.18
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6024,
+        "output": 127,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6151
+      },
+      {
+        "turn_index": 1,
+        "input": 7813,
+        "output": 348,
+        "cache_read": 5888,
+        "cache_write": 0,
+        "total_tokens": 14049
+      },
+      {
+        "turn_index": 2,
+        "input": 3754,
+        "output": 470,
+        "cache_read": 13568,
+        "cache_write": 0,
+        "total_tokens": 17792
+      },
+      {
+        "turn_index": 3,
+        "input": 10170,
+        "output": 375,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 13745
+      },
+      {
+        "turn_index": 0,
+        "input": 1013,
+        "output": 114,
+        "cache_read": 17152,
+        "cache_write": 0,
+        "total_tokens": 18279
+      },
+      {
+        "turn_index": 1,
+        "input": 902,
+        "output": 614,
+        "cache_read": 18048,
+        "cache_write": 0,
+        "total_tokens": 19564
+      },
+      {
+        "turn_index": 5,
+        "input": 6241,
+        "output": 880,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 7121
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_ce15d7d5b1d8",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "67a1ead59779fb94271c1d295e7fd159b79c78fe8baa8c628dc980c12818567c",
+      "doc_version": "dv_de4e464f43",
+      "section_id": "67a1ead59779fb94271c1d295e7fd159b79c78fe8baa8c628dc980c12818567c::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4326
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "de4e464f438c"
+    },
+    {
+      "receipt_id": "rcpt_dc4d3ac14493",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "cf18d0def5791d095b0b422d562fa99eae8e40d0821d65ae59ea60fb51de48d2",
+      "doc_version": "dv_3dc4f70dd3",
+      "section_id": "cf18d0def5791d095b0b422d562fa99eae8e40d0821d65ae59ea60fb51de48d2::sec_5",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          5205,
+          6209
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "b0b6bd141564"
+    },
+    {
+      "receipt_id": "rcpt_ef9b21ee445b",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "83941d6c96672b8a3197f61b76ca28195877523543085a5f3735cccb4550382d",
+      "doc_version": "dv_e54eef8f62",
+      "section_id": "83941d6c96672b8a3197f61b76ca28195877523543085a5f3735cccb4550382d::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1496
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "e54eef8f6230"
+    },
+    {
+      "receipt_id": "rcpt_bfee4ab30af9",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "8d3f39665bd6dbd693afe7eb97d59984cc4c061eb430f36b3de3d08838ddbe48",
+      "doc_version": "dv_ef70390d58",
+      "section_id": "8d3f39665bd6dbd693afe7eb97d59984cc4c061eb430f36b3de3d08838ddbe48::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1486
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "ef70390d58e4"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_69dc5a6bf1454f6089877f68cf2dea9a|fc_034efbd4b28bcb7c016b0f1e58225487d2892732fb687afb93",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_69dc5a6bf1454f6089877f68cf2dea9a|fc_034efbd4b28bcb7c016b0f1e58225487d2892732fb687afb93",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "67a1ead59779fb94271c1d295e7fd159b79c78fe8baa8c628dc980c12818567c",
+          "e6c75e305dee6a7b7c825546d563986086aee0ccf497b6adda458d53cd0ef1ef",
+          "cf18d0def5791d095b0b422d562fa99eae8e40d0821d65ae59ea60fb51de48d2",
+          "83941d6c96672b8a3197f61b76ca28195877523543085a5f3735cccb4550382d",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523",
+          "db6a6c4be5c11fae531b4fdd546601bab6d4a26b669a8a7ea6063c62a045e9d4",
+          "58a8c12fee654106b4b102a102fc1849dd84c65307d7fd5631b11e425533d6ed",
+          "b04d70eee300e05d32a3690a44f947cdeb5bc389edf039bc8538873d2c5f5d01",
+          "8ec364c26f7fe2f167eb973bd9b09703f06c9cb1896705c18dc6fc212495d998",
+          "a02b17764fef898d3f2024cecf1c85da0819e0c5caa18795fa1a1f450048c9fb",
+          "8168f8d1f6f706668156c9b10c6a2275a290ffce3f383577cc17b3ce67318258",
+          "8a5d43f98c713e756106a2550c8ead9e4a16c91d2b55f9a240f82bb75fd12782",
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9",
+          "501e36854daad9734507fe4018e52a61843b992b523e7725f8f0024117d856d0",
+          "65806b123ff355cef16c8abe4301f1df982e2c3bddcd33b81ed446b92a79e336",
+          "f5c9f44a576976e96ae75ac06e549213af0178daa4bdfd6c89e1bd4fce5fbc95",
+          "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3",
+          "1f721a5b745bd7012af0a43f6002a1c208cf1d918392d16c0d07df32bd171c4e",
+          "4c51ffc230aff4c691dd9b2a0df42766a70a4e35071b688219e5f4780bec3b13",
+          "fae51272469b91d2699bbbc54358c896a6537e6bc71615a5d2cf0bf1e156787d"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/20 | snapshot=snap_wixqa_w15m1_terra_full_17fd55a6cf | profile=adaptive_hybrid | raw_hits=25 (pool=107) | mode=SORT_ONLY | jev_reranked=true | 3323.18ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=20 | candidate_pool=107 | Advice: H"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_33942275d62045e1a44098462945e763|fc_034efbd4b28bcb7c016b0f1e5d965c87d285efa900978ecc23",
+          "name": "read_node",
+          "docId": "67a1ead59779fb94271c1d295e7fd159b79c78fe8baa8c628dc980c12818567c",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_d6b9430cf0294c57baa75932016dfb20|fc_034efbd4b28bcb7c016b0f1e6022f887d2a98f7bf3a1d4f73a",
+          "name": "read_node",
+          "docId": "cf18d0def5791d095b0b422d562fa99eae8e40d0821d65ae59ea60fb51de48d2",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_08e16bec0faa4c4387c44e3727184949|fc_034efbd4b28bcb7c016b0f1e6022f887d2bff6a1d2ff5f54ed",
+          "name": "read_node",
+          "docId": "83941d6c96672b8a3197f61b76ca28195877523543085a5f3735cccb4550382d",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_33942275d62045e1a44098462945e763|fc_034efbd4b28bcb7c016b0f1e5d965c87d285efa900978ecc23",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "67a1ead59779fb94271c1d295e7fd159b79c78fe8baa8c628dc980c12818567c"
+        ],
+        "receiptIds": [
+          "rcpt_ce15d7d5b1d8"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=67a1ead59779fb94271c1d295e7fd159b79c78fe8baa8c628dc980c12818567c \"Adding or Updating MX Records in Your Wix Account\" | path=\"Adding or Updating MX Records in Your Wix Account\"]\n[ReadReceipt: rcpt_ce15d7d5b1d8 | doc_cite=[67a1ead59779fb94271c1d295e7fd159b79c78fe8"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_d6b9430cf0294c57baa75932016dfb20|fc_034efbd4b28bcb7c016b0f1e6022f887d2a98f7bf3a1d4f73a",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "cf18d0def5791d095b0b422d562fa99eae8e40d0821d65ae59ea60fb51de48d2"
+        ],
+        "receiptIds": [
+          "rcpt_dc4d3ac14493"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=cf18d0def5791d095b0b422d562fa99eae8e40d0821d65ae59ea60fb51de48d2 \"Connecting Email Purchased Outside of Wix\" | path=\"Connecting Email Purchased Outside of Wix > To add your provider's MX and other DNS records:\"]\n[ReadReceipt: rcpt_dc4d3ac14493 | doc_cite=[cf18d0"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_08e16bec0faa4c4387c44e3727184949|fc_034efbd4b28bcb7c016b0f1e6022f887d2bff6a1d2ff5f54ed",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "83941d6c96672b8a3197f61b76ca28195877523543085a5f3735cccb4550382d"
+        ],
+        "receiptIds": [
+          "rcpt_ef9b21ee445b"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=83941d6c96672b8a3197f61b76ca28195877523543085a5f3735cccb4550382d \"Google Workspace: Adding Google Workspace MX Records to Your Wix Account\" | path=\"Google Workspace: Adding Google Workspace MX Records to Your Wix Account\"]\n[ReadReceipt: rcpt_ef9b21ee445b | doc_c"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "For a domain connected to Wix **via name servers**, you can add MX records in your Wix account:\n\n1. Get the MX records and any other required DNS records from your email provider.\n2. Go to **Domains** in Wix and click the **Domain Actions** icon next to your domain.\n3. Select **Edit MX Records**.\n4. Check the provider dropdown:\n   - **Provider listed:** Select it and click **Start Connecting**.\n   - **Provider not listed:** Select **Other**, then enter the mail server address in **Points to**.\n5. If you have multiple MX records, click **+ Add Another** for each one. Enter them in ascending pri"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nRestructure the provider branches so that selecting a listed provider and clicking Start Connecting completes the MX-record process; apply manual entry, additional-record ordering, and Connect Busine"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_efb28ac21213482a8e770573fb880b44|fc_06e303b1aa69cedc016b0f1e6f064c87d2907c06ca7cec8c83",
+          "name": "read_node",
+          "docId": "8d3f39665bd6dbd693afe7eb97d59984cc4c061eb430f36b3de3d08838ddbe48",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_efb28ac21213482a8e770573fb880b44|fc_06e303b1aa69cedc016b0f1e6f064c87d2907c06ca7cec8c83",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "8d3f39665bd6dbd693afe7eb97d59984cc4c061eb430f36b3de3d08838ddbe48"
+        ],
+        "receiptIds": [
+          "rcpt_bfee4ab30af9"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=8d3f39665bd6dbd693afe7eb97d59984cc4c061eb430f36b3de3d08838ddbe48 \"Changing the Priority of Your MX Records\" | path=\"Changing the Priority of Your MX Records\"]\n[ReadReceipt: rcpt_bfee4ab30af9 | doc_cite=[8d3f39665bd6dbd693afe7eb97d59984cc4c061eb430f36b3de3d08838d"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "For a domain connected to Wix **via name servers**, add your email provider’s MX records in your Wix account:\n\n1. Go to **Domains** in Wix.\n2. Click the **Domain Actions** icon next to the relevant domain.\n3. Select **Edit MX Records**.\n4. Check the email provider dropdown:\n   - **If your provider is listed:** Select it and click **Start Connecting**. Wix adds the provider’s MX records; you don’t need to enter them manually.\n   - **If your provider is not listed:** Select **Other (provider not on the list)**. Get the MX records from your email provider, then:\n     1. Enter the mail server addr"
+    }
+  ]
+}

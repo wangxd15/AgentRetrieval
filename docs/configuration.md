@@ -25,6 +25,8 @@ cp .env.example .env
 | `AR_OPENAI_EFFORT` / `AR_OPENAI_PREPROCESS_EFFORT` | Python Compiler | `medium` / `low` | Reasoning effort for Pass 2–4 and Pass 1 (`low` \| `medium` \| `high`). |
 | `TYPESAFE_API_KEY` / `AR_JEV_API_KEY` | Python & TS | `""` | Optional key for `jev-1.14.0` `SORT_ONLY` reranking and offline rubric judges (`AR_JEV_KEY_FILE` also supported). |
 | `AR_GLM_API_KEY` / `AR_GLM_MODEL` | Python & TS | `""` / `glm-5.3` | Optional Anthropic-wire GLM configuration (`AR_GLM_BASE_URL=https://open.bigmodel.cn/api/anthropic`). |
+| `AR_SEARCH_ENGINE` | TS Runtime | `auto` | Search backend selector: `auto` (`TsSearchEngine` + `arspinv_napi.node`), `ts`, or `python` (`search_daemon.py` JSON-RPC fallback). |
+| `AR_HARNESS_CANDIDATE_FILE` | Evolution / TS | unset | Optional path to a `HarnessCandidate` JSON file injecting runtime overrides for `system_prompt` and auxiliary evaluator/finalizer prompts inside isolated verification runs. |
 
 > **Downloading the Learned Sparse Model**: AgentRetrieval uses [`opensearch-project/opensearch-neural-sparse-encoding-multilingual-v1`](https://huggingface.co/opensearch-project/opensearch-neural-sparse-encoding-multilingual-v1). Download it to the default path (gitignored under `models/`) via:
 > ```bash

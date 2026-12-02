@@ -1,0 +1,57 @@
+CXX := clang++
+OBJCXX := clang++
+INCLUDES := -Iinclude -Isrc
+
+OMP_PREFIX := $(shell if [ -d /opt/homebrew/opt/libomp ]; then echo /opt/homebrew/opt/libomp; elif [ -d /usr/local/opt/libomp ]; then echo /usr/local/opt/libomp; fi)
+ifneq ($(OMP_PREFIX),)
+OMP_CXXFLAGS := -Xpreprocessor -fopenmp -I$(OMP_PREFIX)/include
+OMP_LDFLAGS := -L$(OMP_PREFIX)/lib -Wl,-rpath,$(OMP_PREFIX)/lib -lomp
+else
+OMP_CXXFLAGS :=
+OMP_LDFLAGS :=
+endif
+
+CPU_CXXFLAGS := -O3 -std=c++17 -fPIC -Wall -Wextra -DACCELERATE_NEW_LAPACK $(OMP_CXXFLAGS)
+CPU_LDFLAGS := -framework Accelerate $(OMP_LDFLAGS) -lpthread -lm
+
+METAL_CXXFLAGS := -O3 -std=c++17 -fPIC -fobjc-arc -Wall -Wextra
+METAL_LDFLAGS := -framework Metal -framework MetalPerformanceShaders -framework Foundation
+
+BUILD_DIR := build
+CPU_OBJ_DIR := $(BUILD_DIR)/obj_cpu_macos
+METAL_OBJ_DIR := $(BUILD_DIR)/obj_metal_macos
+
+CPU_OUT := $(BUILD_DIR)/libsparse_cpu_engine.dylib
+METAL_OUT := $(BUILD_DIR)/libsparse_metal_engine.dylib
+
+.PHONY: all cpu metal clean
+
+all: $(CPU_OUT) $(METAL_OUT)
+cpu: $(CPU_OUT)
+metal: $(METAL_OUT)
+
+$(BUILD_DIR) $(CPU_OBJ_DIR) $(METAL_OBJ_DIR):
+	mkdir -p $@
+
+$(CPU_OBJ_DIR)/safetensors_loader.o: src/safetensors_loader.cpp src/safetensors_loader.hpp | $(CPU_OBJ_DIR)
+	$(CXX) $(CPU_CXXFLAGS) $(INCLUDES) -c $< -o $@
+
+$(CPU_OBJ_DIR)/sparse_accelerate_engine.o: src/sparse_accelerate_engine.cpp include/sparse_cuda_engine.h src/safetensors_loader.hpp | $(CPU_OBJ_DIR)
+	$(CXX) $(CPU_CXXFLAGS) $(INCLUDES) -c $< -o $@
+
+$(CPU_OUT): $(CPU_OBJ_DIR)/safetensors_loader.o $(CPU_OBJ_DIR)/sparse_accelerate_engine.o | $(BUILD_DIR)
+	$(CXX) -shared $^ $(CPU_LDFLAGS) -o $@
+	cp -f $@ libsparse_cpu_engine.dylib
+
+$(METAL_OBJ_DIR)/safetensors_loader.o: src/safetensors_loader.cpp src/safetensors_loader.hpp | $(METAL_OBJ_DIR)
+	$(CXX) -O3 -std=c++17 -fPIC -Wall -Wextra $(INCLUDES) -c $< -o $@
+
+$(METAL_OBJ_DIR)/sparse_metal_engine.o: src/sparse_metal_engine.mm include/sparse_cuda_engine.h src/safetensors_loader.hpp | $(METAL_OBJ_DIR)
+	$(OBJCXX) $(METAL_CXXFLAGS) $(INCLUDES) -c $< -o $@
+
+$(METAL_OUT): $(METAL_OBJ_DIR)/safetensors_loader.o $(METAL_OBJ_DIR)/sparse_metal_engine.o | $(BUILD_DIR)
+	$(OBJCXX) -shared $^ $(METAL_LDFLAGS) -o $@
+	cp -f $@ libsparse_metal_engine.dylib
+
+clean:
+	rm -rf $(CPU_OBJ_DIR) $(METAL_OBJ_DIR) $(CPU_OUT) $(METAL_OUT) libsparse_cpu_engine.dylib libsparse_metal_engine.dylib

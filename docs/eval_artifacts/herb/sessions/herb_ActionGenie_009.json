@@ -1,0 +1,1466 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "herb",
+  "corpus_version": "snap_herb_v11_ee0843b8b4",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/herb/snap_herb_v11_ee0843b8b4",
+  "query_id": "herb_ActionGenie_009",
+  "eval_track": "COVERAGE_NUGGETS",
+  "question": "What features could not be added to ActionGenie due to change in product direction?",
+  "final_answer_text": "ActionGenie’s changing product direction affected four features, though their recorded outcomes differ:\n\n1. \\boxed{Slack Events API integration} for third-party app interactions. It would have provided endpoints to receive and process Slack events, but the team shifted toward enhancing core features rather than expanding third-party integrations. A later discussion said to keep the PR unmerged for possible reconsideration; however, the PR record says it **was merged**, and a sprint review described the integration as complete. [ActionGenie/github_com_salesforce_onForceX_pull_1#L9-L10] [ActionGenie/20260816-2-16fda#L9-L9] [ActionGenie/20260816-12-928fc#L9-L9] [ActionGenie/product_dev_ActionGenie_3#L11-L12]\n\n2. \\boxed{error handling and alerting mechanisms} for the data-processing pipeline. These were intended to identify and address unexpected issues that could delay AI model updates. They became less critical when the focus shifted to real-time analytics, and the team discussed holding the PR for possible later use. The PR record nevertheless reports it **merged**. [ActionGenie/github_com_salesforce_onForceX_pull_6#L9-L10] [ActionGenie/20260901-2-37b4e#L9-L9] [ActionGenie/20260901-14-8c15a#L9-L9] [ActionGenie/20260901-4-abe69#L9-L9]\n\n3. \\boxed{GraphQL for Enhanced Data Retrieval}. This implementation was **reverted** as the product moved toward REST APIs for compatibility with existing systems; third-party integration issues also influenced the decision. The revert PR was merged. [ActionGenie/github_com_salesforce_onForceX_pull_19#L1-L10]\n\n4. \\boxed{Email Updates for Anomaly Alerts}. These would have given users an alternative alert channel when anomalies appeared in analytics data. PR #25 was merged, but the product team chose a different alert system; the subsequent revert, PR #26, was also **merged**. [ActionGenie/github_com_salesforce_onForceX_pull_25#L1-L10] [ActionGenie/github_com_salesforce_onForceX_pull_26#L1-L10]",
+  "wall_clock_ms": 60971,
+  "aborted_or_timed_out": false,
+  "turn_count": 8,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 188280,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 3328,
+    "max_search_calls": 8,
+    "used_search_calls": 2,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 19415,
+    "max_jev_calls": 32,
+    "used_jev_calls": 2,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 61020
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 10,
+    "queryEntityLedgerCalls": 1,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Locate ActionGenie product direction change and features abandoned.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "features",
+            "qi_text": "ActionGenie features change product direction"
+          }
+        ],
+        "hit_doc_ids": [
+          "ActionGenie/20260816-2-16fda",
+          "ActionGenie/github_com_salesforce_onForceX_pull_19",
+          "ActionGenie/20261011-1-af5fb",
+          "ActionGenie/20260901-2-37b4e",
+          "ActionGenie/product_dev_onForceX_2",
+          "ActionGenie/20261030-0-83106",
+          "ActionGenie/20260901-7-ac6c4",
+          "ActionGenie/20261030-1-2229a",
+          "ActionGenie/20260901-0-7020b",
+          "ActionGenie/20261011-0-f4899",
+          "ActionGenie/20260816-6-825f5",
+          "ActionGenie/20260901-4-abe69",
+          "ActionGenie/20260901-9-4e6f9",
+          "ActionGenie/20260901-11-93d81",
+          "ActionGenie/20260901-8-0d350",
+          "ActionGenie/20260901-12-2a208",
+          "ActionGenie/github_com_salesforce_onForceX_pull_7",
+          "ActionGenie/20260901-3-4d0bc",
+          "ActionGenie/github_com_salesforce_onForceX_pull_4",
+          "ActionGenie/20260816-12-928fc",
+          "ActionGenie/20260830-2-5994b",
+          "SearchFlow/20260525-4-96621",
+          "ActionGenie/20260901-14-8c15a",
+          "ActionGenie/20261011-1-f740e",
+          "ProposalForce/20270421-0-8d362"
+        ],
+        "hit_chunk_ids": [
+          "ActionGenie/20260816-2-16fda::sec_1::c_0",
+          "ActionGenie/github_com_salesforce_onForceX_pull_19::sec_1::c_0",
+          "ActionGenie/20261011-1-af5fb::sec_1::c_0",
+          "ActionGenie/20260901-2-37b4e::sec_1::c_0",
+          "ActionGenie/product_dev_onForceX_2::sec_1::c_0",
+          "ActionGenie/20261030-0-83106::sec_1::c_0",
+          "ActionGenie/20260901-7-ac6c4::sec_1::c_0",
+          "ActionGenie/20261030-1-2229a::sec_1::c_0",
+          "ActionGenie/20260901-0-7020b::sec_1::c_0",
+          "ActionGenie/20261011-0-f4899::sec_1::c_0",
+          "ActionGenie/20260816-6-825f5::sec_1::c_0",
+          "ActionGenie/20260901-4-abe69::sec_1::c_0",
+          "ActionGenie/20260901-9-4e6f9::sec_1::c_0",
+          "ActionGenie/20260901-11-93d81::sec_1::c_0",
+          "ActionGenie/20260901-8-0d350::sec_1::c_0",
+          "ActionGenie/20260901-12-2a208::sec_1::c_0",
+          "ActionGenie/github_com_salesforce_onForceX_pull_7::sec_1::c_0",
+          "ActionGenie/20260901-3-4d0bc::sec_1::c_0",
+          "ActionGenie/github_com_salesforce_onForceX_pull_4::sec_1::c_0",
+          "ActionGenie/20260816-12-928fc::sec_1::c_0",
+          "ActionGenie/20260830-2-5994b::sec_1::c_0",
+          "SearchFlow/20260525-4-96621::sec_1::c_0",
+          "ActionGenie/20260901-14-8c15a::sec_1::c_0",
+          "ActionGenie/20261011-1-f740e::sec_1::c_0",
+          "ProposalForce/20270421-0-8d362::sec_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 207,
+        "layer2_hits": 60,
+        "timing_ms": 1675.47
+      },
+      {
+        "turn_index": 4,
+        "reason": "Identify all pull requests affected by product direction and verify PR 25 revert status.",
+        "sub_queries": [
+          {
+            "qi_id": "a",
+            "target_slot_id": "reverts",
+            "qi_text": "ActionGenie revert product direction email alerts PR 25"
+          },
+          {
+            "qi_id": "b",
+            "target_slot_id": "pr6",
+            "qi_text": "ActionGenie PR 6 error handling alerting pipeline"
+          }
+        ],
+        "hit_doc_ids": [
+          "ActionGenie/github_com_salesforce_onForceX_pull_26",
+          "ActionGenie/github_com_salesforce_onForceX_pull_6",
+          "ActionGenie/20261030-1-aadf5",
+          "ActionGenie/20261101-0-9f972",
+          "ActionGenie/20260830-3-c566d",
+          "ActionGenie/20261030-2-587d5",
+          "ActionGenie/20261030-10-51294",
+          "ActionGenie/github_com_salesforce_onForceX_pull_25",
+          "herb_map/ActionGenie",
+          "ActionGenie/product_dev_ActionGenie_3",
+          "ActionGenie/20261030-11-ec1d5",
+          "ActionGenie/20261030-0-250a7",
+          "ActionGenie/20261030-0-83106",
+          "ActionGenie/20260929-1-c834e",
+          "ActionGenie/20260830-0-acd5a",
+          "ActionGenie/20260830-1-c5fdb",
+          "ActionGenie/20260830-2-5994b",
+          "ActionGenie/20260830-10-528f6",
+          "ActionGenie/20260830-2-84f18",
+          "ActionGenie/20260830-4-daa32",
+          "ActionGenie/20260830-11-25c17",
+          "ActionGenie/20260901-2-37b4e",
+          "ActionGenie/product_dev_ActionGenie_4",
+          "ActionGenie/product_dev_onForceX_1",
+          "ActionGenie/20260929-0-dff0a"
+        ],
+        "hit_chunk_ids": [
+          "ActionGenie/github_com_salesforce_onForceX_pull_26::sec_1::c_0",
+          "ActionGenie/github_com_salesforce_onForceX_pull_6::sec_1::c_0",
+          "ActionGenie/20261030-1-aadf5::sec_1::c_0",
+          "ActionGenie/20261101-0-9f972::sec_1::c_0",
+          "ActionGenie/20260830-3-c566d::sec_1::c_0",
+          "ActionGenie/20261030-2-587d5::sec_1::c_0",
+          "ActionGenie/20261030-10-51294::sec_1::c_0",
+          "ActionGenie/github_com_salesforce_onForceX_pull_25::sec_1::c_0",
+          "herb_map/ActionGenie::sec_5::c_0",
+          "ActionGenie/product_dev_ActionGenie_3::sec_1::c_0",
+          "ActionGenie/20261030-11-ec1d5::sec_1::c_0",
+          "ActionGenie/20261030-0-250a7::sec_1::c_0",
+          "ActionGenie/20261030-0-83106::sec_1::c_0",
+          "ActionGenie/20260929-1-c834e::sec_1::c_0",
+          "ActionGenie/20260830-0-acd5a::sec_1::c_0",
+          "ActionGenie/20260830-1-c5fdb::sec_1::c_0",
+          "ActionGenie/20260830-2-5994b::sec_1::c_0",
+          "ActionGenie/20260830-10-528f6::sec_1::c_0",
+          "ActionGenie/20260830-2-84f18::sec_1::c_0",
+          "ActionGenie/20260830-4-daa32::sec_1::c_0",
+          "ActionGenie/20260830-11-25c17::sec_1::c_0",
+          "ActionGenie/20260901-2-37b4e::sec_1::c_0",
+          "ActionGenie/product_dev_ActionGenie_4::sec_1::c_0",
+          "ActionGenie/product_dev_onForceX_1::sec_1::c_1",
+          "ActionGenie/20260929-0-dff0a::sec_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 165,
+        "layer2_hits": 0,
+        "timing_ms": 1565.86
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ActionGenie/20260816-2-16fda",
+        "section_id": "ActionGenie/20260816-2-16fda::sec_1",
+        "receipt_id": "rcpt_19d0cb8e386e",
+        "bytes_read": 620,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ActionGenie/github_com_salesforce_onForceX_pull_19",
+        "section_id": "ActionGenie/github_com_salesforce_onForceX_pull_19::sec_1",
+        "receipt_id": "rcpt_22ae1fa468f6",
+        "bytes_read": 1183,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ActionGenie/20261011-1-af5fb",
+        "section_id": "ActionGenie/20261011-1-af5fb::sec_1",
+        "receipt_id": "rcpt_d7ab3e0a6ae2",
+        "bytes_read": 598,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ActionGenie/20260901-2-37b4e",
+        "section_id": "ActionGenie/20260901-2-37b4e::sec_1",
+        "receipt_id": "rcpt_c527041a337a",
+        "bytes_read": 572,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ActionGenie/product_dev_onForceX_2",
+        "section_id": "ActionGenie/product_dev_onForceX_2::sec_1",
+        "receipt_id": "rcpt_260bba966684",
+        "bytes_read": 3233,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ActionGenie/20261030-1-aadf5",
+        "section_id": "ActionGenie/20261030-1-aadf5::sec_1",
+        "receipt_id": "rcpt_a69c7517e4f8",
+        "bytes_read": 551,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ActionGenie/20261101-0-9f972",
+        "section_id": "ActionGenie/20261101-0-9f972::sec_1",
+        "receipt_id": "rcpt_3aed95a8b474",
+        "bytes_read": 677,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ActionGenie/20260901-4-abe69",
+        "section_id": "ActionGenie/20260901-4-abe69::sec_1",
+        "receipt_id": "rcpt_fd8fdfbfcafc",
+        "bytes_read": 476,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ActionGenie/github_com_salesforce_onForceX_pull_26",
+        "section_id": "ActionGenie/github_com_salesforce_onForceX_pull_26::sec_1",
+        "receipt_id": "rcpt_ce156cabc5ac",
+        "bytes_read": 1169,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ActionGenie/github_com_salesforce_onForceX_pull_25",
+        "section_id": "ActionGenie/github_com_salesforce_onForceX_pull_25::sec_1",
+        "receipt_id": "rcpt_7d5ab498d4b1",
+        "bytes_read": 1305,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ActionGenie/github_com_salesforce_onForceX_pull_6",
+        "section_id": "ActionGenie/github_com_salesforce_onForceX_pull_6::sec_1",
+        "receipt_id": "rcpt_ca5c51a998c5",
+        "bytes_read": 1255,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ActionGenie/github_com_salesforce_onForceX_pull_9",
+        "section_id": "ActionGenie/github_com_salesforce_onForceX_pull_9::sec_1",
+        "receipt_id": "rcpt_474d04219e42",
+        "bytes_read": 1173,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ActionGenie/product_dev_ActionGenie_3",
+        "section_id": "ActionGenie/product_dev_ActionGenie_3::sec_1",
+        "receipt_id": "rcpt_3815235eba79",
+        "bytes_read": 3264,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ActionGenie/20260816-12-928fc",
+        "section_id": "ActionGenie/20260816-12-928fc::sec_1",
+        "receipt_id": "rcpt_b79569234188",
+        "bytes_read": 480,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ActionGenie/20260901-14-8c15a",
+        "section_id": "ActionGenie/20260901-14-8c15a::sec_1",
+        "receipt_id": "rcpt_aebcb618d0f6",
+        "bytes_read": 476,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ActionGenie/github_com_salesforce_onForceX_pull_22",
+        "section_id": "ActionGenie/github_com_salesforce_onForceX_pull_22::sec_1",
+        "receipt_id": "rcpt_556eb0a8a633",
+        "bytes_read": 1225,
+        "found": true
+      },
+      {
+        "turn_index": 6,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ActionGenie/github_com_salesforce_onForceX_pull_1",
+        "section_id": "ActionGenie/github_com_salesforce_onForceX_pull_1::sec_1",
+        "receipt_id": "rcpt_13cb5e83128d",
+        "bytes_read": 1158,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Locate ActionGenie product direction change and features abandoned.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 207,
+        "layer2_hits": 60,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "party",
+          "third-party",
+          "core",
+          "recent",
+          "focuses",
+          "merging",
+          "expanding",
+          "integrations",
+          "2026-09-01t04",
+          "mean",
+          "moment",
+          "consider",
+          "enhancing",
+          "priority",
+          "16fda",
+          "20260816-2-16fda"
+        ],
+        "protected_seed_doc_ids": [
+          "ActionGenie/20260901-3-4d0bc",
+          "ActionGenie/20260901-4-abe69",
+          "ActionGenie/20260811-1-5d85e",
+          "ActionGenie/20260811-2-0a3a7",
+          "ActionGenie/20260901-0-7020b",
+          "ActionGenie/20260901-14-8c15a",
+          "ActionGenie/20260901-10-0821d",
+          "ActionGenie/20260816-2-16fda",
+          "ActionGenie/20260816-12-928fc"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "ActionGenie/20260816-2-16fda",
+          "ActionGenie/github_com_salesforce_onForceX_pull_19",
+          "ActionGenie/20261011-1-af5fb",
+          "ActionGenie/20260901-2-37b4e",
+          "ActionGenie/product_dev_onForceX_2",
+          "ActionGenie/20261030-0-83106",
+          "ActionGenie/20260901-7-ac6c4",
+          "ActionGenie/20261030-1-2229a",
+          "ActionGenie/20260901-0-7020b",
+          "ActionGenie/20261011-0-f4899",
+          "ActionGenie/20260816-6-825f5",
+          "ActionGenie/20260901-4-abe69",
+          "ActionGenie/20260901-9-4e6f9",
+          "ActionGenie/20260901-11-93d81",
+          "ActionGenie/20260901-8-0d350",
+          "ActionGenie/20260901-12-2a208",
+          "ActionGenie/github_com_salesforce_onForceX_pull_7",
+          "ActionGenie/20260901-3-4d0bc",
+          "ActionGenie/github_com_salesforce_onForceX_pull_4",
+          "ActionGenie/20260816-12-928fc",
+          "ActionGenie/20260830-2-5994b",
+          "SearchFlow/20260525-4-96621",
+          "ActionGenie/20260901-14-8c15a",
+          "ActionGenie/20261011-1-f740e",
+          "ProposalForce/20270421-0-8d362"
+        ],
+        "hit_chunk_ids": [
+          "ActionGenie/20260816-2-16fda::sec_1::c_0",
+          "ActionGenie/github_com_salesforce_onForceX_pull_19::sec_1::c_0",
+          "ActionGenie/20261011-1-af5fb::sec_1::c_0",
+          "ActionGenie/20260901-2-37b4e::sec_1::c_0",
+          "ActionGenie/product_dev_onForceX_2::sec_1::c_0",
+          "ActionGenie/20261030-0-83106::sec_1::c_0",
+          "ActionGenie/20260901-7-ac6c4::sec_1::c_0",
+          "ActionGenie/20261030-1-2229a::sec_1::c_0",
+          "ActionGenie/20260901-0-7020b::sec_1::c_0",
+          "ActionGenie/20261011-0-f4899::sec_1::c_0",
+          "ActionGenie/20260816-6-825f5::sec_1::c_0",
+          "ActionGenie/20260901-4-abe69::sec_1::c_0",
+          "ActionGenie/20260901-9-4e6f9::sec_1::c_0",
+          "ActionGenie/20260901-11-93d81::sec_1::c_0",
+          "ActionGenie/20260901-8-0d350::sec_1::c_0",
+          "ActionGenie/20260901-12-2a208::sec_1::c_0",
+          "ActionGenie/github_com_salesforce_onForceX_pull_7::sec_1::c_0",
+          "ActionGenie/20260901-3-4d0bc::sec_1::c_0",
+          "ActionGenie/github_com_salesforce_onForceX_pull_4::sec_1::c_0",
+          "ActionGenie/20260816-12-928fc::sec_1::c_0",
+          "ActionGenie/20260830-2-5994b::sec_1::c_0",
+          "SearchFlow/20260525-4-96621::sec_1::c_0",
+          "ActionGenie/20260901-14-8c15a::sec_1::c_0",
+          "ActionGenie/20261011-1-f740e::sec_1::c_0",
+          "ProposalForce/20270421-0-8d362::sec_1::c_0"
+        ],
+        "timing_ms": 1675.47
+      },
+      {
+        "reason": "Identify all pull requests affected by product direction and verify PR 25 revert status.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 165,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "implement email alerts",
+          "analytics data",
+          "2026-08-27t09",
+          "anomalies",
+          "alerting mechanism",
+          "develop error handling",
+          "adds",
+          "prs",
+          "unnecessary",
+          "onforcex",
+          "mechanisms",
+          "well-configured",
+          "mechanism",
+          "robust",
+          "ensures",
+          "50",
+          "processing",
+          "2026-10-30t00",
+          "configured",
+          "2026-10-30t08"
+        ],
+        "protected_seed_doc_ids": [
+          "ActionGenie/github_com_salesforce_onForceX_pull_26",
+          "herb_map/ActionGenie",
+          "ActionGenie/github_com_salesforce_onForceX_pull_16",
+          "ActionGenie/github_com_salesforce_onForceX_pull_6",
+          "ActionGenie/20260830-0-acd5a",
+          "ActionGenie/github_com_salesforce_onForceX_pull_22",
+          "ActionGenie/github_com_salesforce_onForceX_pull_21",
+          "ActionGenie/github_com_salesforce_onForceX_pull_9",
+          "ActionGenie/20261101-0-9f972"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "ActionGenie/github_com_salesforce_onForceX_pull_26",
+          "ActionGenie/github_com_salesforce_onForceX_pull_6",
+          "ActionGenie/20261030-1-aadf5",
+          "ActionGenie/20261101-0-9f972",
+          "ActionGenie/20260830-3-c566d",
+          "ActionGenie/20261030-2-587d5",
+          "ActionGenie/20261030-10-51294",
+          "ActionGenie/github_com_salesforce_onForceX_pull_25",
+          "herb_map/ActionGenie",
+          "ActionGenie/product_dev_ActionGenie_3",
+          "ActionGenie/20261030-11-ec1d5",
+          "ActionGenie/20261030-0-250a7",
+          "ActionGenie/20261030-0-83106",
+          "ActionGenie/20260929-1-c834e",
+          "ActionGenie/20260830-0-acd5a",
+          "ActionGenie/20260830-1-c5fdb",
+          "ActionGenie/20260830-2-5994b",
+          "ActionGenie/20260830-10-528f6",
+          "ActionGenie/20260830-2-84f18",
+          "ActionGenie/20260830-4-daa32",
+          "ActionGenie/20260830-11-25c17",
+          "ActionGenie/20260901-2-37b4e",
+          "ActionGenie/product_dev_ActionGenie_4",
+          "ActionGenie/product_dev_onForceX_1",
+          "ActionGenie/20260929-0-dff0a"
+        ],
+        "hit_chunk_ids": [
+          "ActionGenie/github_com_salesforce_onForceX_pull_26::sec_1::c_0",
+          "ActionGenie/github_com_salesforce_onForceX_pull_6::sec_1::c_0",
+          "ActionGenie/20261030-1-aadf5::sec_1::c_0",
+          "ActionGenie/20261101-0-9f972::sec_1::c_0",
+          "ActionGenie/20260830-3-c566d::sec_1::c_0",
+          "ActionGenie/20261030-2-587d5::sec_1::c_0",
+          "ActionGenie/20261030-10-51294::sec_1::c_0",
+          "ActionGenie/github_com_salesforce_onForceX_pull_25::sec_1::c_0",
+          "herb_map/ActionGenie::sec_5::c_0",
+          "ActionGenie/product_dev_ActionGenie_3::sec_1::c_0",
+          "ActionGenie/20261030-11-ec1d5::sec_1::c_0",
+          "ActionGenie/20261030-0-250a7::sec_1::c_0",
+          "ActionGenie/20261030-0-83106::sec_1::c_0",
+          "ActionGenie/20260929-1-c834e::sec_1::c_0",
+          "ActionGenie/20260830-0-acd5a::sec_1::c_0",
+          "ActionGenie/20260830-1-c5fdb::sec_1::c_0",
+          "ActionGenie/20260830-2-5994b::sec_1::c_0",
+          "ActionGenie/20260830-10-528f6::sec_1::c_0",
+          "ActionGenie/20260830-2-84f18::sec_1::c_0",
+          "ActionGenie/20260830-4-daa32::sec_1::c_0",
+          "ActionGenie/20260830-11-25c17::sec_1::c_0",
+          "ActionGenie/20260901-2-37b4e::sec_1::c_0",
+          "ActionGenie/product_dev_ActionGenie_4::sec_1::c_0",
+          "ActionGenie/product_dev_onForceX_1::sec_1::c_1",
+          "ActionGenie/20260929-0-dff0a::sec_1::c_0"
+        ],
+        "timing_ms": 1565.86
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6238,
+        "output": 147,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6385
+      },
+      {
+        "turn_index": 1,
+        "input": 8665,
+        "output": 30,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 14839
+      },
+      {
+        "turn_index": 2,
+        "input": 5634,
+        "output": 512,
+        "cache_read": 14720,
+        "cache_write": 0,
+        "total_tokens": 20866
+      },
+      {
+        "turn_index": 3,
+        "input": 5452,
+        "output": 270,
+        "cache_read": 20224,
+        "cache_write": 0,
+        "total_tokens": 25946
+      },
+      {
+        "turn_index": 4,
+        "input": 11496,
+        "output": 648,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 12144
+      },
+      {
+        "turn_index": 0,
+        "input": 758,
+        "output": 193,
+        "cache_read": 25472,
+        "cache_write": 0,
+        "total_tokens": 26423
+      },
+      {
+        "turn_index": 1,
+        "input": 19528,
+        "output": 511,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 26183
+      },
+      {
+        "turn_index": 2,
+        "input": 5555,
+        "output": 82,
+        "cache_read": 17792,
+        "cache_write": 0,
+        "total_tokens": 23429
+      },
+      {
+        "turn_index": 3,
+        "input": 806,
+        "output": 444,
+        "cache_read": 23168,
+        "cache_write": 0,
+        "total_tokens": 24418
+      },
+      {
+        "turn_index": 8,
+        "input": 10484,
+        "output": 491,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 10975
+      }
+    ],
+    "preDeliverySkippedTopRankReasons": [
+      {
+        "doc_id": "ActionGenie/20261030-0-83106",
+        "rank": 6,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] passage discusses reverting merged PR #25 and could clarify the email-alert feature’s status."
+      },
+      {
+        "doc_id": "ActionGenie/20260901-7-ac6c4",
+        "rank": 7,
+        "verdict": "MUST_READ",
+        "reason": "This distinct [SAME_TITLE_AS_READ] passage discusses whether the held PR #6 changes could be integrated later."
+      },
+      {
+        "doc_id": "ActionGenie/20261030-1-2229a",
+        "rank": 8,
+        "verdict": "MUST_READ",
+        "reason": "This distinct [SAME_TITLE_AS_READ] passage concerns the proposed PR #25 revert and may add an outcome or qualification."
+      },
+      {
+        "doc_id": "ActionGenie/20260901-0-7020b",
+        "rank": 9,
+        "verdict": "MUST_READ",
+        "reason": "This distinct [SAME_TITLE_AS_READ] passage concerns the decision to hold PR #6 after the product-direction shift."
+      },
+      {
+        "doc_id": "ActionGenie/20261011-0-f4899",
+        "rank": 10,
+        "verdict": "MUST_READ",
+        "reason": "This distinct [SAME_TITLE_AS_READ] passage discusses reconsideration of GraphQL PR #17 and may clarify the decision."
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_19d0cb8e386e",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ActionGenie/20260816-2-16fda",
+      "doc_version": "dv_7e00009ceb",
+      "section_id": "ActionGenie/20260816-2-16fda::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          620
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "7e00009cebc2"
+    },
+    {
+      "receipt_id": "rcpt_22ae1fa468f6",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ActionGenie/github_com_salesforce_onForceX_pull_19",
+      "doc_version": "dv_c39f8dcff9",
+      "section_id": "ActionGenie/github_com_salesforce_onForceX_pull_19::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1183
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "c39f8dcff985"
+    },
+    {
+      "receipt_id": "rcpt_d7ab3e0a6ae2",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ActionGenie/20261011-1-af5fb",
+      "doc_version": "dv_9539ac165b",
+      "section_id": "ActionGenie/20261011-1-af5fb::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          598
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "9539ac165bfe"
+    },
+    {
+      "receipt_id": "rcpt_c527041a337a",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ActionGenie/20260901-2-37b4e",
+      "doc_version": "dv_68bc92e50b",
+      "section_id": "ActionGenie/20260901-2-37b4e::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          572
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "68bc92e50b5c"
+    },
+    {
+      "receipt_id": "rcpt_260bba966684",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ActionGenie/product_dev_onForceX_2",
+      "doc_version": "dv_ec5d40c3e1",
+      "section_id": "ActionGenie/product_dev_onForceX_2::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3233
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "ec5d40c3e1b7"
+    },
+    {
+      "receipt_id": "rcpt_a69c7517e4f8",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ActionGenie/20261030-1-aadf5",
+      "doc_version": "dv_33ed2ec30c",
+      "section_id": "ActionGenie/20261030-1-aadf5::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          551
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "33ed2ec30caa"
+    },
+    {
+      "receipt_id": "rcpt_3aed95a8b474",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ActionGenie/20261101-0-9f972",
+      "doc_version": "dv_6ec6de010b",
+      "section_id": "ActionGenie/20261101-0-9f972::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          677
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "6ec6de010bc8"
+    },
+    {
+      "receipt_id": "rcpt_fd8fdfbfcafc",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ActionGenie/20260901-4-abe69",
+      "doc_version": "dv_4e49decae2",
+      "section_id": "ActionGenie/20260901-4-abe69::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          476
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "4e49decae28d"
+    },
+    {
+      "receipt_id": "rcpt_ce156cabc5ac",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ActionGenie/github_com_salesforce_onForceX_pull_26",
+      "doc_version": "dv_51b5748326",
+      "section_id": "ActionGenie/github_com_salesforce_onForceX_pull_26::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1169
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "51b5748326a4"
+    },
+    {
+      "receipt_id": "rcpt_7d5ab498d4b1",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ActionGenie/github_com_salesforce_onForceX_pull_25",
+      "doc_version": "dv_9632360abf",
+      "section_id": "ActionGenie/github_com_salesforce_onForceX_pull_25::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1305
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "9632360abf02"
+    },
+    {
+      "receipt_id": "rcpt_ca5c51a998c5",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ActionGenie/github_com_salesforce_onForceX_pull_6",
+      "doc_version": "dv_d87bfcec80",
+      "section_id": "ActionGenie/github_com_salesforce_onForceX_pull_6::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1255
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "d87bfcec8046"
+    },
+    {
+      "receipt_id": "rcpt_474d04219e42",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ActionGenie/github_com_salesforce_onForceX_pull_9",
+      "doc_version": "dv_155ecd5b74",
+      "section_id": "ActionGenie/github_com_salesforce_onForceX_pull_9::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1173
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "155ecd5b747a"
+    },
+    {
+      "receipt_id": "rcpt_3815235eba79",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ActionGenie/product_dev_ActionGenie_3",
+      "doc_version": "dv_991f7387d0",
+      "section_id": "ActionGenie/product_dev_ActionGenie_3::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3264
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "991f7387d08f"
+    },
+    {
+      "receipt_id": "rcpt_b79569234188",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ActionGenie/20260816-12-928fc",
+      "doc_version": "dv_60e7d81680",
+      "section_id": "ActionGenie/20260816-12-928fc::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          480
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "60e7d8168013"
+    },
+    {
+      "receipt_id": "rcpt_aebcb618d0f6",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ActionGenie/20260901-14-8c15a",
+      "doc_version": "dv_6993c274b6",
+      "section_id": "ActionGenie/20260901-14-8c15a::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          476
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "6993c274b6c2"
+    },
+    {
+      "receipt_id": "rcpt_556eb0a8a633",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ActionGenie/github_com_salesforce_onForceX_pull_22",
+      "doc_version": "dv_5337e607ce",
+      "section_id": "ActionGenie/github_com_salesforce_onForceX_pull_22::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1225
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "5337e607cea0"
+    },
+    {
+      "receipt_id": "rcpt_13cb5e83128d",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ActionGenie/github_com_salesforce_onForceX_pull_1",
+      "doc_version": "dv_5f058672bc",
+      "section_id": "ActionGenie/github_com_salesforce_onForceX_pull_1::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1158
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "5f058672bcc4"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_20848772e3aa4d41b422cae8655fbe72|fc_01fdb432ce27e5e1016b0f255a468487d2b58e8b64dd5e25f9",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_20848772e3aa4d41b422cae8655fbe72|fc_01fdb432ce27e5e1016b0f255a468487d2b58e8b64dd5e25f9",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "ActionGenie/20260816-2-16fda",
+          "ActionGenie/github_com_salesforce_onForceX_pull_19",
+          "ActionGenie/20261011-1-af5fb",
+          "ActionGenie/20260901-2-37b4e",
+          "ActionGenie/product_dev_onForceX_2",
+          "ActionGenie/20261030-0-83106",
+          "ActionGenie/20260901-7-ac6c4",
+          "ActionGenie/20261030-1-2229a",
+          "ActionGenie/20260901-0-7020b",
+          "ActionGenie/20261011-0-f4899",
+          "ActionGenie/20260816-6-825f5",
+          "ActionGenie/20260901-4-abe69",
+          "ActionGenie/20260901-9-4e6f9",
+          "ActionGenie/20260901-11-93d81",
+          "ActionGenie/20260901-8-0d350",
+          "ActionGenie/20260901-12-2a208",
+          "ActionGenie/github_com_salesforce_onForceX_pull_7",
+          "ActionGenie/20260901-3-4d0bc",
+          "ActionGenie/github_com_salesforce_onForceX_pull_4",
+          "ActionGenie/20260816-12-928fc",
+          "ActionGenie/20260830-2-5994b",
+          "SearchFlow/20260525-4-96621",
+          "ActionGenie/20260901-14-8c15a",
+          "ActionGenie/20261011-1-f740e",
+          "ProposalForce/20270421-0-8d362"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_herb_v11_ee0843b8b4 | profile=adaptive_hybrid | raw_hits=25 (pool=207) | mode=SORT_ONLY | jev_reranked=true | 1675.47ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=207 | Advice: Hits span many "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_73f46c4375e24c71b6323a708e1bf118|fc_01fdb432ce27e5e1016b0f2560659087d28188f477f272f9b8",
+          "name": "query_entity_ledger"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_73f46c4375e24c71b6323a708e1bf118|fc_01fdb432ce27e5e1016b0f2560659087d28188f477f272f9b8",
+        "toolName": "query_entity_ledger",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[Entity Ledger Query | matches=75]\n[undated] (CONFIRMED_FACT) Entity=\"ActionGenie\" | actor=- | source=[ActionGenie/20260830-4-daa32#L9-L9] | A reviewed pull request was reported to have passed integration tests and received two approvals; a merge was planned, but completion is not established.\n[unda"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_4b55db5adcef4ff186562e8def53cd5a|fc_01fdb432ce27e5e1016b0f256430ec87d2a00b7435f143952d",
+          "name": "read_node",
+          "docId": "ActionGenie/20260816-2-16fda",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_ba4ed34c7f534e09819bc5f413aff47b|fc_01fdb432ce27e5e1016b0f2566ee4887d28d3801b943863434",
+          "name": "read_node",
+          "docId": "ActionGenie/github_com_salesforce_onForceX_pull_19",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_3533250961ad40a485fb564860579d3f|fc_01fdb432ce27e5e1016b0f2566ee4887d2afdb9eb059064587",
+          "name": "read_node",
+          "docId": "ActionGenie/20261011-1-af5fb",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_8fd3fa3a39d74ed98ebe16218f4d9459|fc_01fdb432ce27e5e1016b0f2566ee4887d2912489de1c725b71",
+          "name": "read_node",
+          "docId": "ActionGenie/20260901-2-37b4e",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_db2cce822d954ed2a3846c45b3f1ce4e|fc_01fdb432ce27e5e1016b0f2566ee4887d2a98f4066c75664e4",
+          "name": "read_node",
+          "docId": "ActionGenie/product_dev_onForceX_2",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_e31f59e8ac494c3b97ced862ee3d0499|fc_01fdb432ce27e5e1016b0f2566ee4887d284a63fd005f027f9",
+          "name": "read_node",
+          "docId": "ActionGenie/20261030-1-aadf5",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_3ff7056792564b1fabb732d22a178613|fc_01fdb432ce27e5e1016b0f2566ee4887d29b193d6c7f221fb8",
+          "name": "read_node",
+          "docId": "ActionGenie/20261101-0-9f972",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_50fab63ea50241e89122955119d9f92b|fc_01fdb432ce27e5e1016b0f2566ee4887d2826de9221ad9b154",
+          "name": "read_node",
+          "docId": "ActionGenie/20260901-4-abe69",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_4b55db5adcef4ff186562e8def53cd5a|fc_01fdb432ce27e5e1016b0f256430ec87d2a00b7435f143952d",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ActionGenie/20260816-2-16fda"
+        ],
+        "receiptIds": [
+          "rcpt_19d0cb8e386e"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ActionGenie/20260816-2-16fda \"[ActionGenie | slack] develop-ianmiller-ActionGenie\" | path=\"[ActionGenie | slack] develop-ianmiller-ActionGenie > [ActionGenie | slack] develop-ianmiller-ActionGenie\"]\n[ReadReceipt: rcpt_19d0cb8e386e | doc_cite=[ActionGenie/2026081"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ba4ed34c7f534e09819bc5f413aff47b|fc_01fdb432ce27e5e1016b0f2566ee4887d28d3801b943863434",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ActionGenie/github_com_salesforce_onForceX_pull_19"
+        ],
+        "receiptIds": [
+          "rcpt_22ae1fa468f6"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ActionGenie/github_com_salesforce_onForceX_pull_19 \"[ActionGenie | prs] Revert PR# 17: Implement GraphQL for Enhanced Data Retrieval\" | path=\"[ActionGenie | prs] Revert PR# 17: Implement GraphQL for Enhanced Data Retrieval > [ActionGenie | prs] Revert PR# 17: Im"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_3533250961ad40a485fb564860579d3f|fc_01fdb432ce27e5e1016b0f2566ee4887d2afdb9eb059064587",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ActionGenie/20261011-1-af5fb"
+        ],
+        "receiptIds": [
+          "rcpt_d7ab3e0a6ae2"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ActionGenie/20261011-1-af5fb \"[ActionGenie | slack] develop-ianmiller-ActionGenie\" | path=\"[ActionGenie | slack] develop-ianmiller-ActionGenie > [ActionGenie | slack] develop-ianmiller-ActionGenie\"]\n[ReadReceipt: rcpt_d7ab3e0a6ae2 | doc_cite=[ActionGenie/2026101"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_8fd3fa3a39d74ed98ebe16218f4d9459|fc_01fdb432ce27e5e1016b0f2566ee4887d2912489de1c725b71",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ActionGenie/20260901-2-37b4e"
+        ],
+        "receiptIds": [
+          "rcpt_c527041a337a"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ActionGenie/20260901-2-37b4e \"[ActionGenie | slack] develop-ianmiller-ActionGenie\" | path=\"[ActionGenie | slack] develop-ianmiller-ActionGenie > [ActionGenie | slack] develop-ianmiller-ActionGenie\"]\n[ReadReceipt: rcpt_c527041a337a | doc_cite=[ActionGenie/2026090"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_db2cce822d954ed2a3846c45b3f1ce4e|fc_01fdb432ce27e5e1016b0f2566ee4887d2a98f4066c75664e4",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ActionGenie/product_dev_onForceX_2"
+        ],
+        "receiptIds": [
+          "rcpt_260bba966684"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ActionGenie/product_dev_onForceX_2 \"[ActionGenie | meeting_transcripts] product_dev_onForceX_2\" | path=\"[ActionGenie | meeting_transcripts] product_dev_onForceX_2 > [ActionGenie | meeting_transcripts] product_dev_onForceX_2\"]\n[ReadReceipt: rcpt_260bba966684 | do"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_e31f59e8ac494c3b97ced862ee3d0499|fc_01fdb432ce27e5e1016b0f2566ee4887d284a63fd005f027f9",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ActionGenie/20261030-1-aadf5"
+        ],
+        "receiptIds": [
+          "rcpt_a69c7517e4f8"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ActionGenie/20261030-1-aadf5 \"[ActionGenie | slack] develop-emmajones-ActionGenie\" | path=\"[ActionGenie | slack] develop-emmajones-ActionGenie > [ActionGenie | slack] develop-emmajones-ActionGenie\"]\n[ReadReceipt: rcpt_a69c7517e4f8 | doc_cite=[ActionGenie/2026103"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_3ff7056792564b1fabb732d22a178613|fc_01fdb432ce27e5e1016b0f2566ee4887d29b193d6c7f221fb8",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ActionGenie/20261101-0-9f972"
+        ],
+        "receiptIds": [
+          "rcpt_3aed95a8b474"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ActionGenie/20261101-0-9f972 \"[ActionGenie | slack] develop-emmajones-ActionGenie\" | path=\"[ActionGenie | slack] develop-emmajones-ActionGenie > [ActionGenie | slack] develop-emmajones-ActionGenie\"]\n[ReadReceipt: rcpt_3aed95a8b474 | doc_cite=[ActionGenie/2026110"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_50fab63ea50241e89122955119d9f92b|fc_01fdb432ce27e5e1016b0f2566ee4887d2826de9221ad9b154",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ActionGenie/20260901-4-abe69"
+        ],
+        "receiptIds": [
+          "rcpt_fd8fdfbfcafc"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ActionGenie/20260901-4-abe69 \"[ActionGenie | slack] develop-ianmiller-ActionGenie\" | path=\"[ActionGenie | slack] develop-ianmiller-ActionGenie > [ActionGenie | slack] develop-ianmiller-ActionGenie\"]\n[ReadReceipt: rcpt_fd8fdfbfcafc | doc_cite=[ActionGenie/2026090"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "Several features were held back or reconsidered as ActionGenie’s direction changed:\n\n- **Third-party Slack app interactions via the Slack Events API** were deprioritized in favor of enhancing core features. [ActionGenie/20260816-2-16fda#L1-L9]\n- **Data-pipeline error handling and alerting** were put on hold as the focus shifted toward real-time analytics. The team left open the possibility of revisiting them. [ActionGenie/20260901-2-37b4e#L1-L9] [ActionGenie/20260901-4-abe69#L1-L9]\n- **GraphQL-based data retrieval** was implemented but then reverted because the strategy shifted to REST APIs fo"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nRead the five distinct sibling passages and incorporate any additional features or material status qualifications they establish. In particular, verify whether email-alert PR #25 was merged and wheth"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_54fddb014a8649b7a59cbe6da5e0f1d5|fc_0901b8eb114c4454016b0f2575082487d2a5df77890994a587",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_54fddb014a8649b7a59cbe6da5e0f1d5|fc_0901b8eb114c4454016b0f2575082487d2a5df77890994a587",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "ActionGenie/github_com_salesforce_onForceX_pull_26",
+          "ActionGenie/github_com_salesforce_onForceX_pull_6",
+          "ActionGenie/20261030-1-aadf5",
+          "ActionGenie/20261101-0-9f972",
+          "ActionGenie/20260830-3-c566d",
+          "ActionGenie/20261030-2-587d5",
+          "ActionGenie/20261030-10-51294",
+          "ActionGenie/github_com_salesforce_onForceX_pull_25",
+          "herb_map/ActionGenie",
+          "ActionGenie/product_dev_ActionGenie_3",
+          "ActionGenie/20261030-11-ec1d5",
+          "ActionGenie/20261030-0-250a7",
+          "ActionGenie/20261030-0-83106",
+          "ActionGenie/20260929-1-c834e",
+          "ActionGenie/20260830-0-acd5a",
+          "ActionGenie/20260830-1-c5fdb",
+          "ActionGenie/20260830-2-5994b",
+          "ActionGenie/20260830-10-528f6",
+          "ActionGenie/20260830-2-84f18",
+          "ActionGenie/20260830-4-daa32",
+          "ActionGenie/20260830-11-25c17",
+          "ActionGenie/20260901-2-37b4e",
+          "ActionGenie/product_dev_ActionGenie_4",
+          "ActionGenie/product_dev_onForceX_1",
+          "ActionGenie/20260929-0-dff0a"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_herb_v11_ee0843b8b4 | profile=adaptive_hybrid | raw_hits=25 (pool=165) | mode=SORT_ONLY | jev_reranked=true | 1565.86ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=165 | Advice: Hits span many "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_264f85744e604830be375b800409f994|fc_00cde7fb52095bec016b0f257a132487d2b39cd3ec82a1b4cf",
+          "name": "read_node",
+          "docId": "ActionGenie/github_com_salesforce_onForceX_pull_26",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_51bced6d2d354f459816b2d74fcd78cc|fc_00cde7fb52095bec016b0f257c9cac87d2998c83b87577f65d",
+          "name": "read_node",
+          "docId": "ActionGenie/github_com_salesforce_onForceX_pull_25",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_af6756404976498db95beac15bf9153a|fc_00cde7fb52095bec016b0f257c9cac87d2a5e09b0266a1489f",
+          "name": "read_node",
+          "docId": "ActionGenie/github_com_salesforce_onForceX_pull_6",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_e91146cc69e449d69bef6d82747f5fc6|fc_00cde7fb52095bec016b0f257c9cac87d289c28f2e7f1a5cd2",
+          "name": "read_node",
+          "docId": "ActionGenie/github_com_salesforce_onForceX_pull_9",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_b87ceda1b05d467db001eb8db8ccb7fb|fc_00cde7fb52095bec016b0f257c9cac87d287f5e2d8fe18eb34",
+          "name": "read_node",
+          "docId": "ActionGenie/product_dev_ActionGenie_3",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_350aed52534f4e0f947a56409f4bde09|fc_00cde7fb52095bec016b0f257c9cac87d2af23e45e957ba234",
+          "name": "read_node",
+          "docId": "ActionGenie/20260816-12-928fc",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_b831ba47a3214a4c941d7d99f5697887|fc_00cde7fb52095bec016b0f257c9cac87d2887108fd18703800",
+          "name": "read_node",
+          "docId": "ActionGenie/20260901-14-8c15a",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_e0982f7fd3b1412cab82ccdda591d4bf|fc_00cde7fb52095bec016b0f257c9cac87d28a517dcbcc8d2d16",
+          "name": "read_node",
+          "docId": "ActionGenie/github_com_salesforce_onForceX_pull_22",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_264f85744e604830be375b800409f994|fc_00cde7fb52095bec016b0f257a132487d2b39cd3ec82a1b4cf",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ActionGenie/github_com_salesforce_onForceX_pull_26"
+        ],
+        "receiptIds": [
+          "rcpt_ce156cabc5ac"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ActionGenie/github_com_salesforce_onForceX_pull_26 \"[ActionGenie | prs] Revert PR# 25: Implement Email Alerts for Anomalies in Analytics Data\" | path=\"[ActionGenie | prs] Revert PR# 25: Implement Email Alerts for Anomalies in Analytics Data > [ActionGenie | prs]"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_51bced6d2d354f459816b2d74fcd78cc|fc_00cde7fb52095bec016b0f257c9cac87d2998c83b87577f65d",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ActionGenie/github_com_salesforce_onForceX_pull_25"
+        ],
+        "receiptIds": [
+          "rcpt_7d5ab498d4b1"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ActionGenie/github_com_salesforce_onForceX_pull_25 \"[ActionGenie | prs] Implement Email Updates for Anomaly Alerts\" | path=\"[ActionGenie | prs] Implement Email Updates for Anomaly Alerts > [ActionGenie | prs] Implement Email Updates for Anomaly Alerts\"]\n[ReadRec"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_af6756404976498db95beac15bf9153a|fc_00cde7fb52095bec016b0f257c9cac87d2a5e09b0266a1489f",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ActionGenie/github_com_salesforce_onForceX_pull_6"
+        ],
+        "receiptIds": [
+          "rcpt_ca5c51a998c5"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ActionGenie/github_com_salesforce_onForceX_pull_6 \"[ActionGenie | prs] Develop Error Handling and Alerting Mechanism\" | path=\"[ActionGenie | prs] Develop Error Handling and Alerting Mechanism > [ActionGenie | prs] Develop Error Handling and Alerting Mechanism\"]\n"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_e91146cc69e449d69bef6d82747f5fc6|fc_00cde7fb52095bec016b0f257c9cac87d289c28f2e7f1a5cd2",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ActionGenie/github_com_salesforce_onForceX_pull_9"
+        ],
+        "receiptIds": [
+          "rcpt_474d04219e42"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ActionGenie/github_com_salesforce_onForceX_pull_9 \"[ActionGenie | prs] Develop Advanced Analytics Capabilities\" | path=\"[ActionGenie | prs] Develop Advanced Analytics Capabilities > [ActionGenie | prs] Develop Advanced Analytics Capabilities\"]\n[ReadReceipt: rcpt"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_b87ceda1b05d467db001eb8db8ccb7fb|fc_00cde7fb52095bec016b0f257c9cac87d287f5e2d8fe18eb34",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ActionGenie/product_dev_ActionGenie_3"
+        ],
+        "receiptIds": [
+          "rcpt_3815235eba79"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ActionGenie/product_dev_ActionGenie_3 \"[ActionGenie | meeting_transcripts] product_dev_ActionGenie_3\" | path=\"[ActionGenie | meeting_transcripts] product_dev_ActionGenie_3 > [ActionGenie | meeting_transcripts] product_dev_ActionGenie_3\"]\n[ReadReceipt: rcpt_38152"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_350aed52534f4e0f947a56409f4bde09|fc_00cde7fb52095bec016b0f257c9cac87d2af23e45e957ba234",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ActionGenie/20260816-12-928fc"
+        ],
+        "receiptIds": [
+          "rcpt_b79569234188"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ActionGenie/20260816-12-928fc \"[ActionGenie | slack] develop-ianmiller-ActionGenie\" | path=\"[ActionGenie | slack] develop-ianmiller-ActionGenie > [ActionGenie | slack] develop-ianmiller-ActionGenie\"]\n[ReadReceipt: rcpt_b79569234188 | doc_cite=[ActionGenie/202608"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_b831ba47a3214a4c941d7d99f5697887|fc_00cde7fb52095bec016b0f257c9cac87d2887108fd18703800",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ActionGenie/20260901-14-8c15a"
+        ],
+        "receiptIds": [
+          "rcpt_aebcb618d0f6"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ActionGenie/20260901-14-8c15a \"[ActionGenie | slack] develop-ianmiller-ActionGenie\" | path=\"[ActionGenie | slack] develop-ianmiller-ActionGenie > [ActionGenie | slack] develop-ianmiller-ActionGenie\"]\n[ReadReceipt: rcpt_aebcb618d0f6 | doc_cite=[ActionGenie/202609"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_e0982f7fd3b1412cab82ccdda591d4bf|fc_00cde7fb52095bec016b0f257c9cac87d28a517dcbcc8d2d16",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ActionGenie/github_com_salesforce_onForceX_pull_22"
+        ],
+        "receiptIds": [
+          "rcpt_556eb0a8a633"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ActionGenie/github_com_salesforce_onForceX_pull_22 \"[ActionGenie | prs] Revert PR# 21: Address Security Risks in Slack Integration\" | path=\"[ActionGenie | prs] Revert PR# 21: Address Security Risks in Slack Integration > [ActionGenie | prs] Revert PR# 21: Addres"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_ff10cf5b80a64342b3603a4ce51a4b99|fc_0041dbad50511680016b0f25802de087d28fad30a9b41f7068",
+          "name": "read_node",
+          "docId": "ActionGenie/github_com_salesforce_onForceX_pull_1",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ff10cf5b80a64342b3603a4ce51a4b99|fc_0041dbad50511680016b0f25802de087d28fad30a9b41f7068",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ActionGenie/github_com_salesforce_onForceX_pull_1"
+        ],
+        "receiptIds": [
+          "rcpt_13cb5e83128d"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ActionGenie/github_com_salesforce_onForceX_pull_1 \"[ActionGenie | prs] Integrate Slack Events API for Third-Party App Interactions\" | path=\"[ActionGenie | prs] Integrate Slack Events API for Third-Party App Interactions > [ActionGenie | prs] Integrate Slack Even"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "ActionGenie’s changing priorities affected four features, though they did not all have the same outcome:\n\n1. **Slack Events API integration for third-party app interactions.** The team shifted toward improving core features instead of expanding third-party integrations and said the PR should remain unmerged for possible later reconsideration. However, the PR record says it **was merged**, and a sprint review also described the integration as complete. The records therefore conflict on its status. [ActionGenie/20260816-2-16fda#L1-L9] [ActionGenie/20260816-12-928fc#L1-L9] [ActionGenie/github_com"
+    }
+  ]
+}

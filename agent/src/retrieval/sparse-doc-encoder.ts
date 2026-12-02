@@ -115,11 +115,19 @@ export function resolveNativeSparseDocLibraryPaths(config: {
 }): { sharedLibPath: string | null; cpuLibPath: string | null; napiAddonPath: string | null } {
   const root = config.repoRoot ?? resolveRepoRoot(import.meta.dirname);
   const envLib = process.env.AR_SPARSE_CUDA_LIB?.trim();
+  const envMetalLib = process.env.AR_SPARSE_METAL_LIB?.trim();
   const ext = process.platform === "darwin" ? "dylib" : "so";
 
   const sharedCandidates = [
     config.explicitPath,
-    envLib,
+    ...(process.platform === "darwin"
+      ? [
+          envMetalLib,
+          envLib,
+          path.join(root, "native", "sparse_cuda_engine", "build", `libsparse_metal_engine.${ext}`),
+          path.join(root, "native", "sparse_cuda_engine", `libsparse_metal_engine.${ext}`),
+        ]
+      : [envLib]),
     path.join(root, "native", "sparse_cuda_engine", "build", `libsparse_cuda_engine.${ext}`),
     path.join(root, "native", "sparse_cuda_engine", `libsparse_cuda_engine.${ext}`),
   ].filter((p): p is string => Boolean(p));

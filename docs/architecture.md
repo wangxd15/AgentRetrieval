@@ -95,6 +95,18 @@ sequenceDiagram
 ## 4. Progressive File-First Disclosure & Two-Layer Settlement Gate
 
 - **Autonomous Action Surface**: `bm25_search` (with optional inline `confirmed_facts`, `missing_gaps`, `superseded_or_reopened` fields eliminating standalone state-machine turns), `read`, `read_node`, `compute_helper`, plus conditional `query_entity_ledger` when compiled `kg_events` rows are present in the snapshot.
-- **13-Line Manifest & `srch_<N>.md`**: Full hits spill to disk (`search_results/srch_1.md`) with a Top-15 `Distinct Candidate Documents Overview` and `~360 chars` `PreviewWindow` snippets. Stale `read(search_results/srch_*.md)` payloads compact automatically every 4 turns.
-- **Layer 1 Deterministic Gate (`agent_before_settle`)**: Blocks premature conversational pauses (`Completion Guard`), repairs escaped `\boxed{Insufficient\ evidence}`, enforces verified `ReadReceipt` SHA-256 pointers + 1-based `#Lstart-Lend` citations, and forbids settling solely on `wiki_*` cards.
-- **Layer 2 Stateless Same-Tier `PreDeliveryEvaluator` (Max 1 Round)**: Builds a `[Cited Lines]` evidence packet (`2,400 chars`/raw doc, `800 chars`/wiki, `12,000 chars` cap) ordered with cited primary docs first, protecting well-grounded answers and honest missing-hop abstentions while catching unread high-rank leads or speaker/date mismatches.
+- **13-Line Manifest & `srch_<N>.md`**: Full hits spill to disk (`search_results/srch_1.md`) with a Top-15 `Distinct Candidate Documents Overview` and `~360 chars` `PreviewWindow` snippets (`512`-char inline windows in balanced mode). Stale `read(search_results/srch_*.md)` payloads compact automatically every 4 turns.
+- **Layer 1 Deterministic Gate (`agent_before_settle`)**: Blocks premature conversational pauses (`Completion Guard`), repairs escaped `\boxed{Insufficient\ evidence}`, verifies pre-abstention top-5 unread docs, enforces verified `ReadReceipt` SHA-256 pointers + 1-based `#Lstart-Lend` citations, and forbids settling solely on `wiki_*` cards.
+- **Layer 2 Stateless Same-Tier `PreDeliveryEvaluator` & `CleanContextFinalizer`**: Builds a `[Cited Lines]` evidence packet (`2,400 chars`/raw doc, `800 chars`/wiki, `12,000 chars` cap) ordered with cited primary docs first, protecting well-grounded answers and honest missing-hop abstentions while catching unread high-rank leads or speaker/date mismatches, followed by clean-context final answer polishing (`createCleanContextFinalizer`).
+
+---
+
+## 5. Dual-Loop Reflective Harness Evolution (`agent/src/evolution/`)
+
+Designed from first principles around **minimal fixed offline asset investment ("Light Pre-Processing + Heavy Post-Processing")**—which independently converges with **LazyGraphRAG**, **Raw-RAG** (`arXiv:2610.30755`), and **GEPA** (`arXiv:2507.19457`)—AgentRetrieval separates invariant evaluation gates from mutable online harness components:
+
+- **Fixed Deterministic Outer Loop (`attribution.ts`, `pareto-gate.ts`)**:
+  - Parses completed benchmark traces, isolates upstream HTTP 429/5xx blips (`upstream_transport_error`), and assigns every actionable failure to five funnel codes (`F1_LEXICAL_MISS`, `F2_BRIDGE_MISS`, `F3_PRUNED_EARLY`, `F4_SYNTHESIS_OMISSION`, `F5_PREMATURE_OR_LOOP`) plus fine-grained sub-clusters (`unread_high_rank_skip`, `partial_read_omission`, `verbose_boxed_format`, etc.).
+  - Enforces **Anti-Overfit Linting** (rejecting leaked query IDs, benchmark names, hardcoded facts, no-ops, or prompt bloat) and **3 progressive verification tiers**: *(Stage 1)* failing error-batch fix rate -> *(Stage 2)* previously passing guard-batch zero regression -> *(Stage 3)* held-out verification + **Pareto Frontier Pool** retention.
+- **Mutable Inner Loop & Runtime Injection (`reflector.ts`, `orchestrator.ts`, `session-runner.ts`)**:
+  - `DualLoopHarnessEvolver` targets `system_prompt`, `retrieval_skill`, `pre_delivery_evaluator`, `clean_context_finalizer`, `format_guard`, or `hippocampal_wiki_hint` and injects candidate overrides safely in isolated verification runs via `AR_HARNESS_CANDIDATE_FILE` (handled cleanly inside `loadHarnessCandidateOverrides` + `provider-setup.ts`).

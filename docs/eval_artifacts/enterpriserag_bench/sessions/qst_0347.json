@@ -1,0 +1,1567 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "enterpriserag_bench",
+  "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/enterpriserag_bench/snap_enterpriserag_bench_full512k_83317781ec",
+  "query_id": "qst_0347",
+  "eval_track": "HYBRID",
+  "question": "For an air-gapped on-prem restore into a brand new cluster, what do we need to install before running restore apply, and what will the installer check and report if those prerequisites are missing?",
+  "final_answer_text": "## Before `restore apply`\n\nA brand-new cluster needs to be **bootstrapped with the prerequisite operators and CRDs from the offline bundle**. Do not assume the backup installs them or that restore can fetch them from the internet. The reported on-prem workaround is to install them in this order: cert-manager, external-secrets, then the Redwood control-plane chart. [dsid_dab17ee5c3924a9998b17b3591bbae28#L38-L53]\n\n```bash\n# From the extracted offline bundle:\nhelm upgrade --install cert-manager ./charts/cert-manager \\\n  -n cert-manager --create-namespace --set installCRDs=true\n\nhelm upgrade --install external-secrets ./charts/external-secrets \\\n  -n external-secrets --create-namespace\n\nhelm upgrade --install redwood-control-plane ./charts/redwood-control-plane \\\n  -n redwood-system --create-namespace\n\nkubectl get crd | egrep '(cert-manager.io|external-secrets.io|platform.redwood.ai)'\n```\n\nDo not use `--skip-crds`. Confirm the required CRDs are **established and discoverable by the Kubernetes API** before starting restore, and use the compatible, pinned chart version. A stale chart can lack a required CRD; even with the right chart, restore can fail if it starts before registration completes. [dsid_d20f70a987734c1bb223077f58379154#L28-L52]\n\nAlso prepare the offline environment:\n\n- **Verify the bundle and stage its images.** Verify its signature and checksums on a trusted host; stop if verification fails or the bundle version does not match the target. The bundle must contain the target installer, charts/manifests, CRDs, and required control-plane and restore/validation images. Make the images available locally rather than relying on runtime downloads. [dsid_6626042e2e414e7785cd5e4f7fd96f48#L79-L106]\n- **Confirm access and compatibility.** Ensure Kubernetes access, namespace/RBAC readiness and read access to the backup. Prefer the installer version that produced the backup; use a newer one only if compatible and any required migration tooling is available offline. The installer enforces the documented platform range and backup-format compatibility, including an exact major-format match. [dsid_79ac0ae451f44fc087751173dc975dd1#L42-L49] [dsid_6626042e2e414e7785cd5e4f7fd96f48#L108-L123] [dsid_08a7d3112d1a401cb106498ba524ba93#L239-L252]\n- **Make decryption and secrets available.** Provide a reachable local KMS/HSM or an approved offline key-unwrapping procedure. Backups restore secret references and metadata, **not raw secret material**, so the required customer-managed secrets and credentials must also be available on the target. [dsid_6626042e2e414e7785cd5e4f7fd96f48#L125-L131] [dsid_b09919a005524bc0bf730bfd882591bc#L11-L13]\n\nFor an explicitly offline artifact workflow, export the backup, transfer it through an approved offline mechanism, then import it at the restore site. `--offline` permits local bundle sources and disables remote storage resolvers and cloud metadata probing. [dsid_125f0b07c4ab4616a6b1d4dd7a744daf#L1-L2]\n\n## What the installer checks and reports\n\nThe newer `restore apply` workflow performs strict preflight checks for **cluster connectivity, namespace and CRD readiness, version compatibility, storage access, and backup-artifact integrity**. It also checks KMS reachability and key access. [dsid_b8691ba2e29542838afae93928ad816a#L1-L8]\n\n- **Missing CRDs:** It stops before applying the control-plane chart, identifies the exact missing resources or group/version, and prints remediation hints and a runbook pointer. The hidden `--skip-crd-check` is for internal development only; the default is strict. [dsid_b8691ba2e29542838afae93928ad816a#L7-L8]\n- **Unavailable KMS or key access:** It fails preflight before touching cluster state. [dsid_b8691ba2e29542838afae93928ad816a#L7-L8]\n- **Reporting:** It emits a support-ready, redacted report with sanitized environment details, artifact and version identifiers, timestamps, per-step results and timings, an error category, and log pointers. Standardized failure exit codes are **2** for preflight, **3** for artifact, **4** for restore and **5** for validation. `--validate-only` is also available. [dsid_b8691ba2e29542838afae93928ad816a#L1-L8]\n\n**Older-version caveat:** In the reported on-prem incident, the older installer reached manifest apply instead of stopping at preflight. It produced `no matches for kind` errors for `RedwoodTenant`, `ExternalSecret` and `Certificate`, after 214 objects had been applied and 17 had failed. Install the prerequisites first; if a prior attempt partially applied objects, inspect them before rerunning. [dsid_dab17ee5c3924a9998b17b3591bbae28#L20-L40]",
+  "wall_clock_ms": 73690,
+  "aborted_or_timed_out": false,
+  "turn_count": 6,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 178019,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 4315,
+    "max_search_calls": 8,
+    "used_search_calls": 2,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 97147,
+    "max_jev_calls": 32,
+    "used_jev_calls": 2,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 73723
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 0,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Identify air-gapped new-cluster restore prerequisites and installer validation/reporting.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "restore",
+            "qi_text": "air-gapped on-prem restore brand new cluster restore apply prerequisites installer check report"
+          }
+        ],
+        "hit_doc_ids": [
+          "dsid_b8691ba2e29542838afae93928ad816a",
+          "dsid_dab17ee5c3924a9998b17b3591bbae28",
+          "dsid_22ded11ba8f542bc885468770054e3bd",
+          "dsid_d20f70a987734c1bb223077f58379154",
+          "dsid_22ded11ba8f542bc885468770054e3bd",
+          "dsid_370aa37572db4327bebd334f1929514c",
+          "dsid_125f0b07c4ab4616a6b1d4dd7a744daf",
+          "dsid_6626042e2e414e7785cd5e4f7fd96f48",
+          "dsid_3000e3c7a457469a9bfaf5e6781e9c00",
+          "dsid_e6c59ae319524ddda88125fc6a49998a",
+          "dsid_5e3f4795283b450fa87df01d141c253b",
+          "dsid_fc009de77554459b89e6b4340e8eca82",
+          "dsid_2d5c341c459a432cb8005566bf1051d8",
+          "dsid_98927b0e23fd4e4fb53aef7e8d16b737",
+          "dsid_b119056762194623bc13cb74ba7cd23f",
+          "dsid_25a21e0a55f14b87973de29fc937ae8d",
+          "dsid_f14dd150be81453e9b174a68967e3afc",
+          "dsid_5798b922ad94448d8fdb44397b0b7697",
+          "dsid_8aa30532ab3f4ed5adfb7e9ef0c9e808",
+          "dsid_fa0f21e5af4544e08ca651c6483752e6",
+          "dsid_86e6f9faf9924feaac3f5a88b1a04dbd",
+          "dsid_b09919a005524bc0bf730bfd882591bc",
+          "dsid_7bee980c1977438aa677b555087ef1a8",
+          "dsid_caff062e1ab545a698e138153c74b620",
+          "dsid_e76b381a0d204bf3b6dcc4ee5189d94b",
+          "dsid_80946d4dfb144d83a9b40a7ab550660f",
+          "dsid_31d984ef5b39410092cbac24509bd0ed",
+          "dsid_3519a13b29ae4545842779c056e04378",
+          "dsid_06d7ed3a106d411d941354f8a47d1f2f",
+          "dsid_fc34ef55fa8c4b2e83b22dfb501ee2f0",
+          "dsid_45dc99b1d2fe4b419026d6eed3155911",
+          "dsid_d264246170f74e08868c96c7e1b0ad6b",
+          "dsid_5b170ba90c0646b7b9f629a89f14cc2f",
+          "dsid_deb0a67e0e55442f9ab5a3bc41bdae68",
+          "dsid_0120daf536664bd3951e5f228c968bc4",
+          "dsid_aa33a66e5e0b4241ab8b31ff8aba5cec",
+          "dsid_5de3f244df784e7b848cad795430a01a",
+          "dsid_053eed52f107473c8230c16d7c5f876b",
+          "dsid_bf44d1ed7b724bc58d511d3727e391ae",
+          "dsid_a4941c680c1e456a9511293a8d711e00",
+          "dsid_6d5d52fa75e74f17a149715901b12147",
+          "dsid_be5cf6ff60854f9fa04f5a78ee3e2c42",
+          "dsid_915eabf84d954d46933a4de0ebe6eac5",
+          "dsid_4d414c5f8c4c4566a26ad681c6f76ebe",
+          "dsid_043c93993cc8466dacaa9723c8d99151",
+          "dsid_2a40a7057f5441d48d45984f3ce28fbb",
+          "dsid_f6dff34795db48809fa41decee442183",
+          "dsid_7ec62699ac5f4d7eba5806fea4916671",
+          "dsid_5c51e01a3d4e4a13901f8e03e5089b9c",
+          "dsid_5094ef74d2e249919de1aa6db7c5d0e7",
+          "dsid_e9e5b55753c74b2aad83f6ecedfe9552",
+          "dsid_a6c2a12e2ac74a3a9a49351b83ef156c",
+          "dsid_0f3f65c1f83544b9ae17bfceb025d4cb",
+          "dsid_6f37ec7902a34c04abcbe4ceeed96fde",
+          "dsid_3b8d917df5a647848dcd8e3768fe7413",
+          "dsid_2c7aba96631249f090372bf1f4b0fe18",
+          "dsid_6ce04d3867a64e78b59c06014148032a",
+          "dsid_2555235e9885427ea8bb1a529c5ad18a",
+          "dsid_8a0aa3bcd17b4753ac69cc39e5f3d9d1",
+          "dsid_ecf32f68ff2049dcbaec9294337da274",
+          "dsid_a5ebe8fc667e472cadd7b9d914539434",
+          "dsid_c949482f8d2f4f9d8d482c2654354487",
+          "dsid_6945558ef1df4db682a9b0e7badefebd",
+          "dsid_c5848fca4e1c4cc48164aa3e53e5741b",
+          "dsid_9e4cffba14a0427798fdcc224b2bc7bf",
+          "dsid_191a4a3b28cb4c56aaac2fbc7d7b8650",
+          "dsid_1c2aba3a384247e7930346766f6a6359",
+          "dsid_3000e3c7a457469a9bfaf5e6781e9c00",
+          "dsid_43cd5f172bd74266b58322a297d81ed6",
+          "dsid_258ca72ec499481eaf0348e357e78943",
+          "dsid_bedaf4e0a6ab43ca8a8918ebc47e013c",
+          "dsid_b4ab2a20a6e24d5bbf35fc6a4e2cd549"
+        ],
+        "hit_chunk_ids": [
+          "dsid_b8691ba2e29542838afae93928ad816a::root::c_0",
+          "dsid_dab17ee5c3924a9998b17b3591bbae28::root::c_0",
+          "dsid_22ded11ba8f542bc885468770054e3bd::root::c_0",
+          "dsid_d20f70a987734c1bb223077f58379154::root::c_0",
+          "dsid_22ded11ba8f542bc885468770054e3bd::root::c_1",
+          "dsid_370aa37572db4327bebd334f1929514c::sec_21::c_0",
+          "dsid_125f0b07c4ab4616a6b1d4dd7a744daf::sec_1::c_0",
+          "dsid_6626042e2e414e7785cd5e4f7fd96f48::sec_12::c_0",
+          "dsid_3000e3c7a457469a9bfaf5e6781e9c00::root::c_1",
+          "dsid_e6c59ae319524ddda88125fc6a49998a::root::c_2",
+          "dsid_5e3f4795283b450fa87df01d141c253b::sec_6::c_0",
+          "dsid_fc009de77554459b89e6b4340e8eca82::sec_25::c_0",
+          "dsid_2d5c341c459a432cb8005566bf1051d8::sec_13::c_0",
+          "dsid_98927b0e23fd4e4fb53aef7e8d16b737::root::c_1",
+          "dsid_b119056762194623bc13cb74ba7cd23f::root::c_0",
+          "dsid_25a21e0a55f14b87973de29fc937ae8d::root::c_0",
+          "dsid_f14dd150be81453e9b174a68967e3afc::root::c_0",
+          "dsid_5798b922ad94448d8fdb44397b0b7697::root::c_0",
+          "dsid_8aa30532ab3f4ed5adfb7e9ef0c9e808::root::c_0",
+          "dsid_fa0f21e5af4544e08ca651c6483752e6::root::c_0",
+          "dsid_86e6f9faf9924feaac3f5a88b1a04dbd::root::c_0",
+          "dsid_b09919a005524bc0bf730bfd882591bc::root::c_0",
+          "dsid_7bee980c1977438aa677b555087ef1a8::sec_2::c_0",
+          "dsid_caff062e1ab545a698e138153c74b620::root::c_0",
+          "dsid_e76b381a0d204bf3b6dcc4ee5189d94b::root::c_0",
+          "dsid_80946d4dfb144d83a9b40a7ab550660f::root::c_0",
+          "dsid_31d984ef5b39410092cbac24509bd0ed::root::c_0",
+          "dsid_3519a13b29ae4545842779c056e04378::root::c_0",
+          "dsid_06d7ed3a106d411d941354f8a47d1f2f::root::c_0",
+          "dsid_fc34ef55fa8c4b2e83b22dfb501ee2f0::root::c_0",
+          "dsid_45dc99b1d2fe4b419026d6eed3155911::root::c_1",
+          "dsid_d264246170f74e08868c96c7e1b0ad6b::root::c_1",
+          "dsid_5b170ba90c0646b7b9f629a89f14cc2f::root::c_0",
+          "dsid_deb0a67e0e55442f9ab5a3bc41bdae68::root::c_1",
+          "dsid_0120daf536664bd3951e5f228c968bc4::root::c_0",
+          "dsid_aa33a66e5e0b4241ab8b31ff8aba5cec::root::c_0",
+          "dsid_5de3f244df784e7b848cad795430a01a::root::c_0",
+          "dsid_053eed52f107473c8230c16d7c5f876b::root::c_1",
+          "dsid_bf44d1ed7b724bc58d511d3727e391ae::root::c_0",
+          "dsid_a4941c680c1e456a9511293a8d711e00::root::c_0",
+          "dsid_6d5d52fa75e74f17a149715901b12147::root::c_3",
+          "dsid_be5cf6ff60854f9fa04f5a78ee3e2c42::root::c_1",
+          "dsid_915eabf84d954d46933a4de0ebe6eac5::root::c_1",
+          "dsid_4d414c5f8c4c4566a26ad681c6f76ebe::root::c_0",
+          "dsid_043c93993cc8466dacaa9723c8d99151::root::c_0",
+          "dsid_2a40a7057f5441d48d45984f3ce28fbb::root::c_0",
+          "dsid_f6dff34795db48809fa41decee442183::sec_7::c_0",
+          "dsid_7ec62699ac5f4d7eba5806fea4916671::root::c_5",
+          "dsid_5c51e01a3d4e4a13901f8e03e5089b9c::root::c_2",
+          "dsid_5094ef74d2e249919de1aa6db7c5d0e7::sec_23::c_0",
+          "dsid_e9e5b55753c74b2aad83f6ecedfe9552::root::c_2",
+          "dsid_a6c2a12e2ac74a3a9a49351b83ef156c::root::c_0",
+          "dsid_0f3f65c1f83544b9ae17bfceb025d4cb::root::c_2",
+          "dsid_6f37ec7902a34c04abcbe4ceeed96fde::root::c_0",
+          "dsid_3b8d917df5a647848dcd8e3768fe7413::root::c_0",
+          "dsid_2c7aba96631249f090372bf1f4b0fe18::root::c_0",
+          "dsid_6ce04d3867a64e78b59c06014148032a::root::c_0",
+          "dsid_2555235e9885427ea8bb1a529c5ad18a::root::c_0",
+          "dsid_8a0aa3bcd17b4753ac69cc39e5f3d9d1::root::c_0",
+          "dsid_ecf32f68ff2049dcbaec9294337da274::root::c_2",
+          "dsid_a5ebe8fc667e472cadd7b9d914539434::root::c_0",
+          "dsid_c949482f8d2f4f9d8d482c2654354487::sec_11::c_0",
+          "dsid_6945558ef1df4db682a9b0e7badefebd::root::c_1",
+          "dsid_c5848fca4e1c4cc48164aa3e53e5741b::sec_31::c_0",
+          "dsid_9e4cffba14a0427798fdcc224b2bc7bf::sec_5::c_0",
+          "dsid_191a4a3b28cb4c56aaac2fbc7d7b8650::root::c_0",
+          "dsid_1c2aba3a384247e7930346766f6a6359::root::c_0",
+          "dsid_3000e3c7a457469a9bfaf5e6781e9c00::root::c_2",
+          "dsid_43cd5f172bd74266b58322a297d81ed6::root::c_0",
+          "dsid_258ca72ec499481eaf0348e357e78943::root::c_0",
+          "dsid_bedaf4e0a6ab43ca8a8918ebc47e013c::root::c_0",
+          "dsid_b4ab2a20a6e24d5bbf35fc6a4e2cd549::root::c_1"
+        ],
+        "retrieved_count": 72,
+        "jev_reranked": true,
+        "total_candidates": 752,
+        "layer2_hits": 240,
+        "timing_ms": 15979.71
+      },
+      {
+        "turn_index": 3,
+        "reason": "Locate the named air-gapped backup restore guide and its fresh-cluster prerequisites and reporting details.",
+        "sub_queries": [
+          {
+            "qi_id": "guide",
+            "target_slot_id": "guide",
+            "qi_text": "docs/airgapped-backup-restore.md restore CRDs prerequisites"
+          }
+        ],
+        "hit_doc_ids": [
+          "dsid_98fee71f8b5f4631afc145d861500a74",
+          "dsid_79ac0ae451f44fc087751173dc975dd1",
+          "dsid_b09919a005524bc0bf730bfd882591bc",
+          "dsid_dab17ee5c3924a9998b17b3591bbae28",
+          "dsid_6626042e2e414e7785cd5e4f7fd96f48",
+          "dsid_b8691ba2e29542838afae93928ad816a",
+          "dsid_2644d5f4aa964b5abd1e79e722ecce3e",
+          "dsid_b3f823cf7bc44574b032c1c558ffc576",
+          "dsid_d20f70a987734c1bb223077f58379154",
+          "dsid_b119056762194623bc13cb74ba7cd23f",
+          "dsid_6e6f6157c7024ca79662118d3c647f36",
+          "dsid_ecf32f68ff2049dcbaec9294337da274",
+          "dsid_a5ebe8fc667e472cadd7b9d914539434",
+          "dsid_b232d919849d4467a42f95384cafa7e5",
+          "dsid_91f723c3eb7a441ab07c6cd95d9655c7",
+          "dsid_b1a60447744e47f4927efdfe7c9c742f",
+          "dsid_0b8b9f6c02e24e94976056e351473bdf",
+          "dsid_36ffc3c8a15a4e5fa4ccebfdf00848d9",
+          "dsid_7ec62699ac5f4d7eba5806fea4916671",
+          "dsid_b7c67a80a4bf4c32bbe443af1e206246",
+          "dsid_c3be99dbca144db488c037dd2f0831ef",
+          "dsid_125f0b07c4ab4616a6b1d4dd7a744daf",
+          "dsid_aa051d9842294c72ae095a1ada340438",
+          "dsid_ea2d1b2252a0476fb8351fe49038ec39",
+          "dsid_10a589a5ee9048d9a33deb4156037171",
+          "dsid_60d55ca6ef0e4c029d2086fe7ff68bc4",
+          "dsid_ffc486aa2ce745f6a119c14791744a69",
+          "dsid_370aa37572db4327bebd334f1929514c",
+          "dsid_2a40a7057f5441d48d45984f3ce28fbb",
+          "dsid_03f1298545124383b72c6e176b123c80",
+          "dsid_bb326f2c7e854a7fa3fd3dbb388bf6bf",
+          "dsid_80946d4dfb144d83a9b40a7ab550660f",
+          "dsid_be5cf6ff60854f9fa04f5a78ee3e2c42",
+          "dsid_03bea1fa6f944d479b97f6c30123c252",
+          "dsid_c5848fca4e1c4cc48164aa3e53e5741b",
+          "dsid_bcd894434194492f83e388b5588943b6",
+          "dsid_6d5d52fa75e74f17a149715901b12147",
+          "dsid_22ded11ba8f542bc885468770054e3bd",
+          "dsid_342bffc684374f4d95078cc6fec608ea",
+          "dsid_6945558ef1df4db682a9b0e7badefebd",
+          "dsid_48ab2f3b81d144b285e4e573203ff0e4",
+          "dsid_2644d5f4aa964b5abd1e79e722ecce3e",
+          "dsid_2d5c341c459a432cb8005566bf1051d8",
+          "dsid_2c7aba96631249f090372bf1f4b0fe18",
+          "dsid_bf44d1ed7b724bc58d511d3727e391ae",
+          "dsid_e6c59ae319524ddda88125fc6a49998a",
+          "dsid_03437718225b44c98c6d2239ab23689f",
+          "dsid_2a6a3fb047a14608b73c57b017b27ffe",
+          "dsid_8fa558b24feb4be19749e9ec7e50912e",
+          "dsid_ae1e7dcc142f4e7e83f971c348193ba0",
+          "dsid_7d932f6947574c35b30c38d443e1c50c",
+          "dsid_1ac953772ccf42bfab6cdd127eddb8a4",
+          "dsid_b55890a10340493facd5167e3ba43dd4",
+          "dsid_4d414c5f8c4c4566a26ad681c6f76ebe",
+          "dsid_08a7d3112d1a401cb106498ba524ba93",
+          "dsid_fc34ef55fa8c4b2e83b22dfb501ee2f0",
+          "dsid_f74aa99d420a4ad48d770ec6b80f15da",
+          "dsid_55984260cebc414888bc5db6eaf8bb70",
+          "dsid_dab3356d1bf8490d842b688302429e7c",
+          "dsid_b1a60447744e47f4927efdfe7c9c742f",
+          "dsid_50a1f487ddcf49acac6784fd8b3ee29c",
+          "dsid_87900545e5904bb7af57930d0488c1c7",
+          "dsid_f6dff34795db48809fa41decee442183",
+          "dsid_f14dd150be81453e9b174a68967e3afc",
+          "dsid_9ed01291d81947f49500df5fb28ab724",
+          "dsid_d989d93f93a94eabb157b42e46f4b6c7",
+          "dsid_9e4cffba14a0427798fdcc224b2bc7bf",
+          "dsid_9676f1dfca8d4f57ac64dc3b2a171615",
+          "dsid_6bb61d661a5847b9865c25bd757e6b75",
+          "dsid_97a8a475a5e24dd598cac2004b60c1ae",
+          "dsid_7bee980c1977438aa677b555087ef1a8",
+          "dsid_dab17ee5c3924a9998b17b3591bbae28"
+        ],
+        "hit_chunk_ids": [
+          "dsid_98fee71f8b5f4631afc145d861500a74::root::c_2",
+          "dsid_79ac0ae451f44fc087751173dc975dd1::sec_5::c_0",
+          "dsid_b09919a005524bc0bf730bfd882591bc::root::c_2",
+          "dsid_dab17ee5c3924a9998b17b3591bbae28::root::c_0",
+          "dsid_6626042e2e414e7785cd5e4f7fd96f48::sec_35::c_0",
+          "dsid_b8691ba2e29542838afae93928ad816a::root::c_0",
+          "dsid_2644d5f4aa964b5abd1e79e722ecce3e::root::c_0",
+          "dsid_b3f823cf7bc44574b032c1c558ffc576::root::c_0",
+          "dsid_d20f70a987734c1bb223077f58379154::root::c_0",
+          "dsid_b119056762194623bc13cb74ba7cd23f::root::c_1",
+          "dsid_6e6f6157c7024ca79662118d3c647f36::root::c_3",
+          "dsid_ecf32f68ff2049dcbaec9294337da274::root::c_2",
+          "dsid_a5ebe8fc667e472cadd7b9d914539434::root::c_1",
+          "dsid_b232d919849d4467a42f95384cafa7e5::sec_10::c_0",
+          "dsid_91f723c3eb7a441ab07c6cd95d9655c7::root::c_2",
+          "dsid_b1a60447744e47f4927efdfe7c9c742f::sec_9::c_0",
+          "dsid_0b8b9f6c02e24e94976056e351473bdf::sec_8::c_0",
+          "dsid_36ffc3c8a15a4e5fa4ccebfdf00848d9::root::c_1",
+          "dsid_7ec62699ac5f4d7eba5806fea4916671::root::c_3",
+          "dsid_b7c67a80a4bf4c32bbe443af1e206246::root::c_0",
+          "dsid_c3be99dbca144db488c037dd2f0831ef::root::c_3",
+          "dsid_125f0b07c4ab4616a6b1d4dd7a744daf::sec_1::c_1",
+          "dsid_aa051d9842294c72ae095a1ada340438::root::c_0",
+          "dsid_ea2d1b2252a0476fb8351fe49038ec39::sec_22::c_0",
+          "dsid_10a589a5ee9048d9a33deb4156037171::root::c_0",
+          "dsid_60d55ca6ef0e4c029d2086fe7ff68bc4::sec_22::c_0",
+          "dsid_ffc486aa2ce745f6a119c14791744a69::root::c_1",
+          "dsid_370aa37572db4327bebd334f1929514c::sec_21::c_0",
+          "dsid_2a40a7057f5441d48d45984f3ce28fbb::root::c_0",
+          "dsid_03f1298545124383b72c6e176b123c80::root::c_1",
+          "dsid_bb326f2c7e854a7fa3fd3dbb388bf6bf::sec_23::c_0",
+          "dsid_80946d4dfb144d83a9b40a7ab550660f::root::c_0",
+          "dsid_be5cf6ff60854f9fa04f5a78ee3e2c42::root::c_2",
+          "dsid_03bea1fa6f944d479b97f6c30123c252::root::c_1",
+          "dsid_c5848fca4e1c4cc48164aa3e53e5741b::sec_38::c_0",
+          "dsid_bcd894434194492f83e388b5588943b6::sec_28::c_0",
+          "dsid_6d5d52fa75e74f17a149715901b12147::root::c_3",
+          "dsid_22ded11ba8f542bc885468770054e3bd::root::c_0",
+          "dsid_342bffc684374f4d95078cc6fec608ea::root::c_1",
+          "dsid_6945558ef1df4db682a9b0e7badefebd::root::c_1",
+          "dsid_48ab2f3b81d144b285e4e573203ff0e4::root::c_2",
+          "dsid_2644d5f4aa964b5abd1e79e722ecce3e::root::c_1",
+          "dsid_2d5c341c459a432cb8005566bf1051d8::sec_13::c_0",
+          "dsid_2c7aba96631249f090372bf1f4b0fe18::root::c_6",
+          "dsid_bf44d1ed7b724bc58d511d3727e391ae::root::c_0",
+          "dsid_e6c59ae319524ddda88125fc6a49998a::root::c_3",
+          "dsid_03437718225b44c98c6d2239ab23689f::root::c_0",
+          "dsid_2a6a3fb047a14608b73c57b017b27ffe::root::c_0",
+          "dsid_8fa558b24feb4be19749e9ec7e50912e::root::c_0",
+          "dsid_ae1e7dcc142f4e7e83f971c348193ba0::root::c_1",
+          "dsid_7d932f6947574c35b30c38d443e1c50c::root::c_1",
+          "dsid_1ac953772ccf42bfab6cdd127eddb8a4::root::c_0",
+          "dsid_b55890a10340493facd5167e3ba43dd4::root::c_2",
+          "dsid_4d414c5f8c4c4566a26ad681c6f76ebe::root::c_0",
+          "dsid_08a7d3112d1a401cb106498ba524ba93::sec_32::c_0",
+          "dsid_fc34ef55fa8c4b2e83b22dfb501ee2f0::root::c_1",
+          "dsid_f74aa99d420a4ad48d770ec6b80f15da::root::c_2",
+          "dsid_55984260cebc414888bc5db6eaf8bb70::sec_1::c_0",
+          "dsid_dab3356d1bf8490d842b688302429e7c::root::c_2",
+          "dsid_b1a60447744e47f4927efdfe7c9c742f::sec_7::c_0",
+          "dsid_50a1f487ddcf49acac6784fd8b3ee29c::root::c_1",
+          "dsid_87900545e5904bb7af57930d0488c1c7::root::c_2",
+          "dsid_f6dff34795db48809fa41decee442183::sec_20::c_0",
+          "dsid_f14dd150be81453e9b174a68967e3afc::root::c_0",
+          "dsid_9ed01291d81947f49500df5fb28ab724::root::c_0",
+          "dsid_d989d93f93a94eabb157b42e46f4b6c7::root::c_3",
+          "dsid_9e4cffba14a0427798fdcc224b2bc7bf::sec_10::c_0",
+          "dsid_9676f1dfca8d4f57ac64dc3b2a171615::root::c_3",
+          "dsid_6bb61d661a5847b9865c25bd757e6b75::root::c_1",
+          "dsid_97a8a475a5e24dd598cac2004b60c1ae::sec_4::c_0",
+          "dsid_7bee980c1977438aa677b555087ef1a8::sec_2::c_0",
+          "dsid_dab17ee5c3924a9998b17b3591bbae28::root::c_3"
+        ],
+        "retrieved_count": 72,
+        "jev_reranked": true,
+        "total_candidates": 354,
+        "layer2_hits": 1,
+        "timing_ms": 3519.49
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_b8691ba2e29542838afae93928ad816a",
+        "section_id": "dsid_b8691ba2e29542838afae93928ad816a::root",
+        "receipt_id": "rcpt_9e9faa302f4b",
+        "bytes_read": 3781,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_dab17ee5c3924a9998b17b3591bbae28",
+        "section_id": "dsid_dab17ee5c3924a9998b17b3591bbae28::root",
+        "receipt_id": "rcpt_e3049fae5a82",
+        "bytes_read": 8192,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_d20f70a987734c1bb223077f58379154",
+        "section_id": "dsid_d20f70a987734c1bb223077f58379154::root",
+        "receipt_id": "rcpt_7746626bf0ec",
+        "bytes_read": 8192,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_6626042e2e414e7785cd5e4f7fd96f48",
+        "section_id": "dsid_6626042e2e414e7785cd5e4f7fd96f48::root",
+        "receipt_id": "rcpt_095f79e66b4b",
+        "bytes_read": 15944,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_370aa37572db4327bebd334f1929514c",
+        "section_id": "dsid_370aa37572db4327bebd334f1929514c::root",
+        "receipt_id": "rcpt_5b87bb483ed5",
+        "bytes_read": 14267,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_125f0b07c4ab4616a6b1d4dd7a744daf",
+        "section_id": "dsid_125f0b07c4ab4616a6b1d4dd7a744daf::root",
+        "receipt_id": "rcpt_c15d46e82f7a",
+        "bytes_read": 7135,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_22ded11ba8f542bc885468770054e3bd",
+        "section_id": "dsid_22ded11ba8f542bc885468770054e3bd::root",
+        "receipt_id": "rcpt_dc1bf0f03a06",
+        "bytes_read": 5170,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_79ac0ae451f44fc087751173dc975dd1",
+        "section_id": "dsid_79ac0ae451f44fc087751173dc975dd1::root",
+        "receipt_id": "rcpt_f9a4ae6d9f54",
+        "bytes_read": 8008,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_b09919a005524bc0bf730bfd882591bc",
+        "section_id": "dsid_b09919a005524bc0bf730bfd882591bc::root",
+        "receipt_id": "rcpt_434bca56f7e0",
+        "bytes_read": 6940,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_98fee71f8b5f4631afc145d861500a74",
+        "section_id": "dsid_98fee71f8b5f4631afc145d861500a74::root",
+        "receipt_id": "rcpt_f447375a13b4",
+        "bytes_read": 7263,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_08a7d3112d1a401cb106498ba524ba93",
+        "section_id": "dsid_08a7d3112d1a401cb106498ba524ba93::root",
+        "receipt_id": "rcpt_de66f8564141",
+        "bytes_read": 12255,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Identify air-gapped new-cluster restore prerequisites and installer validation/reporting.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 752,
+        "layer2_hits": 240,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "backup-id",
+          "2025-02-06t021533z",
+          "redwood-backup-2025-02-06",
+          "packager",
+          "06t021533z",
+          "redwood-private-installer",
+          "redwood-bundle",
+          "dnf",
+          "backup",
+          "crds",
+          "helm",
+          "redwood-private",
+          "preflight",
+          "directory",
+          "shrinkwrap",
+          "crd",
+          "oci",
+          "yum",
+          "charts",
+          "apply-sanity"
+        ],
+        "protected_seed_doc_ids": [
+          "dsid_dab17ee5c3924a9998b17b3591bbae28",
+          "dsid_6626042e2e414e7785cd5e4f7fd96f48",
+          "dsid_a6c2a12e2ac74a3a9a49351b83ef156c",
+          "dsid_9676f1dfca8d4f57ac64dc3b2a171615",
+          "dsid_b8691ba2e29542838afae93928ad816a"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "dsid_b8691ba2e29542838afae93928ad816a",
+          "dsid_dab17ee5c3924a9998b17b3591bbae28",
+          "dsid_22ded11ba8f542bc885468770054e3bd",
+          "dsid_d20f70a987734c1bb223077f58379154",
+          "dsid_22ded11ba8f542bc885468770054e3bd",
+          "dsid_370aa37572db4327bebd334f1929514c",
+          "dsid_125f0b07c4ab4616a6b1d4dd7a744daf",
+          "dsid_6626042e2e414e7785cd5e4f7fd96f48",
+          "dsid_3000e3c7a457469a9bfaf5e6781e9c00",
+          "dsid_e6c59ae319524ddda88125fc6a49998a",
+          "dsid_5e3f4795283b450fa87df01d141c253b",
+          "dsid_fc009de77554459b89e6b4340e8eca82",
+          "dsid_2d5c341c459a432cb8005566bf1051d8",
+          "dsid_98927b0e23fd4e4fb53aef7e8d16b737",
+          "dsid_b119056762194623bc13cb74ba7cd23f",
+          "dsid_25a21e0a55f14b87973de29fc937ae8d",
+          "dsid_f14dd150be81453e9b174a68967e3afc",
+          "dsid_5798b922ad94448d8fdb44397b0b7697",
+          "dsid_8aa30532ab3f4ed5adfb7e9ef0c9e808",
+          "dsid_fa0f21e5af4544e08ca651c6483752e6",
+          "dsid_86e6f9faf9924feaac3f5a88b1a04dbd",
+          "dsid_b09919a005524bc0bf730bfd882591bc",
+          "dsid_7bee980c1977438aa677b555087ef1a8",
+          "dsid_caff062e1ab545a698e138153c74b620",
+          "dsid_e76b381a0d204bf3b6dcc4ee5189d94b",
+          "dsid_80946d4dfb144d83a9b40a7ab550660f",
+          "dsid_31d984ef5b39410092cbac24509bd0ed",
+          "dsid_3519a13b29ae4545842779c056e04378",
+          "dsid_06d7ed3a106d411d941354f8a47d1f2f",
+          "dsid_fc34ef55fa8c4b2e83b22dfb501ee2f0",
+          "dsid_45dc99b1d2fe4b419026d6eed3155911",
+          "dsid_d264246170f74e08868c96c7e1b0ad6b",
+          "dsid_5b170ba90c0646b7b9f629a89f14cc2f",
+          "dsid_deb0a67e0e55442f9ab5a3bc41bdae68",
+          "dsid_0120daf536664bd3951e5f228c968bc4",
+          "dsid_aa33a66e5e0b4241ab8b31ff8aba5cec",
+          "dsid_5de3f244df784e7b848cad795430a01a",
+          "dsid_053eed52f107473c8230c16d7c5f876b",
+          "dsid_bf44d1ed7b724bc58d511d3727e391ae",
+          "dsid_a4941c680c1e456a9511293a8d711e00",
+          "dsid_6d5d52fa75e74f17a149715901b12147",
+          "dsid_be5cf6ff60854f9fa04f5a78ee3e2c42",
+          "dsid_915eabf84d954d46933a4de0ebe6eac5",
+          "dsid_4d414c5f8c4c4566a26ad681c6f76ebe",
+          "dsid_043c93993cc8466dacaa9723c8d99151",
+          "dsid_2a40a7057f5441d48d45984f3ce28fbb",
+          "dsid_f6dff34795db48809fa41decee442183",
+          "dsid_7ec62699ac5f4d7eba5806fea4916671",
+          "dsid_5c51e01a3d4e4a13901f8e03e5089b9c",
+          "dsid_5094ef74d2e249919de1aa6db7c5d0e7",
+          "dsid_e9e5b55753c74b2aad83f6ecedfe9552",
+          "dsid_a6c2a12e2ac74a3a9a49351b83ef156c",
+          "dsid_0f3f65c1f83544b9ae17bfceb025d4cb",
+          "dsid_6f37ec7902a34c04abcbe4ceeed96fde",
+          "dsid_3b8d917df5a647848dcd8e3768fe7413",
+          "dsid_2c7aba96631249f090372bf1f4b0fe18",
+          "dsid_6ce04d3867a64e78b59c06014148032a",
+          "dsid_2555235e9885427ea8bb1a529c5ad18a",
+          "dsid_8a0aa3bcd17b4753ac69cc39e5f3d9d1",
+          "dsid_ecf32f68ff2049dcbaec9294337da274",
+          "dsid_a5ebe8fc667e472cadd7b9d914539434",
+          "dsid_c949482f8d2f4f9d8d482c2654354487",
+          "dsid_6945558ef1df4db682a9b0e7badefebd",
+          "dsid_c5848fca4e1c4cc48164aa3e53e5741b",
+          "dsid_9e4cffba14a0427798fdcc224b2bc7bf",
+          "dsid_191a4a3b28cb4c56aaac2fbc7d7b8650",
+          "dsid_1c2aba3a384247e7930346766f6a6359",
+          "dsid_3000e3c7a457469a9bfaf5e6781e9c00",
+          "dsid_43cd5f172bd74266b58322a297d81ed6",
+          "dsid_258ca72ec499481eaf0348e357e78943",
+          "dsid_bedaf4e0a6ab43ca8a8918ebc47e013c",
+          "dsid_b4ab2a20a6e24d5bbf35fc6a4e2cd549"
+        ],
+        "hit_chunk_ids": [
+          "dsid_b8691ba2e29542838afae93928ad816a::root::c_0",
+          "dsid_dab17ee5c3924a9998b17b3591bbae28::root::c_0",
+          "dsid_22ded11ba8f542bc885468770054e3bd::root::c_0",
+          "dsid_d20f70a987734c1bb223077f58379154::root::c_0",
+          "dsid_22ded11ba8f542bc885468770054e3bd::root::c_1",
+          "dsid_370aa37572db4327bebd334f1929514c::sec_21::c_0",
+          "dsid_125f0b07c4ab4616a6b1d4dd7a744daf::sec_1::c_0",
+          "dsid_6626042e2e414e7785cd5e4f7fd96f48::sec_12::c_0",
+          "dsid_3000e3c7a457469a9bfaf5e6781e9c00::root::c_1",
+          "dsid_e6c59ae319524ddda88125fc6a49998a::root::c_2",
+          "dsid_5e3f4795283b450fa87df01d141c253b::sec_6::c_0",
+          "dsid_fc009de77554459b89e6b4340e8eca82::sec_25::c_0",
+          "dsid_2d5c341c459a432cb8005566bf1051d8::sec_13::c_0",
+          "dsid_98927b0e23fd4e4fb53aef7e8d16b737::root::c_1",
+          "dsid_b119056762194623bc13cb74ba7cd23f::root::c_0",
+          "dsid_25a21e0a55f14b87973de29fc937ae8d::root::c_0",
+          "dsid_f14dd150be81453e9b174a68967e3afc::root::c_0",
+          "dsid_5798b922ad94448d8fdb44397b0b7697::root::c_0",
+          "dsid_8aa30532ab3f4ed5adfb7e9ef0c9e808::root::c_0",
+          "dsid_fa0f21e5af4544e08ca651c6483752e6::root::c_0",
+          "dsid_86e6f9faf9924feaac3f5a88b1a04dbd::root::c_0",
+          "dsid_b09919a005524bc0bf730bfd882591bc::root::c_0",
+          "dsid_7bee980c1977438aa677b555087ef1a8::sec_2::c_0",
+          "dsid_caff062e1ab545a698e138153c74b620::root::c_0",
+          "dsid_e76b381a0d204bf3b6dcc4ee5189d94b::root::c_0",
+          "dsid_80946d4dfb144d83a9b40a7ab550660f::root::c_0",
+          "dsid_31d984ef5b39410092cbac24509bd0ed::root::c_0",
+          "dsid_3519a13b29ae4545842779c056e04378::root::c_0",
+          "dsid_06d7ed3a106d411d941354f8a47d1f2f::root::c_0",
+          "dsid_fc34ef55fa8c4b2e83b22dfb501ee2f0::root::c_0",
+          "dsid_45dc99b1d2fe4b419026d6eed3155911::root::c_1",
+          "dsid_d264246170f74e08868c96c7e1b0ad6b::root::c_1",
+          "dsid_5b170ba90c0646b7b9f629a89f14cc2f::root::c_0",
+          "dsid_deb0a67e0e55442f9ab5a3bc41bdae68::root::c_1",
+          "dsid_0120daf536664bd3951e5f228c968bc4::root::c_0",
+          "dsid_aa33a66e5e0b4241ab8b31ff8aba5cec::root::c_0",
+          "dsid_5de3f244df784e7b848cad795430a01a::root::c_0",
+          "dsid_053eed52f107473c8230c16d7c5f876b::root::c_1",
+          "dsid_bf44d1ed7b724bc58d511d3727e391ae::root::c_0",
+          "dsid_a4941c680c1e456a9511293a8d711e00::root::c_0",
+          "dsid_6d5d52fa75e74f17a149715901b12147::root::c_3",
+          "dsid_be5cf6ff60854f9fa04f5a78ee3e2c42::root::c_1",
+          "dsid_915eabf84d954d46933a4de0ebe6eac5::root::c_1",
+          "dsid_4d414c5f8c4c4566a26ad681c6f76ebe::root::c_0",
+          "dsid_043c93993cc8466dacaa9723c8d99151::root::c_0",
+          "dsid_2a40a7057f5441d48d45984f3ce28fbb::root::c_0",
+          "dsid_f6dff34795db48809fa41decee442183::sec_7::c_0",
+          "dsid_7ec62699ac5f4d7eba5806fea4916671::root::c_5",
+          "dsid_5c51e01a3d4e4a13901f8e03e5089b9c::root::c_2",
+          "dsid_5094ef74d2e249919de1aa6db7c5d0e7::sec_23::c_0",
+          "dsid_e9e5b55753c74b2aad83f6ecedfe9552::root::c_2",
+          "dsid_a6c2a12e2ac74a3a9a49351b83ef156c::root::c_0",
+          "dsid_0f3f65c1f83544b9ae17bfceb025d4cb::root::c_2",
+          "dsid_6f37ec7902a34c04abcbe4ceeed96fde::root::c_0",
+          "dsid_3b8d917df5a647848dcd8e3768fe7413::root::c_0",
+          "dsid_2c7aba96631249f090372bf1f4b0fe18::root::c_0",
+          "dsid_6ce04d3867a64e78b59c06014148032a::root::c_0",
+          "dsid_2555235e9885427ea8bb1a529c5ad18a::root::c_0",
+          "dsid_8a0aa3bcd17b4753ac69cc39e5f3d9d1::root::c_0",
+          "dsid_ecf32f68ff2049dcbaec9294337da274::root::c_2",
+          "dsid_a5ebe8fc667e472cadd7b9d914539434::root::c_0",
+          "dsid_c949482f8d2f4f9d8d482c2654354487::sec_11::c_0",
+          "dsid_6945558ef1df4db682a9b0e7badefebd::root::c_1",
+          "dsid_c5848fca4e1c4cc48164aa3e53e5741b::sec_31::c_0",
+          "dsid_9e4cffba14a0427798fdcc224b2bc7bf::sec_5::c_0",
+          "dsid_191a4a3b28cb4c56aaac2fbc7d7b8650::root::c_0",
+          "dsid_1c2aba3a384247e7930346766f6a6359::root::c_0",
+          "dsid_3000e3c7a457469a9bfaf5e6781e9c00::root::c_2",
+          "dsid_43cd5f172bd74266b58322a297d81ed6::root::c_0",
+          "dsid_258ca72ec499481eaf0348e357e78943::root::c_0",
+          "dsid_bedaf4e0a6ab43ca8a8918ebc47e013c::root::c_0",
+          "dsid_b4ab2a20a6e24d5bbf35fc6a4e2cd549::root::c_1"
+        ],
+        "timing_ms": 15979.71
+      },
+      {
+        "reason": "Locate the named air-gapped backup restore guide and its fresh-cluster prerequisites and reporting details.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 354,
+        "layer2_hits": 1,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "velero",
+          "easy-to-miss",
+          "pr-512",
+          "external-secrets",
+          "pr-131",
+          "pr-138",
+          "cert-manager",
+          "charts",
+          "believed",
+          "prerequisite",
+          "install",
+          "kubernetes",
+          "crs",
+          "reinstalled",
+          "manifest.yaml",
+          "sup-18477",
+          "expand prereqs",
+          "sup-18421",
+          "installer",
+          "pr-812"
+        ],
+        "protected_seed_doc_ids": [
+          "dsid_dab17ee5c3924a9998b17b3591bbae28",
+          "dsid_6626042e2e414e7785cd5e4f7fd96f48",
+          "dsid_125f0b07c4ab4616a6b1d4dd7a744daf",
+          "dsid_b09919a005524bc0bf730bfd882591bc",
+          "dsid_b8691ba2e29542838afae93928ad816a"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "dsid_98fee71f8b5f4631afc145d861500a74",
+          "dsid_79ac0ae451f44fc087751173dc975dd1",
+          "dsid_b09919a005524bc0bf730bfd882591bc",
+          "dsid_dab17ee5c3924a9998b17b3591bbae28",
+          "dsid_6626042e2e414e7785cd5e4f7fd96f48",
+          "dsid_b8691ba2e29542838afae93928ad816a",
+          "dsid_2644d5f4aa964b5abd1e79e722ecce3e",
+          "dsid_b3f823cf7bc44574b032c1c558ffc576",
+          "dsid_d20f70a987734c1bb223077f58379154",
+          "dsid_b119056762194623bc13cb74ba7cd23f",
+          "dsid_6e6f6157c7024ca79662118d3c647f36",
+          "dsid_ecf32f68ff2049dcbaec9294337da274",
+          "dsid_a5ebe8fc667e472cadd7b9d914539434",
+          "dsid_b232d919849d4467a42f95384cafa7e5",
+          "dsid_91f723c3eb7a441ab07c6cd95d9655c7",
+          "dsid_b1a60447744e47f4927efdfe7c9c742f",
+          "dsid_0b8b9f6c02e24e94976056e351473bdf",
+          "dsid_36ffc3c8a15a4e5fa4ccebfdf00848d9",
+          "dsid_7ec62699ac5f4d7eba5806fea4916671",
+          "dsid_b7c67a80a4bf4c32bbe443af1e206246",
+          "dsid_c3be99dbca144db488c037dd2f0831ef",
+          "dsid_125f0b07c4ab4616a6b1d4dd7a744daf",
+          "dsid_aa051d9842294c72ae095a1ada340438",
+          "dsid_ea2d1b2252a0476fb8351fe49038ec39",
+          "dsid_10a589a5ee9048d9a33deb4156037171",
+          "dsid_60d55ca6ef0e4c029d2086fe7ff68bc4",
+          "dsid_ffc486aa2ce745f6a119c14791744a69",
+          "dsid_370aa37572db4327bebd334f1929514c",
+          "dsid_2a40a7057f5441d48d45984f3ce28fbb",
+          "dsid_03f1298545124383b72c6e176b123c80",
+          "dsid_bb326f2c7e854a7fa3fd3dbb388bf6bf",
+          "dsid_80946d4dfb144d83a9b40a7ab550660f",
+          "dsid_be5cf6ff60854f9fa04f5a78ee3e2c42",
+          "dsid_03bea1fa6f944d479b97f6c30123c252",
+          "dsid_c5848fca4e1c4cc48164aa3e53e5741b",
+          "dsid_bcd894434194492f83e388b5588943b6",
+          "dsid_6d5d52fa75e74f17a149715901b12147",
+          "dsid_22ded11ba8f542bc885468770054e3bd",
+          "dsid_342bffc684374f4d95078cc6fec608ea",
+          "dsid_6945558ef1df4db682a9b0e7badefebd",
+          "dsid_48ab2f3b81d144b285e4e573203ff0e4",
+          "dsid_2644d5f4aa964b5abd1e79e722ecce3e",
+          "dsid_2d5c341c459a432cb8005566bf1051d8",
+          "dsid_2c7aba96631249f090372bf1f4b0fe18",
+          "dsid_bf44d1ed7b724bc58d511d3727e391ae",
+          "dsid_e6c59ae319524ddda88125fc6a49998a",
+          "dsid_03437718225b44c98c6d2239ab23689f",
+          "dsid_2a6a3fb047a14608b73c57b017b27ffe",
+          "dsid_8fa558b24feb4be19749e9ec7e50912e",
+          "dsid_ae1e7dcc142f4e7e83f971c348193ba0",
+          "dsid_7d932f6947574c35b30c38d443e1c50c",
+          "dsid_1ac953772ccf42bfab6cdd127eddb8a4",
+          "dsid_b55890a10340493facd5167e3ba43dd4",
+          "dsid_4d414c5f8c4c4566a26ad681c6f76ebe",
+          "dsid_08a7d3112d1a401cb106498ba524ba93",
+          "dsid_fc34ef55fa8c4b2e83b22dfb501ee2f0",
+          "dsid_f74aa99d420a4ad48d770ec6b80f15da",
+          "dsid_55984260cebc414888bc5db6eaf8bb70",
+          "dsid_dab3356d1bf8490d842b688302429e7c",
+          "dsid_b1a60447744e47f4927efdfe7c9c742f",
+          "dsid_50a1f487ddcf49acac6784fd8b3ee29c",
+          "dsid_87900545e5904bb7af57930d0488c1c7",
+          "dsid_f6dff34795db48809fa41decee442183",
+          "dsid_f14dd150be81453e9b174a68967e3afc",
+          "dsid_9ed01291d81947f49500df5fb28ab724",
+          "dsid_d989d93f93a94eabb157b42e46f4b6c7",
+          "dsid_9e4cffba14a0427798fdcc224b2bc7bf",
+          "dsid_9676f1dfca8d4f57ac64dc3b2a171615",
+          "dsid_6bb61d661a5847b9865c25bd757e6b75",
+          "dsid_97a8a475a5e24dd598cac2004b60c1ae",
+          "dsid_7bee980c1977438aa677b555087ef1a8",
+          "dsid_dab17ee5c3924a9998b17b3591bbae28"
+        ],
+        "hit_chunk_ids": [
+          "dsid_98fee71f8b5f4631afc145d861500a74::root::c_2",
+          "dsid_79ac0ae451f44fc087751173dc975dd1::sec_5::c_0",
+          "dsid_b09919a005524bc0bf730bfd882591bc::root::c_2",
+          "dsid_dab17ee5c3924a9998b17b3591bbae28::root::c_0",
+          "dsid_6626042e2e414e7785cd5e4f7fd96f48::sec_35::c_0",
+          "dsid_b8691ba2e29542838afae93928ad816a::root::c_0",
+          "dsid_2644d5f4aa964b5abd1e79e722ecce3e::root::c_0",
+          "dsid_b3f823cf7bc44574b032c1c558ffc576::root::c_0",
+          "dsid_d20f70a987734c1bb223077f58379154::root::c_0",
+          "dsid_b119056762194623bc13cb74ba7cd23f::root::c_1",
+          "dsid_6e6f6157c7024ca79662118d3c647f36::root::c_3",
+          "dsid_ecf32f68ff2049dcbaec9294337da274::root::c_2",
+          "dsid_a5ebe8fc667e472cadd7b9d914539434::root::c_1",
+          "dsid_b232d919849d4467a42f95384cafa7e5::sec_10::c_0",
+          "dsid_91f723c3eb7a441ab07c6cd95d9655c7::root::c_2",
+          "dsid_b1a60447744e47f4927efdfe7c9c742f::sec_9::c_0",
+          "dsid_0b8b9f6c02e24e94976056e351473bdf::sec_8::c_0",
+          "dsid_36ffc3c8a15a4e5fa4ccebfdf00848d9::root::c_1",
+          "dsid_7ec62699ac5f4d7eba5806fea4916671::root::c_3",
+          "dsid_b7c67a80a4bf4c32bbe443af1e206246::root::c_0",
+          "dsid_c3be99dbca144db488c037dd2f0831ef::root::c_3",
+          "dsid_125f0b07c4ab4616a6b1d4dd7a744daf::sec_1::c_1",
+          "dsid_aa051d9842294c72ae095a1ada340438::root::c_0",
+          "dsid_ea2d1b2252a0476fb8351fe49038ec39::sec_22::c_0",
+          "dsid_10a589a5ee9048d9a33deb4156037171::root::c_0",
+          "dsid_60d55ca6ef0e4c029d2086fe7ff68bc4::sec_22::c_0",
+          "dsid_ffc486aa2ce745f6a119c14791744a69::root::c_1",
+          "dsid_370aa37572db4327bebd334f1929514c::sec_21::c_0",
+          "dsid_2a40a7057f5441d48d45984f3ce28fbb::root::c_0",
+          "dsid_03f1298545124383b72c6e176b123c80::root::c_1",
+          "dsid_bb326f2c7e854a7fa3fd3dbb388bf6bf::sec_23::c_0",
+          "dsid_80946d4dfb144d83a9b40a7ab550660f::root::c_0",
+          "dsid_be5cf6ff60854f9fa04f5a78ee3e2c42::root::c_2",
+          "dsid_03bea1fa6f944d479b97f6c30123c252::root::c_1",
+          "dsid_c5848fca4e1c4cc48164aa3e53e5741b::sec_38::c_0",
+          "dsid_bcd894434194492f83e388b5588943b6::sec_28::c_0",
+          "dsid_6d5d52fa75e74f17a149715901b12147::root::c_3",
+          "dsid_22ded11ba8f542bc885468770054e3bd::root::c_0",
+          "dsid_342bffc684374f4d95078cc6fec608ea::root::c_1",
+          "dsid_6945558ef1df4db682a9b0e7badefebd::root::c_1",
+          "dsid_48ab2f3b81d144b285e4e573203ff0e4::root::c_2",
+          "dsid_2644d5f4aa964b5abd1e79e722ecce3e::root::c_1",
+          "dsid_2d5c341c459a432cb8005566bf1051d8::sec_13::c_0",
+          "dsid_2c7aba96631249f090372bf1f4b0fe18::root::c_6",
+          "dsid_bf44d1ed7b724bc58d511d3727e391ae::root::c_0",
+          "dsid_e6c59ae319524ddda88125fc6a49998a::root::c_3",
+          "dsid_03437718225b44c98c6d2239ab23689f::root::c_0",
+          "dsid_2a6a3fb047a14608b73c57b017b27ffe::root::c_0",
+          "dsid_8fa558b24feb4be19749e9ec7e50912e::root::c_0",
+          "dsid_ae1e7dcc142f4e7e83f971c348193ba0::root::c_1",
+          "dsid_7d932f6947574c35b30c38d443e1c50c::root::c_1",
+          "dsid_1ac953772ccf42bfab6cdd127eddb8a4::root::c_0",
+          "dsid_b55890a10340493facd5167e3ba43dd4::root::c_2",
+          "dsid_4d414c5f8c4c4566a26ad681c6f76ebe::root::c_0",
+          "dsid_08a7d3112d1a401cb106498ba524ba93::sec_32::c_0",
+          "dsid_fc34ef55fa8c4b2e83b22dfb501ee2f0::root::c_1",
+          "dsid_f74aa99d420a4ad48d770ec6b80f15da::root::c_2",
+          "dsid_55984260cebc414888bc5db6eaf8bb70::sec_1::c_0",
+          "dsid_dab3356d1bf8490d842b688302429e7c::root::c_2",
+          "dsid_b1a60447744e47f4927efdfe7c9c742f::sec_7::c_0",
+          "dsid_50a1f487ddcf49acac6784fd8b3ee29c::root::c_1",
+          "dsid_87900545e5904bb7af57930d0488c1c7::root::c_2",
+          "dsid_f6dff34795db48809fa41decee442183::sec_20::c_0",
+          "dsid_f14dd150be81453e9b174a68967e3afc::root::c_0",
+          "dsid_9ed01291d81947f49500df5fb28ab724::root::c_0",
+          "dsid_d989d93f93a94eabb157b42e46f4b6c7::root::c_3",
+          "dsid_9e4cffba14a0427798fdcc224b2bc7bf::sec_10::c_0",
+          "dsid_9676f1dfca8d4f57ac64dc3b2a171615::root::c_3",
+          "dsid_6bb61d661a5847b9865c25bd757e6b75::root::c_1",
+          "dsid_97a8a475a5e24dd598cac2004b60c1ae::sec_4::c_0",
+          "dsid_7bee980c1977438aa677b555087ef1a8::sec_2::c_0",
+          "dsid_dab17ee5c3924a9998b17b3591bbae28::root::c_3"
+        ],
+        "timing_ms": 3519.49
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6047,
+        "output": 138,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6185
+      },
+      {
+        "turn_index": 1,
+        "input": 7212,
+        "output": 570,
+        "cache_read": 5888,
+        "cache_write": 0,
+        "total_tokens": 13670
+      },
+      {
+        "turn_index": 2,
+        "input": 15875,
+        "output": 745,
+        "cache_read": 12928,
+        "cache_write": 0,
+        "total_tokens": 29548
+      },
+      {
+        "turn_index": 3,
+        "input": 15830,
+        "output": 221,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 19251
+      },
+      {
+        "turn_index": 0,
+        "input": 1147,
+        "output": 151,
+        "cache_read": 28672,
+        "cache_write": 0,
+        "total_tokens": 29970
+      },
+      {
+        "turn_index": 1,
+        "input": 23343,
+        "output": 347,
+        "cache_read": 5888,
+        "cache_write": 0,
+        "total_tokens": 29578
+      },
+      {
+        "turn_index": 2,
+        "input": 8830,
+        "output": 905,
+        "cache_read": 29056,
+        "cache_write": 0,
+        "total_tokens": 38791
+      },
+      {
+        "turn_index": 6,
+        "input": 14103,
+        "output": 1238,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 15341
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_9e9faa302f4b",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_b8691ba2e29542838afae93928ad816a",
+      "doc_version": "dv_ee4ab2aa84",
+      "section_id": "dsid_b8691ba2e29542838afae93928ad816a::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3781
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "ee4ab2aa84a9"
+    },
+    {
+      "receipt_id": "rcpt_e3049fae5a82",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_dab17ee5c3924a9998b17b3591bbae28",
+      "doc_version": "dv_034fc01f72",
+      "section_id": "dsid_dab17ee5c3924a9998b17b3591bbae28::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8192
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": true,
+      "sha256_prefix": "fef69742ebcb"
+    },
+    {
+      "receipt_id": "rcpt_7746626bf0ec",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_d20f70a987734c1bb223077f58379154",
+      "doc_version": "dv_12bc6c2808",
+      "section_id": "dsid_d20f70a987734c1bb223077f58379154::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8192
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": true,
+      "sha256_prefix": "2ca394ece86f"
+    },
+    {
+      "receipt_id": "rcpt_095f79e66b4b",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_6626042e2e414e7785cd5e4f7fd96f48",
+      "doc_version": "dv_45fad2b6e0",
+      "section_id": "dsid_6626042e2e414e7785cd5e4f7fd96f48::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          15944
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "45fad2b6e0fc"
+    },
+    {
+      "receipt_id": "rcpt_5b87bb483ed5",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_370aa37572db4327bebd334f1929514c",
+      "doc_version": "dv_4a3d3a4d6a",
+      "section_id": "dsid_370aa37572db4327bebd334f1929514c::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          14267
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "4a3d3a4d6aa6"
+    },
+    {
+      "receipt_id": "rcpt_c15d46e82f7a",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_125f0b07c4ab4616a6b1d4dd7a744daf",
+      "doc_version": "dv_54a9060098",
+      "section_id": "dsid_125f0b07c4ab4616a6b1d4dd7a744daf::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          7135
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "54a9060098d8"
+    },
+    {
+      "receipt_id": "rcpt_dc1bf0f03a06",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_22ded11ba8f542bc885468770054e3bd",
+      "doc_version": "dv_6f3d6499e0",
+      "section_id": "dsid_22ded11ba8f542bc885468770054e3bd::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          5170
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "6f3d6499e090"
+    },
+    {
+      "receipt_id": "rcpt_f9a4ae6d9f54",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_79ac0ae451f44fc087751173dc975dd1",
+      "doc_version": "dv_9e609a331d",
+      "section_id": "dsid_79ac0ae451f44fc087751173dc975dd1::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8008
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "9e609a331d12"
+    },
+    {
+      "receipt_id": "rcpt_434bca56f7e0",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_b09919a005524bc0bf730bfd882591bc",
+      "doc_version": "dv_554d8d7d7e",
+      "section_id": "dsid_b09919a005524bc0bf730bfd882591bc::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          6940
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "554d8d7d7ee8"
+    },
+    {
+      "receipt_id": "rcpt_f447375a13b4",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_98fee71f8b5f4631afc145d861500a74",
+      "doc_version": "dv_6a7b1a045e",
+      "section_id": "dsid_98fee71f8b5f4631afc145d861500a74::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          7263
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "6a7b1a045e2f"
+    },
+    {
+      "receipt_id": "rcpt_de66f8564141",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_08a7d3112d1a401cb106498ba524ba93",
+      "doc_version": "dv_18a615ae9e",
+      "section_id": "dsid_08a7d3112d1a401cb106498ba524ba93::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          12255
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "18a615ae9ec5"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_0be683b8051b4bbca5d8a6608996395f|fc_05c9a2cbc3b9261a016b0edd87a3f887d1b8c0455e2c6b5a8c",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_0be683b8051b4bbca5d8a6608996395f|fc_05c9a2cbc3b9261a016b0edd87a3f887d1b8c0455e2c6b5a8c",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_b8691ba2e29542838afae93928ad816a",
+          "dsid_dab17ee5c3924a9998b17b3591bbae28",
+          "dsid_22ded11ba8f542bc885468770054e3bd",
+          "dsid_d20f70a987734c1bb223077f58379154",
+          "dsid_370aa37572db4327bebd334f1929514c",
+          "dsid_125f0b07c4ab4616a6b1d4dd7a744daf",
+          "dsid_6626042e2e414e7785cd5e4f7fd96f48",
+          "dsid_3000e3c7a457469a9bfaf5e6781e9c00",
+          "dsid_e6c59ae319524ddda88125fc6a49998a",
+          "dsid_5e3f4795283b450fa87df01d141c253b",
+          "dsid_fc009de77554459b89e6b4340e8eca82",
+          "dsid_2d5c341c459a432cb8005566bf1051d8",
+          "dsid_98927b0e23fd4e4fb53aef7e8d16b737",
+          "dsid_b119056762194623bc13cb74ba7cd23f",
+          "dsid_25a21e0a55f14b87973de29fc937ae8d",
+          "dsid_f14dd150be81453e9b174a68967e3afc",
+          "dsid_5798b922ad94448d8fdb44397b0b7697",
+          "dsid_8aa30532ab3f4ed5adfb7e9ef0c9e808",
+          "dsid_fa0f21e5af4544e08ca651c6483752e6",
+          "dsid_86e6f9faf9924feaac3f5a88b1a04dbd",
+          "dsid_b09919a005524bc0bf730bfd882591bc",
+          "dsid_7bee980c1977438aa677b555087ef1a8",
+          "dsid_caff062e1ab545a698e138153c74b620",
+          "dsid_e76b381a0d204bf3b6dcc4ee5189d94b",
+          "dsid_80946d4dfb144d83a9b40a7ab550660f",
+          "dsid_31d984ef5b39410092cbac24509bd0ed",
+          "dsid_3519a13b29ae4545842779c056e04378",
+          "dsid_06d7ed3a106d411d941354f8a47d1f2f",
+          "dsid_fc34ef55fa8c4b2e83b22dfb501ee2f0",
+          "dsid_45dc99b1d2fe4b419026d6eed3155911",
+          "dsid_d264246170f74e08868c96c7e1b0ad6b",
+          "dsid_5b170ba90c0646b7b9f629a89f14cc2f",
+          "dsid_deb0a67e0e55442f9ab5a3bc41bdae68",
+          "dsid_0120daf536664bd3951e5f228c968bc4",
+          "dsid_aa33a66e5e0b4241ab8b31ff8aba5cec",
+          "dsid_5de3f244df784e7b848cad795430a01a",
+          "dsid_053eed52f107473c8230c16d7c5f876b",
+          "dsid_bf44d1ed7b724bc58d511d3727e391ae",
+          "dsid_a4941c680c1e456a9511293a8d711e00",
+          "dsid_6d5d52fa75e74f17a149715901b12147",
+          "dsid_be5cf6ff60854f9fa04f5a78ee3e2c42",
+          "dsid_915eabf84d954d46933a4de0ebe6eac5",
+          "dsid_4d414c5f8c4c4566a26ad681c6f76ebe",
+          "dsid_043c93993cc8466dacaa9723c8d99151",
+          "dsid_2a40a7057f5441d48d45984f3ce28fbb",
+          "dsid_f6dff34795db48809fa41decee442183",
+          "dsid_7ec62699ac5f4d7eba5806fea4916671",
+          "dsid_5c51e01a3d4e4a13901f8e03e5089b9c",
+          "dsid_5094ef74d2e249919de1aa6db7c5d0e7",
+          "dsid_e9e5b55753c74b2aad83f6ecedfe9552",
+          "dsid_a6c2a12e2ac74a3a9a49351b83ef156c",
+          "dsid_0f3f65c1f83544b9ae17bfceb025d4cb",
+          "dsid_6f37ec7902a34c04abcbe4ceeed96fde",
+          "dsid_3b8d917df5a647848dcd8e3768fe7413",
+          "dsid_2c7aba96631249f090372bf1f4b0fe18",
+          "dsid_6ce04d3867a64e78b59c06014148032a",
+          "dsid_2555235e9885427ea8bb1a529c5ad18a",
+          "dsid_8a0aa3bcd17b4753ac69cc39e5f3d9d1",
+          "dsid_ecf32f68ff2049dcbaec9294337da274",
+          "dsid_a5ebe8fc667e472cadd7b9d914539434",
+          "dsid_c949482f8d2f4f9d8d482c2654354487",
+          "dsid_6945558ef1df4db682a9b0e7badefebd",
+          "dsid_c5848fca4e1c4cc48164aa3e53e5741b",
+          "dsid_9e4cffba14a0427798fdcc224b2bc7bf",
+          "dsid_191a4a3b28cb4c56aaac2fbc7d7b8650",
+          "dsid_1c2aba3a384247e7930346766f6a6359",
+          "dsid_43cd5f172bd74266b58322a297d81ed6",
+          "dsid_258ca72ec499481eaf0348e357e78943",
+          "dsid_bedaf4e0a6ab43ca8a8918ebc47e013c",
+          "dsid_b4ab2a20a6e24d5bbf35fc6a4e2cd549"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/70 | snapshot=snap_enterpriserag_bench_full512k_83317781ec | profile=adaptive_hybrid | raw_hits=72 (pool=752) | mode=SORT_ONLY | jev_reranked=true | 15979.71ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=72 | distinct_docs=70 | candidate_pool=752 | Ad"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_823607f3749c479d9ca8494274951b4a|fc_05c9a2cbc3b9261a016b0edd9a876487d1a2e6dc7865c09800",
+          "name": "read_node",
+          "docId": "dsid_b8691ba2e29542838afae93928ad816a",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_a035dbda59394875a1851dce37863ff1|fc_05c9a2cbc3b9261a016b0edd9e3ea887d1b9cf8468ba23a0b2",
+          "name": "read_node",
+          "docId": "dsid_dab17ee5c3924a9998b17b3591bbae28",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_1c2f99bd757245f18900da22b2e5fc96|fc_05c9a2cbc3b9261a016b0edd9e3ea887d18ad0f9ccca246dc7",
+          "name": "read_node",
+          "docId": "dsid_d20f70a987734c1bb223077f58379154",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_cee8ecce7a9743bf833e35655851d131|fc_05c9a2cbc3b9261a016b0edd9e3ea887d19c4f3ca243ba9849",
+          "name": "read_node",
+          "docId": "dsid_6626042e2e414e7785cd5e4f7fd96f48",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_717514c7fa1846aca342a7b3d77d04a9|fc_05c9a2cbc3b9261a016b0edd9e3ea887d1b6a1555645189079",
+          "name": "read_node",
+          "docId": "dsid_370aa37572db4327bebd334f1929514c",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_b5ae50963c4349e698d6e2b9955b606e|fc_05c9a2cbc3b9261a016b0edd9e3ea887d182596961a8b6cb72",
+          "name": "read_node",
+          "docId": "dsid_125f0b07c4ab4616a6b1d4dd7a744daf",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_a2e6e526574040349633c04c4b1c8379|fc_05c9a2cbc3b9261a016b0edd9e3ea887d1aa7b45346b284309",
+          "name": "read_node",
+          "docId": "dsid_22ded11ba8f542bc885468770054e3bd",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_823607f3749c479d9ca8494274951b4a|fc_05c9a2cbc3b9261a016b0edd9a876487d1a2e6dc7865c09800",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_b8691ba2e29542838afae93928ad816a"
+        ],
+        "receiptIds": [
+          "rcpt_9e9faa302f4b"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_b8691ba2e29542838afae93928ad816a \"Add `restore apply` workflow with preflight checks and post-restore validation report\" | path=\"Add `restore apply` workflow with preflight checks and post-restore validation report\"]\n[ReadReceipt: rcpt_9e9faa302f4b | doc_ci"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_a035dbda59394875a1851dce37863ff1|fc_05c9a2cbc3b9261a016b0edd9e3ea887d1b9cf8468ba23a0b2",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_dab17ee5c3924a9998b17b3591bbae28"
+        ],
+        "receiptIds": [
+          "rcpt_e3049fae5a82"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_dab17ee5c3924a9998b17b3591bbae28 \"On-prem restore fails during manifest apply: missing CRDs / resource ordering causes \"no matches for kind\" errors\" | path=\"On-prem restore fails during manifest apply: missing CRDs / resource ordering causes \"no matches for"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_1c2f99bd757245f18900da22b2e5fc96|fc_05c9a2cbc3b9261a016b0edd9e3ea887d18ad0f9ccca246dc7",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_d20f70a987734c1bb223077f58379154"
+        ],
+        "receiptIds": [
+          "rcpt_7746626bf0ec"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_d20f70a987734c1bb223077f58379154 \"incidents\" | path=\"incidents\"]\n[ReadReceipt: rcpt_7746626bf0ec | doc_cite=[dsid_d20f70a987734c1bb223077f58379154#L1-L156] | ranges=[[0,8192]] | bytes=8192 | sha256=2ca394ece86f | truncated=true | cite=[dsid_d20f70a987734c1b"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_cee8ecce7a9743bf833e35655851d131|fc_05c9a2cbc3b9261a016b0edd9e3ea887d19c4f3ca243ba9849",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_6626042e2e414e7785cd5e4f7fd96f48"
+        ],
+        "receiptIds": [
+          "rcpt_095f79e66b4b"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_6626042e2e414e7785cd5e4f7fd96f48 \"DR Plan (On-Prem / Air-Gapped) — Redwood Private Backup & Restore\" | path=\"DR Plan (On-Prem / Air-Gapped) — Redwood Private Backup & Restore\"]\n[ReadReceipt: rcpt_095f79e66b4b | doc_cite=[dsid_6626042e2e414e7785cd5e4f7fd96f4"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_717514c7fa1846aca342a7b3d77d04a9|fc_05c9a2cbc3b9261a016b0edd9e3ea887d1b6a1555645189079",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_370aa37572db4327bebd334f1929514c"
+        ],
+        "receiptIds": [
+          "rcpt_5b87bb483ed5"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_370aa37572db4327bebd334f1929514c \"DR Plan: Redwood Private (VPC, Single-Region) — Restore into a Clean Cluster\" | path=\"DR Plan: Redwood Private (VPC, Single-Region) — Restore into a Clean Cluster\"]\n[ReadReceipt: rcpt_5b87bb483ed5 | doc_cite=[dsid_370aa3757"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_b5ae50963c4349e698d6e2b9955b606e|fc_05c9a2cbc3b9261a016b0edd9e3ea887d182596961a8b6cb72",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_125f0b07c4ab4616a6b1d4dd7a744daf"
+        ],
+        "receiptIds": [
+          "rcpt_c15d46e82f7a"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_125f0b07c4ab4616a6b1d4dd7a744daf \"Support air-gapped backup artifact import/export (offline mode + local checksum verification)\" | path=\"Support air-gapped backup artifact import/export (offline mode + local checksum verification)\"]\n[ReadReceipt: rcpt_c15d4"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_a2e6e526574040349633c04c4b1c8379|fc_05c9a2cbc3b9261a016b0edd9e3ea887d1aa7b45346b284309",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_22ded11ba8f542bc885468770054e3bd"
+        ],
+        "receiptIds": [
+          "rcpt_dc1bf0f03a06"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_22ded11ba8f542bc885468770054e3bd \"airgap: add helm umbrella packager + offline preflight validations\" | path=\"airgap: add helm umbrella packager + offline preflight validations\"]\n[ReadReceipt: rcpt_dc1bf0f03a06 | doc_cite=[dsid_22ded11ba8f542bc885468770054e"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "## Install before `restore apply`\n\nA fresh cluster needs the **operators and CRDs installed from the offline bundle**; the restore does not assume it can fetch them or bootstrap them automatically. Install them in this order: [dsid_dab17ee5c3924a9998b17b3591bbae28#L35-L66]\n\n```bash\n# From the extracted offline bundle:\nhelm upgrade --install cert-manager ./charts/cert-manager \\\n  -n cert-manager --create-namespace --set installCRDs=true\n\nhelm upgrade --install external-secrets ./charts/external-secrets \\\n  -n external-secrets --create-namespace\n\nhelm upgrade --install redwood-control-plane ./ch"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nPerform one targeted bm25_search for docs/airgapped-backup-restore.md, read the matching guide if found, and incorporate any materially relevant restore prerequisites or missing-prerequisite reportin"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_d393686f35d44b5c9ca959e361233e54|fc_001dd805e1ac40ee016b0eddb29ae887d2a4308445159e725b",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_d393686f35d44b5c9ca959e361233e54|fc_001dd805e1ac40ee016b0eddb29ae887d2a4308445159e725b",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_98fee71f8b5f4631afc145d861500a74",
+          "dsid_79ac0ae451f44fc087751173dc975dd1",
+          "dsid_b09919a005524bc0bf730bfd882591bc",
+          "dsid_dab17ee5c3924a9998b17b3591bbae28",
+          "dsid_6626042e2e414e7785cd5e4f7fd96f48",
+          "dsid_b8691ba2e29542838afae93928ad816a",
+          "dsid_2644d5f4aa964b5abd1e79e722ecce3e",
+          "dsid_b3f823cf7bc44574b032c1c558ffc576",
+          "dsid_d20f70a987734c1bb223077f58379154",
+          "dsid_b119056762194623bc13cb74ba7cd23f",
+          "dsid_6e6f6157c7024ca79662118d3c647f36",
+          "dsid_ecf32f68ff2049dcbaec9294337da274",
+          "dsid_a5ebe8fc667e472cadd7b9d914539434",
+          "dsid_b232d919849d4467a42f95384cafa7e5",
+          "dsid_91f723c3eb7a441ab07c6cd95d9655c7",
+          "dsid_b1a60447744e47f4927efdfe7c9c742f",
+          "dsid_0b8b9f6c02e24e94976056e351473bdf",
+          "dsid_36ffc3c8a15a4e5fa4ccebfdf00848d9",
+          "dsid_7ec62699ac5f4d7eba5806fea4916671",
+          "dsid_b7c67a80a4bf4c32bbe443af1e206246",
+          "dsid_c3be99dbca144db488c037dd2f0831ef",
+          "dsid_125f0b07c4ab4616a6b1d4dd7a744daf",
+          "dsid_aa051d9842294c72ae095a1ada340438",
+          "dsid_ea2d1b2252a0476fb8351fe49038ec39",
+          "dsid_10a589a5ee9048d9a33deb4156037171",
+          "dsid_60d55ca6ef0e4c029d2086fe7ff68bc4",
+          "dsid_ffc486aa2ce745f6a119c14791744a69",
+          "dsid_370aa37572db4327bebd334f1929514c",
+          "dsid_2a40a7057f5441d48d45984f3ce28fbb",
+          "dsid_03f1298545124383b72c6e176b123c80",
+          "dsid_bb326f2c7e854a7fa3fd3dbb388bf6bf",
+          "dsid_80946d4dfb144d83a9b40a7ab550660f",
+          "dsid_be5cf6ff60854f9fa04f5a78ee3e2c42",
+          "dsid_03bea1fa6f944d479b97f6c30123c252",
+          "dsid_c5848fca4e1c4cc48164aa3e53e5741b",
+          "dsid_bcd894434194492f83e388b5588943b6",
+          "dsid_6d5d52fa75e74f17a149715901b12147",
+          "dsid_22ded11ba8f542bc885468770054e3bd",
+          "dsid_342bffc684374f4d95078cc6fec608ea",
+          "dsid_6945558ef1df4db682a9b0e7badefebd",
+          "dsid_48ab2f3b81d144b285e4e573203ff0e4",
+          "dsid_2d5c341c459a432cb8005566bf1051d8",
+          "dsid_2c7aba96631249f090372bf1f4b0fe18",
+          "dsid_bf44d1ed7b724bc58d511d3727e391ae",
+          "dsid_e6c59ae319524ddda88125fc6a49998a",
+          "dsid_03437718225b44c98c6d2239ab23689f",
+          "dsid_2a6a3fb047a14608b73c57b017b27ffe",
+          "dsid_8fa558b24feb4be19749e9ec7e50912e",
+          "dsid_ae1e7dcc142f4e7e83f971c348193ba0",
+          "dsid_7d932f6947574c35b30c38d443e1c50c",
+          "dsid_1ac953772ccf42bfab6cdd127eddb8a4",
+          "dsid_b55890a10340493facd5167e3ba43dd4",
+          "dsid_4d414c5f8c4c4566a26ad681c6f76ebe",
+          "dsid_08a7d3112d1a401cb106498ba524ba93",
+          "dsid_fc34ef55fa8c4b2e83b22dfb501ee2f0",
+          "dsid_f74aa99d420a4ad48d770ec6b80f15da",
+          "dsid_55984260cebc414888bc5db6eaf8bb70",
+          "dsid_dab3356d1bf8490d842b688302429e7c",
+          "dsid_50a1f487ddcf49acac6784fd8b3ee29c",
+          "dsid_87900545e5904bb7af57930d0488c1c7",
+          "dsid_f6dff34795db48809fa41decee442183",
+          "dsid_f14dd150be81453e9b174a68967e3afc",
+          "dsid_9ed01291d81947f49500df5fb28ab724",
+          "dsid_d989d93f93a94eabb157b42e46f4b6c7",
+          "dsid_9e4cffba14a0427798fdcc224b2bc7bf",
+          "dsid_9676f1dfca8d4f57ac64dc3b2a171615",
+          "dsid_6bb61d661a5847b9865c25bd757e6b75",
+          "dsid_97a8a475a5e24dd598cac2004b60c1ae",
+          "dsid_7bee980c1977438aa677b555087ef1a8"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/69 | snapshot=snap_enterpriserag_bench_full512k_83317781ec | profile=adaptive_hybrid | raw_hits=72 (pool=354) | mode=SORT_ONLY | jev_reranked=true | 3519.49ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=72 | distinct_docs=69 | candidate_pool=354 | Adv"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_8877d0fc45594a15b6185a4cae40399b|fc_09ecffdc16a90f42016b0eddb92d5087d2a52b5cda4fdf38e3",
+          "name": "read_node",
+          "docId": "dsid_79ac0ae451f44fc087751173dc975dd1",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_2013df249b014e5aa1171deca669c912|fc_09ecffdc16a90f42016b0eddbb616887d2afce110df3454c74",
+          "name": "read_node",
+          "docId": "dsid_b09919a005524bc0bf730bfd882591bc",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_9bb60ccdbb81409cad7b944d2d66702b|fc_09ecffdc16a90f42016b0eddbb616c87d2a8aa71991102ee0d",
+          "name": "read_node",
+          "docId": "dsid_98fee71f8b5f4631afc145d861500a74",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_dc45e20f05bf4a049d83c70a8a1b50e9|fc_09ecffdc16a90f42016b0eddbb616c87d2adad338bfd1706f6",
+          "name": "read_node",
+          "docId": "dsid_08a7d3112d1a401cb106498ba524ba93",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_8877d0fc45594a15b6185a4cae40399b|fc_09ecffdc16a90f42016b0eddb92d5087d2a52b5cda4fdf38e3",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_79ac0ae451f44fc087751173dc975dd1"
+        ],
+        "receiptIds": [
+          "rcpt_f9a4ae6d9f54"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_79ac0ae451f44fc087751173dc975dd1 \"Implement `restore apply` workflow in Private installer (ordering + validation hooks)\" | path=\"Implement `restore apply` workflow in Private installer (ordering + validation hooks)\"]\n[ReadReceipt: rcpt_f9a4ae6d9f54 | doc_ci"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_2013df249b014e5aa1171deca669c912|fc_09ecffdc16a90f42016b0eddbb616887d2afce110df3454c74",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_b09919a005524bc0bf730bfd882591bc"
+        ],
+        "receiptIds": [
+          "rcpt_434bca56f7e0"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_b09919a005524bc0bf730bfd882591bc \"Private: publish backup/restore guide + DR checklists + troubleshooting\" | path=\"Private: publish backup/restore guide + DR checklists + troubleshooting\"]\n[ReadReceipt: rcpt_434bca56f7e0 | doc_cite=[dsid_b09919a005524bc0bf7"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_9bb60ccdbb81409cad7b944d2d66702b|fc_09ecffdc16a90f42016b0eddbb616c87d2a8aa71991102ee0d",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_98fee71f8b5f4631afc145d861500a74"
+        ],
+        "receiptIds": [
+          "rcpt_f447375a13b4"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_98fee71f8b5f4631afc145d861500a74 \"eng\" | path=\"eng\"]\n[ReadReceipt: rcpt_f447375a13b4 | doc_cite=[dsid_98fee71f8b5f4631afc145d861500a74#L1-L111] | ranges=[[0,7263]] | bytes=7263 | sha256=6a7b1a045e2f | truncated=false | cite=[dsid_98fee71f8b5f4631afc145d8615"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_dc45e20f05bf4a049d83c70a8a1b50e9|fc_09ecffdc16a90f42016b0eddbb616c87d2adad338bfd1706f6",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_08a7d3112d1a401cb106498ba524ba93"
+        ],
+        "receiptIds": [
+          "rcpt_de66f8564141"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_08a7d3112d1a401cb106498ba524ba93 \"On‑prem Offline Backup/Restore Bundle: Layout, Signing, and Compatibility\" | path=\"On‑prem Offline Backup/Restore Bundle: Layout, Signing, and Compatibility\"]\n[ReadReceipt: rcpt_de66f8564141 | doc_cite=[dsid_08a7d3112d1a401"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "## Before `restore apply`\n\nA brand-new cluster must be **bootstrapped with the prerequisite operators and CRDs from the offline bundle**. Do not assume the backup will install them or that the restore can fetch them from the internet. The documented on-prem workaround is, in order: [dsid_dab17ee5c3924a9998b17b3591bbae28#L35-L66]\n\n```bash\n# From the extracted offline bundle:\nhelm upgrade --install cert-manager ./charts/cert-manager \\\n  -n cert-manager --create-namespace --set installCRDs=true\n\nhelm upgrade --install external-secrets ./charts/external-secrets \\\n  -n external-secrets --create-nam"
+    }
+  ]
+}

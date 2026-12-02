@@ -1,0 +1,788 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "wixqa",
+  "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/wixqa/snap_wixqa_w15m1_terra_full_17fd55a6cf",
+  "query_id": "sim_0124",
+  "eval_track": "COVERAGE_NUGGETS",
+  "question": "I recently moved my website to wix.com and updated the DNS records, but I get an error message when trying to connect. What should I do?",
+  "final_answer_text": "Your DNS changes may still be **propagating**, which can take up to **48 hours**. During that time, your site may be unavailable on some devices or appear insecure. [d3642a56325a2f02f8eb896a7928901fb0010cedfe15a2ea5cf49144cfd13db2#L16-L19]\n\nMeanwhile, work through these checks:\n\n1. **Confirm your Wix setup.** Make sure your site is published, its Premium or Studio plan is active, and the domain is assigned to the correct site. Check your domain’s status and expiry date at whois.com; contact your registrar if you need help keeping it active. [9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417#L165-L217] [9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417#L225-L237]\n\n2. **Check the DNS records for your connection method.**\n   - **Name servers:** At your domain host, verify that the name servers match the account-specific records shown by Wix. [9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417#L219-L223]\n   - **Pointing:** In your domain host’s DNS settings, Wix lists the A record as host `@` or blank pointing to `185.230.63.107`, and the CNAME as host `www` pointing to `pointing.wixdns.net`. [9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417#L315-L337]\n   - To check what is resolving, open **Domains → Show More → Manage DNS records** in Wix, then search for your domain on [whatsmydns.net](https://www.whatsmydns.net/) and compare the results with your Wix details. Allow up to 48 hours after any DNS correction. [3bb5111e3b9e0c3242ed5a9fc25f4a5ac1d17d9afe5f6db59176a7022ba3ee0d#L22-L32] [d3642a56325a2f02f8eb896a7928901fb0010cedfe15a2ea5cf49144cfd13db2#L16-L19]\n\n3. **If it’s a security or SSL warning**, Wix says its SSL certificate is automatically generated within 48 hours of the DNS update. If the warning persists, verify your Wix name servers, check that DNSSEC is **unsigned** at whois.com, and ask your domain host for DNSSEC assistance. If you use Wix’s HTML app, ensure its code uses HTTPS rather than HTTP. [9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417#L245-L257]\n\n4. **If the site still fails to load after 48 hours**, clear your browser cache. If that doesn’t help, your computer may be using an old cached DNS result; try flushing it: [a1bde009d8b696dea36bd69f687f867703f184d2f83166e4c9374e1e5efeb4d2#L12-L16]\n   - **Windows 7, 8 or 10:** Search for `cmd`, right-click **Command Prompt**, select **Run as Administrator**, run `ipconfig /flushdns`, and press Enter.\n   - **Windows XP, 2000 or Vista:** Open **Start → Run**, enter `ipconfig /flushdns`, and press Enter. In Vista, search for **Run** if it isn’t shown.\n   - **macOS 10.10.4 or later:** Open Terminal, run `sudo killall -HUP mDNSResponder`, press Return, and enter your administrator password. Then quit Terminal. [a1bde009d8b696dea36bd69f687f867703f184d2f83166e4c9374e1e5efeb4d2#L20-L62]\n\nIf the issue continues, use the **Wix Domain Assistant** to diagnose the connection or contact Wix Customer Care. [ddb15eaa04af393615f79bec9a756331f880b21f3290bd751cfce34a123c798f#L14-L19]",
+  "wall_clock_ms": 53954,
+  "aborted_or_timed_out": false,
+  "turn_count": 5,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 105741,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 3784,
+    "max_search_calls": 8,
+    "used_search_calls": 1,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 26066,
+    "max_jev_calls": 32,
+    "used_jev_calls": 1,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 53993
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 0,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Find Wix guidance for connection errors after DNS updates and domain migration.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "answer",
+            "qi_text": "Wix connect domain DNS records error message recently updated moved website"
+          }
+        ],
+        "hit_doc_ids": [
+          "3bb5111e3b9e0c3242ed5a9fc25f4a5ac1d17d9afe5f6db59176a7022ba3ee0d",
+          "ddb15eaa04af393615f79bec9a756331f880b21f3290bd751cfce34a123c798f",
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9",
+          "a1bde009d8b696dea36bd69f687f867703f184d2f83166e4c9374e1e5efeb4d2",
+          "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417",
+          "f5c9f44a576976e96ae75ac06e549213af0178daa4bdfd6c89e1bd4fce5fbc95",
+          "a338afcdc4dee2ad9d409d569e44b78ec960ff9251856cb739eca0d8cca170a1",
+          "8a5d43f98c713e756106a2550c8ead9e4a16c91d2b55f9a240f82bb75fd12782",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523",
+          "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417",
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9",
+          "3bb5111e3b9e0c3242ed5a9fc25f4a5ac1d17d9afe5f6db59176a7022ba3ee0d",
+          "58a8c12fee654106b4b102a102fc1849dd84c65307d7fd5631b11e425533d6ed",
+          "d3642a56325a2f02f8eb896a7928901fb0010cedfe15a2ea5cf49144cfd13db2",
+          "f5c9f44a576976e96ae75ac06e549213af0178daa4bdfd6c89e1bd4fce5fbc95",
+          "501e36854daad9734507fe4018e52a61843b992b523e7725f8f0024117d856d0",
+          "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3",
+          "cf6bab02097f612b9037212b4466a5e775f50962fa391e0882e1cc7dbdab1dfb",
+          "5222179ba79f5a127befff92c5bf2bd92c1ce07f0dc231255168634f8056aee5",
+          "260c7a284c8fc47689ef1e442a56382767881fd051c1a6cfc1c0ee8f72fa3d09",
+          "7c2286ba8ee512b56aede8d8296387177331a899a61c2c0470cfe2a4dcca4896",
+          "0ba2ff2766c2c07bd5a09d2b10bf56d70d0d0c5558e372537d905217c3921a5a",
+          "8a5d43f98c713e756106a2550c8ead9e4a16c91d2b55f9a240f82bb75fd12782",
+          "70c5701b2738049ed4bb862eac491cad8def47d4fb7bbd36cb2846dc115ebefa",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523"
+        ],
+        "hit_chunk_ids": [
+          "3bb5111e3b9e0c3242ed5a9fc25f4a5ac1d17d9afe5f6db59176a7022ba3ee0d::sec_2::c_0",
+          "ddb15eaa04af393615f79bec9a756331f880b21f3290bd751cfce34a123c798f::root::c_0",
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9::sec_4::c_0",
+          "a1bde009d8b696dea36bd69f687f867703f184d2f83166e4c9374e1e5efeb4d2::root::c_0",
+          "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417::sec_15::c_0",
+          "f5c9f44a576976e96ae75ac06e549213af0178daa4bdfd6c89e1bd4fce5fbc95::sec_11::c_0",
+          "a338afcdc4dee2ad9d409d569e44b78ec960ff9251856cb739eca0d8cca170a1::sec_1::c_0",
+          "8a5d43f98c713e756106a2550c8ead9e4a16c91d2b55f9a240f82bb75fd12782::sec_1::c_0",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523::sec_8::c_0",
+          "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417::sec_20::c_0",
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9::sec_2::c_0",
+          "3bb5111e3b9e0c3242ed5a9fc25f4a5ac1d17d9afe5f6db59176a7022ba3ee0d::sec_3::c_0",
+          "58a8c12fee654106b4b102a102fc1849dd84c65307d7fd5631b11e425533d6ed::root::c_0",
+          "d3642a56325a2f02f8eb896a7928901fb0010cedfe15a2ea5cf49144cfd13db2::root::c_0",
+          "f5c9f44a576976e96ae75ac06e549213af0178daa4bdfd6c89e1bd4fce5fbc95::sec_7::c_0",
+          "501e36854daad9734507fe4018e52a61843b992b523e7725f8f0024117d856d0::root::c_0",
+          "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3::root::c_0",
+          "cf6bab02097f612b9037212b4466a5e775f50962fa391e0882e1cc7dbdab1dfb::sec_8::c_0",
+          "5222179ba79f5a127befff92c5bf2bd92c1ce07f0dc231255168634f8056aee5::sec_2::c_0",
+          "260c7a284c8fc47689ef1e442a56382767881fd051c1a6cfc1c0ee8f72fa3d09::sec_3::c_0",
+          "7c2286ba8ee512b56aede8d8296387177331a899a61c2c0470cfe2a4dcca4896::sec_3::c_0",
+          "0ba2ff2766c2c07bd5a09d2b10bf56d70d0d0c5558e372537d905217c3921a5a::sec_7::c_0",
+          "8a5d43f98c713e756106a2550c8ead9e4a16c91d2b55f9a240f82bb75fd12782::sec_5::c_0",
+          "70c5701b2738049ed4bb862eac491cad8def47d4fb7bbd36cb2846dc115ebefa::sec_2::c_0",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523::sec_10::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 174,
+        "layer2_hits": 0,
+        "timing_ms": 1745.29
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "3bb5111e3b9e0c3242ed5a9fc25f4a5ac1d17d9afe5f6db59176a7022ba3ee0d",
+        "section_id": "3bb5111e3b9e0c3242ed5a9fc25f4a5ac1d17d9afe5f6db59176a7022ba3ee0d::sec_2",
+        "receipt_id": "rcpt_db366835d23a",
+        "bytes_read": 393,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_CHUNK",
+        "doc_id": "ddb15eaa04af393615f79bec9a756331f880b21f3290bd751cfce34a123c798f",
+        "chunk_id": "ddb15eaa04af393615f79bec9a756331f880b21f3290bd751cfce34a123c798f::root::c_0",
+        "section_id": "ddb15eaa04af393615f79bec9a756331f880b21f3290bd751cfce34a123c798f::root",
+        "receipt_id": "rcpt_973776fd39b4",
+        "bytes_read": 1117,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_CHUNK",
+        "doc_id": "a1bde009d8b696dea36bd69f687f867703f184d2f83166e4c9374e1e5efeb4d2",
+        "chunk_id": "a1bde009d8b696dea36bd69f687f867703f184d2f83166e4c9374e1e5efeb4d2::root::c_0",
+        "section_id": "a1bde009d8b696dea36bd69f687f867703f184d2f83166e4c9374e1e5efeb4d2::root",
+        "receipt_id": "rcpt_12f6df513cdc",
+        "bytes_read": 1547,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_CHUNK",
+        "doc_id": "d3642a56325a2f02f8eb896a7928901fb0010cedfe15a2ea5cf49144cfd13db2",
+        "chunk_id": "d3642a56325a2f02f8eb896a7928901fb0010cedfe15a2ea5cf49144cfd13db2::root::c_0",
+        "section_id": "d3642a56325a2f02f8eb896a7928901fb0010cedfe15a2ea5cf49144cfd13db2::root",
+        "receipt_id": "rcpt_dd7388641af2",
+        "bytes_read": 1998,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417",
+        "section_id": "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417::sec_15",
+        "receipt_id": "rcpt_09df6cb0130d",
+        "bytes_read": 692,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9",
+        "section_id": "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9::sec_4",
+        "receipt_id": "rcpt_958541541718",
+        "bytes_read": 548,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "5222179ba79f5a127befff92c5bf2bd92c1ce07f0dc231255168634f8056aee5",
+        "section_id": "5222179ba79f5a127befff92c5bf2bd92c1ce07f0dc231255168634f8056aee5::sec_2",
+        "receipt_id": "rcpt_8c6c374cbb64",
+        "bytes_read": 351,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417",
+        "section_id": "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417::root",
+        "receipt_id": "rcpt_81508593961a",
+        "bytes_read": 16614,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "a1bde009d8b696dea36bd69f687f867703f184d2f83166e4c9374e1e5efeb4d2",
+        "section_id": "a1bde009d8b696dea36bd69f687f867703f184d2f83166e4c9374e1e5efeb4d2::root",
+        "receipt_id": "rcpt_26b89f6d8b85",
+        "bytes_read": 2806,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Find Wix guidance for connection errors after DNS updates and domain migration.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 174,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "whatsmydns.net",
+          "whatsmydns",
+          "propagation",
+          "propagated",
+          "net",
+          "wait",
+          "lookup",
+          "domain",
+          "host",
+          "dns records using",
+          "48",
+          "servers",
+          "checking your domain",
+          "perform",
+          "48hrs",
+          "correct",
+          "misconfigured dns",
+          "domains",
+          "propagate",
+          "pointing"
+        ],
+        "protected_seed_doc_ids": [
+          "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3",
+          "8a5d43f98c713e756106a2550c8ead9e4a16c91d2b55f9a240f82bb75fd12782",
+          "3bb5111e3b9e0c3242ed5a9fc25f4a5ac1d17d9afe5f6db59176a7022ba3ee0d",
+          "f5c9f44a576976e96ae75ac06e549213af0178daa4bdfd6c89e1bd4fce5fbc95",
+          "0ba2ff2766c2c07bd5a09d2b10bf56d70d0d0c5558e372537d905217c3921a5a",
+          "f21e23a1cd13dc02dfde5a722330f7ba5fa088d6b5c5b57dd170df58f53e7ec3",
+          "6f06822050545a44b061a611db6a619cbc3eac59a271b77cbda70adeb63ed913"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "3bb5111e3b9e0c3242ed5a9fc25f4a5ac1d17d9afe5f6db59176a7022ba3ee0d",
+          "ddb15eaa04af393615f79bec9a756331f880b21f3290bd751cfce34a123c798f",
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9",
+          "a1bde009d8b696dea36bd69f687f867703f184d2f83166e4c9374e1e5efeb4d2",
+          "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417",
+          "f5c9f44a576976e96ae75ac06e549213af0178daa4bdfd6c89e1bd4fce5fbc95",
+          "a338afcdc4dee2ad9d409d569e44b78ec960ff9251856cb739eca0d8cca170a1",
+          "8a5d43f98c713e756106a2550c8ead9e4a16c91d2b55f9a240f82bb75fd12782",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523",
+          "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417",
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9",
+          "3bb5111e3b9e0c3242ed5a9fc25f4a5ac1d17d9afe5f6db59176a7022ba3ee0d",
+          "58a8c12fee654106b4b102a102fc1849dd84c65307d7fd5631b11e425533d6ed",
+          "d3642a56325a2f02f8eb896a7928901fb0010cedfe15a2ea5cf49144cfd13db2",
+          "f5c9f44a576976e96ae75ac06e549213af0178daa4bdfd6c89e1bd4fce5fbc95",
+          "501e36854daad9734507fe4018e52a61843b992b523e7725f8f0024117d856d0",
+          "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3",
+          "cf6bab02097f612b9037212b4466a5e775f50962fa391e0882e1cc7dbdab1dfb",
+          "5222179ba79f5a127befff92c5bf2bd92c1ce07f0dc231255168634f8056aee5",
+          "260c7a284c8fc47689ef1e442a56382767881fd051c1a6cfc1c0ee8f72fa3d09",
+          "7c2286ba8ee512b56aede8d8296387177331a899a61c2c0470cfe2a4dcca4896",
+          "0ba2ff2766c2c07bd5a09d2b10bf56d70d0d0c5558e372537d905217c3921a5a",
+          "8a5d43f98c713e756106a2550c8ead9e4a16c91d2b55f9a240f82bb75fd12782",
+          "70c5701b2738049ed4bb862eac491cad8def47d4fb7bbd36cb2846dc115ebefa",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523"
+        ],
+        "hit_chunk_ids": [
+          "3bb5111e3b9e0c3242ed5a9fc25f4a5ac1d17d9afe5f6db59176a7022ba3ee0d::sec_2::c_0",
+          "ddb15eaa04af393615f79bec9a756331f880b21f3290bd751cfce34a123c798f::root::c_0",
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9::sec_4::c_0",
+          "a1bde009d8b696dea36bd69f687f867703f184d2f83166e4c9374e1e5efeb4d2::root::c_0",
+          "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417::sec_15::c_0",
+          "f5c9f44a576976e96ae75ac06e549213af0178daa4bdfd6c89e1bd4fce5fbc95::sec_11::c_0",
+          "a338afcdc4dee2ad9d409d569e44b78ec960ff9251856cb739eca0d8cca170a1::sec_1::c_0",
+          "8a5d43f98c713e756106a2550c8ead9e4a16c91d2b55f9a240f82bb75fd12782::sec_1::c_0",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523::sec_8::c_0",
+          "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417::sec_20::c_0",
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9::sec_2::c_0",
+          "3bb5111e3b9e0c3242ed5a9fc25f4a5ac1d17d9afe5f6db59176a7022ba3ee0d::sec_3::c_0",
+          "58a8c12fee654106b4b102a102fc1849dd84c65307d7fd5631b11e425533d6ed::root::c_0",
+          "d3642a56325a2f02f8eb896a7928901fb0010cedfe15a2ea5cf49144cfd13db2::root::c_0",
+          "f5c9f44a576976e96ae75ac06e549213af0178daa4bdfd6c89e1bd4fce5fbc95::sec_7::c_0",
+          "501e36854daad9734507fe4018e52a61843b992b523e7725f8f0024117d856d0::root::c_0",
+          "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3::root::c_0",
+          "cf6bab02097f612b9037212b4466a5e775f50962fa391e0882e1cc7dbdab1dfb::sec_8::c_0",
+          "5222179ba79f5a127befff92c5bf2bd92c1ce07f0dc231255168634f8056aee5::sec_2::c_0",
+          "260c7a284c8fc47689ef1e442a56382767881fd051c1a6cfc1c0ee8f72fa3d09::sec_3::c_0",
+          "7c2286ba8ee512b56aede8d8296387177331a899a61c2c0470cfe2a4dcca4896::sec_3::c_0",
+          "0ba2ff2766c2c07bd5a09d2b10bf56d70d0d0c5558e372537d905217c3921a5a::sec_7::c_0",
+          "8a5d43f98c713e756106a2550c8ead9e4a16c91d2b55f9a240f82bb75fd12782::sec_5::c_0",
+          "70c5701b2738049ed4bb862eac491cad8def47d4fb7bbd36cb2846dc115ebefa::sec_2::c_0",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523::sec_10::c_0"
+        ],
+        "timing_ms": 1745.29
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6031,
+        "output": 126,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6157
+      },
+      {
+        "turn_index": 1,
+        "input": 6975,
+        "output": 803,
+        "cache_read": 5888,
+        "cache_write": 0,
+        "total_tokens": 13666
+      },
+      {
+        "turn_index": 2,
+        "input": 6418,
+        "output": 454,
+        "cache_read": 12672,
+        "cache_write": 0,
+        "total_tokens": 19544
+      },
+      {
+        "turn_index": 3,
+        "input": 10096,
+        "output": 280,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 13576
+      },
+      {
+        "turn_index": 0,
+        "input": 884,
+        "output": 258,
+        "cache_read": 18944,
+        "cache_write": 0,
+        "total_tokens": 20086
+      },
+      {
+        "turn_index": 1,
+        "input": 6205,
+        "output": 849,
+        "cache_read": 19712,
+        "cache_write": 0,
+        "total_tokens": 26766
+      },
+      {
+        "turn_index": 5,
+        "input": 8716,
+        "output": 1014,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 9730
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_db366835d23a",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "3bb5111e3b9e0c3242ed5a9fc25f4a5ac1d17d9afe5f6db59176a7022ba3ee0d",
+      "doc_version": "dv_79f4117b5b",
+      "section_id": "3bb5111e3b9e0c3242ed5a9fc25f4a5ac1d17d9afe5f6db59176a7022ba3ee0d::sec_2",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          1782,
+          2175
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "10f94bdb2a69"
+    },
+    {
+      "receipt_id": "rcpt_973776fd39b4",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "ddb15eaa04af393615f79bec9a756331f880b21f3290bd751cfce34a123c798f",
+      "doc_version": "dv_ab8e035110",
+      "section_id": "ddb15eaa04af393615f79bec9a756331f880b21f3290bd751cfce34a123c798f::root",
+      "read_scope": "CHUNK",
+      "actual_read_ranges": [
+        [
+          0,
+          1117
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "ab8e03511024"
+    },
+    {
+      "receipt_id": "rcpt_12f6df513cdc",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "a1bde009d8b696dea36bd69f687f867703f184d2f83166e4c9374e1e5efeb4d2",
+      "doc_version": "dv_c424d08e92",
+      "section_id": "a1bde009d8b696dea36bd69f687f867703f184d2f83166e4c9374e1e5efeb4d2::root",
+      "read_scope": "CHUNK",
+      "actual_read_ranges": [
+        [
+          0,
+          1547
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "3309f4dcb68b"
+    },
+    {
+      "receipt_id": "rcpt_dd7388641af2",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "d3642a56325a2f02f8eb896a7928901fb0010cedfe15a2ea5cf49144cfd13db2",
+      "doc_version": "dv_c842fe3af0",
+      "section_id": "d3642a56325a2f02f8eb896a7928901fb0010cedfe15a2ea5cf49144cfd13db2::root",
+      "read_scope": "CHUNK",
+      "actual_read_ranges": [
+        [
+          0,
+          1998
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "3ee6fa6a6bf3"
+    },
+    {
+      "receipt_id": "rcpt_09df6cb0130d",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417",
+      "doc_version": "dv_0fabbef1a0",
+      "section_id": "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417::sec_15",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          11061,
+          11753
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "aae59cde709a"
+    },
+    {
+      "receipt_id": "rcpt_958541541718",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9",
+      "doc_version": "dv_486d6e1ccd",
+      "section_id": "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9::sec_4",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          3572,
+          4120
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "19dd27f9a6cb"
+    },
+    {
+      "receipt_id": "rcpt_8c6c374cbb64",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "5222179ba79f5a127befff92c5bf2bd92c1ce07f0dc231255168634f8056aee5",
+      "doc_version": "dv_1eae07a9c4",
+      "section_id": "5222179ba79f5a127befff92c5bf2bd92c1ce07f0dc231255168634f8056aee5::sec_2",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          1190,
+          1541
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "a6eff84143c3"
+    },
+    {
+      "receipt_id": "rcpt_81508593961a",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417",
+      "doc_version": "dv_0fabbef1a0",
+      "section_id": "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          16614
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "0fabbef1a014"
+    },
+    {
+      "receipt_id": "rcpt_26b89f6d8b85",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "a1bde009d8b696dea36bd69f687f867703f184d2f83166e4c9374e1e5efeb4d2",
+      "doc_version": "dv_c424d08e92",
+      "section_id": "a1bde009d8b696dea36bd69f687f867703f184d2f83166e4c9374e1e5efeb4d2::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          2806
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "c424d08e92bf"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_6e3a65b3667947d98367f8a7b7b1e513|fc_0c837591c1752dd2016b0f1eddd21887d2876ab890ea636e3a",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_6e3a65b3667947d98367f8a7b7b1e513|fc_0c837591c1752dd2016b0f1eddd21887d2876ab890ea636e3a",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "3bb5111e3b9e0c3242ed5a9fc25f4a5ac1d17d9afe5f6db59176a7022ba3ee0d",
+          "ddb15eaa04af393615f79bec9a756331f880b21f3290bd751cfce34a123c798f",
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9",
+          "a1bde009d8b696dea36bd69f687f867703f184d2f83166e4c9374e1e5efeb4d2",
+          "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417",
+          "f5c9f44a576976e96ae75ac06e549213af0178daa4bdfd6c89e1bd4fce5fbc95",
+          "a338afcdc4dee2ad9d409d569e44b78ec960ff9251856cb739eca0d8cca170a1",
+          "8a5d43f98c713e756106a2550c8ead9e4a16c91d2b55f9a240f82bb75fd12782",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523",
+          "58a8c12fee654106b4b102a102fc1849dd84c65307d7fd5631b11e425533d6ed",
+          "d3642a56325a2f02f8eb896a7928901fb0010cedfe15a2ea5cf49144cfd13db2",
+          "501e36854daad9734507fe4018e52a61843b992b523e7725f8f0024117d856d0",
+          "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3",
+          "cf6bab02097f612b9037212b4466a5e775f50962fa391e0882e1cc7dbdab1dfb",
+          "5222179ba79f5a127befff92c5bf2bd92c1ce07f0dc231255168634f8056aee5",
+          "260c7a284c8fc47689ef1e442a56382767881fd051c1a6cfc1c0ee8f72fa3d09",
+          "7c2286ba8ee512b56aede8d8296387177331a899a61c2c0470cfe2a4dcca4896",
+          "0ba2ff2766c2c07bd5a09d2b10bf56d70d0d0c5558e372537d905217c3921a5a",
+          "70c5701b2738049ed4bb862eac491cad8def47d4fb7bbd36cb2846dc115ebefa"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-19/19 | snapshot=snap_wixqa_w15m1_terra_full_17fd55a6cf | profile=adaptive_hybrid | raw_hits=25 (pool=174) | mode=SORT_ONLY | jev_reranked=true | 1745.29ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=19 | candidate_pool=174 | Advice: H"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_ff9e52620a7a41aa8044fb40b45d3598|fc_0c837591c1752dd2016b0f1ee1ab4487d2aee234380d5186ac",
+          "name": "read_node",
+          "docId": "3bb5111e3b9e0c3242ed5a9fc25f4a5ac1d17d9afe5f6db59176a7022ba3ee0d",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_25a9e13795454f0083bf0e887ad51e38|fc_0c837591c1752dd2016b0f1ee6a64887d2a5da654dca51823e",
+          "name": "read_node",
+          "docId": "ddb15eaa04af393615f79bec9a756331f880b21f3290bd751cfce34a123c798f",
+          "action": "READ_CHUNK"
+        },
+        {
+          "id": "call_7cc6255dae884aea93315c13e9b27787|fc_0c837591c1752dd2016b0f1ee6a64887d2b102b88e47a18ec9",
+          "name": "read_node",
+          "docId": "a1bde009d8b696dea36bd69f687f867703f184d2f83166e4c9374e1e5efeb4d2",
+          "action": "READ_CHUNK"
+        },
+        {
+          "id": "call_7fa34916ab62477bbf902fff8b917bc6|fc_0c837591c1752dd2016b0f1ee6a64887d29d72c9c08bd12c47",
+          "name": "read_node",
+          "docId": "d3642a56325a2f02f8eb896a7928901fb0010cedfe15a2ea5cf49144cfd13db2",
+          "action": "READ_CHUNK"
+        },
+        {
+          "id": "call_87688321566f4467bf9fd87a04dc6d28|fc_0c837591c1752dd2016b0f1ee6a64887d2840c0d657955d5d7",
+          "name": "read_node",
+          "docId": "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_43a727c357b64e4f86afde63f1da1d81|fc_0c837591c1752dd2016b0f1ee6a64887d2a05732aa546e0be1",
+          "name": "read_node",
+          "docId": "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_1d0c656e52e54922bec65cd7701c4cc1|fc_0c837591c1752dd2016b0f1ee6a64887d290db1ff223ece47f",
+          "name": "read_node",
+          "docId": "5222179ba79f5a127befff92c5bf2bd92c1ce07f0dc231255168634f8056aee5",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ff9e52620a7a41aa8044fb40b45d3598|fc_0c837591c1752dd2016b0f1ee1ab4487d2aee234380d5186ac",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "3bb5111e3b9e0c3242ed5a9fc25f4a5ac1d17d9afe5f6db59176a7022ba3ee0d"
+        ],
+        "receiptIds": [
+          "rcpt_db366835d23a"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=3bb5111e3b9e0c3242ed5a9fc25f4a5ac1d17d9afe5f6db59176a7022ba3ee0d \"Checking Your Domain's DNS Records Using whatsmydns.net\" | path=\"Checking Your Domain's DNS Records Using whatsmydns.net > To check your domain records:\"]\n[ReadReceipt: rcpt_db366835d23a | doc_cit"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_25a9e13795454f0083bf0e887ad51e38|fc_0c837591c1752dd2016b0f1ee6a64887d2a5da654dca51823e",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ddb15eaa04af393615f79bec9a756331f880b21f3290bd751cfce34a123c798f"
+        ],
+        "receiptIds": [
+          "rcpt_973776fd39b4"
+        ],
+        "textPreview": "[read_node READ_CHUNK | doc=ddb15eaa04af393615f79bec9a756331f880b21f3290bd751cfce34a123c798f \"Domain is Connected to Your Wix Site, but the Site is Not Live\" | path=\"Domain is Connected to Your Wix Site, but the Site is Not Live\"]\n[ReadReceipt: rcpt_973776fd39b4 | doc_cite=[ddb15eaa04af393615f79bec9"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_7cc6255dae884aea93315c13e9b27787|fc_0c837591c1752dd2016b0f1ee6a64887d2b102b88e47a18ec9",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "a1bde009d8b696dea36bd69f687f867703f184d2f83166e4c9374e1e5efeb4d2"
+        ],
+        "receiptIds": [
+          "rcpt_12f6df513cdc"
+        ],
+        "textPreview": "[read_node READ_CHUNK | doc=a1bde009d8b696dea36bd69f687f867703f184d2f83166e4c9374e1e5efeb4d2 \"Flushing Your DNS\" | path=\"Flushing Your DNS\"]\n[ReadReceipt: rcpt_12f6df513cdc | doc_cite=[a1bde009d8b696dea36bd69f687f867703f184d2f83166e4c9374e1e5efeb4d2#L1-L19] | ranges=[[0,1547]] | bytes=1547 | sha256="
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_7fa34916ab62477bbf902fff8b917bc6|fc_0c837591c1752dd2016b0f1ee6a64887d29d72c9c08bd12c47",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "d3642a56325a2f02f8eb896a7928901fb0010cedfe15a2ea5cf49144cfd13db2"
+        ],
+        "receiptIds": [
+          "rcpt_dd7388641af2"
+        ],
+        "textPreview": "[read_node READ_CHUNK | doc=d3642a56325a2f02f8eb896a7928901fb0010cedfe15a2ea5cf49144cfd13db2 \"About Domain Propagation\" | path=\"About Domain Propagation\"]\n[ReadReceipt: rcpt_dd7388641af2 | doc_cite=[d3642a56325a2f02f8eb896a7928901fb0010cedfe15a2ea5cf49144cfd13db2#L1-L20] | ranges=[[0,1998]] | bytes="
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_87688321566f4467bf9fd87a04dc6d28|fc_0c837591c1752dd2016b0f1ee6a64887d2840c0d657955d5d7",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417"
+        ],
+        "receiptIds": [
+          "rcpt_09df6cb0130d"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417 \"Wix Domain Assistant\" | path=\"Wix Domain Assistant > Issues with a domain connected via name servers > Check that your SSL certificate is properly issued\"]\n[ReadReceipt: rcpt_09df6cb0130d | doc_ci"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_43a727c357b64e4f86afde63f1da1d81|fc_0c837591c1752dd2016b0f1ee6a64887d2a05732aa546e0be1",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9"
+        ],
+        "receiptIds": [
+          "rcpt_958541541718"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9 \"Switching Your Domain's Connection Method\" | path=\"Switching Your Domain's Connection Method > To change your connection from nameservers to pointing :\"]\n[ReadReceipt: rcpt_958541541718 | doc_cite"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_1d0c656e52e54922bec65cd7701c4cc1|fc_0c837591c1752dd2016b0f1ee6a64887d290db1ff223ece47f",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "5222179ba79f5a127befff92c5bf2bd92c1ce07f0dc231255168634f8056aee5"
+        ],
+        "receiptIds": [
+          "rcpt_8c6c374cbb64"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=5222179ba79f5a127befff92c5bf2bd92c1ce07f0dc231255168634f8056aee5 \"Troubleshooting Virus, Malware, and Phishing Warnings\" | path=\"Troubleshooting Virus, Malware, and Phishing Warnings > Domain propagation\"]\n[ReadReceipt: rcpt_8c6c374cbb64 | doc_cite=[5222179ba79f"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "Your DNS changes may still be **propagating**. This can take up to **48 hours** after the records are updated; during that time, your site may be unavailable on some devices or show a security warning. [d3642a56325a2f02f8eb896a7928901fb0010cedfe15a2ea5cf49144cfd13db2#L16-L20]\n\nHere’s what to check:\n\n1. **Confirm the Wix setup:** Make sure your site is published, has a plan that supports connecting a domain, and the domain is connected to the correct site in Wix. [ddb15eaa04af393615f79bec9a756331f880b21f3290bd751cfce34a123c798f#L10-L19]\n2. **Check the DNS records:** Compare the records at your "
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nInspect the unread troubleshooting sections of the Wix Domain Assistant, including connection-method and unsupported-record checks, and the Windows and Mac instructions in the DNS-flushing guide. Add"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_0ac085cc232f4eb3b0da489e0edbabac|fc_00170421ae3f7f94016b0f1ef30d9087d1894dd4313d6ff1b6",
+          "name": "read_node",
+          "docId": "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_0aa950b4d8cb442c9215adec709163e1|fc_00170421ae3f7f94016b0f1ef46ea887d1bf946f2f9dd48f21",
+          "name": "read_node",
+          "docId": "a1bde009d8b696dea36bd69f687f867703f184d2f83166e4c9374e1e5efeb4d2",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_0ac085cc232f4eb3b0da489e0edbabac|fc_00170421ae3f7f94016b0f1ef30d9087d1894dd4313d6ff1b6",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417"
+        ],
+        "receiptIds": [
+          "rcpt_81508593961a"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417 \"Wix Domain Assistant\" | path=\"Wix Domain Assistant\"]\n[ReadReceipt: rcpt_81508593961a | doc_cite=[9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417#L1-L391] | ranges=[[0,16614]] | by"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_0aa950b4d8cb442c9215adec709163e1|fc_00170421ae3f7f94016b0f1ef46ea887d1bf946f2f9dd48f21",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "a1bde009d8b696dea36bd69f687f867703f184d2f83166e4c9374e1e5efeb4d2"
+        ],
+        "receiptIds": [
+          "rcpt_26b89f6d8b85"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=a1bde009d8b696dea36bd69f687f867703f184d2f83166e4c9374e1e5efeb4d2 \"Flushing Your DNS\" | path=\"Flushing Your DNS\"]\n[ReadReceipt: rcpt_26b89f6d8b85 | doc_cite=[a1bde009d8b696dea36bd69f687f867703f184d2f83166e4c9374e1e5efeb4d2#L1-L66] | ranges=[[0,2806]] | bytes=2806"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "Your DNS changes may still be **propagating**. This can take up to **48 hours** after the records are updated. During that time, your site may be unavailable on some devices or appear insecure. [d3642a56325a2f02f8eb896a7928901fb0010cedfe15a2ea5cf49144cfd13db2#L16-L20]\n\nTry these checks:\n\n1. **Confirm your Wix setup.** Make sure the site is published, its Premium or Studio plan is active, and the domain is assigned to the correct site. Also confirm that the domain registration is active and hasn’t expired. [9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417#L160-L240]\n\n2. **Check "
+    }
+  ]
+}

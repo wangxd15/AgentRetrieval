@@ -1,0 +1,1117 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "herb",
+  "corpus_version": "snap_herb_v11_ee0843b8b4",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/herb/snap_herb_v11_ee0843b8b4",
+  "query_id": "herb_EdgeForce_014",
+  "eval_track": "COVERAGE_NUGGETS",
+  "question": "What new features about implementing JWT authentication for security are added to EdgeForce?",
+  "final_answer_text": "EdgeForce’s JWT security work covers four capabilities:\n\n- **Token generation and validation:** A utility creates, signs and verifies JWTs for user authentication, using a secret key. PR #6 was merged. [EdgeForce/github_com_salesforce_EF_AIX_pull_6#L9-L13]\n- **Login integration:** The login endpoint issues a JWT after successful authentication, and the client handles token storage. PR #10 was merged, with updated tests verifying token issuance. [EdgeForce/github_com_salesforce_EF_AIX_pull_10#L9-L12]\n- **Protected-route verification:** Completed middleware checks JWTs so that only requests with valid tokens can access protected routes. The team also reported that login and registration endpoints were implemented and tested. [EdgeForce/product_dev_EdgeForce_6#L11-L15]\n- **Claims-based permissions:** An access-control update checks user permissions against JWT claims, with tests and documentation. A sprint review reported the integration as completed, but the associated PR #16 was approved **and not merged**; on November 19, the team agreed to keep it open pending further product-direction updates. [EdgeForce/product_dev_EdgeForce_7#L15-L16] [EdgeForce/github_com_salesforce_EF_AIX_pull_16#L9-L12] [EdgeForce/20261119-7-26107#L9-L9] [EdgeForce/20261119-8-0d81a#L9-L9]\n\n**Status caveat:** The product team later reported a change in direction: JWT authentication might no longer be needed for the login flow or the access-control update. Thus, the merged work and sprint reports establish what was implemented, but not that all of it remains part of the intended product direction. [EdgeForce/20261025-1-41cc2#L9-L9] [EdgeForce/20261119-1-b3204#L9-L9]",
+  "wall_clock_ms": 68802,
+  "aborted_or_timed_out": false,
+  "turn_count": 6,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 127455,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 2596,
+    "max_search_calls": 8,
+    "used_search_calls": 1,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 17539,
+    "max_jev_calls": 32,
+    "used_jev_calls": 1,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 68836
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 4,
+    "queryEntityLedgerCalls": 1,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Find primary descriptions of EdgeForce JWT authentication security feature additions.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "features",
+            "qi_text": "EdgeForce JWT authentication security new features"
+          }
+        ],
+        "hit_doc_ids": [
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_16",
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_6",
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_10",
+          "EdgeForce/product_dev_EdgeForce_6",
+          "EdgeForce/product_dev_EdgeForce_5",
+          "EdgeForce/20261117-2-64074",
+          "EdgeForce/20261117-0-a1ff9",
+          "EdgeForce/product_dev_EdgeForce_4",
+          "EdgeForce/20261011-2-c4882",
+          "EdgeForce/product_dev_EF_AIX_1",
+          "InsightForce/product_dev_InsightForce_3",
+          "herb_map/EdgeForce",
+          "EdgeForce/20261119-2-0afbb",
+          "EdgeForce/20261011-0-591f7",
+          "EdgeForce/20261117-4-9574e",
+          "EdgeForce/20261119-7-26107",
+          "EdgeForce/20261024-0-ab80b",
+          "SentimentForce/20261008-5-d5995",
+          "EdgeForce/product_dev_EF_AIX_2",
+          "EdgeForce/20261024-5-b27c3",
+          "FlowForce/product_dev_FlowForce_4",
+          "EdgeForce/20261024-3-082df",
+          "EdgeForce/20261016-2-2e7c7",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_6",
+          "EdgeForce/20261119-1-b3204"
+        ],
+        "hit_chunk_ids": [
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_16::sec_1::c_0",
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_6::sec_1::c_0",
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_10::sec_1::c_0",
+          "EdgeForce/product_dev_EdgeForce_6::sec_1::c_0",
+          "EdgeForce/product_dev_EdgeForce_5::sec_1::c_0",
+          "EdgeForce/20261117-2-64074::sec_1::c_0",
+          "EdgeForce/20261117-0-a1ff9::sec_1::c_0",
+          "EdgeForce/product_dev_EdgeForce_4::sec_1::c_0",
+          "EdgeForce/20261011-2-c4882::sec_1::c_0",
+          "EdgeForce/product_dev_EF_AIX_1::sec_1::c_0",
+          "InsightForce/product_dev_InsightForce_3::sec_1::c_0",
+          "herb_map/EdgeForce::sec_5::c_0",
+          "EdgeForce/20261119-2-0afbb::sec_1::c_0",
+          "EdgeForce/20261011-0-591f7::sec_1::c_0",
+          "EdgeForce/20261117-4-9574e::sec_1::c_0",
+          "EdgeForce/20261119-7-26107::sec_1::c_0",
+          "EdgeForce/20261024-0-ab80b::sec_1::c_0",
+          "SentimentForce/20261008-5-d5995::sec_1::c_0",
+          "EdgeForce/product_dev_EF_AIX_2::sec_1::c_0",
+          "EdgeForce/20261024-5-b27c3::sec_1::c_0",
+          "FlowForce/product_dev_FlowForce_4::sec_1::c_0",
+          "EdgeForce/20261024-3-082df::sec_1::c_0",
+          "EdgeForce/20261016-2-2e7c7::sec_1::c_0",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_6::sec_1::c_0",
+          "EdgeForce/20261119-1-b3204::sec_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 125,
+        "layer2_hits": 0,
+        "timing_ms": 4366.91
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "EdgeForce/github_com_salesforce_EF_AIX_pull_16",
+        "section_id": "EdgeForce/github_com_salesforce_EF_AIX_pull_16::sec_1",
+        "receipt_id": "rcpt_d983eb86c2ca",
+        "bytes_read": 1171,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "EdgeForce/github_com_salesforce_EF_AIX_pull_6",
+        "section_id": "EdgeForce/github_com_salesforce_EF_AIX_pull_6::sec_1",
+        "receipt_id": "rcpt_57764da80a51",
+        "bytes_read": 1386,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "EdgeForce/github_com_salesforce_EF_AIX_pull_10",
+        "section_id": "EdgeForce/github_com_salesforce_EF_AIX_pull_10::sec_1",
+        "receipt_id": "rcpt_83e88e026ff0",
+        "bytes_read": 1251,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "EdgeForce/product_dev_EdgeForce_6",
+        "section_id": "EdgeForce/product_dev_EdgeForce_6::sec_1",
+        "receipt_id": "rcpt_dc39ec9c17df",
+        "bytes_read": 2848,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "EdgeForce/product_dev_EdgeForce_5",
+        "section_id": "EdgeForce/product_dev_EdgeForce_5::sec_1",
+        "receipt_id": "rcpt_384c03326d44",
+        "bytes_read": 2830,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "EdgeForce/20261119-7-26107",
+        "section_id": "EdgeForce/20261119-7-26107::sec_1",
+        "receipt_id": "rcpt_019002859021",
+        "bytes_read": 538,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "EdgeForce/20261025-1-41cc2",
+        "section_id": "EdgeForce/20261025-1-41cc2::sec_1",
+        "receipt_id": "rcpt_7ab8b5dbba09",
+        "bytes_read": 526,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "EdgeForce/20261117-2-64074",
+        "section_id": "EdgeForce/20261117-2-64074::sec_1",
+        "receipt_id": "rcpt_cd1989b4e263",
+        "bytes_read": 655,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "EdgeForce/20261119-0-65446",
+        "section_id": "EdgeForce/20261119-0-65446::sec_1",
+        "receipt_id": "rcpt_00a7cf2c3791",
+        "bytes_read": 506,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "EdgeForce/20261119-6-697cf",
+        "section_id": "EdgeForce/20261119-6-697cf::sec_1",
+        "receipt_id": "rcpt_007d6f3dd974",
+        "bytes_read": 456,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "EdgeForce/20261119-8-0d81a",
+        "section_id": "EdgeForce/20261119-8-0d81a::sec_1",
+        "receipt_id": "rcpt_7600aed5ae10",
+        "bytes_read": 471,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "EdgeForce/20261117-0-a1ff9",
+        "section_id": "EdgeForce/20261117-0-a1ff9::sec_1",
+        "receipt_id": "rcpt_7d5369138eaa",
+        "bytes_read": 628,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "EdgeForce/20261117-4-9574e",
+        "section_id": "EdgeForce/20261117-4-9574e::sec_1",
+        "receipt_id": "rcpt_fbf3c8977eef",
+        "bytes_read": 652,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "EdgeForce/20261119-1-b3204",
+        "section_id": "EdgeForce/20261119-1-b3204::sec_1",
+        "receipt_id": "rcpt_fea91199e673",
+        "bytes_read": 553,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "EdgeForce/product_dev_EdgeForce_7",
+        "section_id": "EdgeForce/product_dev_EdgeForce_7::sec_1",
+        "receipt_id": "rcpt_00d9ce2a7d60",
+        "bytes_read": 3068,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Find primary descriptions of EdgeForce JWT authentication security feature additions.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 125,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "login",
+          "token",
+          "policies",
+          "client-side",
+          "integrate jwt authentication",
+          "control",
+          "tokens",
+          "user login flow",
+          "client",
+          "update access control policies",
+          "use jwt authentication",
+          "task",
+          "complete",
+          "flow",
+          "verification",
+          "2026-10-11t11",
+          "david miller",
+          "including",
+          "confirm",
+          "hannah brown"
+        ],
+        "protected_seed_doc_ids": [
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_10",
+          "EdgeForce/20261024-0-ab80b",
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_16",
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_6",
+          "EdgeForce/20261011-0-591f7",
+          "EdgeForce/20261119-1-b3204",
+          "EdgeForce/20261119-3-fbd80",
+          "EdgeForce/20261119-7-26107",
+          "EdgeForce/20261025-1-41cc2"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_16",
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_6",
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_10",
+          "EdgeForce/product_dev_EdgeForce_6",
+          "EdgeForce/product_dev_EdgeForce_5",
+          "EdgeForce/20261117-2-64074",
+          "EdgeForce/20261117-0-a1ff9",
+          "EdgeForce/product_dev_EdgeForce_4",
+          "EdgeForce/20261011-2-c4882",
+          "EdgeForce/product_dev_EF_AIX_1",
+          "InsightForce/product_dev_InsightForce_3",
+          "herb_map/EdgeForce",
+          "EdgeForce/20261119-2-0afbb",
+          "EdgeForce/20261011-0-591f7",
+          "EdgeForce/20261117-4-9574e",
+          "EdgeForce/20261119-7-26107",
+          "EdgeForce/20261024-0-ab80b",
+          "SentimentForce/20261008-5-d5995",
+          "EdgeForce/product_dev_EF_AIX_2",
+          "EdgeForce/20261024-5-b27c3",
+          "FlowForce/product_dev_FlowForce_4",
+          "EdgeForce/20261024-3-082df",
+          "EdgeForce/20261016-2-2e7c7",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_6",
+          "EdgeForce/20261119-1-b3204"
+        ],
+        "hit_chunk_ids": [
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_16::sec_1::c_0",
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_6::sec_1::c_0",
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_10::sec_1::c_0",
+          "EdgeForce/product_dev_EdgeForce_6::sec_1::c_0",
+          "EdgeForce/product_dev_EdgeForce_5::sec_1::c_0",
+          "EdgeForce/20261117-2-64074::sec_1::c_0",
+          "EdgeForce/20261117-0-a1ff9::sec_1::c_0",
+          "EdgeForce/product_dev_EdgeForce_4::sec_1::c_0",
+          "EdgeForce/20261011-2-c4882::sec_1::c_0",
+          "EdgeForce/product_dev_EF_AIX_1::sec_1::c_0",
+          "InsightForce/product_dev_InsightForce_3::sec_1::c_0",
+          "herb_map/EdgeForce::sec_5::c_0",
+          "EdgeForce/20261119-2-0afbb::sec_1::c_0",
+          "EdgeForce/20261011-0-591f7::sec_1::c_0",
+          "EdgeForce/20261117-4-9574e::sec_1::c_0",
+          "EdgeForce/20261119-7-26107::sec_1::c_0",
+          "EdgeForce/20261024-0-ab80b::sec_1::c_0",
+          "SentimentForce/20261008-5-d5995::sec_1::c_0",
+          "EdgeForce/product_dev_EF_AIX_2::sec_1::c_0",
+          "EdgeForce/20261024-5-b27c3::sec_1::c_0",
+          "FlowForce/product_dev_FlowForce_4::sec_1::c_0",
+          "EdgeForce/20261024-3-082df::sec_1::c_0",
+          "EdgeForce/20261016-2-2e7c7::sec_1::c_0",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_6::sec_1::c_0",
+          "EdgeForce/20261119-1-b3204::sec_1::c_0"
+        ],
+        "timing_ms": 4366.91
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6238,
+        "output": 128,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6366
+      },
+      {
+        "turn_index": 1,
+        "input": 7111,
+        "output": 506,
+        "cache_read": 6272,
+        "cache_write": 0,
+        "total_tokens": 13889
+      },
+      {
+        "turn_index": 2,
+        "input": 4930,
+        "output": 293,
+        "cache_read": 13696,
+        "cache_write": 0,
+        "total_tokens": 18919
+      },
+      {
+        "turn_index": 3,
+        "input": 11628,
+        "output": 390,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 15218
+      },
+      {
+        "turn_index": 0,
+        "input": 399,
+        "output": 422,
+        "cache_read": 18816,
+        "cache_write": 0,
+        "total_tokens": 19637
+      },
+      {
+        "turn_index": 1,
+        "input": 3644,
+        "output": 69,
+        "cache_read": 19456,
+        "cache_write": 0,
+        "total_tokens": 23169
+      },
+      {
+        "turn_index": 2,
+        "input": 968,
+        "output": 382,
+        "cache_read": 23040,
+        "cache_write": 0,
+        "total_tokens": 24390
+      },
+      {
+        "turn_index": 6,
+        "input": 8057,
+        "output": 406,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 8463
+      }
+    ],
+    "preDeliverySkippedTopRankReasons": [
+      {
+        "doc_id": "EdgeForce/20261117-0-a1ff9",
+        "rank": 7,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] passage is a distinct sibling concerning the JWT access-control update."
+      },
+      {
+        "doc_id": "EdgeForce/20261011-2-c4882",
+        "rank": 9,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] passage is a distinct sibling concerning JWT generation and validation."
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_d983eb86c2ca",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "EdgeForce/github_com_salesforce_EF_AIX_pull_16",
+      "doc_version": "dv_c1b69678c7",
+      "section_id": "EdgeForce/github_com_salesforce_EF_AIX_pull_16::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1171
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "c1b69678c77f"
+    },
+    {
+      "receipt_id": "rcpt_57764da80a51",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "EdgeForce/github_com_salesforce_EF_AIX_pull_6",
+      "doc_version": "dv_9803268683",
+      "section_id": "EdgeForce/github_com_salesforce_EF_AIX_pull_6::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1386
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "98032686839e"
+    },
+    {
+      "receipt_id": "rcpt_83e88e026ff0",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "EdgeForce/github_com_salesforce_EF_AIX_pull_10",
+      "doc_version": "dv_0fcbaa48ad",
+      "section_id": "EdgeForce/github_com_salesforce_EF_AIX_pull_10::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1251
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "0fcbaa48ad80"
+    },
+    {
+      "receipt_id": "rcpt_dc39ec9c17df",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "EdgeForce/product_dev_EdgeForce_6",
+      "doc_version": "dv_0267e7db09",
+      "section_id": "EdgeForce/product_dev_EdgeForce_6::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          2848
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "0267e7db09a3"
+    },
+    {
+      "receipt_id": "rcpt_384c03326d44",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "EdgeForce/product_dev_EdgeForce_5",
+      "doc_version": "dv_9527a00429",
+      "section_id": "EdgeForce/product_dev_EdgeForce_5::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          2830
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "9527a00429ba"
+    },
+    {
+      "receipt_id": "rcpt_019002859021",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "EdgeForce/20261119-7-26107",
+      "doc_version": "dv_92e54b716a",
+      "section_id": "EdgeForce/20261119-7-26107::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          538
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "92e54b716a85"
+    },
+    {
+      "receipt_id": "rcpt_7ab8b5dbba09",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "EdgeForce/20261025-1-41cc2",
+      "doc_version": "dv_5fc327499d",
+      "section_id": "EdgeForce/20261025-1-41cc2::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          526
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "5fc327499d59"
+    },
+    {
+      "receipt_id": "rcpt_cd1989b4e263",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "EdgeForce/20261117-2-64074",
+      "doc_version": "dv_6ca9803296",
+      "section_id": "EdgeForce/20261117-2-64074::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          655
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "6ca980329632"
+    },
+    {
+      "receipt_id": "rcpt_00a7cf2c3791",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "EdgeForce/20261119-0-65446",
+      "doc_version": "dv_e5af9027b6",
+      "section_id": "EdgeForce/20261119-0-65446::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          506
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "e5af9027b6f1"
+    },
+    {
+      "receipt_id": "rcpt_007d6f3dd974",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "EdgeForce/20261119-6-697cf",
+      "doc_version": "dv_3ce4733651",
+      "section_id": "EdgeForce/20261119-6-697cf::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          456
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "3ce4733651f3"
+    },
+    {
+      "receipt_id": "rcpt_7600aed5ae10",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "EdgeForce/20261119-8-0d81a",
+      "doc_version": "dv_759c0c5eff",
+      "section_id": "EdgeForce/20261119-8-0d81a::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          471
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "759c0c5effc8"
+    },
+    {
+      "receipt_id": "rcpt_7d5369138eaa",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "EdgeForce/20261117-0-a1ff9",
+      "doc_version": "dv_b9d85b3de5",
+      "section_id": "EdgeForce/20261117-0-a1ff9::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          628
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "b9d85b3de5b4"
+    },
+    {
+      "receipt_id": "rcpt_fbf3c8977eef",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "EdgeForce/20261117-4-9574e",
+      "doc_version": "dv_95d57720a4",
+      "section_id": "EdgeForce/20261117-4-9574e::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          652
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "95d57720a42f"
+    },
+    {
+      "receipt_id": "rcpt_fea91199e673",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "EdgeForce/20261119-1-b3204",
+      "doc_version": "dv_20ac48bdc8",
+      "section_id": "EdgeForce/20261119-1-b3204::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          553
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "20ac48bdc86c"
+    },
+    {
+      "receipt_id": "rcpt_00d9ce2a7d60",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "EdgeForce/product_dev_EdgeForce_7",
+      "doc_version": "dv_3330de5ff8",
+      "section_id": "EdgeForce/product_dev_EdgeForce_7::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3068
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "3330de5ff816"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_54caa81236db4d4399c34027bbebaa8b|fc_008e8c484753d841016b0f264922a887d293f6d40873583959",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_54caa81236db4d4399c34027bbebaa8b|fc_008e8c484753d841016b0f264922a887d293f6d40873583959",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_16",
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_6",
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_10",
+          "EdgeForce/product_dev_EdgeForce_6",
+          "EdgeForce/product_dev_EdgeForce_5",
+          "EdgeForce/20261117-2-64074",
+          "EdgeForce/20261117-0-a1ff9",
+          "EdgeForce/product_dev_EdgeForce_4",
+          "EdgeForce/20261011-2-c4882",
+          "EdgeForce/product_dev_EF_AIX_1",
+          "InsightForce/product_dev_InsightForce_3",
+          "herb_map/EdgeForce",
+          "EdgeForce/20261119-2-0afbb",
+          "EdgeForce/20261011-0-591f7",
+          "EdgeForce/20261117-4-9574e",
+          "EdgeForce/20261119-7-26107",
+          "EdgeForce/20261024-0-ab80b",
+          "SentimentForce/20261008-5-d5995",
+          "EdgeForce/product_dev_EF_AIX_2",
+          "EdgeForce/20261024-5-b27c3",
+          "FlowForce/product_dev_FlowForce_4",
+          "EdgeForce/20261024-3-082df",
+          "EdgeForce/20261016-2-2e7c7",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_6",
+          "EdgeForce/20261119-1-b3204"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_herb_v11_ee0843b8b4 | profile=adaptive_hybrid | raw_hits=25 (pool=125) | mode=SORT_ONLY | jev_reranked=true | 4366.91ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=125 | Advice: Hits span many "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_c16d39fc0e1c4dd3a97a07282a36402e|fc_0fd8535bd58dd7e9016b0f26515f0487d283fe840cfd280237",
+          "name": "read_node",
+          "docId": "EdgeForce/github_com_salesforce_EF_AIX_pull_16",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_4b8275abbc6e48f4bfe115c08b699acb|fc_0fd8535bd58dd7e9016b0f265a2c8087d288e7ebbe94ddec2b",
+          "name": "read_node",
+          "docId": "EdgeForce/github_com_salesforce_EF_AIX_pull_6",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_eacf9485e2cc431689e6267cb8e2e7e6|fc_0fd8535bd58dd7e9016b0f265a2c8087d2a86a01bc45d1d0d2",
+          "name": "read_node",
+          "docId": "EdgeForce/github_com_salesforce_EF_AIX_pull_10",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_6140ee52503e436aa3890a8708ba6fa5|fc_0fd8535bd58dd7e9016b0f265a2c8087d2b9c4ba5c16fad07a",
+          "name": "read_node",
+          "docId": "EdgeForce/product_dev_EdgeForce_6",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_af29488d314442fea67df540bbbd851b|fc_0fd8535bd58dd7e9016b0f265a2c8087d2b95ce420e87f2dff",
+          "name": "read_node",
+          "docId": "EdgeForce/product_dev_EdgeForce_5",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_0c64b01374344dd7a2d9293a46221562|fc_0fd8535bd58dd7e9016b0f265a2c8087d2b3563eba9de3430e",
+          "name": "read_node",
+          "docId": "EdgeForce/20261119-7-26107",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_706c455228d3400eabbae652ee33bebc|fc_0fd8535bd58dd7e9016b0f265a2c8087d2bbb8e4ba5bc4beb4",
+          "name": "read_node",
+          "docId": "EdgeForce/20261025-1-41cc2",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_783ff73c3f054762ad2ac54b00953b16|fc_0fd8535bd58dd7e9016b0f265a2c8087d29f8f113d75c53fe6",
+          "name": "read_node",
+          "docId": "EdgeForce/20261117-2-64074",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c16d39fc0e1c4dd3a97a07282a36402e|fc_0fd8535bd58dd7e9016b0f26515f0487d283fe840cfd280237",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_16"
+        ],
+        "receiptIds": [
+          "rcpt_d983eb86c2ca"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=EdgeForce/github_com_salesforce_EF_AIX_pull_16 \"[EdgeForce | prs] Update Access Control Policies to Use JWT Authentication\" | path=\"[EdgeForce | prs] Update Access Control Policies to Use JWT Authentication > [EdgeForce | prs] Update Access Control Policies to U"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_4b8275abbc6e48f4bfe115c08b699acb|fc_0fd8535bd58dd7e9016b0f265a2c8087d288e7ebbe94ddec2b",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_6"
+        ],
+        "receiptIds": [
+          "rcpt_57764da80a51"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=EdgeForce/github_com_salesforce_EF_AIX_pull_6 \"[EdgeForce | prs] Implement JWT Token Generation and Validation\" | path=\"[EdgeForce | prs] Implement JWT Token Generation and Validation > [EdgeForce | prs] Implement JWT Token Generation and Validation\"]\n[ReadRecei"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_eacf9485e2cc431689e6267cb8e2e7e6|fc_0fd8535bd58dd7e9016b0f265a2c8087d2a86a01bc45d1d0d2",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_10"
+        ],
+        "receiptIds": [
+          "rcpt_83e88e026ff0"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=EdgeForce/github_com_salesforce_EF_AIX_pull_10 \"[EdgeForce | prs] Integrate JWT Authentication into User Login Flow\" | path=\"[EdgeForce | prs] Integrate JWT Authentication into User Login Flow > [EdgeForce | prs] Integrate JWT Authentication into User Login Flow"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_6140ee52503e436aa3890a8708ba6fa5|fc_0fd8535bd58dd7e9016b0f265a2c8087d2b9c4ba5c16fad07a",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "EdgeForce/product_dev_EdgeForce_6"
+        ],
+        "receiptIds": [
+          "rcpt_dc39ec9c17df"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=EdgeForce/product_dev_EdgeForce_6 \"[EdgeForce | meeting_transcripts] product_dev_EdgeForce_6\" | path=\"[EdgeForce | meeting_transcripts] product_dev_EdgeForce_6 > [EdgeForce | meeting_transcripts] product_dev_EdgeForce_6\"]\n[ReadReceipt: rcpt_dc39ec9c17df | doc_ci"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_af29488d314442fea67df540bbbd851b|fc_0fd8535bd58dd7e9016b0f265a2c8087d2b95ce420e87f2dff",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "EdgeForce/product_dev_EdgeForce_5"
+        ],
+        "receiptIds": [
+          "rcpt_384c03326d44"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=EdgeForce/product_dev_EdgeForce_5 \"[EdgeForce | meeting_transcripts] product_dev_EdgeForce_5\" | path=\"[EdgeForce | meeting_transcripts] product_dev_EdgeForce_5 > [EdgeForce | meeting_transcripts] product_dev_EdgeForce_5\"]\n[ReadReceipt: rcpt_384c03326d44 | doc_ci"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_0c64b01374344dd7a2d9293a46221562|fc_0fd8535bd58dd7e9016b0f265a2c8087d2b3563eba9de3430e",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "EdgeForce/20261119-7-26107"
+        ],
+        "receiptIds": [
+          "rcpt_019002859021"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=EdgeForce/20261119-7-26107 \"[EdgeForce | slack] develop-juliamartinez-EdgeForce\" | path=\"[EdgeForce | slack] develop-juliamartinez-EdgeForce > [EdgeForce | slack] develop-juliamartinez-EdgeForce\"]\n[ReadReceipt: rcpt_019002859021 | doc_cite=[EdgeForce/20261119-7-"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_706c455228d3400eabbae652ee33bebc|fc_0fd8535bd58dd7e9016b0f265a2c8087d2bbb8e4ba5bc4beb4",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "EdgeForce/20261025-1-41cc2"
+        ],
+        "receiptIds": [
+          "rcpt_7ab8b5dbba09"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=EdgeForce/20261025-1-41cc2 \"[EdgeForce | slack] develop-juliamartinez-EdgeForce\" | path=\"[EdgeForce | slack] develop-juliamartinez-EdgeForce > [EdgeForce | slack] develop-juliamartinez-EdgeForce\"]\n[ReadReceipt: rcpt_7ab8b5dbba09 | doc_cite=[EdgeForce/20261025-1-"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_783ff73c3f054762ad2ac54b00953b16|fc_0fd8535bd58dd7e9016b0f265a2c8087d29f8f113d75c53fe6",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "EdgeForce/20261117-2-64074"
+        ],
+        "receiptIds": [
+          "rcpt_cd1989b4e263"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=EdgeForce/20261117-2-64074 \"[EdgeForce | slack] develop-juliamartinez-EdgeForce\" | path=\"[EdgeForce | slack] develop-juliamartinez-EdgeForce > [EdgeForce | slack] develop-juliamartinez-EdgeForce\"]\n[ReadReceipt: rcpt_cd1989b4e263 | doc_cite=[EdgeForce/20261117-2-"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "EdgeForce’s JWT security work includes:\n\n- **Token generation and validation:** A JWT utility creates, signs and verifies tokens, using a secret key. This change was merged in PR #6. [EdgeForce/github_com_salesforce_EF_AIX_pull_6#L9-L13]\n- **Login integration:** A merged change made the login endpoint issue a JWT after successful authentication and updated the client to store it. [EdgeForce/github_com_salesforce_EF_AIX_pull_10#L9-L12]\n- **Protected-route middleware:** Completed verification middleware restricts protected routes to requests with valid tokens. [EdgeForce/product_dev_EdgeForce_6#"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nRead the two distinct same-title passages and the later November 19 product-direction thread; incorporate any material feature or status clarification while retaining the distinction between merged w"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_65d79c6d1c3a431382cca754ab160754|fc_05fdcf1145fed0b3016b0f2671367087d2a4c8c5215e90fe72",
+          "name": "query_entity_ledger"
+        },
+        {
+          "id": "call_2f29a5f82c4c47a49a60f19ccd5fc337|fc_05fdcf1145fed0b3016b0f2678777087d2a358f72b214688aa",
+          "name": "read_node",
+          "docId": "EdgeForce/20261119-0-65446",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_2842ced4cd2947838aaa587f18697aba|fc_05fdcf1145fed0b3016b0f2678777087d2922960fb0ab1d5d2",
+          "name": "read_node",
+          "docId": "EdgeForce/20261119-6-697cf",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_792f3b9773b24f299079bb2035d7608b|fc_05fdcf1145fed0b3016b0f2678777087d2a7b85e3eb84aa3f1",
+          "name": "read_node",
+          "docId": "EdgeForce/20261119-8-0d81a",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_dfe411990b8b4e0dbcf6af4176d87601|fc_05fdcf1145fed0b3016b0f2678777087d2804c97018ebfd86a",
+          "name": "read_node",
+          "docId": "EdgeForce/20261117-0-a1ff9",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_26ebb9cbf9a443f5b0658a9a27fdc676|fc_05fdcf1145fed0b3016b0f2678777087d2bd1536bcfe392869",
+          "name": "read_node",
+          "docId": "EdgeForce/20261117-4-9574e",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_d2af9c10020c4fe8bcefeb6969beafce|fc_05fdcf1145fed0b3016b0f2678777087d29fd1e2719f890ed3",
+          "name": "read_node",
+          "docId": "EdgeForce/20261119-1-b3204",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_65d79c6d1c3a431382cca754ab160754|fc_05fdcf1145fed0b3016b0f2671367087d2a4c8c5215e90fe72",
+        "toolName": "query_entity_ledger",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[Entity Ledger Query | matches=8]\n[0000-00-00] (COMPLETED_SUCCEEDED) Entity=\"EdgeForce\" | actor=Ian Jones | source=[EdgeForce/product_dev_EdgeForce_7#L15-L16] | Ian Jones reported integration of JWT authentication into access control policies.\n[2026-10-11] (SUPERSEDED) Entity=\"EF_AIX PR #6\" | actor="
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_2f29a5f82c4c47a49a60f19ccd5fc337|fc_05fdcf1145fed0b3016b0f2678777087d2a358f72b214688aa",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "EdgeForce/20261119-0-65446"
+        ],
+        "receiptIds": [
+          "rcpt_00a7cf2c3791"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=EdgeForce/20261119-0-65446 \"[EdgeForce | slack] develop-juliamartinez-EdgeForce\" | path=\"[EdgeForce | slack] develop-juliamartinez-EdgeForce > [EdgeForce | slack] develop-juliamartinez-EdgeForce\"]\n[ReadReceipt: rcpt_00a7cf2c3791 | doc_cite=[EdgeForce/20261119-0-"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_2842ced4cd2947838aaa587f18697aba|fc_05fdcf1145fed0b3016b0f2678777087d2922960fb0ab1d5d2",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "EdgeForce/20261119-6-697cf"
+        ],
+        "receiptIds": [
+          "rcpt_007d6f3dd974"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=EdgeForce/20261119-6-697cf \"[EdgeForce | slack] develop-juliamartinez-EdgeForce\" | path=\"[EdgeForce | slack] develop-juliamartinez-EdgeForce > [EdgeForce | slack] develop-juliamartinez-EdgeForce\"]\n[ReadReceipt: rcpt_007d6f3dd974 | doc_cite=[EdgeForce/20261119-6-"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_792f3b9773b24f299079bb2035d7608b|fc_05fdcf1145fed0b3016b0f2678777087d2a7b85e3eb84aa3f1",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "EdgeForce/20261119-8-0d81a"
+        ],
+        "receiptIds": [
+          "rcpt_7600aed5ae10"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=EdgeForce/20261119-8-0d81a \"[EdgeForce | slack] develop-juliamartinez-EdgeForce\" | path=\"[EdgeForce | slack] develop-juliamartinez-EdgeForce > [EdgeForce | slack] develop-juliamartinez-EdgeForce\"]\n[ReadReceipt: rcpt_7600aed5ae10 | doc_cite=[EdgeForce/20261119-8-"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_dfe411990b8b4e0dbcf6af4176d87601|fc_05fdcf1145fed0b3016b0f2678777087d2804c97018ebfd86a",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "EdgeForce/20261117-0-a1ff9"
+        ],
+        "receiptIds": [
+          "rcpt_7d5369138eaa"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=EdgeForce/20261117-0-a1ff9 \"[EdgeForce | slack] develop-juliamartinez-EdgeForce\" | path=\"[EdgeForce | slack] develop-juliamartinez-EdgeForce > [EdgeForce | slack] develop-juliamartinez-EdgeForce\"]\n[ReadReceipt: rcpt_7d5369138eaa | doc_cite=[EdgeForce/20261117-0-"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_26ebb9cbf9a443f5b0658a9a27fdc676|fc_05fdcf1145fed0b3016b0f2678777087d2bd1536bcfe392869",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "EdgeForce/20261117-4-9574e"
+        ],
+        "receiptIds": [
+          "rcpt_fbf3c8977eef"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=EdgeForce/20261117-4-9574e \"[EdgeForce | slack] develop-juliamartinez-EdgeForce\" | path=\"[EdgeForce | slack] develop-juliamartinez-EdgeForce > [EdgeForce | slack] develop-juliamartinez-EdgeForce\"]\n[ReadReceipt: rcpt_fbf3c8977eef | doc_cite=[EdgeForce/20261117-4-"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_d2af9c10020c4fe8bcefeb6969beafce|fc_05fdcf1145fed0b3016b0f2678777087d29fd1e2719f890ed3",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "EdgeForce/20261119-1-b3204"
+        ],
+        "receiptIds": [
+          "rcpt_fea91199e673"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=EdgeForce/20261119-1-b3204 \"[EdgeForce | slack] develop-juliamartinez-EdgeForce\" | path=\"[EdgeForce | slack] develop-juliamartinez-EdgeForce > [EdgeForce | slack] develop-juliamartinez-EdgeForce\"]\n[ReadReceipt: rcpt_fea91199e673 | doc_cite=[EdgeForce/20261119-1-"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_c368ddfaeb564819b56d295570c2ea52|fc_080b100f11fa65df016b0f267b28dc87d2a3a008b8a29d292f",
+          "name": "read_node",
+          "docId": "EdgeForce/product_dev_EdgeForce_7",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c368ddfaeb564819b56d295570c2ea52|fc_080b100f11fa65df016b0f267b28dc87d2a3a008b8a29d292f",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "EdgeForce/product_dev_EdgeForce_7"
+        ],
+        "receiptIds": [
+          "rcpt_00d9ce2a7d60"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=EdgeForce/product_dev_EdgeForce_7 \"[EdgeForce | meeting_transcripts] product_dev_EdgeForce_7\" | path=\"[EdgeForce | meeting_transcripts] product_dev_EdgeForce_7 > [EdgeForce | meeting_transcripts] product_dev_EdgeForce_7\"]\n[ReadReceipt: rcpt_00d9ce2a7d60 | doc_ci"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "EdgeForce’s JWT security work covers four capabilities:\n\n- **Token generation and validation:** A utility creates, signs and verifies JWTs for user authentication, using a secret key. PR #6 was merged. [EdgeForce/github_com_salesforce_EF_AIX_pull_6#L9-L13]\n- **Login integration:** The login endpoint issues a JWT after successful authentication, and the client handles token storage. PR #10 was merged. [EdgeForce/github_com_salesforce_EF_AIX_pull_10#L9-L12]\n- **Protected-route verification:** Completed middleware checks JWTs so that only requests with valid tokens can access protected routes. [E"
+    }
+  ]
+}

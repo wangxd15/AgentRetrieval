@@ -1,0 +1,1326 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "herb",
+  "corpus_version": "snap_herb_v11_ee0843b8b4",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/herb/snap_herb_v11_ee0843b8b4",
+  "query_id": "herb_SummarizeForce_023",
+  "eval_track": "COVERAGE_NUGGETS",
+  "question": "Find all unresolved issues reported by BlueWave in the SummarizeForce product?",
+  "final_answer_text": "The reviewed records identify **two issues affecting BlueWave** that were being addressed on February 27, 2027:\n\n1. \\boxed{Inadequate Contextual Understanding} — The summarizer struggles with non-English conversations, resulting in unreliable summaries. Charlie Smith agreed to investigate the AI model. [SummarizeForce/20270227-1-62112#L1-L10] [SummarizeForce/20270227-2-1333d#L1-L9]\n\n2. \\boxed{Cross-Channel Data Leakage via Caching Mechanism} — Improper cache isolation could expose sensitive information across channels, creating a potential data-breach risk. Fiona Martinez agreed to prioritize securing the caching mechanism. [SummarizeForce/20270227-3-d6249#L1-L10] [SummarizeForce/20270227-4-3a1c8#L1-L9]\n\n**Status:** The thread records commitments to investigate and prioritize the issues, but no completed fixes. The reviewed records do not establish whether either was resolved later.",
+  "wall_clock_ms": 44350,
+  "aborted_or_timed_out": false,
+  "turn_count": 7,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 125058,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 2952,
+    "max_search_calls": 8,
+    "used_search_calls": 2,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 8451,
+    "max_jev_calls": 32,
+    "used_jev_calls": 2,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 44397
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 9,
+    "queryEntityLedgerCalls": 4,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Locate BlueWave customer reports and outstanding SummarizeForce issues across product records.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "issues",
+            "qi_text": "BlueWave SummarizeForce unresolved issues"
+          }
+        ],
+        "hit_doc_ids": [
+          "SummarizeForce/20270227-3-d6249",
+          "SummarizeForce/20270227-1-62112",
+          "herb_map/SummarizeForce",
+          "metadata/customers_data",
+          "SummarizeForce/20270618-4-ac774",
+          "SummarizeForce/20270618-2-8e287",
+          "SummarizeForce/20270618-5-2e655",
+          "SummarizeForce/20270529-9-9fda8",
+          "herb_map/SummarizeForce",
+          "metadata/customers_data",
+          "SummarizeForce/20270618-3-ada6d",
+          "SummarizeForce/20270227-0-cc143",
+          "LeadForce/20260327-6-e2b6f",
+          "herb_map/LeadForce",
+          "SummarizeForce/20270529-8-e2e5f",
+          "SummarizeForce/20270529-0-2c3be",
+          "SummarizeForce/20270606-0-1ae10",
+          "herb_map/ForecastForce",
+          "herb_map/KnowledgeForce",
+          "SummarizeForce/20270529-2-c4e89",
+          "SummarizeForce/20270529-5-967bb",
+          "SummarizeForce/20270529-3-42528",
+          "herb_map/SearchForce",
+          "SummarizeForce/20270227-9-ad616",
+          "KnowledgeForce/20270212-3-4129f"
+        ],
+        "hit_chunk_ids": [
+          "SummarizeForce/20270227-3-d6249::sec_1::c_0",
+          "SummarizeForce/20270227-1-62112::sec_1::c_0",
+          "herb_map/SummarizeForce::sec_4::c_0",
+          "metadata/customers_data::sec_5::c_0",
+          "SummarizeForce/20270618-4-ac774::sec_1::c_0",
+          "SummarizeForce/20270618-2-8e287::sec_1::c_0",
+          "SummarizeForce/20270618-5-2e655::sec_1::c_0",
+          "SummarizeForce/20270529-9-9fda8::sec_1::c_0",
+          "herb_map/SummarizeForce::sec_5::c_0",
+          "metadata/customers_data::sec_7::c_0",
+          "SummarizeForce/20270618-3-ada6d::sec_1::c_0",
+          "SummarizeForce/20270227-0-cc143::sec_1::c_0",
+          "LeadForce/20260327-6-e2b6f::sec_1::c_0",
+          "herb_map/LeadForce::sec_4::c_0",
+          "SummarizeForce/20270529-8-e2e5f::sec_1::c_0",
+          "SummarizeForce/20270529-0-2c3be::sec_1::c_0",
+          "SummarizeForce/20270606-0-1ae10::sec_1::c_0",
+          "herb_map/ForecastForce::sec_4::c_0",
+          "herb_map/KnowledgeForce::sec_4::c_0",
+          "SummarizeForce/20270529-2-c4e89::sec_1::c_0",
+          "SummarizeForce/20270529-5-967bb::sec_1::c_0",
+          "SummarizeForce/20270529-3-42528::sec_1::c_0",
+          "herb_map/SearchForce::sec_4::c_0",
+          "SummarizeForce/20270227-9-ad616::sec_1::c_0",
+          "KnowledgeForce/20270212-3-4129f::sec_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 147,
+        "layer2_hits": 0,
+        "timing_ms": 1355.88
+      },
+      {
+        "turn_index": 2,
+        "reason": "Find subsequent resolution updates for both BlueWave reports.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "status",
+            "qi_text": "\"Inadequate Contextual Understanding\" non-English summarizer"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "status",
+            "qi_text": "cross-channel data leakage caching isolation"
+          }
+        ],
+        "hit_doc_ids": [
+          "SummarizeForce/20270227-1-62112",
+          "SummarizeForce/20270227-3-d6249",
+          "SummarizeForce/20270227-2-1333d",
+          "SummarizeForce/20270227-4-3a1c8",
+          "SummarizeForce/20270227-0-cc143",
+          "herb_map/SummarizeForce",
+          "SummarizeForce/20270227-6-b87a3",
+          "SummarizeForce/20270227-5-02fb7",
+          "SummarizeForce/20270529-4-6e546",
+          "SummarizeForce/20270529-2-c4e89",
+          "SummarizeForce/20270529-1-1de1b",
+          "SummarizeForce/20270529-3-42528",
+          "SummarizeForce/20261214-3-d27ae",
+          "SummarizeForce/20261214-6-ea890",
+          "SummarizeForce/20261214-0-fedc0",
+          "SummarizeForce/20261214-1-2236b",
+          "SummarizeForce/20261214-2-1a393",
+          "SummarizeForce/20261214-11-65346",
+          "SummarizeForce/20270529-5-967bb",
+          "SummarizeForce/20261214-5-9e36a",
+          "SummarizeForce/20270529-6-15824",
+          "SummarizeForce/20270529-7-4c20f",
+          "SummarizeForce/20261220-0-2613b",
+          "SummarizeForce/20270529-0-2c3be",
+          "SummarizeForce/20270606-5-7327e"
+        ],
+        "hit_chunk_ids": [
+          "SummarizeForce/20270227-1-62112::sec_1::c_0",
+          "SummarizeForce/20270227-3-d6249::sec_1::c_0",
+          "SummarizeForce/20270227-2-1333d::sec_1::c_0",
+          "SummarizeForce/20270227-4-3a1c8::sec_1::c_0",
+          "SummarizeForce/20270227-0-cc143::sec_1::c_0",
+          "herb_map/SummarizeForce::sec_6::c_0",
+          "SummarizeForce/20270227-6-b87a3::sec_1::c_0",
+          "SummarizeForce/20270227-5-02fb7::sec_1::c_0",
+          "SummarizeForce/20270529-4-6e546::sec_1::c_0",
+          "SummarizeForce/20270529-2-c4e89::sec_1::c_0",
+          "SummarizeForce/20270529-1-1de1b::sec_1::c_0",
+          "SummarizeForce/20270529-3-42528::sec_1::c_0",
+          "SummarizeForce/20261214-3-d27ae::sec_1::c_0",
+          "SummarizeForce/20261214-6-ea890::sec_1::c_0",
+          "SummarizeForce/20261214-0-fedc0::sec_1::c_0",
+          "SummarizeForce/20261214-1-2236b::sec_1::c_0",
+          "SummarizeForce/20261214-2-1a393::sec_1::c_0",
+          "SummarizeForce/20261214-11-65346::sec_1::c_0",
+          "SummarizeForce/20270529-5-967bb::sec_1::c_0",
+          "SummarizeForce/20261214-5-9e36a::sec_1::c_0",
+          "SummarizeForce/20270529-6-15824::sec_1::c_0",
+          "SummarizeForce/20270529-7-4c20f::sec_1::c_0",
+          "SummarizeForce/20261220-0-2613b::sec_1::c_0",
+          "SummarizeForce/20270529-0-2c3be::sec_1::c_0",
+          "SummarizeForce/20270606-5-7327e::sec_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 110,
+        "layer2_hits": 0,
+        "timing_ms": 2669.94
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SummarizeForce/20270227-1-62112",
+        "section_id": "SummarizeForce/20270227-1-62112::sec_1",
+        "receipt_id": "rcpt_69769a022dae",
+        "bytes_read": 792,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SummarizeForce/20270227-3-d6249",
+        "section_id": "SummarizeForce/20270227-3-d6249::sec_1",
+        "receipt_id": "rcpt_45c2467126e7",
+        "bytes_read": 796,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "herb_map/SummarizeForce",
+        "section_id": "herb_map/SummarizeForce::sec_4",
+        "receipt_id": "rcpt_fc80737ddfa0",
+        "bytes_read": 881,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SummarizeForce/20270618-4-ac774",
+        "section_id": "SummarizeForce/20270618-4-ac774::sec_1",
+        "receipt_id": "rcpt_d0c8043cfa6d",
+        "bytes_read": 516,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SummarizeForce/20270227-2-1333d",
+        "section_id": "SummarizeForce/20270227-2-1333d::sec_1",
+        "receipt_id": "rcpt_ec8a8f67ac55",
+        "bytes_read": 583,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SummarizeForce/20270227-4-3a1c8",
+        "section_id": "SummarizeForce/20270227-4-3a1c8::sec_1",
+        "receipt_id": "rcpt_02112317377d",
+        "bytes_read": 609,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SELF",
+        "doc_id": "herb_map/SummarizeForce",
+        "section_id": "herb_map/SummarizeForce::sec_4",
+        "receipt_id": "rcpt_c7da7c187721",
+        "bytes_read": 881,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SummarizeForce/20270227-0-cc143",
+        "section_id": "SummarizeForce/20270227-0-cc143::sec_1",
+        "receipt_id": "rcpt_492e624749e8",
+        "bytes_read": 508,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SummarizeForce/20270227-5-02fb7",
+        "section_id": "SummarizeForce/20270227-5-02fb7::sec_1",
+        "receipt_id": "rcpt_141363774073",
+        "bytes_read": 881,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SummarizeForce/20270227-6-b87a3",
+        "section_id": "SummarizeForce/20270227-6-b87a3::sec_1",
+        "receipt_id": "rcpt_4315a262afaa",
+        "bytes_read": 599,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SummarizeForce/20270227-7-2b6e7",
+        "section_id": "SummarizeForce/20270227-7-2b6e7::sec_1",
+        "receipt_id": "rcpt_5482f5c43d6e",
+        "bytes_read": 555,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SummarizeForce/20270227-8-ac72b",
+        "section_id": "SummarizeForce/20270227-8-ac72b::sec_1",
+        "receipt_id": "rcpt_30d26ec837a3",
+        "bytes_read": 421,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SummarizeForce/20270227-9-ad616",
+        "section_id": "SummarizeForce/20270227-9-ad616::sec_1",
+        "receipt_id": "rcpt_fa2398f5ece6",
+        "bytes_read": 429,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Locate BlueWave customer reports and outstanding SummarizeForce issues across product records.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 147,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "cust-0058",
+          "helen quincy",
+          "2027-06-06t06",
+          "2027-02-27t22",
+          "2027-05-29t10",
+          "asap",
+          "20270227-3-d6249",
+          "d6249",
+          "data scientist",
+          "cust",
+          "1ae10",
+          "20270606-0-1ae10",
+          "20270227-1-62112",
+          "20270529-0-2c3be",
+          "2c3be",
+          "reporting",
+          "bug-davidgarcia-summarizeforce",
+          "20270227-0-cc143",
+          "cc143",
+          "09"
+        ],
+        "protected_seed_doc_ids": [
+          "SummarizeForce/20270227-1-62112",
+          "SummarizeForce/20270227-3-d6249",
+          "herb_map/SummarizeForce",
+          "SummarizeForce/20261012-0-78086",
+          "SummarizeForce/20270529-8-e2e5f",
+          "SummarizeForce/20270529-5-967bb",
+          "SummarizeForce/20270529-1-1de1b",
+          "SummarizeForce/20270529-3-42528",
+          "SummarizeForce/20270529-2-c4e89"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "SummarizeForce/20270227-3-d6249",
+          "SummarizeForce/20270227-1-62112",
+          "herb_map/SummarizeForce",
+          "metadata/customers_data",
+          "SummarizeForce/20270618-4-ac774",
+          "SummarizeForce/20270618-2-8e287",
+          "SummarizeForce/20270618-5-2e655",
+          "SummarizeForce/20270529-9-9fda8",
+          "herb_map/SummarizeForce",
+          "metadata/customers_data",
+          "SummarizeForce/20270618-3-ada6d",
+          "SummarizeForce/20270227-0-cc143",
+          "LeadForce/20260327-6-e2b6f",
+          "herb_map/LeadForce",
+          "SummarizeForce/20270529-8-e2e5f",
+          "SummarizeForce/20270529-0-2c3be",
+          "SummarizeForce/20270606-0-1ae10",
+          "herb_map/ForecastForce",
+          "herb_map/KnowledgeForce",
+          "SummarizeForce/20270529-2-c4e89",
+          "SummarizeForce/20270529-5-967bb",
+          "SummarizeForce/20270529-3-42528",
+          "herb_map/SearchForce",
+          "SummarizeForce/20270227-9-ad616",
+          "KnowledgeForce/20270212-3-4129f"
+        ],
+        "hit_chunk_ids": [
+          "SummarizeForce/20270227-3-d6249::sec_1::c_0",
+          "SummarizeForce/20270227-1-62112::sec_1::c_0",
+          "herb_map/SummarizeForce::sec_4::c_0",
+          "metadata/customers_data::sec_5::c_0",
+          "SummarizeForce/20270618-4-ac774::sec_1::c_0",
+          "SummarizeForce/20270618-2-8e287::sec_1::c_0",
+          "SummarizeForce/20270618-5-2e655::sec_1::c_0",
+          "SummarizeForce/20270529-9-9fda8::sec_1::c_0",
+          "herb_map/SummarizeForce::sec_5::c_0",
+          "metadata/customers_data::sec_7::c_0",
+          "SummarizeForce/20270618-3-ada6d::sec_1::c_0",
+          "SummarizeForce/20270227-0-cc143::sec_1::c_0",
+          "LeadForce/20260327-6-e2b6f::sec_1::c_0",
+          "herb_map/LeadForce::sec_4::c_0",
+          "SummarizeForce/20270529-8-e2e5f::sec_1::c_0",
+          "SummarizeForce/20270529-0-2c3be::sec_1::c_0",
+          "SummarizeForce/20270606-0-1ae10::sec_1::c_0",
+          "herb_map/ForecastForce::sec_4::c_0",
+          "herb_map/KnowledgeForce::sec_4::c_0",
+          "SummarizeForce/20270529-2-c4e89::sec_1::c_0",
+          "SummarizeForce/20270529-5-967bb::sec_1::c_0",
+          "SummarizeForce/20270529-3-42528::sec_1::c_0",
+          "herb_map/SearchForce::sec_4::c_0",
+          "SummarizeForce/20270227-9-ad616::sec_1::c_0",
+          "KnowledgeForce/20270212-3-4129f::sec_1::c_0"
+        ],
+        "timing_ms": 1355.88
+      },
+      {
+        "reason": "Find subsequent resolution updates for both BlueWave reports.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 110,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "tone",
+          "style",
+          "struggling",
+          "caching mechanism",
+          "unreliable",
+          "disjointed",
+          "summaries",
+          "conversations",
+          "leading",
+          "contexts",
+          "2027-02-27t22",
+          "misunderstanding",
+          "issue",
+          "maintaining",
+          "improper",
+          "serious",
+          "titled",
+          "breaches",
+          "causing",
+          "38"
+        ],
+        "protected_seed_doc_ids": [
+          "SummarizeForce/20270227-2-1333d",
+          "SummarizeForce/20270227-0-cc143",
+          "SummarizeForce/20270227-4-3a1c8",
+          "SummarizeForce/20270227-1-62112",
+          "SummarizeForce/20270227-3-d6249"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "SummarizeForce/20270227-1-62112",
+          "SummarizeForce/20270227-3-d6249",
+          "SummarizeForce/20270227-2-1333d",
+          "SummarizeForce/20270227-4-3a1c8",
+          "SummarizeForce/20270227-0-cc143",
+          "herb_map/SummarizeForce",
+          "SummarizeForce/20270227-6-b87a3",
+          "SummarizeForce/20270227-5-02fb7",
+          "SummarizeForce/20270529-4-6e546",
+          "SummarizeForce/20270529-2-c4e89",
+          "SummarizeForce/20270529-1-1de1b",
+          "SummarizeForce/20270529-3-42528",
+          "SummarizeForce/20261214-3-d27ae",
+          "SummarizeForce/20261214-6-ea890",
+          "SummarizeForce/20261214-0-fedc0",
+          "SummarizeForce/20261214-1-2236b",
+          "SummarizeForce/20261214-2-1a393",
+          "SummarizeForce/20261214-11-65346",
+          "SummarizeForce/20270529-5-967bb",
+          "SummarizeForce/20261214-5-9e36a",
+          "SummarizeForce/20270529-6-15824",
+          "SummarizeForce/20270529-7-4c20f",
+          "SummarizeForce/20261220-0-2613b",
+          "SummarizeForce/20270529-0-2c3be",
+          "SummarizeForce/20270606-5-7327e"
+        ],
+        "hit_chunk_ids": [
+          "SummarizeForce/20270227-1-62112::sec_1::c_0",
+          "SummarizeForce/20270227-3-d6249::sec_1::c_0",
+          "SummarizeForce/20270227-2-1333d::sec_1::c_0",
+          "SummarizeForce/20270227-4-3a1c8::sec_1::c_0",
+          "SummarizeForce/20270227-0-cc143::sec_1::c_0",
+          "herb_map/SummarizeForce::sec_6::c_0",
+          "SummarizeForce/20270227-6-b87a3::sec_1::c_0",
+          "SummarizeForce/20270227-5-02fb7::sec_1::c_0",
+          "SummarizeForce/20270529-4-6e546::sec_1::c_0",
+          "SummarizeForce/20270529-2-c4e89::sec_1::c_0",
+          "SummarizeForce/20270529-1-1de1b::sec_1::c_0",
+          "SummarizeForce/20270529-3-42528::sec_1::c_0",
+          "SummarizeForce/20261214-3-d27ae::sec_1::c_0",
+          "SummarizeForce/20261214-6-ea890::sec_1::c_0",
+          "SummarizeForce/20261214-0-fedc0::sec_1::c_0",
+          "SummarizeForce/20261214-1-2236b::sec_1::c_0",
+          "SummarizeForce/20261214-2-1a393::sec_1::c_0",
+          "SummarizeForce/20261214-11-65346::sec_1::c_0",
+          "SummarizeForce/20270529-5-967bb::sec_1::c_0",
+          "SummarizeForce/20261214-5-9e36a::sec_1::c_0",
+          "SummarizeForce/20270529-6-15824::sec_1::c_0",
+          "SummarizeForce/20270529-7-4c20f::sec_1::c_0",
+          "SummarizeForce/20261220-0-2613b::sec_1::c_0",
+          "SummarizeForce/20270529-0-2c3be::sec_1::c_0",
+          "SummarizeForce/20270606-5-7327e::sec_1::c_0"
+        ],
+        "timing_ms": 2669.94
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6233,
+        "output": 138,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6371
+      },
+      {
+        "turn_index": 1,
+        "input": 8240,
+        "output": 309,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 14693
+      },
+      {
+        "turn_index": 2,
+        "input": 2951,
+        "output": 362,
+        "cache_read": 14208,
+        "cache_write": 0,
+        "total_tokens": 17521
+      },
+      {
+        "turn_index": 3,
+        "input": 11548,
+        "output": 203,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 17895
+      },
+      {
+        "turn_index": 4,
+        "input": 11891,
+        "output": 980,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 16071
+      },
+      {
+        "turn_index": 0,
+        "input": 663,
+        "output": 408,
+        "cache_read": 17536,
+        "cache_write": 0,
+        "total_tokens": 18607
+      },
+      {
+        "turn_index": 1,
+        "input": 8872,
+        "output": 68,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 15084
+      },
+      {
+        "turn_index": 2,
+        "input": 610,
+        "output": 259,
+        "cache_read": 14848,
+        "cache_write": 0,
+        "total_tokens": 15717
+      },
+      {
+        "turn_index": 7,
+        "input": 5826,
+        "output": 225,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6051
+      }
+    ],
+    "preDeliverySkippedTopRankReasons": [
+      {
+        "doc_id": "SummarizeForce/20270227-0-cc143",
+        "rank": 5,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] passage is a distinct part of the BlueWave issue-reporting thread and may provide relevant context."
+      },
+      {
+        "doc_id": "SummarizeForce/20270618-2-8e287",
+        "rank": 6,
+        "verdict": "EXCLUDE",
+        "reason": "This [SAME_TITLE_AS_READ] passage concerns a separate delayed-update incident described as expected polling behavior, with no surfaced connection to BlueWave."
+      },
+      {
+        "doc_id": "SummarizeForce/20270618-5-2e655",
+        "rank": 7,
+        "verdict": "EXCLUDE",
+        "reason": "This [SAME_TITLE_AS_READ] passage concerns the separate polling-delay incident rather than a surfaced BlueWave issue."
+      },
+      {
+        "doc_id": "SummarizeForce/20270227-6-b87a3",
+        "rank": 7,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] passage is a distinct follow-up in the February issue thread and could clarify issue attribution or status."
+      },
+      {
+        "doc_id": "SummarizeForce/20270529-9-9fda8",
+        "rank": 8,
+        "verdict": "EXCLUDE",
+        "reason": "This [SAME_TITLE_AS_READ] passage follows a separate May incident whose mapped customers are not BlueWave."
+      },
+      {
+        "doc_id": "SummarizeForce/20270227-5-02fb7",
+        "rank": 8,
+        "verdict": "EXCLUDE",
+        "reason": "The product map identifies this [SAME_TITLE_AS_READ] issue as affecting InnovateAI rather than BlueWave."
+      },
+      {
+        "doc_id": "SummarizeForce/20270529-4-6e546",
+        "rank": 9,
+        "verdict": "EXCLUDE",
+        "reason": "This [SAME_TITLE_AS_READ] passage belongs to the separate May incident associated with other customers."
+      },
+      {
+        "doc_id": "SummarizeForce/20270529-2-c4e89",
+        "rank": 10,
+        "verdict": "EXCLUDE",
+        "reason": "This [SAME_TITLE_AS_READ] passage belongs to the separate May incident associated with other customers."
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_69769a022dae",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SummarizeForce/20270227-1-62112",
+      "doc_version": "dv_19afaa777d",
+      "section_id": "SummarizeForce/20270227-1-62112::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          792
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "19afaa777dfe"
+    },
+    {
+      "receipt_id": "rcpt_45c2467126e7",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SummarizeForce/20270227-3-d6249",
+      "doc_version": "dv_0987406d45",
+      "section_id": "SummarizeForce/20270227-3-d6249::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          796
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "0987406d4582"
+    },
+    {
+      "receipt_id": "rcpt_fc80737ddfa0",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "herb_map/SummarizeForce",
+      "doc_version": "dv_332b2a62f9",
+      "section_id": "herb_map/SummarizeForce::sec_4",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          9505,
+          10386
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "9ff2dd7dc39c"
+    },
+    {
+      "receipt_id": "rcpt_d0c8043cfa6d",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SummarizeForce/20270618-4-ac774",
+      "doc_version": "dv_bbdc498f86",
+      "section_id": "SummarizeForce/20270618-4-ac774::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          516
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "bbdc498f86a8"
+    },
+    {
+      "receipt_id": "rcpt_ec8a8f67ac55",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SummarizeForce/20270227-2-1333d",
+      "doc_version": "dv_9ba313df84",
+      "section_id": "SummarizeForce/20270227-2-1333d::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          583
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "9ba313df842c"
+    },
+    {
+      "receipt_id": "rcpt_02112317377d",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SummarizeForce/20270227-4-3a1c8",
+      "doc_version": "dv_5ac9b74eca",
+      "section_id": "SummarizeForce/20270227-4-3a1c8::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          609
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "5ac9b74ecaa2"
+    },
+    {
+      "receipt_id": "rcpt_c7da7c187721",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "herb_map/SummarizeForce",
+      "doc_version": "dv_332b2a62f9",
+      "section_id": "herb_map/SummarizeForce::sec_4",
+      "read_scope": "SECTION_SELF_INTRO",
+      "actual_read_ranges": [
+        [
+          9505,
+          10386
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "9ff2dd7dc39c"
+    },
+    {
+      "receipt_id": "rcpt_492e624749e8",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SummarizeForce/20270227-0-cc143",
+      "doc_version": "dv_cb27266f0a",
+      "section_id": "SummarizeForce/20270227-0-cc143::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          508
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "cb27266f0ac1"
+    },
+    {
+      "receipt_id": "rcpt_141363774073",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SummarizeForce/20270227-5-02fb7",
+      "doc_version": "dv_86b4ed0c1f",
+      "section_id": "SummarizeForce/20270227-5-02fb7::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          881
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "86b4ed0c1f00"
+    },
+    {
+      "receipt_id": "rcpt_4315a262afaa",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SummarizeForce/20270227-6-b87a3",
+      "doc_version": "dv_54b35447ae",
+      "section_id": "SummarizeForce/20270227-6-b87a3::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          599
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "54b35447aea3"
+    },
+    {
+      "receipt_id": "rcpt_5482f5c43d6e",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SummarizeForce/20270227-7-2b6e7",
+      "doc_version": "dv_ea6ef4ecbe",
+      "section_id": "SummarizeForce/20270227-7-2b6e7::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          555
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "ea6ef4ecbef8"
+    },
+    {
+      "receipt_id": "rcpt_30d26ec837a3",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SummarizeForce/20270227-8-ac72b",
+      "doc_version": "dv_e99295047c",
+      "section_id": "SummarizeForce/20270227-8-ac72b::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          421
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "e99295047c46"
+    },
+    {
+      "receipt_id": "rcpt_fa2398f5ece6",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SummarizeForce/20270227-9-ad616",
+      "doc_version": "dv_eabb98a7eb",
+      "section_id": "SummarizeForce/20270227-9-ad616::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          429
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "eabb98a7ebf5"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_38a2d7b5b0b94bd59c520ce8a16d9448|fc_0ef270d8220ec6ea016b0f28b4670087d0b79289974db80019",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_38a2d7b5b0b94bd59c520ce8a16d9448|fc_0ef270d8220ec6ea016b0f28b4670087d0b79289974db80019",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "SummarizeForce/20270227-3-d6249",
+          "SummarizeForce/20270227-1-62112",
+          "herb_map/SummarizeForce",
+          "metadata/customers_data",
+          "SummarizeForce/20270618-4-ac774",
+          "SummarizeForce/20270618-2-8e287",
+          "SummarizeForce/20270618-5-2e655",
+          "SummarizeForce/20270529-9-9fda8",
+          "SummarizeForce/20270618-3-ada6d",
+          "SummarizeForce/20270227-0-cc143",
+          "LeadForce/20260327-6-e2b6f",
+          "herb_map/LeadForce",
+          "SummarizeForce/20270529-8-e2e5f",
+          "SummarizeForce/20270529-0-2c3be",
+          "SummarizeForce/20270606-0-1ae10",
+          "herb_map/ForecastForce",
+          "herb_map/KnowledgeForce",
+          "SummarizeForce/20270529-2-c4e89",
+          "SummarizeForce/20270529-5-967bb",
+          "SummarizeForce/20270529-3-42528",
+          "herb_map/SearchForce",
+          "SummarizeForce/20270227-9-ad616",
+          "KnowledgeForce/20270212-3-4129f"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/23 | snapshot=snap_herb_v11_ee0843b8b4 | profile=adaptive_hybrid | raw_hits=25 (pool=147) | mode=SORT_ONLY | jev_reranked=true | 1355.88ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=23 | candidate_pool=147 | Advice: Hits span many "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_862eab233b294bce826d3d4fdae48187|fc_0ef270d8220ec6ea016b0f28b9679c87d09211ee0a595689aa",
+          "name": "read_node",
+          "docId": "SummarizeForce/20270227-1-62112",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_05375a9c2ce143e59d0f8c3c5eb3d619|fc_0ef270d8220ec6ea016b0f28bae16087d0852adc577b415f62",
+          "name": "read_node",
+          "docId": "SummarizeForce/20270227-3-d6249",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_35cc8cbc28394367bb3ace010fc9dd0f|fc_0ef270d8220ec6ea016b0f28bae16087d099e8d3b175416eaa",
+          "name": "read_node",
+          "docId": "herb_map/SummarizeForce",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_294719f216a847029d8fa2be617c43cb|fc_0ef270d8220ec6ea016b0f28bae16087d0bbee73dfb41ee085",
+          "name": "read_node",
+          "docId": "SummarizeForce/20270618-4-ac774",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_06a162b167c347af99e81901eca10490|fc_0ef270d8220ec6ea016b0f28bae16087d0a3dd3b9afa056247",
+          "name": "query_entity_ledger"
+        },
+        {
+          "id": "call_6643234d0c5847bdabad0abb1b64bd7b|fc_0ef270d8220ec6ea016b0f28bae16087d0a7ba872483800bd2",
+          "name": "query_entity_ledger"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_862eab233b294bce826d3d4fdae48187|fc_0ef270d8220ec6ea016b0f28b9679c87d09211ee0a595689aa",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SummarizeForce/20270227-1-62112"
+        ],
+        "receiptIds": [
+          "rcpt_69769a022dae"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SummarizeForce/20270227-1-62112 \"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce\" | path=\"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce > [SummarizeForce | slack] bug-davidgarcia-SummarizeForce\"]\n[ReadReceipt: rcpt_69769a022dae | doc_cite=[Summ"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_05375a9c2ce143e59d0f8c3c5eb3d619|fc_0ef270d8220ec6ea016b0f28bae16087d0852adc577b415f62",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SummarizeForce/20270227-3-d6249"
+        ],
+        "receiptIds": [
+          "rcpt_45c2467126e7"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SummarizeForce/20270227-3-d6249 \"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce\" | path=\"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce > [SummarizeForce | slack] bug-davidgarcia-SummarizeForce\"]\n[ReadReceipt: rcpt_45c2467126e7 | doc_cite=[Summ"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_35cc8cbc28394367bb3ace010fc9dd0f|fc_0ef270d8220ec6ea016b0f28bae16087d099e8d3b175416eaa",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "herb_map/SummarizeForce"
+        ],
+        "receiptIds": [
+          "rcpt_fc80737ddfa0"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=herb_map/SummarizeForce \"[HERB Entity & Artifact Map] SummarizeForce\" | path=\"[HERB Entity & Artifact Map] SummarizeForce > SummarizeForce — Entity & Artifact Navigation Map > Observed Customers (Resolved via metadata/customers_data)\"]\n[ReadReceipt: rcpt_fc80737"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_294719f216a847029d8fa2be617c43cb|fc_0ef270d8220ec6ea016b0f28bae16087d0bbee73dfb41ee085",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SummarizeForce/20270618-4-ac774"
+        ],
+        "receiptIds": [
+          "rcpt_d0c8043cfa6d"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SummarizeForce/20270618-4-ac774 \"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce\" | path=\"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce > [SummarizeForce | slack] bug-davidgarcia-SummarizeForce\"]\n[ReadReceipt: rcpt_d0c8043cfa6d | doc_cite=[Summ"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_06a162b167c347af99e81901eca10490|fc_0ef270d8220ec6ea016b0f28bae16087d0a3dd3b9afa056247",
+        "toolName": "query_entity_ledger",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[Entity Ledger Query | matches=0]\nNo matching `kg_events` entries found; try broader terms or `bm25_search`."
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_6643234d0c5847bdabad0abb1b64bd7b|fc_0ef270d8220ec6ea016b0f28bae16087d0a7ba872483800bd2",
+        "toolName": "query_entity_ledger",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[Entity Ledger Query | matches=0]\nNo matching `kg_events` entries found; try broader terms or `bm25_search`."
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_ec2c7a61637843278f04e9f9d80e9917|fc_0716f1066ab77ad0016b0f28bd44b087d086c4af5df3169eaa",
+          "name": "read_node",
+          "docId": "SummarizeForce/20270227-2-1333d",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_3e2610dc66fd4541ba1952a65a50c1c3|fc_0716f1066ab77ad0016b0f28bf4af887d0845f94c1db731a90",
+          "name": "read_node",
+          "docId": "SummarizeForce/20270227-4-3a1c8",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_202f1edbad744beca9ed176f9ce4db57|fc_0716f1066ab77ad0016b0f28bf4af887d09a743b9f3c12c521",
+          "name": "query_entity_ledger"
+        },
+        {
+          "id": "call_023ccf7102e14698a4d354a671ec185a|fc_0716f1066ab77ad0016b0f28bf4af887d082efad11028564ed",
+          "name": "query_entity_ledger"
+        },
+        {
+          "id": "call_9484c5e172cd4d8391332c7142cf7073|fc_0716f1066ab77ad0016b0f28bf4af887d0ba94e1bda36b991f",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ec2c7a61637843278f04e9f9d80e9917|fc_0716f1066ab77ad0016b0f28bd44b087d086c4af5df3169eaa",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SummarizeForce/20270227-2-1333d"
+        ],
+        "receiptIds": [
+          "rcpt_ec8a8f67ac55"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SummarizeForce/20270227-2-1333d \"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce\" | path=\"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce > [SummarizeForce | slack] bug-davidgarcia-SummarizeForce\"]\n[ReadReceipt: rcpt_ec8a8f67ac55 | doc_cite=[Summ"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_3e2610dc66fd4541ba1952a65a50c1c3|fc_0716f1066ab77ad0016b0f28bf4af887d0845f94c1db731a90",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SummarizeForce/20270227-4-3a1c8"
+        ],
+        "receiptIds": [
+          "rcpt_02112317377d"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SummarizeForce/20270227-4-3a1c8 \"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce\" | path=\"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce > [SummarizeForce | slack] bug-davidgarcia-SummarizeForce\"]\n[ReadReceipt: rcpt_02112317377d | doc_cite=[Summ"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_202f1edbad744beca9ed176f9ce4db57|fc_0716f1066ab77ad0016b0f28bf4af887d09a743b9f3c12c521",
+        "toolName": "query_entity_ledger",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[Entity Ledger Query | matches=1]\n[2027-02-27] (IN_PROGRESS) Entity=\"Inadequate Contextual Understanding\" | actor=David Garcia; Charlie Smith | source=[SummarizeForce/20270227-1-62112#L7-L10] | David Garcia reported the issue and asked Charlie Smith to take it; Charlie committed to investigate.\nVeri"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_023ccf7102e14698a4d354a671ec185a|fc_0716f1066ab77ad0016b0f28bf4af887d082efad11028564ed",
+        "toolName": "query_entity_ledger",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[Entity Ledger Query | matches=1]\n[2027-02-27] (IN_PROGRESS) Entity=\"Cross-Channel Data Leakage via Caching Mechanism\" | actor=David Garcia; Fiona Martinez | source=[SummarizeForce/20270227-3-d6249#L7-L10] | David Garcia reported the potential leakage and asked Fiona Martinez to handle it; Fiona com"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_9484c5e172cd4d8391332c7142cf7073|fc_0716f1066ab77ad0016b0f28bf4af887d0ba94e1bda36b991f",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "SummarizeForce/20270227-1-62112",
+          "SummarizeForce/20270227-3-d6249",
+          "SummarizeForce/20270227-2-1333d",
+          "SummarizeForce/20270227-4-3a1c8",
+          "SummarizeForce/20270227-0-cc143",
+          "herb_map/SummarizeForce",
+          "SummarizeForce/20270227-6-b87a3",
+          "SummarizeForce/20270227-5-02fb7",
+          "SummarizeForce/20270529-4-6e546",
+          "SummarizeForce/20270529-2-c4e89",
+          "SummarizeForce/20270529-1-1de1b",
+          "SummarizeForce/20270529-3-42528",
+          "SummarizeForce/20261214-3-d27ae",
+          "SummarizeForce/20261214-6-ea890",
+          "SummarizeForce/20261214-0-fedc0",
+          "SummarizeForce/20261214-1-2236b",
+          "SummarizeForce/20261214-2-1a393",
+          "SummarizeForce/20261214-11-65346",
+          "SummarizeForce/20270529-5-967bb",
+          "SummarizeForce/20261214-5-9e36a",
+          "SummarizeForce/20270529-6-15824",
+          "SummarizeForce/20270529-7-4c20f",
+          "SummarizeForce/20261220-0-2613b",
+          "SummarizeForce/20270529-0-2c3be",
+          "SummarizeForce/20270606-5-7327e"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_herb_v11_ee0843b8b4 | profile=adaptive_hybrid | raw_hits=25 (pool=110) | mode=SORT_ONLY | jev_reranked=true | 2669.94ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=110 | Advice: Hits span many "
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "The records identify **two unresolved SummarizeForce issues affecting BlueWave**, both raised on February 27, 2027:\n\n1. **Inadequate contextual understanding:** The summarizer struggles with non-English conversations, producing unreliable summaries. Charlie Smith agreed to investigate the AI model. [SummarizeForce/20270227-1-62112#L1-L10] [SummarizeForce/20270227-2-1333d#L1-L9]\n2. **Cross-channel data leakage via caching:** Improper cache isolation could expose sensitive information across channels, creating a potential data-breach risk. Fiona Martinez agreed to prioritize securing the cache. "
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nInspect the unread customer entries in the partially read SummarizeForce map for any further BlueWave-linked source IDs and verify any such sources. Read the distinct February thread passages and fol"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_dc7ece11113240788ca70d7e0dcf7162|fc_031c3b6c0afb10e4016b0f28cf46b887d085f690a5d8a1672b",
+          "name": "read_node",
+          "docId": "herb_map/SummarizeForce",
+          "action": "READ_SECTION_SELF"
+        },
+        {
+          "id": "call_247fb6c65ec24632acede5891dc9303c|fc_031c3b6c0afb10e4016b0f28d13d9087d0b0df40e868e93295",
+          "name": "read_node",
+          "docId": "SummarizeForce/20270227-0-cc143",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_cd1fc7b2649644b992ef3cad23e625cd|fc_031c3b6c0afb10e4016b0f28d13d9087d09623bff18e0333eb",
+          "name": "read_node",
+          "docId": "SummarizeForce/20270227-5-02fb7",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_2e44daeb0a62486980097c3347225fdb|fc_031c3b6c0afb10e4016b0f28d13d9087d08a9c77ec69d08921",
+          "name": "read_node",
+          "docId": "SummarizeForce/20270227-6-b87a3",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_2263ffa70d53468dabe6d9fde2b9427e|fc_031c3b6c0afb10e4016b0f28d13d9087d098930dd2404e0fa4",
+          "name": "read_node",
+          "docId": "SummarizeForce/20270227-7-2b6e7",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_64e6cc146ece4824b9f7a604fd0d9087|fc_031c3b6c0afb10e4016b0f28d13d9087d0a9dae3cd31c6aacc",
+          "name": "read_node",
+          "docId": "SummarizeForce/20270227-8-ac72b",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_dc7ece11113240788ca70d7e0dcf7162|fc_031c3b6c0afb10e4016b0f28cf46b887d085f690a5d8a1672b",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "herb_map/SummarizeForce"
+        ],
+        "receiptIds": [
+          "rcpt_c7da7c187721"
+        ],
+        "textPreview": "[read_node READ_SECTION_SELF | doc=herb_map/SummarizeForce \"[HERB Entity & Artifact Map] SummarizeForce\" | path=\"[HERB Entity & Artifact Map] SummarizeForce > SummarizeForce — Entity & Artifact Navigation Map > Observed Customers (Resolved via metadata/customers_data)\"]\n[ReadReceipt: rcpt_c7da7c1877"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_247fb6c65ec24632acede5891dc9303c|fc_031c3b6c0afb10e4016b0f28d13d9087d0b0df40e868e93295",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SummarizeForce/20270227-0-cc143"
+        ],
+        "receiptIds": [
+          "rcpt_492e624749e8"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SummarizeForce/20270227-0-cc143 \"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce\" | path=\"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce > [SummarizeForce | slack] bug-davidgarcia-SummarizeForce\"]\n[ReadReceipt: rcpt_492e624749e8 | doc_cite=[Summ"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_cd1fc7b2649644b992ef3cad23e625cd|fc_031c3b6c0afb10e4016b0f28d13d9087d09623bff18e0333eb",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SummarizeForce/20270227-5-02fb7"
+        ],
+        "receiptIds": [
+          "rcpt_141363774073"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SummarizeForce/20270227-5-02fb7 \"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce\" | path=\"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce > [SummarizeForce | slack] bug-davidgarcia-SummarizeForce\"]\n[ReadReceipt: rcpt_141363774073 | doc_cite=[Summ"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_2e44daeb0a62486980097c3347225fdb|fc_031c3b6c0afb10e4016b0f28d13d9087d08a9c77ec69d08921",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SummarizeForce/20270227-6-b87a3"
+        ],
+        "receiptIds": [
+          "rcpt_4315a262afaa"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SummarizeForce/20270227-6-b87a3 \"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce\" | path=\"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce > [SummarizeForce | slack] bug-davidgarcia-SummarizeForce\"]\n[ReadReceipt: rcpt_4315a262afaa | doc_cite=[Summ"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_2263ffa70d53468dabe6d9fde2b9427e|fc_031c3b6c0afb10e4016b0f28d13d9087d098930dd2404e0fa4",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SummarizeForce/20270227-7-2b6e7"
+        ],
+        "receiptIds": [
+          "rcpt_5482f5c43d6e"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SummarizeForce/20270227-7-2b6e7 \"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce\" | path=\"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce > [SummarizeForce | slack] bug-davidgarcia-SummarizeForce\"]\n[ReadReceipt: rcpt_5482f5c43d6e | doc_cite=[Summ"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_64e6cc146ece4824b9f7a604fd0d9087|fc_031c3b6c0afb10e4016b0f28d13d9087d0a9dae3cd31c6aacc",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SummarizeForce/20270227-8-ac72b"
+        ],
+        "receiptIds": [
+          "rcpt_30d26ec837a3"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SummarizeForce/20270227-8-ac72b \"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce\" | path=\"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce > [SummarizeForce | slack] bug-davidgarcia-SummarizeForce\"]\n[ReadReceipt: rcpt_30d26ec837a3 | doc_cite=[Summ"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_ff633dc0e49049e384f4dff18803008d|fc_046357652310bd84016b0f28d2808487d0a6293bd399cd9279",
+          "name": "read_node",
+          "docId": "SummarizeForce/20270227-9-ad616",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ff633dc0e49049e384f4dff18803008d|fc_046357652310bd84016b0f28d2808487d0a6293bd399cd9279",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SummarizeForce/20270227-9-ad616"
+        ],
+        "receiptIds": [
+          "rcpt_fa2398f5ece6"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SummarizeForce/20270227-9-ad616 \"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce\" | path=\"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce > [SummarizeForce | slack] bug-davidgarcia-SummarizeForce\"]\n[ReadReceipt: rcpt_fa2398f5ece6 | doc_cite=[Summ"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "The reviewed records identify **two unresolved SummarizeForce issues affecting BlueWave**, reported on February 27, 2027:\n\n1. **Inadequate contextual understanding:** The summarizer struggles with non-English conversations, resulting in unreliable summaries. Charlie Smith agreed to investigate the AI model. [SummarizeForce/20270227-1-62112#L1-L10] [SummarizeForce/20270227-2-1333d#L1-L9]\n2. **Cross-channel data leakage via caching:** Improper cache isolation could expose sensitive information across channels, creating a potential data-breach risk. Fiona Martinez agreed to prioritize securing th"
+    }
+  ]
+}

@@ -59,13 +59,20 @@ import {
   type Stage1DocNavigationInfo,
 } from "../../src/storage/byte-tree-store.ts";
 import {
+  createCleanContextFinalizer,
   createPreDeliveryEvaluator,
+  type CleanContextFinalizerInput,
+  type CleanContextFinalizerResult,
   type PreDeliveryEvaluatorCandidate,
   type PreDeliveryEvaluatorInput,
   type PreDeliveryEvaluatorReadExcerpt,
   type PreDeliveryEvaluatorResult,
   type PreDeliveryEvaluatorWikiLead,
 } from "../../src/llm/provider-setup.ts";
+import {
+  buildProportionalVerifiedReadExcerpts,
+  validateCleanFinalizerCitations,
+} from "../../src/harness/clean-context-excerpts.ts";
 
 // ============================================================================
 // 1. Tool Schemas (`read_node`, `submit_reflection`, `update_slot_graph`, `dispatch_breakthrough_subagent`)
@@ -1876,6 +1883,16 @@ export interface HarnessExecutionTelemetry {
   semanticVerifierRejections?: number;
   preDeliveryEvaluatorChecks?: number;
   preDeliveryEvaluatorRevisions?: number;
+  preDeliverySkippedTopRankReasons?: Array<{
+    doc_id: string;
+    rank?: number;
+    verdict: string;
+    reason: string;
+  }>;
+  preDeliveryNonComplianceRetries?: number;
+  cleanFinalizerCalls?: number;
+  cleanFinalizerAccepted?: number;
+  cleanFinalizerRejectedGuard?: number;
   searchBufferReads?: number;
   searchBufferReadPaths?: string[];
   matchedWikiCardsSurfaced?: number;
@@ -1897,6 +1914,7 @@ export interface RetrievalHarnessRuntimeHandle {
   readonly spillDir: ManagedTempSpillDir;
   readonly subagentManager: BreakthroughSubagentManager;
   readonly telemetry: HarnessExecutionTelemetry;
+  cleanFinalAnswerText?: string;
 }
 
 export interface RetrievalHarnessExtensionOptions {
@@ -1915,12 +1933,17 @@ export interface RetrievalHarnessExtensionOptions {
   enableSlotGraphFsm?: boolean;
   enableLlmVerifier?: boolean;
   enablePreDeliveryEvaluator?: boolean;
+  enableCleanContextFinalizer?: boolean;
   enableProvenanceGuard?: boolean;
   enableLegacyWrapUpBlock?: boolean;
   disableLocalWindow?: boolean;
+  answerableOnly?: boolean;
   preDeliveryEvaluatorFn?: (
     input: PreDeliveryEvaluatorInput,
   ) => Promise<PreDeliveryEvaluatorResult> | PreDeliveryEvaluatorResult;
+  cleanContextFinalizerFn?: (
+    input: CleanContextFinalizerInput,
+  ) => Promise<CleanContextFinalizerResult> | CleanContextFinalizerResult;
   jevRuntime?: ModelRuntime;
   jevModel?: ClassifierModel<ClassifierApi>;
   llmClassifyFn?: SemanticClassifierFn;
@@ -2024,6 +2047,10 @@ export function createRetrievalHarnessExtension(
       options.preDeliveryEvaluatorFn ??
       (options.enablePreDeliveryEvaluator ? createPreDeliveryEvaluator() : undefined);
 
+    const effectiveCleanContextFinalizerFn =
+      options.cleanContextFinalizerFn ??
+      (options.enableCleanContextFinalizer ? createCleanContextFinalizer() : undefined);
+
     const effectiveVerifierCheckFn =
       options.verifierCheckFn ??
       (options.enableLlmVerifier || options.llmClassifyFn
@@ -2055,6 +2082,9 @@ export function createRetrievalHarnessExtension(
       semanticVerifierRejections: 0,
       preDeliveryEvaluatorChecks: 0,
       preDeliveryEvaluatorRevisions: 0,
+      cleanFinalizerCalls: 0,
+      cleanFinalizerAccepted: 0,
+      cleanFinalizerRejectedGuard: 0,
       searchBufferReads: 0,
       searchBufferReadPaths: [],
       matchedWikiCardsSurfaced: 0,
@@ -2102,7 +2132,18 @@ export function createRetrievalHarnessExtension(
     let settleRepairAttempts = 0;
     let jevVerifierRepairAttempts = 0;
     let preAbstentionUnreadGuardAttempts = 0;
+    let answerableOnlyNoAbstainAttempts = 0;
     let preDeliveryEvalAttempts = 0;
+    let cleanFinalizerAttempts = 0;
+    const answerableOnly = Boolean(options.answerableOnly);
+    let pdeNonComplianceRetries = 0;
+    let pendingPdeCompliance: {
+      readCount: number;
+      searchCount: number;
+      ledgerCount: number;
+      targetDocIds: string[];
+    } | null = null;
+    let prevSearchCapitalizedEntities = new Set<string>();
     let zeroPrimaryReceiptWarned = false;
     let inFlightSearchCalls = 0;
     let inFlightReadBytes = 0;
@@ -2296,7 +2337,11 @@ export function createRetrievalHarnessExtension(
       settleRepairAttempts = 0;
       jevVerifierRepairAttempts = 0;
       preAbstentionUnreadGuardAttempts = 0;
+      answerableOnlyNoAbstainAttempts = 0;
       preDeliveryEvalAttempts = 0;
+      pdeNonComplianceRetries = 0;
+      pendingPdeCompliance = null;
+      prevSearchCapitalizedEntities = new Set<string>();
       zeroPrimaryReceiptWarned = false;
       computedValuesLog.length = 0;
       surfacedCandidatesMap.clear();
@@ -2344,7 +2389,7 @@ export function createRetrievalHarnessExtension(
                 readBatchSize === 1
                   ? "read relevant primary docs sequentially via `read_node` (1 doc per turn)"
                   : `issue parallel \`read_node\` calls in a SINGLE batch turn (up to ${readBatchSize ?? 8} distinct docs per batch)`
-              } to verify Rank #1 plus ALL complementary/multi-event candidates; call \`read(path="search_results/srch_<N>.md", offset=..., limit=180)\` ONLY if checking overflow ranks >#${inlineSearchPreviewHits}.`,
+              } to verify Rank #1 plus ALL complementary/multi-event candidates; before skipping Rank #1..#5 or any \`[SAME_TITLE ...]\` sibling while reading lower ranks, verify its preview rules it out rather than skipping on title wording alone (or include it in the batch); inspect overflow ranks >#${inlineSearchPreviewHits} via the appended title index or \`read(path="search_results/srch_<N>.md", offset=..., limit=180)\`.`,
             ]),
         `- Search Schema Reminder: Every \`bm25_search\` sub-query requires \`qi_id\`, \`target_slot_id\`, \`qi_text\`, and \`conditions: [{ condition_id, strictness_tier: "MODERATE"|"STRICT"|"LOOSE_REGEX", lexical_chunk_query }]\` (and optional \`ripgrep_pattern\`, \`active_hop_window_logic\`, \`channel_preference: "auto"|"bm25"|"sparse"|"hybrid"\`). Optionally pass \`confirmed_facts\`, \`missing_gaps\`, and \`superseded_or_reopened\` on \`bm25_search\` to track verified findings and temporal updates cleanly without extra turns.`,
         slotGraphEnabled
@@ -2800,6 +2845,9 @@ export function createRetrievalHarnessExtension(
         );
       }
 
+      const abstentionRe =
+        /\b(insufficient(?:\\?\s+|_)evidence|unanswerable|cannot(?:\\?\s+|_)be(?:\\?\s+|_)(?:determined|answered)|not\s+enough\s+information|no\s+(?:relevant\s+)?(?:information|evidence)\s+found|do\s+not\s+contain)\b/i;
+
       budget.refreshWallClock();
       const settleRemainingMs = budget.ledger.max_wall_clock_ms - budget.ledger.elapsed_wall_clock_ms;
       if (
@@ -2811,6 +2859,30 @@ export function createRetrievalHarnessExtension(
         return buildRepair(
           "verifier-escaped-abstention-box",
           "[Format Guard] Do NOT use TeX backslash-space (`\\ `) inside `\\boxed{...}` (e.g. `\\boxed{Insufficient\\ evidence}`). Immediately re-output your complete standalone final answer using plain `\\boxed{Insufficient evidence}` with a normal ASCII space.",
+        );
+      }
+      if (
+        !citationOnlyFinalPass &&
+        settleRepairAttempts === 0 &&
+        settleRemainingMs > 12_000 &&
+        /\\boxed\{[^}]*(?:\\text\{|\\\$)/.test(assistantText)
+      ) {
+        return buildRepair(
+          "verifier-tex-wrapper-in-box",
+          "[Format Guard] Do NOT use LaTeX wrappers (`\\text{...}`, `\\$`) inside `\\boxed{...}`. Re-output your complete standalone final answer with ONLY the minimal plain-text verbatim answer inside `\\boxed{...}` (no parenthetical glosses or TeX commands) and keep citations/explanation outside `\\boxed{...}`.",
+        );
+      }
+      if (
+        !citationOnlyFinalPass &&
+        settleRepairAttempts === 0 &&
+        settleRemainingMs > 12_000 &&
+        answerableOnly &&
+        !/\\boxed\{[^}]+\}/.test(assistantText) &&
+        !abstentionRe.test(assistantText)
+      ) {
+        return buildRepair(
+          "verifier-missing-boxed-answer",
+          "[Format Guard] This Answerable-Only QA task requires the exact minimal verbatim answer span inside `\\boxed{answer}` with concise explanation and `[doc_id#Lstart-Lend]` citations outside `\\boxed{...}`. Re-output your complete standalone final answer with `\\boxed{...}` now.",
         );
       }
       const lateSettleBypassMs = enableLegacyWrapUpBlock ? 38_000 : 28_000;
@@ -3030,8 +3102,6 @@ export function createRetrievalHarnessExtension(
       }
 
       // Non-abstaining zero-receipt guard after search (navigation wiki_cards do not substitute for primary docs)
-      const abstentionRe =
-        /\b(insufficient(?:\\?\s+|_)evidence|unanswerable|cannot(?:\\?\s+|_)be(?:\\?\s+|_)(?:determined|answered)|not\s+enough\s+information|no\s+(?:relevant\s+)?(?:information|evidence)\s+found|do\s+not\s+contain)\b/i;
       const issuedAllReceipts = store.getIssuedReceipts();
       const primaryIssuedReceipts = issuedAllReceipts.filter(
         (rec) => store.getDocumentStage1Info?.(rec.doc_id)?.doc_kind !== "wiki_card",
@@ -3167,6 +3237,67 @@ export function createRetrievalHarnessExtension(
         }
       }
 
+      // Layer 2b.6: Answerable-Only No-Abstention Guard (MuSiQue-Ans protocol: every question has an answer)
+      if (
+        answerableOnly &&
+        draftIsAbstention &&
+        answerableOnlyNoAbstainAttempts < 1 &&
+        settleRepairAttempts < 3 &&
+        (budget.ledger.max_wall_clock_ms < 90_000 || evalRemainingMs >= 20_000)
+      ) {
+        answerableOnlyNoAbstainAttempts += 1;
+        return buildRepair(
+          "answerable-only-no-abstain-repair",
+          `[Answerable-Only Protocol Guard] This evaluation benchmark contains ONLY answerable questions — every question has a definite answer in the corpus. Do NOT output \`\\boxed{Insufficient evidence}\`. Read any promising unread candidate via \`read_node\` (or run 1 targeted follow-up \`bm25_search\` if needed), close the multi-hop chain using the best corpus-grounded entity from your verified excerpts (including co-occurrence, biographical, film/work cast, title, or geographic/world-knowledge linkage), and place ONLY the minimal canonical answer span inside \`\\boxed{...}\` with concise explanation and \`[doc_id#Lstart-Lend]\` citations outside \`\\boxed{...}\`.`,
+        );
+      }
+
+      const recordAuxiliaryUsage = (usage: PreDeliveryEvaluatorResult["usage"] | undefined): void => {
+        if (!usage) return;
+        budget.recordLlmTokens(usage.inputTokens + usage.cacheReadTokens, usage.outputTokens);
+        telemetry.llmTokenTurns.push({
+          turn_index: ledger.turnCount,
+          input: usage.inputTokens,
+          output: usage.outputTokens,
+          cache_read: usage.cacheReadTokens,
+          cache_write: usage.cacheWriteTokens,
+          total_tokens:
+            usage.inputTokens +
+            usage.cacheReadTokens +
+            usage.cacheWriteTokens +
+            usage.outputTokens,
+        });
+      };
+
+      // Enforce follow-up tool compliance if PreDeliveryEvaluator returned REVISE asking for unread reads/searches
+      if (pendingPdeCompliance !== null) {
+        const progressed =
+          store.getIssuedReceipts().length > pendingPdeCompliance.readCount ||
+          telemetry.searchTraces.length > pendingPdeCompliance.searchCount ||
+          (telemetry.queryEntityLedgerCalls ?? 0) > pendingPdeCompliance.ledgerCount;
+        if (progressed) {
+          pendingPdeCompliance = null;
+        } else if (
+          pdeNonComplianceRetries < 1 &&
+          settleRepairAttempts < 3 &&
+          (budget.ledger.max_wall_clock_ms < 90_000 || evalRemainingMs >= 30_000)
+        ) {
+          pdeNonComplianceRetries += 1;
+          telemetry.preDeliveryNonComplianceRetries = pdeNonComplianceRetries;
+          const targetHint =
+            pendingPdeCompliance.targetDocIds.length > 0
+              ? ` Target unread doc_id(s): ${pendingPdeCompliance.targetDocIds.join(", ")}.`
+              : "";
+          pendingPdeCompliance = null;
+          return buildRepair(
+            "pre-delivery-noncompliance-retry",
+            `[Pre-Delivery Compliance Check] You revised your draft without executing any new \`read_node\`, \`bm25_search\`, or \`query_entity_ledger\` tool call after the quality checkpoint requested primary verification.${targetHint} Call the requested tool(s) NOW to verify the unread evidence before submitting your final answer.`,
+          );
+        } else {
+          pendingPdeCompliance = null;
+        }
+      }
+
       // Layer 2c: Independent Same-Tier GLM-5.3 Pre-Delivery Rubric Evaluator (Max 1 Round, Zero Abstention Coercion)
       if (
         effectivePreDeliveryEvaluatorFn &&
@@ -3179,27 +3310,51 @@ export function createRetrievalHarnessExtension(
           ...store.getIssuedReceipts().map((r) => r.doc_id),
           ...telemetry.readTraces.filter((rt) => rt.found).map((rt) => rt.doc_id),
         ]);
+        let readPrimaryCount = 0;
+        const readNormalizedTitles = new Set<string>();
+        let minReadPrimaryRank = Number.POSITIVE_INFINITY;
+        for (const docId of readDocIds) {
+          const isWiki =
+            docId.startsWith("wiki_") || store.getDocumentStage1Info?.(docId)?.doc_kind === "wiki_card";
+          if (!isWiki) {
+            readPrimaryCount += 1;
+            const cand = surfacedCandidatesMap.get(docId);
+            const title = (cand?.title ?? store.getDocumentTitle?.(docId) ?? "").toLowerCase().trim();
+            if (title) readNormalizedTitles.add(title);
+            if (cand && cand.best_rank >= 1) {
+              minReadPrimaryRank = Math.min(minReadPrimaryRank, cand.best_rank);
+            }
+          }
+        }
+        const effectiveMinReadRank = Number.isFinite(minReadPrimaryRank) ? minReadPrimaryRank : 0;
+        const searchCallCountForPde = telemetry.searchTraces.length;
+        const skipRankCap = searchCallCountForPde >= 2 ? 3 : 5;
         const surfacedCandidates: PreDeliveryEvaluatorCandidate[] = [...surfacedCandidatesMap.values()]
           .sort((a, b) => a.best_rank - b.best_rank)
-          .slice(0, 25)
-          .map((c) => ({
-            ...c,
-            is_read: readDocIds.has(c.doc_id),
-          }));
+          .slice(0, 55)
+          .map((c) => {
+            const isRead = readDocIds.has(c.doc_id);
+            const normTitle = c.title.toLowerCase().trim();
+            const skippedHigherRank =
+              !isRead &&
+              c.best_rank <= skipRankCap &&
+              (c.best_rank === 1 ||
+                (effectiveMinReadRank > 1 && c.best_rank < effectiveMinReadRank));
+            const sameTitleAsRead =
+              !isRead && c.best_rank <= 10 && Boolean(normTitle) && readNormalizedTitles.has(normTitle);
+            return {
+              ...c,
+              is_read: isRead,
+              ...(skippedHigherRank ? { skipped_higher_rank: true } : {}),
+              ...(sameTitleAsRead ? { same_title_as_read: true } : {}),
+            };
+          });
         const surfacedWikiLeads: PreDeliveryEvaluatorWikiLead[] = [...surfacedWikiLeadsMap.values()].map(
           (w) => ({
             ...w,
             is_read: readDocIds.has(w.doc_id),
           }),
         );
-        let readPrimaryCount = 0;
-        for (const docId of readDocIds) {
-          const isWiki =
-            docId.startsWith("wiki_") || store.getDocumentStage1Info?.(docId)?.doc_kind === "wiki_card";
-          if (!isWiki) {
-            readPrimaryCount += 1;
-          }
-        }
         const unreadTop5Count = surfacedCandidates.filter((c) => c.best_rank <= 5 && !c.is_read).length;
         const unreadTop8Count = surfacedCandidates.filter((c) => c.best_rank <= 8 && !c.is_read).length;
         const unreadTop12Count = surfacedCandidates.filter((c) => c.best_rank <= 12 && !c.is_read).length;
@@ -3220,126 +3375,12 @@ export function createRetrievalHarnessExtension(
               abstentionRe.test(assistantText)));
 
         if (shouldTriggerEvaluator) {
-          const issuedForEval = store.getIssuedReceipts();
-          const isWikiRec = (rec: ReadReceipt) =>
-            rec.doc_id.startsWith("wiki_") ||
-            store.getDocumentStage1Info?.(rec.doc_id)?.doc_kind === "wiki_card";
-          const isCitedRec = (rec: ReadReceipt) =>
-            assistantText.includes(rec.doc_id) || assistantText.includes(rec.receipt_id);
-          const orderedForEval = [
-            ...issuedForEval.filter((rec) => !isWikiRec(rec) && isCitedRec(rec)),
-            ...[...issuedForEval].reverse().filter((rec) => !isWikiRec(rec) && !isCitedRec(rec)),
-            ...issuedForEval.filter((rec) => isWikiRec(rec) && isCitedRec(rec)),
-            ...[...issuedForEval].reverse().filter((rec) => isWikiRec(rec) && !isCitedRec(rec)),
-          ];
-          const citedLinesByDoc = new Map<string, Array<[number, number]>>();
-          for (const cm of assistantText.matchAll(/\[([A-Za-z0-9_./:-]+)#L(\d+)(?:-L?(\d+))?\]/g)) {
-            const cdid = (cm[1] ?? "").trim();
-            const l1 = Number.parseInt(cm[2] ?? "", 10);
-            const l2 = Number.parseInt(cm[3] ?? cm[2] ?? "", 10);
-            if (!cdid || Number.isNaN(l1) || Number.isNaN(l2)) continue;
-            const arr = citedLinesByDoc.get(cdid) ?? [];
-            arr.push([Math.min(l1, l2), Math.max(l1, l2)]);
-            citedLinesByDoc.set(cdid, arr);
-          }
-
-          const excerptsByDoc = new Map<
-            string,
-            {
-              title: string;
-              isWiki: boolean;
-              chunks: Array<{ startLine: number; text: string }>;
-              seenSpans: Set<string>;
-              rawSpans: Array<[number, number]>;
-            }
-          >();
-          for (const rec of orderedForEval) {
-            if (!excerptsByDoc.has(rec.doc_id) && excerptsByDoc.size >= 12) {
-              continue;
-            }
-            let entry = excerptsByDoc.get(rec.doc_id);
-            if (!entry) {
-              entry = {
-                title: store.getDocumentTitle?.(rec.doc_id) ?? rec.doc_id,
-                isWiki: isWikiRec(rec),
-                chunks: [],
-                seenSpans: new Set<string>(),
-                rawSpans: [],
-              };
-              excerptsByDoc.set(rec.doc_id, entry);
-            }
-            for (const [sb, eb] of rec.actual_read_ranges) {
-              if (eb <= sb) continue;
-              const spanKey = `${sb}:${eb}`;
-              if (entry.seenSpans.has(spanKey)) continue;
-              entry.seenSpans.add(spanKey);
-              entry.rawSpans.push([sb, eb]);
-              const txt = readRangeFromStoreReadOnly(store, rec.doc_id, sb, eb).trim();
-              if (txt) {
-                const startLine = computeReadSliceLineRange(store, rec.doc_id, sb, eb, txt).startLine;
-                entry.chunks.push({ startLine, text: txt });
-              }
-            }
-          }
-          const verifiedReadExcerpts: PreDeliveryEvaluatorReadExcerpt[] = [];
-          let totalExcerptChars = 0;
-          for (const [docId, entry] of excerptsByDoc.entries()) {
-            const perDocCap = entry.isWiki ? 800 : 2_400;
-            const citedSpans = citedLinesByDoc.get(docId) ?? [];
-            const citedSnippets: string[] = [];
-            if (citedSpans.length > 0 && !entry.isWiki) {
-              const seenCitedLineNos = new Set<number>();
-              for (const ch of entry.chunks) {
-                const chLines = ch.text.split(/\r?\n/);
-                for (let idx = 0; idx < chLines.length; idx += 1) {
-                  const lnNo = ch.startLine + idx;
-                  if (seenCitedLineNos.has(lnNo)) continue;
-                  const hitsCitation = citedSpans.some(
-                    ([l1, l2]) => lnNo >= Math.max(1, l1 - 2) && lnNo <= l2 + 2,
-                  );
-                  if (hitsCitation) {
-                    seenCitedLineNos.add(lnNo);
-                    citedSnippets.push(`L${lnNo}: ${chLines[idx]}`);
-                  }
-                }
-              }
-            }
-            const citedPrefix =
-              citedSnippets.length > 0 ? `[Cited Lines]\n${citedSnippets.join("\n")}\n...\n` : "";
-            const joined = `${citedPrefix}${entry.chunks.map((c) => c.text).join("\n...\n")}`
-              .slice(0, perDocCap)
-              .trim();
-            if (!joined) continue;
-            if (totalExcerptChars + joined.length > 12_000 && verifiedReadExcerpts.length > 0) {
-              break;
-            }
-            const sortedSpans = [...entry.rawSpans].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-            let coveredBytes = 0;
-            let curStart = -1;
-            let curEnd = -1;
-            for (const [sb, eb] of sortedSpans) {
-              if (sb > curEnd) {
-                if (curEnd > curStart) coveredBytes += curEnd - curStart;
-                curStart = sb;
-                curEnd = eb;
-              } else if (eb > curEnd) {
-                curEnd = eb;
-              }
-            }
-            if (curEnd > curStart) coveredBytes += curEnd - curStart;
-            const totalBytes = store.getDocumentByteLength?.(docId);
-            const fullDocRead =
-              typeof totalBytes === "number" && totalBytes > 0 && coveredBytes >= totalBytes;
-            verifiedReadExcerpts.push({
-              doc_id: docId,
-              title: entry.title,
-              excerpt: joined,
-              full_doc_read: fullDocRead,
-              read_bytes: coveredBytes,
-              total_bytes: totalBytes,
-            });
-            totalExcerptChars += joined.length;
-          }
+          const verifiedReadExcerpts = buildProportionalVerifiedReadExcerpts({
+            store,
+            receipts: store.getIssuedReceipts(),
+            assistantText,
+            totalBudgetChars: 32_000,
+          });
 
           preDeliveryEvalAttempts += 1;
           telemetry.preDeliveryEvaluatorChecks = (telemetry.preDeliveryEvaluatorChecks ?? 0) + 1;
@@ -3351,35 +3392,105 @@ export function createRetrievalHarnessExtension(
               surfacedCandidates,
               verifiedReadExcerpts,
               remainingWallMs: evalRemainingMs,
+              searchCallCount: telemetry.searchTraces.length,
+              hasEntityLedger: store.hasKgEvents?.() === true,
+              entityLedgerCalls: telemetry.queryEntityLedgerCalls ?? 0,
+              ...(answerableOnly ? { answerableOnly: true } : {}),
             });
-            if (evalRes.usage) {
-              budget.recordLlmTokens(
-                evalRes.usage.inputTokens + evalRes.usage.cacheReadTokens,
-                evalRes.usage.outputTokens,
-              );
-              telemetry.llmTokenTurns.push({
-                turn_index: ledger.turnCount,
-                input: evalRes.usage.inputTokens,
-                output: evalRes.usage.outputTokens,
-                cache_read: evalRes.usage.cacheReadTokens,
-                cache_write: evalRes.usage.cacheWriteTokens,
-                total_tokens:
-                  evalRes.usage.inputTokens +
-                  evalRes.usage.cacheReadTokens +
-                  evalRes.usage.cacheWriteTokens +
-                  evalRes.usage.outputTokens,
-              });
+            recordAuxiliaryUsage(evalRes.usage);
+            if (evalRes.skippedTopRankReasons && evalRes.skippedTopRankReasons.length > 0) {
+              telemetry.preDeliverySkippedTopRankReasons = evalRes.skippedTopRankReasons;
             }
             if (evalRes.verdict === "REVISE" && evalRes.actionableGuidance?.trim()) {
               telemetry.preDeliveryEvaluatorRevisions =
                 (telemetry.preDeliveryEvaluatorRevisions ?? 0) + 1;
+              const requiresToolFollowup =
+                (evalRes.targetDocIds?.length ?? 0) > 0 ||
+                /\b(read_node|bm25_search|query_entity_ledger|read\s+the\s+unread|inspect\s+the\s+unread)\b/i.test(
+                  evalRes.actionableGuidance,
+                );
+              if (requiresToolFollowup) {
+                pendingPdeCompliance = {
+                  readCount: store.getIssuedReceipts().length,
+                  searchCount: telemetry.searchTraces.length,
+                  ledgerCount: telemetry.queryEntityLedgerCalls ?? 0,
+                  targetDocIds: evalRes.targetDocIds ?? [],
+                };
+              }
               const repairGuidance = draftIsAbstention
                 ? `[Pre-Delivery Rubric Evaluator] Your draft abstained, while quality verification identified grounded evidence or unread primary lead(s):\n${evalRes.actionableGuidance.trim()}\nIf specific unread doc_id(s) are named above, read them via \`read_node\` first. Otherwise, if the checkpoint confirms your ALREADY-READ primary sources answer the question via direct or close functional/biographical equivalence (without needing a redundant re-search), replace \`Insufficient evidence\` with that grounded answer inside \`\\boxed{...}\`, preserve \`[doc_id#Lstart-Lend]\` citations, and note any exact wording nuance concisely outside \`\\boxed{...}\`. Only keep \`\\boxed{Insufficient evidence}\` if primary text truly lacks the entity/hop or contradicts the premise.`
-                : `[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\n${evalRes.actionableGuidance.trim()}\nInspect any named unread document(s)/lead(s) via \`read_node\` (or run 1 targeted \`bm25_search\` if >30s remain), verify primary text, and write a COMPLETE standalone final answer preserving \`[doc_id#Lstart-Lend]\` citations and any requested \`\\boxed{...}\` format (using plain ASCII spacing). If follow-up checks uncover missing list items, compound reasons, superseding updates, or missing branches, include ALL of them cleanly in your final answer; if follow-up checks confirm the prior entity/value is already grounded via corpus functional equivalence or persona likelihood, KEEP it cleanly in \`\\boxed{...}\` (retract only when primary text proves Speaker-B substitution, an unverified defining hop, or outside-memory guessing without corpus support).`;
+                : `[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\n${evalRes.actionableGuidance.trim()}\nInspect any named unread document(s)/lead(s) via \`read_node\` (or run 1 targeted \`bm25_search\` / \`query_entity_ledger\` if >30s remain), verify primary text, and write a COMPLETE standalone final answer preserving \`[doc_id#Lstart-Lend]\` citations and any requested \`\\boxed{...}\` format (using plain ASCII spacing). If follow-up checks uncover missing list items, compound reasons, superseding updates, or missing branches, include ALL of them cleanly in your final answer; if follow-up checks confirm the prior entity/value is already grounded via corpus functional equivalence or persona likelihood, KEEP it cleanly in \`\\boxed{...}\` (retract only when primary text proves Speaker-B substitution, an unverified defining hop, or outside-memory guessing without corpus support).`;
               return buildRepair("pre-delivery-rubric-repair", repairGuidance);
             }
           } catch {
             // Fail open on evaluator transport or runtime error
+          }
+        }
+      }
+
+      // Layer 3: Checklist Clean-Context Finalizer (synthesizes once over verified read excerpts right before settle)
+      budget.refreshWallClock();
+      const finalizerRemainingMs = Math.max(
+        0,
+        budget.ledger.max_wall_clock_ms - budget.ledger.elapsed_wall_clock_ms,
+      );
+      const receiptsForFinalizer = store.getIssuedReceipts();
+      if (
+        effectiveCleanContextFinalizerFn &&
+        cleanFinalizerAttempts < 1 &&
+        receiptsForFinalizer.length > 0 &&
+        (budget.ledger.max_wall_clock_ms < 90_000 || finalizerRemainingMs >= 15_000)
+      ) {
+        const finalizerExcerpts = buildProportionalVerifiedReadExcerpts({
+          store,
+          receipts: receiptsForFinalizer,
+          assistantText,
+          totalBudgetChars: 48_000,
+        });
+        if (finalizerExcerpts.length > 0) {
+          cleanFinalizerAttempts += 1;
+          telemetry.cleanFinalizerCalls = (telemetry.cleanFinalizerCalls ?? 0) + 1;
+          try {
+            const finRes = await effectiveCleanContextFinalizerFn({
+              question: initialQuestionText ?? ledger.originalQ0,
+              verifiedReadExcerpts: finalizerExcerpts,
+              draftAnswer: assistantText,
+              ...(answerableOnly ? { answerableOnly: true } : {}),
+            });
+            recordAuxiliaryUsage(finRes.usage);
+            const candidateText = finRes.text.trim();
+            const draftIsAbstentionForCf = abstentionRe.test(assistantText);
+            const candidateIsAbstentionForCf = abstentionRe.test(candidateText);
+            const isDestructiveAbstentionFlip =
+              (!draftIsAbstentionForCf || answerableOnly) && candidateIsAbstentionForCf;
+            const trimmedDraftLen = assistantText.trim().length;
+            const isTruncatedOrEmptyStream =
+              candidateText.length < 10 ||
+              (trimmedDraftLen >= 30 &&
+                candidateText.length < 20 &&
+                !/\\boxed\{[^}]+\}/.test(candidateText));
+            const isDestructiveBoxedStubTruncation =
+              trimmedDraftLen >= 90 &&
+              candidateText.length < 140 &&
+              candidateText.length < trimmedDraftLen * 0.65 &&
+              /\\boxed\{/.test(candidateText);
+            if (
+              candidateText &&
+              (isTruncatedOrEmptyStream ||
+                isDestructiveAbstentionFlip ||
+                isDestructiveBoxedStubTruncation)
+            ) {
+              telemetry.cleanFinalizerRejectedGuard =
+                (telemetry.cleanFinalizerRejectedGuard ?? 0) + 1;
+            } else if (
+              candidateText &&
+              validateCleanFinalizerCitations(candidateText, receiptsForFinalizer)
+            ) {
+              handle.cleanFinalAnswerText = candidateText;
+              telemetry.cleanFinalizerAccepted = (telemetry.cleanFinalizerAccepted ?? 0) + 1;
+            }
+          } catch {
+            // Fail open: keep original assistantText if clean finalizer errors
           }
         }
       }
@@ -3683,6 +3794,58 @@ export function createRetrievalHarnessExtension(
               ? `[SlotSubstitutionWarning] Unresolved placeholder(s): ${slotSubResult.unresolvedPlaceholders.join(", ")}.`
               : undefined;
 
+        const q0Lower = (initialQuestionText ?? ledger.originalQ0 ?? "").toLowerCase();
+        const entityLedgerQuestionRe =
+          /\b(not implemented|could not be added|unresolved|all\s+\w+|features|discussed|reverted|superseded|list\s+|how many|every\s+)\b/i;
+        const entityLedgerHint =
+          store.hasKgEvents?.() === true &&
+          (telemetry.queryEntityLedgerCalls ?? 0) === 0 &&
+          (distinctDocCount >= 8 || entityLedgerQuestionRe.test(initialQuestionText ?? ledger.originalQ0 ?? ""))
+            ? "[Entity Ledger Hint] This snapshot has compiled structured `kg_events` (PROPOSED / IN_PROGRESS / COMPLETED_SUCCEEDED / SUPERSEDED). Call `query_entity_ledger(entity_query=..., lifecycle_state=...)` (zero search/read budget cost) to enumerate full cross-document lifecycles and source_doc_ids, then verify decisive sources via `read_node`."
+            : undefined;
+
+        const curCapitalizedEntities = new Set<string>();
+        const collectEntitySpans = (raw: string): void => {
+          for (const run of raw.match(/\b[A-Z][a-zA-Z0-9'’-]+(?:\s+[A-Z][a-zA-Z0-9'’-]+)+\b/g) ?? []) {
+            const parts = run.trim().split(/\s+/);
+            if (parts.length <= 4) curCapitalizedEntities.add(run.trim());
+            for (let wi = 0; wi + 1 < parts.length; wi += 1) {
+              curCapitalizedEntities.add(`${parts[wi]} ${parts[wi + 1]}`);
+            }
+          }
+        };
+        for (const sq of params.sub_queries) {
+          collectEntitySpans(sq.qi_text);
+          for (const cond of sq.conditions) {
+            collectEntitySpans(cond.lexical_chunk_query);
+          }
+        }
+        let parametricAnchorWarning: string | undefined;
+        if (telemetry.searchTraces.length >= 2 && prevSearchCapitalizedEntities.size > 0) {
+          const repeatedPhrases = [...curCapitalizedEntities].filter((p) => {
+            const pLower = p.toLowerCase();
+            if (!prevSearchCapitalizedEntities.has(pLower) || q0Lower.includes(pLower)) return false;
+            return true;
+          });
+          if (repeatedPhrases.length > 0) {
+            const receiptsForAnchor = store.getIssuedReceipts();
+            const readDocIdsForAnchor = new Set(receiptsForAnchor.map((r) => r.doc_id));
+            const hasUnreadTop10FromS1 = [...surfacedCandidatesMap.values()].some(
+              (c) => c.best_rank <= 10 && !readDocIdsForAnchor.has(c.doc_id),
+            );
+            if (hasUnreadTop10FromS1) {
+              const verifiedTextLower = readVerifiedSlicesReadOnly(store, receiptsForAnchor).toLowerCase();
+              const unverifiedRepeated = repeatedPhrases.find(
+                (p) => !verifiedTextLower.includes(p.toLowerCase()),
+              );
+              if (unverifiedRepeated) {
+                parametricAnchorWarning = `[Parametric-Anchor Check] Repeated search entity "${unverifiedRepeated}" does not appear in Q0 or any verified ReadReceipt. Avoid locking onto unverified parametric assumptions; inspect unread high-ranked candidates from earlier searches or reformulate using only Q0 / verified-receipt terms.`;
+              }
+            }
+          }
+        }
+        prevSearchCapitalizedEntities = new Set([...curCapitalizedEntities].map((p) => p.toLowerCase()));
+
         const hopReminder =
           slotGraphEnabled && slotGraph.getTotalSlotCount() === 0 && telemetry.searchTraces.length >= 2
             ? "[FSM_HOP_REMINDER] Multi-step search active without a SlotGraph: call update_slot_graph alongside your next read_node/bm25_search to track resolved upstream entities and remaining hops."
@@ -3862,6 +4025,8 @@ export function createRetrievalHarnessExtension(
             searchStatusLine,
             ...(localWindowExplainLine ? [localWindowExplainLine] : []),
             ...(searchDiagnosticLine ? [searchDiagnosticLine] : []),
+            ...(entityLedgerHint ? [entityLedgerHint] : []),
+            ...(parametricAnchorWarning ? [parametricAnchorWarning] : []),
             ...(slotSubNotice ? [slotSubNotice] : []),
             manifestBlock,
             ...(fsmProgress.stall_notice ? [fsmProgress.stall_notice] : []),
@@ -3947,10 +4112,24 @@ export function createRetrievalHarnessExtension(
             bufferDisplayPath = writeSearchBufferFile(bufferLines.join("\n"));
           }
 
+          const inlineTitleTotals = new Map<string, number>();
+          for (const d of shownDocs) {
+            const nt = d.title.toLowerCase().trim();
+            if (nt) inlineTitleTotals.set(nt, (inlineTitleTotals.get(nt) ?? 0) + 1);
+          }
+          const inlineTitleOcc = new Map<string, number>();
           const inlineCards: string[] = shownDocs.map((d) => {
             const h = d.hit;
+            const nt = d.title.toLowerCase().trim();
+            const titleTotal = nt ? (inlineTitleTotals.get(nt) ?? 1) : 1;
+            let sameTitleTag = "";
+            if (titleTotal >= 2) {
+              const occ = (inlineTitleOcc.get(nt) ?? 0) + 1;
+              inlineTitleOcc.set(nt, occ);
+              sameTitleTag = ` [SAME_TITLE ${occ}/${titleTotal} — distinct doc]`;
+            }
             if (d.loadedMarker) {
-              return `#${d.bestRank} [Loaded in Context: ${h.doc_id}#${h.chunk_id}@${h.byte_range[0]}..${h.byte_range[1]}] "${d.title}"`;
+              return `#${d.bestRank} [Loaded in Context: ${h.doc_id}#${h.chunk_id}@${h.byte_range[0]}..${h.byte_range[1]}] "${d.title}"${sameTitleTag}`;
             }
             const cleanHeading = String(h.heading_path ?? "").replace(/\s+/g, " ").trim().slice(0, 72);
             const extraSecs = d.hitSectionIds.slice(1, 3);
@@ -3962,7 +4141,7 @@ export function createRetrievalHarnessExtension(
             const rawPrev = String(h.preview_snippet ?? "").replace(/\s+/g, " ").trim();
             const prevOut = rawPrev.length > 512 ? `${rawPrev.slice(0, 509)}...` : rawPrev;
             return (
-              `#${d.bestRank} doc=${d.doc_id} "${d.title}" | chunks=${d.chunkCount}${secPart} | cite=[${h.doc_id}#${h.chunk_id} | bytes=${h.byte_range[0]}..${h.byte_range[1]}]${metaPart}\n` +
+              `#${d.bestRank} doc=${d.doc_id} "${d.title}"${sameTitleTag} | chunks=${d.chunkCount}${secPart} | cite=[${h.doc_id}#${h.chunk_id} | bytes=${h.byte_range[0]}..${h.byte_range[1]}]${metaPart}\n` +
               `   ${navPart}Preview: ${prevOut || "(empty)"}`
             );
           });
@@ -3976,9 +4155,9 @@ export function createRetrievalHarnessExtension(
             overflowDocs.length > 0 && bufferDisplayPath
               ? [
                   `[Overflow Pool: #${shownDocs.length + 1}..#${uniqueInlineDocs.length} (${overflowDocs.length} more docs) saved to ${bufferDisplayPath} @ line ${overflowStartLine}]`,
-                  `- Overflow titles (#${shownDocs.length + 1}..#${Math.min(uniqueInlineDocs.length, shownDocs.length + 10)}): ${overflowDocs
-                    .slice(0, 10)
-                    .map((d) => `#${d.bestRank} ${d.doc_id} "${d.title.slice(0, 48)}"`)
+                  `- Overflow titles (#${shownDocs.length + 1}..#${Math.min(uniqueInlineDocs.length, shownDocs.length + 40)}): ${overflowDocs
+                    .slice(0, 40)
+                    .map((d) => `#${d.bestRank} ${d.doc_id} "${d.title.slice(0, 64)}"`)
                     .join("; ")}`,
                   `- Inspect overflow ONLY if Top-${shownDocs.length} lack the answer: call \`read(path="${bufferDisplayPath}", offset=${overflowStartLine}, limit=180)\`.`,
                 ].join("\n")
@@ -4011,6 +4190,7 @@ export function createRetrievalHarnessExtension(
                   effBatchCap === 1
                     ? `- Sequential mode (batch=1): read the single highest-priority relevant doc (or \`wiki_*\` timeline) via \`read_node\` on this turn.`
                     : `- Jointly select ALL relevant complementary doc_ids (plus matching \`wiki_*\` leads) and issue parallel \`read_node\` calls in a SINGLE turn (up to ${effBatchCap} docs at once) to collect primary-source \`ReadReceipt\`s.`,
+                  `- High-rank accountability: \`#1..#5\` (and any \`[SAME_TITLE ...]\` siblings) carry strong retrieval confidence — if reading a lower-ranked doc while skipping \`#1\` or an earlier Top-5 doc, verify from its preview why it is ruled out rather than skipping on title wording alone (when uncertain, include it in the same batch).`,
                   `- Prefer \`read_node(action="READ_SECTION_SUBTREE", doc_id=..., section_id=...)\` directly using the inline \`section=\` ID (avoid spending a turn on \`INSPECT_DOC_CARD\` when \`section=\` is already provided).`,
                   ...(effBatchCap > 1
                     ? [
@@ -4027,6 +4207,8 @@ export function createRetrievalHarnessExtension(
             searchStatusLine,
             ...(localWindowExplainLine ? [localWindowExplainLine] : []),
             ...(searchDiagnosticLine ? [searchDiagnosticLine] : []),
+            ...(entityLedgerHint ? [entityLedgerHint] : []),
+            ...(parametricAnchorWarning ? [parametricAnchorWarning] : []),
             ...(slotSubNotice ? [slotSubNotice] : []),
             ...(matchedWikiCardsBlock ? [matchedWikiCardsBlock] : []),
             formattedHits,

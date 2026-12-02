@@ -1107,6 +1107,7 @@ async function runSingleAgentQuery(params: {
   useLegacyFlagshipW5: boolean;
   inlinePreviewK: number;
   readBatchSize?: number;
+  answerableOnly?: boolean;
 }): Promise<RecordedQuerySession> {
   const {
     benchmark,
@@ -1129,6 +1130,7 @@ async function runSingleAgentQuery(params: {
     useLegacyFlagshipW5,
     inlinePreviewK,
     readBatchSize,
+    answerableOnly = false,
   } = params;
 
   const sandboxHash = createHash("sha256")
@@ -1147,6 +1149,7 @@ async function runSingleAgentQuery(params: {
     disableLocalWindow,
     inlineSearchPreviewHits: inlinePreviewK,
     ...(readBatchSize !== undefined ? { readBatchSize } : {}),
+    ...(answerableOnly ? { answerableOnly: true } : {}),
     enableJevClassifier: true,
     flagOverrides: {
       lexical_profile: lexicalProfile,
@@ -1200,7 +1203,9 @@ async function runSingleAgentQuery(params: {
 
   const promptText =
     query.eval_track === "ACCURACY_EXACT"
-      ? `${query.question}\n\nAfter gathering verified primary-source evidence via read_node, state ONLY the minimal canonical answer span inside \\boxed{answer} (place supporting explanation and [doc_id#Lstart-Lend] citations outside \\boxed{}), or put \\boxed{Insufficient evidence} ONLY if a required corpus-specific fact or premise is genuinely absent after multi-angle search and reading.`
+      ? answerableOnly
+        ? `${query.question}\n\n[Benchmark Protocol: Answerable-Only Multi-Hop QA] Every question in this benchmark has a definite answer grounded in the corpus. After gathering verified primary-source evidence via read_node across all hops, ALWAYS commit ONLY the exact minimal plain-text verbatim answer span from primary text inside \\boxed{answer} (keep the passage's verbatim wording/numbers/dates; NO parenthetical acronyms/years/unit conversions, NO unrequested ", State/Country" or "CE", NO LaTeX wrappers like \\text{...} or \\$; place concise supporting explanation and [doc_id#Lstart-Lend] citations outside \\boxed{}). Do NOT output \\boxed{Insufficient evidence} — when a corpus passage establishes an entity via co-occurrence, title, biography, film/work cast, or standard world-knowledge/geographic/relational linkage, close the hop chain cleanly and commit the answer entity.`
+        : `${query.question}\n\nAfter gathering verified primary-source evidence via read_node, state ONLY the exact minimal plain-text verbatim answer span inside \\boxed{answer} (keep verbatim wording/numbers/dates; NO parenthetical glosses/acronyms/years/conversions, NO unrequested ", State/Country" or "CE", NO LaTeX \\text{...}/\\$; place supporting explanation and [doc_id#Lstart-Lend] citations outside \\boxed{}), or put \\boxed{Insufficient evidence} ONLY if a required corpus-specific fact or premise is genuinely absent after multi-angle search and reading.`
       : query.question;
 
   try {
@@ -1218,7 +1223,12 @@ async function runSingleAgentQuery(params: {
   if (!errorMessage && !abortedOrTimedOut && lastAssistantError) {
     errorMessage = lastAssistantError;
   }
-  const finalAnswerText = (assembled.session.getLastAssistantText() ?? fallbackAssistantText ?? "").trim();
+  const finalAnswerText = (
+    assembled.runtime.cleanFinalAnswerText ??
+    assembled.session.getLastAssistantText() ??
+    fallbackAssistantText ??
+    ""
+  ).trim();
   const telemetry = structuredClone(assembled.runtime.telemetry);
   assembled.runtime.budget.refreshWallClock();
   const budgetLedger = structuredClone(assembled.runtime.budget.ledger);
@@ -1552,6 +1562,7 @@ async function runAgentMode(params: {
   useLegacyFlagshipW5?: boolean;
   inlinePreviewK?: number;
   readBatchSize?: number;
+  answerableOnly?: boolean;
 }): Promise<void> {
   const {
     varDir,
@@ -1584,6 +1595,7 @@ async function runAgentMode(params: {
     readBatchSize = useLegacyFlagshipW5
       ? undefined
       : PRODUCTION_AUTONOMOUS_CONFIG.readBatchSize,
+    answerableOnly = false,
   } = params;
 
   const resolvedGlmModelId =
@@ -1625,10 +1637,13 @@ async function runAgentMode(params: {
       splitMode,
     );
     const excludedIds = collectExcludedQueryIds(excludeSessionsDirs, benchmark, lexicalProfile);
-    const eligibleQueries =
+    let eligibleQueries =
       excludedIds.size > 0
         ? loadedQueries.filter((q) => !excludedIds.has(q.query_id))
         : loadedQueries;
+    if (answerableOnly) {
+      eligibleQueries = eligibleQueries.filter((q) => !q.is_unanswerable);
+    }
     if (excludedIds.size > 0) {
       console.log(
         `[w5-agent] ${benchmark}: excluded ${loadedQueries.length - eligibleQueries.length} previously evaluated queries (${eligibleQueries.length} unseen ${splitMode} queries remaining)`,
@@ -1767,7 +1782,15 @@ async function runAgentMode(params: {
                 useLegacyFlagshipW5,
                 inlinePreviewK,
                 readBatchSize,
+                answerableOnly,
               });
+              const lastMsg = sessionRecord.messages_summary[sessionRecord.messages_summary.length - 1];
+              const isTrailingEmptyAssistantHang =
+                sessionRecord.aborted_or_timed_out &&
+                lastMsg?.role === "assistant" &&
+                !(lastMsg.toolCalls && lastMsg.toolCalls.length > 0) &&
+                !(lastMsg.textPreview && lastMsg.textPreview.trim().length > 0) &&
+                attempt < 1;
               const isEarlySocketHangTimeout =
                 sessionRecord.aborted_or_timed_out &&
                 sessionRecord.turn_count <= 4 &&
@@ -1778,7 +1801,7 @@ async function runAgentMode(params: {
                 sessionRecord.error_message && isTransientError(sessionRecord.error_message),
               );
               if (
-                (!shouldRetryTransient && !isEarlySocketHangTimeout) ||
+                (!shouldRetryTransient && !isEarlySocketHangTimeout && !isTrailingEmptyAssistantHang) ||
                 attempt === 6
               ) {
                 break;
@@ -1970,6 +1993,7 @@ async function main(): Promise<void> {
   }
   const splitMode: SplitMode = splitRaw;
   const resume = args.includes("--resume");
+  const answerableOnly = args.includes("--answerable-only");
   const hasEnableLocalWindowFlag = args.includes("--enable-local-window");
   const hasDisableLocalWindowFlag = args.includes("--disable-local-window");
   const useLegacyFlagshipW5 = args.includes("--legacy-flagship-w5");
@@ -2072,6 +2096,7 @@ async function main(): Promise<void> {
       useLegacyFlagshipW5,
       inlinePreviewK,
       readBatchSize,
+      answerableOnly,
     });
   }
 }

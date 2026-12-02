@@ -1,0 +1,938 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "locomo",
+  "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/locomo/snap_locomo_v11_r2_08345fe54d",
+  "query_id": "locomo_conv-42_0082",
+  "eval_track": "ACCURACY_EXACT",
+  "question": "What recipes has Nate made?",
+  "final_answer_text": "\\(\\boxed{Coconut milk ice cream; chocolate-and-vanilla swirl ice cream; dairy-free chocolate cake with berries; vegan ice cream}\\)\n\nNate did not specify the ingredients of the vegan ice cream, so it is unclear whether it was the same recipe as his coconut milk ice cream. [conv-42__session_3#L11-L27] [conv-42__session_4#L5-L9] [conv-42__session_16#L19-L21]",
+  "wall_clock_ms": 42955,
+  "aborted_or_timed_out": false,
+  "turn_count": 5,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 163775,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 1365,
+    "max_search_calls": 8,
+    "used_search_calls": 1,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 75526,
+    "max_jev_calls": 32,
+    "used_jev_calls": 1,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 42994
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 5,
+    "queryEntityLedgerCalls": 1,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Identify recipes Nate personally made across conversations.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "recipes",
+            "qi_text": "Nate recipes made cooked baked"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-42__session_3",
+          "conv-42__session_4",
+          "conv-42__session_8",
+          "conv-42__session_16",
+          "conv-42__session_3",
+          "conv-42__session_4",
+          "conv-42__session_21",
+          "conv-42__session_18",
+          "conv-42__session_28",
+          "conv-42__session_29",
+          "conv-42__session_20",
+          "conv-42__session_15",
+          "conv-42__session_21",
+          "conv-42__session_6",
+          "conv-42__session_18",
+          "conv-42__session_8",
+          "conv-42__session_20",
+          "conv-42__session_7",
+          "conv-42__session_24",
+          "conv-42__session_16",
+          "conv-42__session_10",
+          "conv-42__session_25",
+          "conv-42__session_17",
+          "conv-42__session_29",
+          "conv-42__session_22"
+        ],
+        "hit_chunk_ids": [
+          "conv-42__session_3::qa_6::c_0",
+          "conv-42__session_4::qa_2::c_0",
+          "conv-42__session_8::qa_10::c_0",
+          "conv-42__session_16::qa_4::c_0",
+          "conv-42__session_3::qa_2::c_0",
+          "conv-42__session_4::root::c_0",
+          "conv-42__session_21::qa_5::c_0",
+          "conv-42__session_18::qa_5::c_0",
+          "conv-42__session_28::qa_1::c_0",
+          "conv-42__session_29::qa_5::c_0",
+          "conv-42__session_20::qa_1::c_0",
+          "conv-42__session_15::qa_1::c_0",
+          "conv-42__session_21::qa_3::c_0",
+          "conv-42__session_6::qa_5::c_0",
+          "conv-42__session_18::qa_4::c_0",
+          "conv-42__session_8::qa_8::c_0",
+          "conv-42__session_20::qa_7::c_0",
+          "conv-42__session_7::qa_3::c_0",
+          "conv-42__session_24::qa_1::c_0",
+          "conv-42__session_16::qa_5::c_0",
+          "conv-42__session_10::qa_6::c_0",
+          "conv-42__session_25::qa_9::c_0",
+          "conv-42__session_17::qa_3::c_0",
+          "conv-42__session_29::qa_6::c_0",
+          "conv-42__session_22::qa_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 135,
+        "layer2_hits": 0,
+        "timing_ms": 1062.05
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-42__session_3",
+        "section_id": "conv-42__session_3::root",
+        "receipt_id": "rcpt_136e1f43418f",
+        "bytes_read": 3895,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-42__session_4",
+        "section_id": "conv-42__session_4::root",
+        "receipt_id": "rcpt_c37a787bbfa4",
+        "bytes_read": 3070,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-42__session_8",
+        "section_id": "conv-42__session_8::root",
+        "receipt_id": "rcpt_b001b66e5702",
+        "bytes_read": 3741,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-42__session_16",
+        "section_id": "conv-42__session_16::root",
+        "receipt_id": "rcpt_3e09aa3e64b5",
+        "bytes_read": 2359,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-42__session_21",
+        "section_id": "conv-42__session_21::root",
+        "receipt_id": "rcpt_a3b142039088",
+        "bytes_read": 4409,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-42__session_18",
+        "section_id": "conv-42__session_18::root",
+        "receipt_id": "rcpt_c1352d430d66",
+        "bytes_read": 3449,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-42__session_28",
+        "section_id": "conv-42__session_28::root",
+        "receipt_id": "rcpt_0ae6ae01138f",
+        "bytes_read": 6444,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "wiki_entity::locomo_conv_42_nate_c883a0",
+        "section_id": "wiki_entity::locomo_conv_42_nate_c883a0::root",
+        "receipt_id": "rcpt_a418bef63d5f",
+        "bytes_read": 31575,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "wiki_entity::locomo_conv_42_dairy_free_desserts_and_ice_cream_ea9232",
+        "section_id": "wiki_entity::locomo_conv_42_dairy_free_desserts_and_ice_cream_ea9232::root",
+        "receipt_id": "rcpt_9a53d5e4fa67",
+        "bytes_read": 5074,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "wiki_entity::locomo_conv_42_nate_s_dairy_free_ice_cream_f6a0f8",
+        "section_id": "wiki_entity::locomo_conv_42_nate_s_dairy_free_ice_cream_f6a0f8::root",
+        "receipt_id": "rcpt_2b29348b5562",
+        "bytes_read": 3407,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-42__session_19",
+        "section_id": "conv-42__session_19::root",
+        "receipt_id": "rcpt_1c69f621c511",
+        "bytes_read": 4368,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-42__session_20",
+        "section_id": "conv-42__session_20::root",
+        "receipt_id": "rcpt_9b90cd55870e",
+        "bytes_read": 3735,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Identify recipes Nate personally made across conversations.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 135,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "fridge",
+          "froze",
+          "maker",
+          "scoopable",
+          "chilling",
+          "vegan",
+          "cream",
+          "ice",
+          "vanilla",
+          "recipe",
+          "picked",
+          "teach",
+          "nerve",
+          "nerve-wracking",
+          "wracking",
+          "chocolate",
+          "cooking",
+          "rich",
+          "extract",
+          "pinch"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-42__session_8",
+          "conv-42__session_20",
+          "conv-42__session_21",
+          "conv-42__session_4",
+          "conv-42__session_6",
+          "conv-42__session_16"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-42__session_3",
+          "conv-42__session_4",
+          "conv-42__session_8",
+          "conv-42__session_16",
+          "conv-42__session_3",
+          "conv-42__session_4",
+          "conv-42__session_21",
+          "conv-42__session_18",
+          "conv-42__session_28",
+          "conv-42__session_29",
+          "conv-42__session_20",
+          "conv-42__session_15",
+          "conv-42__session_21",
+          "conv-42__session_6",
+          "conv-42__session_18",
+          "conv-42__session_8",
+          "conv-42__session_20",
+          "conv-42__session_7",
+          "conv-42__session_24",
+          "conv-42__session_16",
+          "conv-42__session_10",
+          "conv-42__session_25",
+          "conv-42__session_17",
+          "conv-42__session_29",
+          "conv-42__session_22"
+        ],
+        "hit_chunk_ids": [
+          "conv-42__session_3::qa_6::c_0",
+          "conv-42__session_4::qa_2::c_0",
+          "conv-42__session_8::qa_10::c_0",
+          "conv-42__session_16::qa_4::c_0",
+          "conv-42__session_3::qa_2::c_0",
+          "conv-42__session_4::root::c_0",
+          "conv-42__session_21::qa_5::c_0",
+          "conv-42__session_18::qa_5::c_0",
+          "conv-42__session_28::qa_1::c_0",
+          "conv-42__session_29::qa_5::c_0",
+          "conv-42__session_20::qa_1::c_0",
+          "conv-42__session_15::qa_1::c_0",
+          "conv-42__session_21::qa_3::c_0",
+          "conv-42__session_6::qa_5::c_0",
+          "conv-42__session_18::qa_4::c_0",
+          "conv-42__session_8::qa_8::c_0",
+          "conv-42__session_20::qa_7::c_0",
+          "conv-42__session_7::qa_3::c_0",
+          "conv-42__session_24::qa_1::c_0",
+          "conv-42__session_16::qa_5::c_0",
+          "conv-42__session_10::qa_6::c_0",
+          "conv-42__session_25::qa_9::c_0",
+          "conv-42__session_17::qa_3::c_0",
+          "conv-42__session_29::qa_6::c_0",
+          "conv-42__session_22::qa_1::c_0"
+        ],
+        "timing_ms": 1062.05
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6297,
+        "output": 109,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6406
+      },
+      {
+        "turn_index": 1,
+        "input": 6671,
+        "output": 427,
+        "cache_read": 6272,
+        "cache_write": 0,
+        "total_tokens": 13370
+      },
+      {
+        "turn_index": 2,
+        "input": 20349,
+        "output": 62,
+        "cache_read": 13184,
+        "cache_write": 0,
+        "total_tokens": 33595
+      },
+      {
+        "turn_index": 3,
+        "input": 15801,
+        "output": 240,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 19241
+      },
+      {
+        "turn_index": 0,
+        "input": 472,
+        "output": 312,
+        "cache_read": 33408,
+        "cache_write": 0,
+        "total_tokens": 34192
+      },
+      {
+        "turn_index": 1,
+        "input": 9482,
+        "output": 108,
+        "cache_read": 34048,
+        "cache_write": 0,
+        "total_tokens": 43638
+      },
+      {
+        "turn_index": 5,
+        "input": 14591,
+        "output": 107,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 14698
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_136e1f43418f",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-42__session_3",
+      "doc_version": "dv_7e5269ab08",
+      "section_id": "conv-42__session_3::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3895
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "7e5269ab087c"
+    },
+    {
+      "receipt_id": "rcpt_c37a787bbfa4",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-42__session_4",
+      "doc_version": "dv_33ffacf8eb",
+      "section_id": "conv-42__session_4::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3070
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "33ffacf8eb3a"
+    },
+    {
+      "receipt_id": "rcpt_b001b66e5702",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-42__session_8",
+      "doc_version": "dv_6ae03ba0f8",
+      "section_id": "conv-42__session_8::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3741
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "6ae03ba0f8de"
+    },
+    {
+      "receipt_id": "rcpt_3e09aa3e64b5",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-42__session_16",
+      "doc_version": "dv_85d3b0bd89",
+      "section_id": "conv-42__session_16::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          2359
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "85d3b0bd89e8"
+    },
+    {
+      "receipt_id": "rcpt_a3b142039088",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-42__session_21",
+      "doc_version": "dv_7e37202102",
+      "section_id": "conv-42__session_21::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4409
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "7e37202102bd"
+    },
+    {
+      "receipt_id": "rcpt_c1352d430d66",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-42__session_18",
+      "doc_version": "dv_0982d69342",
+      "section_id": "conv-42__session_18::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3449
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "0982d6934228"
+    },
+    {
+      "receipt_id": "rcpt_0ae6ae01138f",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-42__session_28",
+      "doc_version": "dv_a01e86e6ec",
+      "section_id": "conv-42__session_28::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          6444
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "a01e86e6ecaa"
+    },
+    {
+      "receipt_id": "rcpt_a418bef63d5f",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "wiki_entity::locomo_conv_42_nate_c883a0",
+      "doc_version": "dv_1aec6dcd4a",
+      "section_id": "wiki_entity::locomo_conv_42_nate_c883a0::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          31575
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "1aec6dcd4ad0"
+    },
+    {
+      "receipt_id": "rcpt_9a53d5e4fa67",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "wiki_entity::locomo_conv_42_dairy_free_desserts_and_ice_cream_ea9232",
+      "doc_version": "dv_dee793cce5",
+      "section_id": "wiki_entity::locomo_conv_42_dairy_free_desserts_and_ice_cream_ea9232::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          5074
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "dee793cce5f5"
+    },
+    {
+      "receipt_id": "rcpt_2b29348b5562",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "wiki_entity::locomo_conv_42_nate_s_dairy_free_ice_cream_f6a0f8",
+      "doc_version": "dv_4a4fe16116",
+      "section_id": "wiki_entity::locomo_conv_42_nate_s_dairy_free_ice_cream_f6a0f8::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3407
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "4a4fe16116fc"
+    },
+    {
+      "receipt_id": "rcpt_1c69f621c511",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-42__session_19",
+      "doc_version": "dv_b07221d4de",
+      "section_id": "conv-42__session_19::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4368
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "b07221d4de96"
+    },
+    {
+      "receipt_id": "rcpt_9b90cd55870e",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-42__session_20",
+      "doc_version": "dv_7beda9fb80",
+      "section_id": "conv-42__session_20::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3735
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "7beda9fb8007"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_76377237c25d49999c30d50e9df091d3|fc_0d4c53a0542dc5bd016b0edc6bc14887d098e9c71074b01a91",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_76377237c25d49999c30d50e9df091d3|fc_0d4c53a0542dc5bd016b0edc6bc14887d098e9c71074b01a91",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-42__session_3",
+          "conv-42__session_4",
+          "conv-42__session_8",
+          "conv-42__session_16",
+          "conv-42__session_21",
+          "conv-42__session_18",
+          "conv-42__session_28",
+          "conv-42__session_29",
+          "conv-42__session_20",
+          "conv-42__session_15",
+          "conv-42__session_6",
+          "conv-42__session_7",
+          "conv-42__session_24",
+          "conv-42__session_10",
+          "conv-42__session_25",
+          "conv-42__session_17",
+          "conv-42__session_22"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-17/17 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=135) | mode=SORT_ONLY | jev_reranked=true | 1062.05ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=17 | candidate_pool=135 | Advice: Hits span "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_c4b2c705767c4cb4b1dc69c5e150942e|fc_0076acb96403d558016b0edc70a17087d0a9769ddb323165b1",
+          "name": "read_node",
+          "docId": "conv-42__session_3",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_bce3e96f586348b8b02419ddff1fc6b6|fc_0076acb96403d558016b0edc7802a887d081f04af82a635ba7",
+          "name": "read_node",
+          "docId": "conv-42__session_4",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_71455a37717e4e4fa4d1553d104c9c22|fc_0076acb96403d558016b0edc7802a887d095f68975dcfcef7a",
+          "name": "read_node",
+          "docId": "conv-42__session_8",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_5521980eef84455eb9d556dc4561eec5|fc_0076acb96403d558016b0edc7802a887d08980b187eb929a77",
+          "name": "read_node",
+          "docId": "conv-42__session_16",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_e4a6ac784294457da0481ebc93a47a50|fc_0076acb96403d558016b0edc7802a887d083912e64496df677",
+          "name": "read_node",
+          "docId": "conv-42__session_21",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_1af70ef3bf2349df836b88eeb5e1303d|fc_0076acb96403d558016b0edc7802a887d0b8dc012c816a42bd",
+          "name": "read_node",
+          "docId": "conv-42__session_18",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_4f71051565594da8bde4e128a517aa5e|fc_0076acb96403d558016b0edc7802a887d0b51b663194fa435f",
+          "name": "read_node",
+          "docId": "conv-42__session_28",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_28e64a2d9898484d800ae94300708f01|fc_0076acb96403d558016b0edc7802a887d093f29edf6cec9ec9",
+          "name": "read_node",
+          "docId": "wiki_entity::locomo_conv_42_nate_c883a0",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c4b2c705767c4cb4b1dc69c5e150942e|fc_0076acb96403d558016b0edc70a17087d0a9769ddb323165b1",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-42__session_3"
+        ],
+        "receiptIds": [
+          "rcpt_136e1f43418f"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-42__session_3 \"conv-42 Session 3 (9:27 am on 7 February, 2022)\" | path=\"conv-42 Session 3 (9:27 am on 7 February, 2022)\"]\n[ReadReceipt: rcpt_136e1f43418f | doc_cite=[conv-42__session_3#L1-L53] | ranges=[[0,3895]] | bytes=3895 | sha256=7e5269ab087c | truncat"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_bce3e96f586348b8b02419ddff1fc6b6|fc_0076acb96403d558016b0edc7802a887d081f04af82a635ba7",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-42__session_4"
+        ],
+        "receiptIds": [
+          "rcpt_c37a787bbfa4"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-42__session_4 \"conv-42 Session 4 (1:07 pm on 25 February, 2022)\" | path=\"conv-42 Session 4 (1:07 pm on 25 February, 2022)\"]\n[ReadReceipt: rcpt_c37a787bbfa4 | doc_cite=[conv-42__session_4#L1-L41] | ranges=[[0,3070]] | bytes=3070 | sha256=33ffacf8eb3a | trunc"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_71455a37717e4e4fa4d1553d104c9c22|fc_0076acb96403d558016b0edc7802a887d095f68975dcfcef7a",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-42__session_8"
+        ],
+        "receiptIds": [
+          "rcpt_b001b66e5702"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-42__session_8 \"conv-42 Session 8 (6:44 pm on 17 April, 2022)\" | path=\"conv-42 Session 8 (6:44 pm on 17 April, 2022)\"]\n[ReadReceipt: rcpt_b001b66e5702 | doc_cite=[conv-42__session_8#L1-L47] | ranges=[[0,3741]] | bytes=3741 | sha256=6ae03ba0f8de | truncated=f"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_5521980eef84455eb9d556dc4561eec5|fc_0076acb96403d558016b0edc7802a887d08980b187eb929a77",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-42__session_16"
+        ],
+        "receiptIds": [
+          "rcpt_3e09aa3e64b5"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-42__session_16 \"conv-42 Session 16 (10:55 am on 24 June, 2022)\" | path=\"conv-42 Session 16 (10:55 am on 24 June, 2022)\"]\n[ReadReceipt: rcpt_3e09aa3e64b5 | doc_cite=[conv-42__session_16#L1-L35] | ranges=[[0,2359]] | bytes=2359 | sha256=85d3b0bd89e8 | truncat"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_e4a6ac784294457da0481ebc93a47a50|fc_0076acb96403d558016b0edc7802a887d083912e64496df677",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-42__session_21"
+        ],
+        "receiptIds": [
+          "rcpt_a3b142039088"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-42__session_21 \"conv-42 Session 21 (1:43 pm on 14 September, 2022)\" | path=\"conv-42 Session 21 (1:43 pm on 14 September, 2022)\"]\n[ReadReceipt: rcpt_a3b142039088 | doc_cite=[conv-42__session_21#L1-L43] | ranges=[[0,4409]] | bytes=4409 | sha256=7e37202102bd |"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_1af70ef3bf2349df836b88eeb5e1303d|fc_0076acb96403d558016b0edc7802a887d0b8dc012c816a42bd",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-42__session_18"
+        ],
+        "receiptIds": [
+          "rcpt_c1352d430d66"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-42__session_18 \"conv-42 Session 18 (6:12 pm on 14 August, 2022)\" | path=\"conv-42 Session 18 (6:12 pm on 14 August, 2022)\"]\n[ReadReceipt: rcpt_c1352d430d66 | doc_cite=[conv-42__session_18#L1-L35] | ranges=[[0,3449]] | bytes=3449 | sha256=0982d6934228 | trunc"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_4f71051565594da8bde4e128a517aa5e|fc_0076acb96403d558016b0edc7802a887d0b51b663194fa435f",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-42__session_28"
+        ],
+        "receiptIds": [
+          "rcpt_0ae6ae01138f"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-42__session_28 \"conv-42 Session 28 (5:54 pm on 9 November, 2022)\" | path=\"conv-42 Session 28 (5:54 pm on 9 November, 2022)\"]\n[ReadReceipt: rcpt_0ae6ae01138f | doc_cite=[conv-42__session_28#L1-L69] | ranges=[[0,6444]] | bytes=6444 | sha256=a01e86e6ecaa | tru"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_28e64a2d9898484d800ae94300708f01|fc_0076acb96403d558016b0edc7802a887d093f29edf6cec9ec9",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "wiki_entity::locomo_conv_42_nate_c883a0"
+        ],
+        "receiptIds": [
+          "rcpt_a418bef63d5f"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=wiki_entity::locomo_conv_42_nate_c883a0 \"[Entity Wiki] Nate\" | path=\"[Entity Wiki] Nate\"]\n[ReadReceipt: rcpt_a418bef63d5f | doc_cite=[wiki_entity::locomo_conv_42_nate_c883a0#L1-L211] | ranges=[[0,31575]] | bytes=31575 | sha256=1aec6dcd4ad0 | truncated=false | ci"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{\\text{Coconut milk ice cream, chocolate-and-vanilla swirl ice cream, and dairy-free chocolate cake with berries}}\\) [conv-42__session_3#L11-L27] [conv-42__session_4#L5-L9]"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nCall query_entity_ledger for Nate's recipes and read any uncovered source_doc_ids with read_node. Inspect the unread dessert navigation leads for additional named dishes and verify any relevant claim"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_3042a7a7000248e4abe469fed3ebd67f|fc_0f024e302c25fb1f016b0edc86d2dc87d0a9c015bf2e05d5de",
+          "name": "query_entity_ledger"
+        },
+        {
+          "id": "call_d67e0629f4ee478f8bf40c1dddac96cf|fc_0f024e302c25fb1f016b0edc8c223c87d0959ecb771152cd51",
+          "name": "read_node",
+          "docId": "wiki_entity::locomo_conv_42_dairy_free_desserts_and_ice_cream_ea9232",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_e4a31a0c83ac4137b52e759b354834fc|fc_0f024e302c25fb1f016b0edc8c223c87d0b7282d120ebd67da",
+          "name": "read_node",
+          "docId": "wiki_entity::locomo_conv_42_nate_s_dairy_free_ice_cream_f6a0f8",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_885864f8d059472484fd87295dae4cda|fc_0f024e302c25fb1f016b0edc8c223c87d0a76cdb0e6ca334fd",
+          "name": "read_node",
+          "docId": "conv-42__session_19",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_eb8d4293b7b646958aa2093c322d666a|fc_0f024e302c25fb1f016b0edc8c223c87d09dd3d5daeabe5199",
+          "name": "read_node",
+          "docId": "conv-42__session_20",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_3042a7a7000248e4abe469fed3ebd67f|fc_0f024e302c25fb1f016b0edc86d2dc87d0a9c015bf2e05d5de",
+        "toolName": "query_entity_ledger",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[Entity Ledger Query | matches=60]\n[2022] (COMPLETED_SUCCEEDED) Entity=\"Nate\" | actor=Nate | source=[conv-42__session_22#L7-L7] | Won a major video game tournament and substantial prize money, some of which he saved.\n[2022-01-21] (COMPLETED_SUCCEEDED) Entity=\"Nate's gaming tournaments\" | actor=Nate "
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_d67e0629f4ee478f8bf40c1dddac96cf|fc_0f024e302c25fb1f016b0edc8c223c87d0959ecb771152cd51",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "wiki_entity::locomo_conv_42_dairy_free_desserts_and_ice_cream_ea9232"
+        ],
+        "receiptIds": [
+          "rcpt_9a53d5e4fa67"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=wiki_entity::locomo_conv_42_dairy_free_desserts_and_ice_cream_ea9232 \"[Entity Wiki] Dairy-free desserts and ice cream\" | path=\"[Entity Wiki] Dairy-free desserts and ice cream\"]\n[ReadReceipt: rcpt_9a53d5e4fa67 | doc_cite=[wiki_entity::locomo_conv_42_dairy_free_de"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_e4a31a0c83ac4137b52e759b354834fc|fc_0f024e302c25fb1f016b0edc8c223c87d0b7282d120ebd67da",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "wiki_entity::locomo_conv_42_nate_s_dairy_free_ice_cream_f6a0f8"
+        ],
+        "receiptIds": [
+          "rcpt_2b29348b5562"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=wiki_entity::locomo_conv_42_nate_s_dairy_free_ice_cream_f6a0f8 \"[Entity Wiki] Nate's dairy-free ice cream\" | path=\"[Entity Wiki] Nate's dairy-free ice cream\"]\n[ReadReceipt: rcpt_2b29348b5562 | doc_cite=[wiki_entity::locomo_conv_42_nate_s_dairy_free_ice_cream_f6a"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_885864f8d059472484fd87295dae4cda|fc_0f024e302c25fb1f016b0edc8c223c87d0a76cdb0e6ca334fd",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-42__session_19"
+        ],
+        "receiptIds": [
+          "rcpt_1c69f621c511"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-42__session_19 \"conv-42 Session 19 (10:57 am on 22 August, 2022)\" | path=\"conv-42 Session 19 (10:57 am on 22 August, 2022)\"]\n[ReadReceipt: rcpt_1c69f621c511 | doc_cite=[conv-42__session_19#L1-L47] | ranges=[[0,4368]] | bytes=4368 | sha256=b07221d4de96 | tru"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_eb8d4293b7b646958aa2093c322d666a|fc_0f024e302c25fb1f016b0edc8c223c87d09dd3d5daeabe5199",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-42__session_20"
+        ],
+        "receiptIds": [
+          "rcpt_9b90cd55870e"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-42__session_20 \"conv-42 Session 20 (6:03 pm on 5 September, 2022)\" | path=\"conv-42 Session 20 (6:03 pm on 5 September, 2022)\"]\n[ReadReceipt: rcpt_9b90cd55870e | doc_cite=[conv-42__session_20#L1-L41] | ranges=[[0,3735]] | bytes=3735 | sha256=7beda9fb8007 | t"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{\\text{Coconut milk ice cream; chocolate-and-vanilla swirl ice cream; dairy-free chocolate cake with berries; and vegan ice cream}}\\) [conv-42__session_3#L11-L27] [conv-42__session_4#L5-L9] [conv-42__session_16#L19-L21]\n\nThe ingredients of the vegan ice cream aren’t specified, so it’s unclear whether it was the same recipe as the coconut milk ice cream."
+    }
+  ]
+}

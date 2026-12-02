@@ -1,0 +1,141 @@
+{
+  "main_agent_model": "gpt-6.1-terra",
+  "main_agent_thinking_level": "medium",
+  "queries_path": "<AR_VAR_DIR>_llmwiki_musique500/normalized_benchmarks/musique/queries.dev.normalized.jsonl",
+  "sample_count": 250,
+  "run_dir": "<AR_VAR_DIR>/runs/v13_1_llmwiki_musique500_rand250_v2/agent_w5_adaptive_hybrid_musique",
+  "pass_rate": 0.836,
+  "pass_count": 209,
+  "total_evaluated": 250,
+  "process_compliance_rate": 1,
+  "mean_evidence_recall_at_k": 0.9657,
+  "mean_nugget_coverage_ratio": 0.836,
+  "avg_tokens_per_query": 73856.5,
+  "avg_search_calls_per_query": 2.18,
+  "avg_read_node_calls_per_query": 4.11,
+  "avg_wall_clock_ms": 36164.9,
+  "verdict_counts": {
+    "PASS": 209,
+    "FAIL_TOOL_LOOP": 0,
+    "FAIL_TRAJECTORY": 0,
+    "FAIL_OUTCOME_GT": 41
+  },
+  "funnel_counts": {
+    "NONE": 209,
+    "F1_LEXICAL_MISS": 0,
+    "F2_BRIDGE_MISS": 8,
+    "F3_PRUNED_EARLY": 8,
+    "F4_SYNTHESIS_OMISSION": 19,
+    "F5_PREMATURE_OR_LOOP": 6
+  },
+  "diagnostics": {
+    "judge_tier_counts": {
+      "tier1_exact": 200,
+      "tier2_coverage": 5,
+      "tier3_llm_judge": 45,
+      "tier3_offline_fallback": 0
+    },
+    "unanswerable_total": 0,
+    "unanswerable_pass_rate": null,
+    "scope_violations_on_scoped_queries": 0,
+    "total_m3_search_calls": 546,
+    "sag2_activated_calls": 546,
+    "sag2_activation_rate": 1,
+    "total_local_window_hits": 0,
+    "slot_graph_updates": 0,
+    "blocked_slot_attempts": 0,
+    "semantic_verifier_checks": 0,
+    "semantic_verifier_rejections": 0,
+    "settle_repair_count": 119,
+    "schema_or_pairing_errors": 0,
+    "paper_metrics": {
+      "judge_pass_rate": 0.836,
+      "process_compliance_rate": 1,
+      "mean_doc_recall": 0.9657,
+      "mean_nugget_coverage_ratio": 0.836,
+      "avg_tokens_per_query": 73856.5,
+      "avg_search_calls_per_query": 2.18,
+      "avg_read_node_calls_per_query": 4.11,
+      "avg_total_tool_calls_per_query": 6.29,
+      "exact_match_rate": 0.66,
+      "token_f1": 0.7549,
+      "ans_and_all_evidence_rate": 0.7,
+      "joint_ans_sup_f1": 0.6228,
+      "exact_eval_count": 250,
+      "sag2_activation_rate": 1,
+      "sag2_avg_hops_executed": 1,
+      "inspect_doc_card_calls": 2,
+      "compute_helper_calls": 0,
+      "tier1_exact_rate": 0.8,
+      "tier2_coverage_rate": 0.02,
+      "tier3_llm_judge_rate": 0.18
+    },
+    "official_sota_metrics": {
+      "benchmark_id": "musique",
+      "official_metric_name": "MuSiQue Answer F1 / Joint Ans+Sup F1 (0-100) + Overall Judge Acc",
+      "official_headline_score_0_100": 75.5,
+      "query_count": 250,
+      "metrics": {
+        "answer_em_0_100": 66,
+        "answer_f1_0_100": 75.5,
+        "support_f1_0_100": 76.4,
+        "joint_ans_sup_em_0_100": 33.2,
+        "joint_ans_sup_f1_0_100": 62.33,
+        "all_evidence_read_rate_0_100": 77.2,
+        "unanswerable_acc_0_100": null,
+        "overall_judge_acc_0_100": 83.6,
+        "track_b_internal_gate_pass_0_100": 83.6,
+        "answerable_count": 250,
+        "unanswerable_count": 0,
+        "by_hop_depth": {
+          "2_hop": {
+            "count": 140,
+            "answer_em_0_100": 73.57,
+            "answer_f1_0_100": 81.87,
+            "support_f1_0_100": 81.51,
+            "joint_ans_sup_f1_0_100": 70.98,
+            "judge_acc_0_100": 89.29
+          },
+          "3_hop": {
+            "count": 72,
+            "answer_em_0_100": 59.72,
+            "answer_f1_0_100": 71.87,
+            "support_f1_0_100": 72.86,
+            "joint_ans_sup_f1_0_100": 55.18,
+            "judge_acc_0_100": 83.33
+          },
+          "4_hop": {
+            "count": 38,
+            "answer_em_0_100": 50,
+            "answer_f1_0_100": 58.91,
+            "support_f1_0_100": 64.32,
+            "joint_ans_sup_f1_0_100": 43.99,
+            "judge_acc_0_100": 63.16
+          }
+        }
+      }
+    },
+    "musique_e2e_hop_recall": {
+      "hop_1": {
+        "total": 250,
+        "discovered_recall": 0.956,
+        "read_recall": 0.912
+      },
+      "hop_2": {
+        "total": 250,
+        "discovered_recall": 0.964,
+        "read_recall": 0.916
+      },
+      "hop_3": {
+        "total": 110,
+        "discovered_recall": 0.9455,
+        "read_recall": 0.8636
+      },
+      "hop_4": {
+        "total": 38,
+        "discovered_recall": 0.8947,
+        "read_recall": 0.7105
+      }
+    }
+  }
+}

@@ -1,0 +1,977 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "locomo",
+  "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/locomo/snap_locomo_v11_r2_08345fe54d",
+  "query_id": "locomo_conv-47_0056",
+  "eval_track": "ACCURACY_EXACT",
+  "question": "Which of James's family members have visited him in the last year?",
+  "final_answer_text": "\\(\\boxed{His sister and his mother}\\)\n\nJames said his sister came to see him in July, and his mother visited with her army friend in October. [conv-47__session_17#L55-L59] [conv-47__session_28#L41-L41]",
+  "wall_clock_ms": 31064,
+  "aborted_or_timed_out": false,
+  "turn_count": 7,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 124363,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 1270,
+    "max_search_calls": 8,
+    "used_search_calls": 2,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 19688,
+    "max_jev_calls": 32,
+    "used_jev_calls": 2,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 31098
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 10,
+    "queryEntityLedgerCalls": 1,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Identify James family visitors during past year across conversations.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "visitors",
+            "qi_text": "James family visited him last year visit"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-47__session_17",
+          "conv-47__session_17",
+          "conv-47__session_16",
+          "conv-47__session_6",
+          "conv-47__session_30",
+          "conv-47__session_8",
+          "conv-47__session_31",
+          "conv-47__session_16",
+          "conv-47__session_9",
+          "conv-47__session_20",
+          "conv-47__session_23",
+          "conv-47__session_31",
+          "conv-47__session_19",
+          "conv-47__session_5",
+          "conv-47__session_12",
+          "conv-47__session_27",
+          "conv-47__session_30",
+          "conv-47__session_26",
+          "conv-47__session_1",
+          "conv-47__session_6",
+          "conv-47__session_14",
+          "conv-47__session_7",
+          "conv-47__session_23",
+          "conv-47__session_21",
+          "conv-47__session_9"
+        ],
+        "hit_chunk_ids": [
+          "conv-47__session_17::qa_14::c_0",
+          "conv-47__session_17::qa_13::c_0",
+          "conv-47__session_16::qa_5::c_0",
+          "conv-47__session_6::qa_6::c_0",
+          "conv-47__session_30::qa_1::c_0",
+          "conv-47__session_8::qa_17::c_0",
+          "conv-47__session_31::qa_5::c_0",
+          "conv-47__session_16::qa_2::c_0",
+          "conv-47__session_9::qa_5::c_0",
+          "conv-47__session_20::qa_1::c_0",
+          "conv-47__session_23::qa_11::c_0",
+          "conv-47__session_31::qa_1::c_0",
+          "conv-47__session_19::qa_6::c_0",
+          "conv-47__session_5::qa_1::c_0",
+          "conv-47__session_12::qa_2::c_0",
+          "conv-47__session_27::qa_1::c_0",
+          "conv-47__session_30::qa_2::c_0",
+          "conv-47__session_26::qa_4::c_0",
+          "conv-47__session_1::qa_2::c_0",
+          "conv-47__session_6::qa_7::c_0",
+          "conv-47__session_14::qa_2::c_0",
+          "conv-47__session_7::qa_2::c_0",
+          "conv-47__session_23::qa_1::c_0",
+          "conv-47__session_21::qa_6::c_0",
+          "conv-47__session_9::qa_8::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 164,
+        "layer2_hits": 0,
+        "timing_ms": 1234.43
+      },
+      {
+        "turn_index": 2,
+        "reason": "Find explicit family visits rather than shared time and identify other relatives.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "relatives",
+            "qi_text": "James sister brother visited came visit family"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-47__session_17",
+          "conv-47__session_17",
+          "conv-47__session_28",
+          "conv-47__session_9",
+          "conv-47__session_31",
+          "conv-47__session_15",
+          "conv-47__session_28",
+          "conv-47__session_13",
+          "conv-47__session_30",
+          "conv-47__session_19",
+          "conv-47__session_16",
+          "conv-47__session_21",
+          "conv-47__session_20",
+          "conv-47__session_7",
+          "conv-47__session_6",
+          "conv-47__session_9",
+          "conv-47__session_2",
+          "conv-47__session_23",
+          "conv-47__session_22",
+          "conv-47__session_30",
+          "conv-47__session_31",
+          "conv-47__session_21",
+          "conv-47__session_20",
+          "conv-47__session_4",
+          "conv-47__session_16"
+        ],
+        "hit_chunk_ids": [
+          "conv-47__session_17::qa_14::c_0",
+          "conv-47__session_17::qa_13::c_0",
+          "conv-47__session_28::qa_11::c_0",
+          "conv-47__session_9::qa_5::c_0",
+          "conv-47__session_31::qa_8::c_0",
+          "conv-47__session_15::qa_1::c_0",
+          "conv-47__session_28::root::c_0",
+          "conv-47__session_13::qa_1::c_0",
+          "conv-47__session_30::qa_9::c_0",
+          "conv-47__session_19::qa_6::c_0",
+          "conv-47__session_16::qa_1::c_0",
+          "conv-47__session_21::qa_6::c_0",
+          "conv-47__session_20::qa_7::c_0",
+          "conv-47__session_7::qa_4::c_0",
+          "conv-47__session_6::qa_1::c_0",
+          "conv-47__session_9::qa_8::c_0",
+          "conv-47__session_2::qa_2::c_0",
+          "conv-47__session_23::qa_1::c_0",
+          "conv-47__session_22::qa_6::c_0",
+          "conv-47__session_30::qa_5::c_0",
+          "conv-47__session_31::qa_9::c_0",
+          "conv-47__session_21::qa_3::c_0",
+          "conv-47__session_20::qa_8::c_0",
+          "conv-47__session_4::qa_3::c_0",
+          "conv-47__session_16::qa_7::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 132,
+        "layer2_hits": 3,
+        "timing_ms": 2425.97
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-47__session_17",
+        "section_id": "conv-47__session_17::qa_14",
+        "receipt_id": "rcpt_06db344614df",
+        "bytes_read": 237,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-47__session_16",
+        "section_id": "conv-47__session_16::qa_2",
+        "receipt_id": "rcpt_1946b4607e2f",
+        "bytes_read": 397,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-47__session_6",
+        "section_id": "conv-47__session_6::qa_7",
+        "receipt_id": "rcpt_42bc39ce69be",
+        "bytes_read": 305,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-47__session_30",
+        "section_id": "conv-47__session_30::qa_1",
+        "receipt_id": "rcpt_0ca8533a893c",
+        "bytes_read": 437,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-47__session_28",
+        "section_id": "conv-47__session_28::root",
+        "receipt_id": "rcpt_4ecb478f6b4f",
+        "bytes_read": 6022,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-47__session_17",
+        "section_id": "conv-47__session_17::root",
+        "receipt_id": "rcpt_4628742bde99",
+        "bytes_read": 6169,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-47__session_16",
+        "section_id": "conv-47__session_16::root",
+        "receipt_id": "rcpt_5a8d56ba6875",
+        "bytes_read": 2829,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-47__session_18",
+        "section_id": "conv-47__session_18::root",
+        "receipt_id": "rcpt_a8d6aa3df6b0",
+        "bytes_read": 3292,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Identify James family visitors during past year across conversations.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 164,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "card",
+          "cards",
+          "toronto",
+          "sister",
+          "opponent",
+          "number",
+          "color",
+          "multi-colored",
+          "numbers",
+          "cold",
+          "covers",
+          "colored",
+          "snuggled",
+          "49",
+          "winter",
+          "d16",
+          "furry",
+          "bond",
+          "day",
+          "d17"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-47__session_16",
+          "conv-47__session_6",
+          "conv-47__session_17",
+          "conv-47__session_8",
+          "conv-47__session_20",
+          "conv-47__session_31",
+          "conv-47__session_30"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-47__session_17",
+          "conv-47__session_17",
+          "conv-47__session_16",
+          "conv-47__session_6",
+          "conv-47__session_30",
+          "conv-47__session_8",
+          "conv-47__session_31",
+          "conv-47__session_16",
+          "conv-47__session_9",
+          "conv-47__session_20",
+          "conv-47__session_23",
+          "conv-47__session_31",
+          "conv-47__session_19",
+          "conv-47__session_5",
+          "conv-47__session_12",
+          "conv-47__session_27",
+          "conv-47__session_30",
+          "conv-47__session_26",
+          "conv-47__session_1",
+          "conv-47__session_6",
+          "conv-47__session_14",
+          "conv-47__session_7",
+          "conv-47__session_23",
+          "conv-47__session_21",
+          "conv-47__session_9"
+        ],
+        "hit_chunk_ids": [
+          "conv-47__session_17::qa_14::c_0",
+          "conv-47__session_17::qa_13::c_0",
+          "conv-47__session_16::qa_5::c_0",
+          "conv-47__session_6::qa_6::c_0",
+          "conv-47__session_30::qa_1::c_0",
+          "conv-47__session_8::qa_17::c_0",
+          "conv-47__session_31::qa_5::c_0",
+          "conv-47__session_16::qa_2::c_0",
+          "conv-47__session_9::qa_5::c_0",
+          "conv-47__session_20::qa_1::c_0",
+          "conv-47__session_23::qa_11::c_0",
+          "conv-47__session_31::qa_1::c_0",
+          "conv-47__session_19::qa_6::c_0",
+          "conv-47__session_5::qa_1::c_0",
+          "conv-47__session_12::qa_2::c_0",
+          "conv-47__session_27::qa_1::c_0",
+          "conv-47__session_30::qa_2::c_0",
+          "conv-47__session_26::qa_4::c_0",
+          "conv-47__session_1::qa_2::c_0",
+          "conv-47__session_6::qa_7::c_0",
+          "conv-47__session_14::qa_2::c_0",
+          "conv-47__session_7::qa_2::c_0",
+          "conv-47__session_23::qa_1::c_0",
+          "conv-47__session_21::qa_6::c_0",
+          "conv-47__session_9::qa_8::c_0"
+        ],
+        "timing_ms": 1234.43
+      },
+      {
+        "reason": "Find explicit family visits rather than shared time and identify other relatives.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 132,
+        "layer2_hits": 3,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "49",
+          "furry",
+          "bond",
+          "d17",
+          "army",
+          "blessed",
+          "friends",
+          "22",
+          "mother",
+          "july",
+          "close",
+          "spend",
+          "dogs",
+          "friend",
+          "28",
+          "watched",
+          "2022",
+          "9",
+          "30",
+          "time"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-47__session_17",
+          "conv-47__session_21",
+          "conv-47__session_20",
+          "conv-47__session_23",
+          "conv-47__session_28",
+          "conv-47__session_6"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-47__session_17",
+          "conv-47__session_17",
+          "conv-47__session_28",
+          "conv-47__session_9",
+          "conv-47__session_31",
+          "conv-47__session_15",
+          "conv-47__session_28",
+          "conv-47__session_13",
+          "conv-47__session_30",
+          "conv-47__session_19",
+          "conv-47__session_16",
+          "conv-47__session_21",
+          "conv-47__session_20",
+          "conv-47__session_7",
+          "conv-47__session_6",
+          "conv-47__session_9",
+          "conv-47__session_2",
+          "conv-47__session_23",
+          "conv-47__session_22",
+          "conv-47__session_30",
+          "conv-47__session_31",
+          "conv-47__session_21",
+          "conv-47__session_20",
+          "conv-47__session_4",
+          "conv-47__session_16"
+        ],
+        "hit_chunk_ids": [
+          "conv-47__session_17::qa_14::c_0",
+          "conv-47__session_17::qa_13::c_0",
+          "conv-47__session_28::qa_11::c_0",
+          "conv-47__session_9::qa_5::c_0",
+          "conv-47__session_31::qa_8::c_0",
+          "conv-47__session_15::qa_1::c_0",
+          "conv-47__session_28::root::c_0",
+          "conv-47__session_13::qa_1::c_0",
+          "conv-47__session_30::qa_9::c_0",
+          "conv-47__session_19::qa_6::c_0",
+          "conv-47__session_16::qa_1::c_0",
+          "conv-47__session_21::qa_6::c_0",
+          "conv-47__session_20::qa_7::c_0",
+          "conv-47__session_7::qa_4::c_0",
+          "conv-47__session_6::qa_1::c_0",
+          "conv-47__session_9::qa_8::c_0",
+          "conv-47__session_2::qa_2::c_0",
+          "conv-47__session_23::qa_1::c_0",
+          "conv-47__session_22::qa_6::c_0",
+          "conv-47__session_30::qa_5::c_0",
+          "conv-47__session_31::qa_9::c_0",
+          "conv-47__session_21::qa_3::c_0",
+          "conv-47__session_20::qa_8::c_0",
+          "conv-47__session_4::qa_3::c_0",
+          "conv-47__session_16::qa_7::c_0"
+        ],
+        "timing_ms": 2425.97
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6305,
+        "output": 115,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6420
+      },
+      {
+        "turn_index": 1,
+        "input": 6677,
+        "output": 226,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 13047
+      },
+      {
+        "turn_index": 2,
+        "input": 2036,
+        "output": 208,
+        "cache_read": 12672,
+        "cache_write": 0,
+        "total_tokens": 14916
+      },
+      {
+        "turn_index": 3,
+        "input": 8404,
+        "output": 57,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 14605
+      },
+      {
+        "turn_index": 4,
+        "input": 2228,
+        "output": 28,
+        "cache_read": 14464,
+        "cache_write": 0,
+        "total_tokens": 16720
+      },
+      {
+        "turn_index": 5,
+        "input": 10043,
+        "output": 331,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 13574
+      },
+      {
+        "turn_index": 0,
+        "input": 506,
+        "output": 195,
+        "cache_read": 16512,
+        "cache_write": 0,
+        "total_tokens": 17213
+      },
+      {
+        "turn_index": 1,
+        "input": 14183,
+        "output": 45,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 20372
+      },
+      {
+        "turn_index": 7,
+        "input": 8701,
+        "output": 65,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 8766
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_06db344614df",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-47__session_17",
+      "doc_version": "dv_8ff63e0743",
+      "section_id": "conv-47__session_17::qa_14",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          4574,
+          4811
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "b5eb58361f63"
+    },
+    {
+      "receipt_id": "rcpt_1946b4607e2f",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-47__session_16",
+      "doc_version": "dv_0edb3e8674",
+      "section_id": "conv-47__session_16::qa_2",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          633,
+          1030
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "006223aecf23"
+    },
+    {
+      "receipt_id": "rcpt_42bc39ce69be",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-47__session_6",
+      "doc_version": "dv_02c77a66d7",
+      "section_id": "conv-47__session_6::qa_7",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          3216,
+          3521
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "56a12eb7d48e"
+    },
+    {
+      "receipt_id": "rcpt_0ca8533a893c",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-47__session_30",
+      "doc_version": "dv_b43d233ba2",
+      "section_id": "conv-47__session_30::qa_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          166,
+          603
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "285f4c2963d3"
+    },
+    {
+      "receipt_id": "rcpt_4ecb478f6b4f",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-47__session_28",
+      "doc_version": "dv_0c0c445128",
+      "section_id": "conv-47__session_28::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          6022
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "0c0c445128a4"
+    },
+    {
+      "receipt_id": "rcpt_4628742bde99",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-47__session_17",
+      "doc_version": "dv_8ff63e0743",
+      "section_id": "conv-47__session_17::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          6169
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "8ff63e074398"
+    },
+    {
+      "receipt_id": "rcpt_5a8d56ba6875",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-47__session_16",
+      "doc_version": "dv_0edb3e8674",
+      "section_id": "conv-47__session_16::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          2829
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "0edb3e86749f"
+    },
+    {
+      "receipt_id": "rcpt_a8d6aa3df6b0",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-47__session_18",
+      "doc_version": "dv_8f016a6c86",
+      "section_id": "conv-47__session_18::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3292
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "8f016a6c8606"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_a27c1e11f8de4336a88639595ad84af2|fc_085f46f59e1d3bfd016b0edb6c87f087d091efa0f88189a80f",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_a27c1e11f8de4336a88639595ad84af2|fc_085f46f59e1d3bfd016b0edb6c87f087d091efa0f88189a80f",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-47__session_17",
+          "conv-47__session_16",
+          "conv-47__session_6",
+          "conv-47__session_30",
+          "conv-47__session_8",
+          "conv-47__session_31",
+          "conv-47__session_9",
+          "conv-47__session_20",
+          "conv-47__session_23",
+          "conv-47__session_19",
+          "conv-47__session_5",
+          "conv-47__session_12",
+          "conv-47__session_27",
+          "conv-47__session_26",
+          "conv-47__session_1",
+          "conv-47__session_14",
+          "conv-47__session_7",
+          "conv-47__session_21"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-18/18 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=164) | mode=SORT_ONLY | jev_reranked=true | 1234.43ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=18 | candidate_pool=164 | Advice: Hits span "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_826884dd9f67489189169238ee27722b|fc_085f46f59e1d3bfd016b0edb701c3487d09f6b38367e14f90f",
+          "name": "read_node",
+          "docId": "conv-47__session_17",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_4bf71c3cc3c5429686e51635a5f67d0e|fc_085f46f59e1d3bfd016b0edb7134c887d0a6feccb557cf47c2",
+          "name": "read_node",
+          "docId": "conv-47__session_16",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_ed4782c585cc4bef9a2a496bf6a22fda|fc_085f46f59e1d3bfd016b0edb7134c887d0959fbd4f7d4c2e62",
+          "name": "read_node",
+          "docId": "conv-47__session_6",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_b14b12d65d084a9fb71eed4a8624c779|fc_085f46f59e1d3bfd016b0edb7134c887d095dcf7cb516294a0",
+          "name": "read_node",
+          "docId": "conv-47__session_30",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_826884dd9f67489189169238ee27722b|fc_085f46f59e1d3bfd016b0edb701c3487d09f6b38367e14f90f",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-47__session_17"
+        ],
+        "receiptIds": [
+          "rcpt_06db344614df"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-47__session_17 \"conv-47 Session 17 (9:49 am on 22 July, 2022)\" | path=\"conv-47 Session 17 (9:49 am on 22 July, 2022) > Turn 14: [D17:27] [John | 9:49 am on 22 July, 2022] Nice pic, James! Who \"]\n[ReadReceipt: rcpt_06db344614df | doc_cite=[conv-47__session_1"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_4bf71c3cc3c5429686e51635a5f67d0e|fc_085f46f59e1d3bfd016b0edb7134c887d0a6feccb557cf47c2",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-47__session_16"
+        ],
+        "receiptIds": [
+          "rcpt_1946b4607e2f"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-47__session_16 \"conv-47 Session 16 (5:13 pm on 9 July, 2022)\" | path=\"conv-47 Session 16 (5:13 pm on 9 July, 2022) > Turn 2: [D16:3] [James | 5:13 pm on 9 July, 2022] Thanks! It was really \"]\n[ReadReceipt: rcpt_1946b4607e2f | doc_cite=[conv-47__session_16#L"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ed4782c585cc4bef9a2a496bf6a22fda|fc_085f46f59e1d3bfd016b0edb7134c887d0959fbd4f7d4c2e62",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-47__session_6"
+        ],
+        "receiptIds": [
+          "rcpt_42bc39ce69be"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-47__session_6 \"conv-47 Session 6 (9:32 pm on 20 April, 2022)\" | path=\"conv-47 Session 6 (9:32 pm on 20 April, 2022) > Turn 7: [D6:13] [John | 9:32 pm on 20 April, 2022] Oh, Italy! I always d\"]\n[ReadReceipt: rcpt_42bc39ce69be | doc_cite=[conv-47__session_6#L"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_b14b12d65d084a9fb71eed4a8624c779|fc_085f46f59e1d3bfd016b0edb7134c887d095dcf7cb516294a0",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-47__session_30"
+        ],
+        "receiptIds": [
+          "rcpt_0ca8533a893c"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-47__session_30 \"conv-47 Session 30 (5:20 pm on 5 November, 2022)\" | path=\"conv-47 Session 30 (5:20 pm on 5 November, 2022) > Turn 1: [D30:1] [James | 5:20 pm on 5 November, 2022] Hey John, hope you\"]\n[ReadReceipt: rcpt_0ca8533a893c | doc_cite=[conv-47__sess"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_bea83dfd89a5456e9169c5b0dba3526a|fc_0a62db555acbf028016b0edb75678087d0b75ce8587e0a3734",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_bea83dfd89a5456e9169c5b0dba3526a|fc_0a62db555acbf028016b0edb75678087d0b75ce8587e0a3734",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-47__session_17",
+          "conv-47__session_28",
+          "conv-47__session_9",
+          "conv-47__session_31",
+          "conv-47__session_15",
+          "conv-47__session_13",
+          "conv-47__session_30",
+          "conv-47__session_19",
+          "conv-47__session_16",
+          "conv-47__session_21",
+          "conv-47__session_20",
+          "conv-47__session_7",
+          "conv-47__session_6",
+          "conv-47__session_2",
+          "conv-47__session_23",
+          "conv-47__session_22",
+          "conv-47__session_4"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-17/17 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=132) | mode=SORT_ONLY | jev_reranked=true | 2425.97ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=17 | candidate_pool=132 | Advice: Hits span "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_06f4588b354b4c8bb6f5bca8dc451935|fc_0bea27f11d8fa1ba016b0edb79ea2887d085b9bc5a2bcc536c",
+          "name": "read_node",
+          "docId": "conv-47__session_28",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_06f4588b354b4c8bb6f5bca8dc451935|fc_0bea27f11d8fa1ba016b0edb79ea2887d085b9bc5a2bcc536c",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-47__session_28"
+        ],
+        "receiptIds": [
+          "rcpt_4ecb478f6b4f"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-47__session_28 \"conv-47 Session 28 (7:36 pm on 21 October, 2022)\" | path=\"conv-47 Session 28 (7:36 pm on 21 October, 2022)\"]\n[ReadReceipt: rcpt_4ecb478f6b4f | doc_cite=[conv-47__session_28#L1-L73] | ranges=[[0,6022]] | bytes=6022 | sha256=0c0c445128a4 | tru"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{\\text{His mother}}\\) [conv-47__session_28#L41-L45]"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nRead the surrounding context in conv-47__session_17 and the July trip timeline to determine whether James's sister visited him or he visited her. Call query_entity_ledger for James's family visits an"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_08d14766b931424faefb0d0afe28061e|fc_0bea27f11d8fa1ba016b0edb848e6887d0a2f52ed7210fb816",
+          "name": "query_entity_ledger"
+        },
+        {
+          "id": "call_88d9d127ce044913a9113141fc164a87|fc_0bea27f11d8fa1ba016b0edb85744c87d08441dadbe8a78244",
+          "name": "read_node",
+          "docId": "conv-47__session_17",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_ae13d3055030488d8e6314acaa711138|fc_0bea27f11d8fa1ba016b0edb85744c87d0883c6a34716a470a",
+          "name": "read_node",
+          "docId": "conv-47__session_16",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_35eda66ec2fd4c4199e7ad8e1dfe766e|fc_0bea27f11d8fa1ba016b0edb85744c87d0bcf1189c9d23b11b",
+          "name": "read_node",
+          "docId": "conv-47__session_18",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_08d14766b931424faefb0d0afe28061e|fc_0bea27f11d8fa1ba016b0edb848e6887d0a2f52ed7210fb816",
+        "toolName": "query_entity_ledger",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[Entity Ledger Query | matches=76]\n[2021-01-01] (COMPLETED_SUCCEEDED) Entity=\"James and John's travel\" | actor=James | source=[conv-47__session_6#L27-L27] | James visited Italy and enjoyed its beauty and food.\n[2022-03-17] (CONFIRMED_FACT) Entity=\"James\" | actor=James | source=[conv-47__session_1#L3"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_88d9d127ce044913a9113141fc164a87|fc_0bea27f11d8fa1ba016b0edb85744c87d08441dadbe8a78244",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-47__session_17"
+        ],
+        "receiptIds": [
+          "rcpt_4628742bde99"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-47__session_17 \"conv-47 Session 17 (9:49 am on 22 July, 2022)\" | path=\"conv-47 Session 17 (9:49 am on 22 July, 2022)\"]\n[ReadReceipt: rcpt_4628742bde99 | doc_cite=[conv-47__session_17#L1-L77] | ranges=[[0,6169]] | bytes=6169 | sha256=8ff63e074398 | truncated"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ae13d3055030488d8e6314acaa711138|fc_0bea27f11d8fa1ba016b0edb85744c87d0883c6a34716a470a",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-47__session_16"
+        ],
+        "receiptIds": [
+          "rcpt_5a8d56ba6875"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-47__session_16 \"conv-47 Session 16 (5:13 pm on 9 July, 2022)\" | path=\"conv-47 Session 16 (5:13 pm on 9 July, 2022)\"]\n[ReadReceipt: rcpt_5a8d56ba6875 | doc_cite=[conv-47__session_16#L1-L35] | ranges=[[0,2829]] | bytes=2829 | sha256=0edb3e86749f | truncated=f"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_35eda66ec2fd4c4199e7ad8e1dfe766e|fc_0bea27f11d8fa1ba016b0edb85744c87d0bcf1189c9d23b11b",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-47__session_18"
+        ],
+        "receiptIds": [
+          "rcpt_a8d6aa3df6b0"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-47__session_18 \"conv-47 Session 18 (1:45 pm on 6 August, 2022)\" | path=\"conv-47 Session 18 (1:45 pm on 6 August, 2022)\"]\n[ReadReceipt: rcpt_a8d6aa3df6b0 | doc_cite=[conv-47__session_18#L1-L43] | ranges=[[0,3292]] | bytes=3292 | sha256=8f016a6c8606 | truncat"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{\\text{His sister and his mother}}\\) [conv-47__session_17#L55-L60] [conv-47__session_28#L41-L45]"
+    }
+  ]
+}

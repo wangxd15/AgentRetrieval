@@ -1,0 +1,1618 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "enterpriserag_bench",
+  "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/enterpriserag_bench/snap_enterpriserag_bench_full512k_83317781ec",
+  "query_id": "qst_0384",
+  "eval_track": "HYBRID",
+  "question": "In Runtime 1.22 on Hosted (Shared) pools, we're seeing burst-time p99 latency spikes that correlate with KV compaction activity. Which two compaction knobs should oncall tune first (and by roughly what amount), and what's the emergency kill-switch plus the specific counters/metrics to check to confirm the disable took effect?",
+  "final_answer_text": "## Tune compaction first\n\nMake changes **pool-scoped, starting with the smallest practical canary cohort**. The runbook orders the budget knobs as follows:\n\n1. Lower **`kv.compaction.budget_ms_per_step` by roughly 25–50%**.\n2. Alternatively, lower **`kv.compaction.budget_bytes_per_step` by roughly 25–50%**.\n\nStart with one adjustment and check its effect on compaction time and p99. Ensure compaction runs at safe scheduler boundaries: prefer `mode=scheduler_hook` or `hybrid` with strict decode gating in Hosted pools. If it is engaging too early, raise **`kv.compaction.trigger_fragmentation_ratio` by 0.03–0.05**. Do not routinely reduce budgets to zero: insufficient compaction can worsen fragmentation and allocator pressure later. [dsid_f877499fe0e946199ceb2486f0ad5ec3#L143-L161] [dsid_f877499fe0e946199ceb2486f0ad5ec3#L221-L227]\n\n## Emergency disable\n\nFor a canary, **rollback of the cohort flag is preferred**. SRE oncall can use the kill-switch if rollback is too slow, impact is increasing while propagation lags, p99 has not stabilized within 10–15 minutes, or safety invariants are violated. [dsid_fb8fe2ba85354a18b777f8e23297f0ed#L156-L158] [dsid_fb8fe2ba85354a18b777f8e23297f0ed#L175-L189]\n\n- **Combined emergency switch:** Set **`kv.kill_switch=true`** for the affected pool or cluster. It stops new compaction scheduling and new evictions, except emergency OOM-prevent eviction. [dsid_f8b651a683044ad8964f34f881c63152#L169-L176] [dsid_fb8fe2ba85354a18b777f8e23297f0ed#L186-L189]\n- **Compaction-only alternative:** Set pool-scoped **`kv.compaction.enabled=false`**; the runbook recommends this if p99 remains elevated for more than 10 minutes, keeping eviction enabled if safe. The separate **`kv.compaction.kill_switch=true`** override also disables compaction regardless of `enabled`. Decide whether to retain eviction based on allocator/OOM risk. [dsid_f877499fe0e946199ceb2486f0ad5ec3#L155-L158] [dsid_db879b45d29c479f802f39b7684fef31#L5-L7] [dsid_a5a22873758a4b09ad9a4ca1e72a8f32#L26-L31]\n\n## Confirm the disable took effect\n\n1. **Verify propagation on workers.** Check `kv_compaction_config_version` and the effective state: `kv_compaction_config_kill_switch=1` for the compaction-specific override, or `kv_compaction_config_enabled=0` for an `enabled=false` disable. The `kv_compaction.kill_switch_applied` trace event includes config version and node ID. A delayed worker can continue using its previous config, so investigate stragglers. [dsid_db879b45d29c479f802f39b7684fef31#L5-L7]\n\n2. **Check counter slopes after propagation and quiescence—not whether cumulative counters equal zero.** Within roughly **1–2 config propagation intervals**, `runtime_kv_compaction_steps_total` should stop increasing. The release notes also say `runtime_kv_evictions_total` should stop increasing for the combined switch; interpret any continued emergency OOM-prevent evictions in light of the guardrail exception. Check compaction bytes moved and time accumulation as well. [dsid_f8b651a683044ad8964f34f881c63152#L169-L181] [dsid_fb8fe2ba85354a18b777f8e23297f0ed#L186-L189] [dsid_29313788890d45e0bf291ea321e8c5cd#L53-L65]\n\n3. **Allow in-flight moves to finish safely.** Check `kv_compaction_disable_inflight_moves_total` and the `kv_compaction_disable_wait_ms` histogram for waiting at a safe boundary. The switch does not hard-cancel a move in a copy/commit section; it finishes the current page move before stopping. Normal local disable is expected within 100 ms, but config distribution is separate: typical node pickup is under 10 seconds, with roughly 30-second tails and temporarily mixed worker state. [dsid_db879b45d29c479f802f39b7684fef31#L5-L9] [dsid_8fc27d8c1ead41fc8b67d11fa09c55dd#L9-L23]\n\n4. **Verify recovery and allocator safety.** Within 15 minutes of rollback, p99 should move toward baseline and compaction/eviction activity toward control-like patterns. Watch fragmentation, contiguous free space, OOM-prevent events and shedding: disabling compaction does not immediately repair an already fragmented layout. If the pool is near capacity, shift traffic or add headroom, or tighten admission control; page Runtime for allocator pressure or correctness concerns. [dsid_fb8fe2ba85354a18b777f8e23297f0ed#L159-L167] [dsid_a5a22873758a4b09ad9a4ca1e72a8f32#L59-L67]",
+  "wall_clock_ms": 97143,
+  "aborted_or_timed_out": false,
+  "turn_count": 6,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 197687,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 4668,
+    "max_search_calls": 8,
+    "used_search_calls": 2,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 107746,
+    "max_jev_calls": 32,
+    "used_jev_calls": 2,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 97151
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 0,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Find runtime 1.22 shared hosted compaction tuning and disable verification.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "tune",
+            "qi_text": "Runtime 1.22 Hosted Shared pools burst p99 KV compaction knobs"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "disable",
+            "qi_text": "compaction emergency kill switch counters metrics disabled"
+          }
+        ],
+        "hit_doc_ids": [
+          "dsid_db879b45d29c479f802f39b7684fef31",
+          "dsid_297879ed0af74db6aecaaea21d247916",
+          "dsid_f8b651a683044ad8964f34f881c63152",
+          "dsid_29313788890d45e0bf291ea321e8c5cd",
+          "dsid_f877499fe0e946199ceb2486f0ad5ec3",
+          "dsid_ac3ee30dcd60482cafa9a6266c540f58",
+          "dsid_fb8fe2ba85354a18b777f8e23297f0ed",
+          "dsid_a5a22873758a4b09ad9a4ca1e72a8f32",
+          "dsid_f9679d5fe89a423b92aa6065dba8da78",
+          "dsid_a13008c6423c4cc2a2ae2dc574552333",
+          "dsid_8fc27d8c1ead41fc8b67d11fa09c55dd",
+          "dsid_c2e7f8da22f8410fbc4aa31d403fb27c",
+          "dsid_5b35c07af53a4bb9908d43ec402a2a47",
+          "dsid_44bea869ace04322b48a45aff6f05b96",
+          "dsid_d0f3da72ec084bb1b0548944fd792cfb",
+          "dsid_91db14d24d404638a9a678e72ca69eaf",
+          "dsid_6ab4d72ae89b449a99079d3d44a2e197",
+          "dsid_57c113c11a474a99bdab26a84a19eda8",
+          "dsid_e80c27acb2f94c769fd0478eed0323e0",
+          "dsid_09e0d1407ed0488880899a5c6fc15113",
+          "dsid_aa019f1096684a479a9e997dc604ad2f",
+          "dsid_0c70f57be1bd4e30b01adf979c51a8cf",
+          "dsid_0c679d20643a4b45a0820e2b36da463b",
+          "dsid_6ac971ffe91f4dd4a61f9630c0f7b80f",
+          "dsid_05908f7644b744cc8d5d03f9c8b75971",
+          "dsid_627bac67105b4af2bd8d85a0a9d4c7d4",
+          "dsid_7ba2c3f0e20141119615c021b9489fbd",
+          "dsid_1513b6aa9fc64b3c884b36d04a544a2a",
+          "dsid_c9c1e47aa6a1455c934aa89b485bf705",
+          "dsid_5558b61f3b3741299fbb473345577e90",
+          "dsid_98f417e9796b48dcb4483bfe95d34913",
+          "dsid_6a9494da271d46cda4d822a466efe0bf",
+          "dsid_a5370563f60d4cdc8f81bb5341c35270",
+          "dsid_09e0d1407ed0488880899a5c6fc15113",
+          "dsid_1018716404614a168d9583eb75971e9e",
+          "dsid_80fb2bf6d0ff461e8416d908a8065b3c",
+          "dsid_9c2a8aef1b28418a8fbf0d3bc3ff3d4e",
+          "dsid_1c4594f61ff446a587952bfe86c3717c",
+          "dsid_43bd6f11c8c54493858a871fb01d59b8",
+          "dsid_47fbcc9d81fd4cac8ded8c8e0625b835",
+          "dsid_46a5ed3f2b1d4ae08de507d2642df1a9",
+          "dsid_cba8153f646741e881993ee1440adef2",
+          "dsid_0f18e80e6aa14071939e15c1d4d8b371",
+          "dsid_0c679d20643a4b45a0820e2b36da463b",
+          "dsid_b0502a23ac5e485d9a0a5c48ea13fafc",
+          "dsid_ae5bce3e54d34301a997d4003142e489",
+          "dsid_5e9f7634c88a4f5d8083312ce0b96332",
+          "dsid_ad9386542caa48c39a5e66850020931d",
+          "dsid_af15567c893c4703917ecd5fea807895",
+          "dsid_469a9f1debc0498ea2d2605c0d14cc82",
+          "dsid_f2216e744e69415d9da8dbb85294b046",
+          "dsid_8597c4419e574546bc760401641b4b74",
+          "dsid_45e2acc50df140b1ac5ae49c5625a1eb",
+          "dsid_297879ed0af74db6aecaaea21d247916",
+          "dsid_d5848a2f7f2644d38239ef4baccbb093",
+          "dsid_d17275aab2be49a393caf303ba79c764",
+          "dsid_b677b14a24054c409adb72b0566e680b",
+          "dsid_d0f3da72ec084bb1b0548944fd792cfb",
+          "dsid_afbefaf6c75642e4a6e83cc612c9de1a",
+          "dsid_1c0ec10b728a49388a18966ffb321106",
+          "dsid_140b8d34edef47daba9dc960cc65cd72",
+          "dsid_2a2ce5a25a9c491199b82f26319496ba",
+          "dsid_bb265ab0d219433ca7e12ab455f92bb0",
+          "dsid_ca76ce6a69a641449819769ea44f8d0c",
+          "dsid_1d00fb584d8f4ff7940a65379111ba82",
+          "dsid_eb94b34cd9a44dfeb8df078827c5556f",
+          "dsid_5b390cb440cc44a88f5b490d492895a1",
+          "dsid_fdfa073365e944b59a78255b6607b44d",
+          "dsid_6d601a2255774097ad86b97ef337d775",
+          "dsid_603b5d5581004b3189093ee80c45f5ca",
+          "dsid_7e4099bb730d4221846fb99d5c24c3a6",
+          "dsid_3a9258e45d31440bb1727b2071ceee04"
+        ],
+        "hit_chunk_ids": [
+          "dsid_db879b45d29c479f802f39b7684fef31::root::c_0",
+          "dsid_297879ed0af74db6aecaaea21d247916::root::c_0",
+          "dsid_f8b651a683044ad8964f34f881c63152::sec_10::c_0",
+          "dsid_29313788890d45e0bf291ea321e8c5cd::sec_8::c_0",
+          "dsid_f877499fe0e946199ceb2486f0ad5ec3::sec_21::c_0",
+          "dsid_ac3ee30dcd60482cafa9a6266c540f58::root::c_0",
+          "dsid_fb8fe2ba85354a18b777f8e23297f0ed::sec_22::c_0",
+          "dsid_a5a22873758a4b09ad9a4ca1e72a8f32::root::c_1",
+          "dsid_f9679d5fe89a423b92aa6065dba8da78::root::c_2",
+          "dsid_a13008c6423c4cc2a2ae2dc574552333::root::c_1",
+          "dsid_8fc27d8c1ead41fc8b67d11fa09c55dd::root::c_0",
+          "dsid_c2e7f8da22f8410fbc4aa31d403fb27c::root::c_0",
+          "dsid_5b35c07af53a4bb9908d43ec402a2a47::root::c_1",
+          "dsid_44bea869ace04322b48a45aff6f05b96::root::c_1",
+          "dsid_d0f3da72ec084bb1b0548944fd792cfb::root::c_1",
+          "dsid_91db14d24d404638a9a678e72ca69eaf::root::c_1",
+          "dsid_6ab4d72ae89b449a99079d3d44a2e197::root::c_2",
+          "dsid_57c113c11a474a99bdab26a84a19eda8::root::c_2",
+          "dsid_e80c27acb2f94c769fd0478eed0323e0::root::c_2",
+          "dsid_09e0d1407ed0488880899a5c6fc15113::root::c_0",
+          "dsid_aa019f1096684a479a9e997dc604ad2f::root::c_2",
+          "dsid_0c70f57be1bd4e30b01adf979c51a8cf::root::c_1",
+          "dsid_0c679d20643a4b45a0820e2b36da463b::root::c_6",
+          "dsid_6ac971ffe91f4dd4a61f9630c0f7b80f::root::c_2",
+          "dsid_05908f7644b744cc8d5d03f9c8b75971::root::c_1",
+          "dsid_627bac67105b4af2bd8d85a0a9d4c7d4::root::c_1",
+          "dsid_7ba2c3f0e20141119615c021b9489fbd::root::c_0",
+          "dsid_1513b6aa9fc64b3c884b36d04a544a2a::root::c_2",
+          "dsid_c9c1e47aa6a1455c934aa89b485bf705::sec_1::c_0",
+          "dsid_5558b61f3b3741299fbb473345577e90::root::c_1",
+          "dsid_98f417e9796b48dcb4483bfe95d34913::sec_14::c_0",
+          "dsid_6a9494da271d46cda4d822a466efe0bf::root::c_3",
+          "dsid_a5370563f60d4cdc8f81bb5341c35270::sec_9::c_0",
+          "dsid_09e0d1407ed0488880899a5c6fc15113::root::c_1",
+          "dsid_1018716404614a168d9583eb75971e9e::sec_31::c_0",
+          "dsid_80fb2bf6d0ff461e8416d908a8065b3c::root::c_1",
+          "dsid_9c2a8aef1b28418a8fbf0d3bc3ff3d4e::root::c_1",
+          "dsid_1c4594f61ff446a587952bfe86c3717c::sec_23::c_0",
+          "dsid_43bd6f11c8c54493858a871fb01d59b8::root::c_0",
+          "dsid_47fbcc9d81fd4cac8ded8c8e0625b835::root::c_1",
+          "dsid_46a5ed3f2b1d4ae08de507d2642df1a9::sec_2::c_0",
+          "dsid_cba8153f646741e881993ee1440adef2::root::c_0",
+          "dsid_0f18e80e6aa14071939e15c1d4d8b371::root::c_1",
+          "dsid_0c679d20643a4b45a0820e2b36da463b::root::c_7",
+          "dsid_b0502a23ac5e485d9a0a5c48ea13fafc::root::c_2",
+          "dsid_ae5bce3e54d34301a997d4003142e489::root::c_2",
+          "dsid_5e9f7634c88a4f5d8083312ce0b96332::root::c_0",
+          "dsid_ad9386542caa48c39a5e66850020931d::root::c_2",
+          "dsid_af15567c893c4703917ecd5fea807895::root::c_0",
+          "dsid_469a9f1debc0498ea2d2605c0d14cc82::root::c_1",
+          "dsid_f2216e744e69415d9da8dbb85294b046::root::c_1",
+          "dsid_8597c4419e574546bc760401641b4b74::root::c_0",
+          "dsid_45e2acc50df140b1ac5ae49c5625a1eb::root::c_2",
+          "dsid_297879ed0af74db6aecaaea21d247916::root::c_1",
+          "dsid_d5848a2f7f2644d38239ef4baccbb093::root::c_3",
+          "dsid_d17275aab2be49a393caf303ba79c764::root::c_0",
+          "dsid_b677b14a24054c409adb72b0566e680b::root::c_1",
+          "dsid_d0f3da72ec084bb1b0548944fd792cfb::root::c_0",
+          "dsid_afbefaf6c75642e4a6e83cc612c9de1a::root::c_0",
+          "dsid_1c0ec10b728a49388a18966ffb321106::root::c_1",
+          "dsid_140b8d34edef47daba9dc960cc65cd72::root::c_1",
+          "dsid_2a2ce5a25a9c491199b82f26319496ba::root::c_0",
+          "dsid_bb265ab0d219433ca7e12ab455f92bb0::root::c_3",
+          "dsid_ca76ce6a69a641449819769ea44f8d0c::root::c_0",
+          "dsid_1d00fb584d8f4ff7940a65379111ba82::root::c_0",
+          "dsid_eb94b34cd9a44dfeb8df078827c5556f::root::c_0",
+          "dsid_5b390cb440cc44a88f5b490d492895a1::root::c_0",
+          "dsid_fdfa073365e944b59a78255b6607b44d::root::c_1",
+          "dsid_6d601a2255774097ad86b97ef337d775::root::c_1",
+          "dsid_603b5d5581004b3189093ee80c45f5ca::sec_33::c_0",
+          "dsid_7e4099bb730d4221846fb99d5c24c3a6::root::c_4",
+          "dsid_3a9258e45d31440bb1727b2071ceee04::root::c_3"
+        ],
+        "retrieved_count": 72,
+        "jev_reranked": true,
+        "total_candidates": 577,
+        "layer2_hits": 0,
+        "timing_ms": 4060.71
+      },
+      {
+        "turn_index": 3,
+        "reason": "Find companion Hosted API tail-latency guardrails procedure and propagation verification.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "guardrails",
+            "qi_text": "Hosted API tail-latency guardrails kill-switch propagation verification rollback"
+          }
+        ],
+        "hit_doc_ids": [
+          "dsid_d0f3da72ec084bb1b0548944fd792cfb",
+          "dsid_fb8fe2ba85354a18b777f8e23297f0ed",
+          "dsid_2e4653bb8e1b457b934d7309f140d5f3",
+          "dsid_db879b45d29c479f802f39b7684fef31",
+          "dsid_30866cd923f44cf8acd3f15ceb03f225",
+          "dsid_a5a22873758a4b09ad9a4ca1e72a8f32",
+          "dsid_0de3be70f6db44a9b2ffbc357d7ae329",
+          "dsid_122261b4ef3944a29409c84033e0937d",
+          "dsid_5558b61f3b3741299fbb473345577e90",
+          "dsid_ca76ce6a69a641449819769ea44f8d0c",
+          "dsid_d44e8375ebf54205853e43b6945b1c3e",
+          "dsid_89bfd999e3f64bcea6e6e39b144b04e4",
+          "dsid_c8ebce9100fc448ca3086966eec2fdb3",
+          "dsid_714331de9a3f47609502d59508e5ee35",
+          "dsid_8fc27d8c1ead41fc8b67d11fa09c55dd",
+          "dsid_c9c1e47aa6a1455c934aa89b485bf705",
+          "dsid_aa019f1096684a479a9e997dc604ad2f",
+          "dsid_23de4669649146cc8d5cd338c08f2299",
+          "dsid_6a462c0d3bd146f1916c995ddde6952b",
+          "dsid_59cf85fc600b43088358eccffa2200c7",
+          "dsid_dc2b6980fe6a45a3b02afe5906d97ac9",
+          "dsid_de2ee1361fa840458a89a791460c5663",
+          "dsid_46a5ed3f2b1d4ae08de507d2642df1a9",
+          "dsid_d0f3da72ec084bb1b0548944fd792cfb",
+          "dsid_f9679d5fe89a423b92aa6065dba8da78",
+          "dsid_e80c27acb2f94c769fd0478eed0323e0",
+          "dsid_98f417e9796b48dcb4483bfe95d34913",
+          "dsid_b159e4a4d9754a3c951e87b9a7f22cdf",
+          "dsid_999c1d4bf3ce4b17a4544955605dbc54",
+          "dsid_f2216e744e69415d9da8dbb85294b046",
+          "dsid_f8b651a683044ad8964f34f881c63152",
+          "dsid_e5b1e464966a48bf9406e6e7197fee0d",
+          "dsid_05908f7644b744cc8d5d03f9c8b75971",
+          "dsid_00500cfdbd164ccf840b9515a154a7b1",
+          "dsid_d63bb2ba7a0d48ccb85bc5d57c0ad4a9",
+          "dsid_793eb9bb2fc44a9e99a5c14938db06ea",
+          "dsid_9c2360b54eb14744be990a3bfbfd0d23",
+          "dsid_09cab1b67a094248a93419a7a1db3afd",
+          "dsid_43bd6f11c8c54493858a871fb01d59b8",
+          "dsid_bb265ab0d219433ca7e12ab455f92bb0",
+          "dsid_cc9186e475b74bd8b713e6e94c735763",
+          "dsid_51a1f00ca59746048c0c3ebba28c4862",
+          "dsid_150b485e7fd54251b937ab3d08a850dc",
+          "dsid_53b3ecf9338d4d8784e7e8897793da43",
+          "dsid_663caa88e91c44fcbe5f44da5f36adfc",
+          "dsid_6ab4d72ae89b449a99079d3d44a2e197",
+          "dsid_e58eb3f074f341e299fc55b2a9b13dd3",
+          "dsid_20e43e63badf43c9bda9edc70b88466c",
+          "dsid_a3e7c61c3d1242b2be8204a364faf153",
+          "dsid_152dc6cf35ed4c4486b46a8a72da8db9",
+          "dsid_aa5b15ee6a31429d8ce37ab2a6fbcf2f",
+          "dsid_2fef212269d444299fc620ebfb5b281a",
+          "dsid_e78a5e33518f426092f3983fb4b66dce",
+          "dsid_34454997c893412098ca7fe867937721",
+          "dsid_6147a48731ae4f25909083bb71534827",
+          "dsid_eed72f6a4b7d40a0a80d6a559019a785",
+          "dsid_d526eb0bb3fe464b9fed9c9bcfd4916b",
+          "dsid_5e12b4da35994bf7aef72a891ef833f7",
+          "dsid_46a5ed3f2b1d4ae08de507d2642df1a9",
+          "dsid_5bfcb574dfd14b8e8251964b9d2837fe",
+          "dsid_e2da2f3f2a244042b55675380b705a6a",
+          "dsid_c09734645b5f4becad29a4cb5247624d",
+          "dsid_de005719a65f476696a7cef82f5ffb15",
+          "dsid_8761a5900a7f422e8a2606576740f2bc",
+          "dsid_333784ab5df6433bad3b039977ffac03",
+          "dsid_6028186a0f5849159e208642a8b60b25",
+          "dsid_807283119ee2428d8729838f19781b30",
+          "dsid_c0d055ce4dcd4127939069a2a44b648f",
+          "dsid_c60ef5e49f034f9dbf88a274c5183159",
+          "dsid_1e7991ce22df476caff52ff3ef16ed00",
+          "dsid_b29ad14d92a14cb68fba7cd50f1a6ae3",
+          "dsid_49dc10b2742a4db889f41e9afd47f632"
+        ],
+        "hit_chunk_ids": [
+          "dsid_d0f3da72ec084bb1b0548944fd792cfb::root::c_1",
+          "dsid_fb8fe2ba85354a18b777f8e23297f0ed::sec_19::c_0",
+          "dsid_2e4653bb8e1b457b934d7309f140d5f3::root::c_2",
+          "dsid_db879b45d29c479f802f39b7684fef31::root::c_1",
+          "dsid_30866cd923f44cf8acd3f15ceb03f225::root::c_2",
+          "dsid_a5a22873758a4b09ad9a4ca1e72a8f32::root::c_1",
+          "dsid_0de3be70f6db44a9b2ffbc357d7ae329::root::c_0",
+          "dsid_122261b4ef3944a29409c84033e0937d::root::c_0",
+          "dsid_5558b61f3b3741299fbb473345577e90::root::c_0",
+          "dsid_ca76ce6a69a641449819769ea44f8d0c::root::c_1",
+          "dsid_d44e8375ebf54205853e43b6945b1c3e::root::c_4",
+          "dsid_89bfd999e3f64bcea6e6e39b144b04e4::root::c_1",
+          "dsid_c8ebce9100fc448ca3086966eec2fdb3::root::c_0",
+          "dsid_714331de9a3f47609502d59508e5ee35::root::c_2",
+          "dsid_8fc27d8c1ead41fc8b67d11fa09c55dd::root::c_0",
+          "dsid_c9c1e47aa6a1455c934aa89b485bf705::sec_2::c_0",
+          "dsid_aa019f1096684a479a9e997dc604ad2f::root::c_2",
+          "dsid_23de4669649146cc8d5cd338c08f2299::root::c_1",
+          "dsid_6a462c0d3bd146f1916c995ddde6952b::root::c_1",
+          "dsid_59cf85fc600b43088358eccffa2200c7::root::c_2",
+          "dsid_dc2b6980fe6a45a3b02afe5906d97ac9::root::c_1",
+          "dsid_de2ee1361fa840458a89a791460c5663::root::c_2",
+          "dsid_46a5ed3f2b1d4ae08de507d2642df1a9::sec_15::c_0",
+          "dsid_d0f3da72ec084bb1b0548944fd792cfb::root::c_0",
+          "dsid_f9679d5fe89a423b92aa6065dba8da78::root::c_2",
+          "dsid_e80c27acb2f94c769fd0478eed0323e0::root::c_2",
+          "dsid_98f417e9796b48dcb4483bfe95d34913::sec_3::c_0",
+          "dsid_b159e4a4d9754a3c951e87b9a7f22cdf::root::c_0",
+          "dsid_999c1d4bf3ce4b17a4544955605dbc54::root::c_4",
+          "dsid_f2216e744e69415d9da8dbb85294b046::root::c_1",
+          "dsid_f8b651a683044ad8964f34f881c63152::sec_18::c_0",
+          "dsid_e5b1e464966a48bf9406e6e7197fee0d::root::c_1",
+          "dsid_05908f7644b744cc8d5d03f9c8b75971::root::c_0",
+          "dsid_00500cfdbd164ccf840b9515a154a7b1::root::c_0",
+          "dsid_d63bb2ba7a0d48ccb85bc5d57c0ad4a9::root::c_2",
+          "dsid_793eb9bb2fc44a9e99a5c14938db06ea::root::c_0",
+          "dsid_9c2360b54eb14744be990a3bfbfd0d23::root::c_0",
+          "dsid_09cab1b67a094248a93419a7a1db3afd::root::c_0",
+          "dsid_43bd6f11c8c54493858a871fb01d59b8::root::c_0",
+          "dsid_bb265ab0d219433ca7e12ab455f92bb0::root::c_4",
+          "dsid_cc9186e475b74bd8b713e6e94c735763::root::c_2",
+          "dsid_51a1f00ca59746048c0c3ebba28c4862::root::c_0",
+          "dsid_150b485e7fd54251b937ab3d08a850dc::sec_18::c_0",
+          "dsid_53b3ecf9338d4d8784e7e8897793da43::root::c_0",
+          "dsid_663caa88e91c44fcbe5f44da5f36adfc::root::c_0",
+          "dsid_6ab4d72ae89b449a99079d3d44a2e197::root::c_0",
+          "dsid_e58eb3f074f341e299fc55b2a9b13dd3::root::c_1",
+          "dsid_20e43e63badf43c9bda9edc70b88466c::root::c_0",
+          "dsid_a3e7c61c3d1242b2be8204a364faf153::root::c_0",
+          "dsid_152dc6cf35ed4c4486b46a8a72da8db9::root::c_1",
+          "dsid_aa5b15ee6a31429d8ce37ab2a6fbcf2f::root::c_2",
+          "dsid_2fef212269d444299fc620ebfb5b281a::root::c_0",
+          "dsid_e78a5e33518f426092f3983fb4b66dce::root::c_1",
+          "dsid_34454997c893412098ca7fe867937721::root::c_0",
+          "dsid_6147a48731ae4f25909083bb71534827::sec_2::c_0",
+          "dsid_eed72f6a4b7d40a0a80d6a559019a785::root::c_2",
+          "dsid_d526eb0bb3fe464b9fed9c9bcfd4916b::root::c_3",
+          "dsid_5e12b4da35994bf7aef72a891ef833f7::root::c_1",
+          "dsid_46a5ed3f2b1d4ae08de507d2642df1a9::sec_4::c_0",
+          "dsid_5bfcb574dfd14b8e8251964b9d2837fe::root::c_1",
+          "dsid_e2da2f3f2a244042b55675380b705a6a::root::c_1",
+          "dsid_c09734645b5f4becad29a4cb5247624d::root::c_1",
+          "dsid_de005719a65f476696a7cef82f5ffb15::root::c_1",
+          "dsid_8761a5900a7f422e8a2606576740f2bc::sec_25::c_0",
+          "dsid_333784ab5df6433bad3b039977ffac03::root::c_0",
+          "dsid_6028186a0f5849159e208642a8b60b25::root::c_1",
+          "dsid_807283119ee2428d8729838f19781b30::root::c_0",
+          "dsid_c0d055ce4dcd4127939069a2a44b648f::root::c_0",
+          "dsid_c60ef5e49f034f9dbf88a274c5183159::root::c_1",
+          "dsid_1e7991ce22df476caff52ff3ef16ed00::root::c_0",
+          "dsid_b29ad14d92a14cb68fba7cd50f1a6ae3::root::c_0",
+          "dsid_49dc10b2742a4db889f41e9afd47f632::root::c_1"
+        ],
+        "retrieved_count": 72,
+        "jev_reranked": true,
+        "total_candidates": 467,
+        "layer2_hits": 0,
+        "timing_ms": 3978.75
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_f877499fe0e946199ceb2486f0ad5ec3",
+        "section_id": "dsid_f877499fe0e946199ceb2486f0ad5ec3::root",
+        "receipt_id": "rcpt_93685fcda1bd",
+        "bytes_read": 14165,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_db879b45d29c479f802f39b7684fef31",
+        "section_id": "dsid_db879b45d29c479f802f39b7684fef31::root",
+        "receipt_id": "rcpt_05e67d94795f",
+        "bytes_read": 6162,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_f8b651a683044ad8964f34f881c63152",
+        "section_id": "dsid_f8b651a683044ad8964f34f881c63152::root",
+        "receipt_id": "rcpt_cad67036c178",
+        "bytes_read": 11267,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_29313788890d45e0bf291ea321e8c5cd",
+        "section_id": "dsid_29313788890d45e0bf291ea321e8c5cd::root",
+        "receipt_id": "rcpt_279f5b763894",
+        "bytes_read": 13477,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_297879ed0af74db6aecaaea21d247916",
+        "section_id": "dsid_297879ed0af74db6aecaaea21d247916::root",
+        "receipt_id": "rcpt_163168e5937f",
+        "bytes_read": 6541,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_d0f3da72ec084bb1b0548944fd792cfb",
+        "section_id": "dsid_d0f3da72ec084bb1b0548944fd792cfb::root",
+        "receipt_id": "rcpt_614cb2751624",
+        "bytes_read": 6313,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_ac3ee30dcd60482cafa9a6266c540f58",
+        "section_id": "dsid_ac3ee30dcd60482cafa9a6266c540f58::root",
+        "receipt_id": "rcpt_2e58ec1fe739",
+        "bytes_read": 7992,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_91db14d24d404638a9a678e72ca69eaf",
+        "section_id": "dsid_91db14d24d404638a9a678e72ca69eaf::root",
+        "receipt_id": "rcpt_6c04764694fd",
+        "bytes_read": 9608,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_fb8fe2ba85354a18b777f8e23297f0ed",
+        "section_id": "dsid_fb8fe2ba85354a18b777f8e23297f0ed::root",
+        "receipt_id": "rcpt_c4eebab8647b",
+        "bytes_read": 12388,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_8fc27d8c1ead41fc8b67d11fa09c55dd",
+        "section_id": "dsid_8fc27d8c1ead41fc8b67d11fa09c55dd::root",
+        "receipt_id": "rcpt_02f4f04e9572",
+        "bytes_read": 5269,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_a5a22873758a4b09ad9a4ca1e72a8f32",
+        "section_id": "dsid_a5a22873758a4b09ad9a4ca1e72a8f32::root",
+        "receipt_id": "rcpt_d07a512e1a33",
+        "bytes_read": 6372,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_59cf85fc600b43088358eccffa2200c7",
+        "section_id": "dsid_59cf85fc600b43088358eccffa2200c7::root",
+        "receipt_id": "rcpt_f15e9ce28488",
+        "bytes_read": 8192,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Find runtime 1.22 shared hosted compaction tuning and disable verification.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 577,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "safe-disable",
+          "relocation",
+          "kv_compaction.kill_switch_applied",
+          "compaction_time_ms",
+          "kv_compaction_config_enabled",
+          "kv_compaction_config_kill_switch",
+          "kv_compaction_config_version",
+          "kv_compaction_disable_inflight_moves_total",
+          "kv_compaction_disable_wait_ms",
+          "oncall-exposed",
+          "scheduler_lag",
+          "runtime.kv.compaction.enabled",
+          "runtime-1.22",
+          "kill_switch",
+          "kv_compaction_step_time_ms",
+          "rt-1-22-canary",
+          "scheduler-triggered",
+          "kv.compaction.budget_bytes_per_tick",
+          "kv.compaction.budget_ms_per_tick",
+          "kv.compaction.force_background_worker_off"
+        ],
+        "protected_seed_doc_ids": [
+          "dsid_c9c1e47aa6a1455c934aa89b485bf705",
+          "dsid_43bd6f11c8c54493858a871fb01d59b8",
+          "dsid_1c0ec10b728a49388a18966ffb321106",
+          "dsid_f8b651a683044ad8964f34f881c63152",
+          "dsid_db879b45d29c479f802f39b7684fef31"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "dsid_db879b45d29c479f802f39b7684fef31",
+          "dsid_297879ed0af74db6aecaaea21d247916",
+          "dsid_f8b651a683044ad8964f34f881c63152",
+          "dsid_29313788890d45e0bf291ea321e8c5cd",
+          "dsid_f877499fe0e946199ceb2486f0ad5ec3",
+          "dsid_ac3ee30dcd60482cafa9a6266c540f58",
+          "dsid_fb8fe2ba85354a18b777f8e23297f0ed",
+          "dsid_a5a22873758a4b09ad9a4ca1e72a8f32",
+          "dsid_f9679d5fe89a423b92aa6065dba8da78",
+          "dsid_a13008c6423c4cc2a2ae2dc574552333",
+          "dsid_8fc27d8c1ead41fc8b67d11fa09c55dd",
+          "dsid_c2e7f8da22f8410fbc4aa31d403fb27c",
+          "dsid_5b35c07af53a4bb9908d43ec402a2a47",
+          "dsid_44bea869ace04322b48a45aff6f05b96",
+          "dsid_d0f3da72ec084bb1b0548944fd792cfb",
+          "dsid_91db14d24d404638a9a678e72ca69eaf",
+          "dsid_6ab4d72ae89b449a99079d3d44a2e197",
+          "dsid_57c113c11a474a99bdab26a84a19eda8",
+          "dsid_e80c27acb2f94c769fd0478eed0323e0",
+          "dsid_09e0d1407ed0488880899a5c6fc15113",
+          "dsid_aa019f1096684a479a9e997dc604ad2f",
+          "dsid_0c70f57be1bd4e30b01adf979c51a8cf",
+          "dsid_0c679d20643a4b45a0820e2b36da463b",
+          "dsid_6ac971ffe91f4dd4a61f9630c0f7b80f",
+          "dsid_05908f7644b744cc8d5d03f9c8b75971",
+          "dsid_627bac67105b4af2bd8d85a0a9d4c7d4",
+          "dsid_7ba2c3f0e20141119615c021b9489fbd",
+          "dsid_1513b6aa9fc64b3c884b36d04a544a2a",
+          "dsid_c9c1e47aa6a1455c934aa89b485bf705",
+          "dsid_5558b61f3b3741299fbb473345577e90",
+          "dsid_98f417e9796b48dcb4483bfe95d34913",
+          "dsid_6a9494da271d46cda4d822a466efe0bf",
+          "dsid_a5370563f60d4cdc8f81bb5341c35270",
+          "dsid_09e0d1407ed0488880899a5c6fc15113",
+          "dsid_1018716404614a168d9583eb75971e9e",
+          "dsid_80fb2bf6d0ff461e8416d908a8065b3c",
+          "dsid_9c2a8aef1b28418a8fbf0d3bc3ff3d4e",
+          "dsid_1c4594f61ff446a587952bfe86c3717c",
+          "dsid_43bd6f11c8c54493858a871fb01d59b8",
+          "dsid_47fbcc9d81fd4cac8ded8c8e0625b835",
+          "dsid_46a5ed3f2b1d4ae08de507d2642df1a9",
+          "dsid_cba8153f646741e881993ee1440adef2",
+          "dsid_0f18e80e6aa14071939e15c1d4d8b371",
+          "dsid_0c679d20643a4b45a0820e2b36da463b",
+          "dsid_b0502a23ac5e485d9a0a5c48ea13fafc",
+          "dsid_ae5bce3e54d34301a997d4003142e489",
+          "dsid_5e9f7634c88a4f5d8083312ce0b96332",
+          "dsid_ad9386542caa48c39a5e66850020931d",
+          "dsid_af15567c893c4703917ecd5fea807895",
+          "dsid_469a9f1debc0498ea2d2605c0d14cc82",
+          "dsid_f2216e744e69415d9da8dbb85294b046",
+          "dsid_8597c4419e574546bc760401641b4b74",
+          "dsid_45e2acc50df140b1ac5ae49c5625a1eb",
+          "dsid_297879ed0af74db6aecaaea21d247916",
+          "dsid_d5848a2f7f2644d38239ef4baccbb093",
+          "dsid_d17275aab2be49a393caf303ba79c764",
+          "dsid_b677b14a24054c409adb72b0566e680b",
+          "dsid_d0f3da72ec084bb1b0548944fd792cfb",
+          "dsid_afbefaf6c75642e4a6e83cc612c9de1a",
+          "dsid_1c0ec10b728a49388a18966ffb321106",
+          "dsid_140b8d34edef47daba9dc960cc65cd72",
+          "dsid_2a2ce5a25a9c491199b82f26319496ba",
+          "dsid_bb265ab0d219433ca7e12ab455f92bb0",
+          "dsid_ca76ce6a69a641449819769ea44f8d0c",
+          "dsid_1d00fb584d8f4ff7940a65379111ba82",
+          "dsid_eb94b34cd9a44dfeb8df078827c5556f",
+          "dsid_5b390cb440cc44a88f5b490d492895a1",
+          "dsid_fdfa073365e944b59a78255b6607b44d",
+          "dsid_6d601a2255774097ad86b97ef337d775",
+          "dsid_603b5d5581004b3189093ee80c45f5ca",
+          "dsid_7e4099bb730d4221846fb99d5c24c3a6",
+          "dsid_3a9258e45d31440bb1727b2071ceee04"
+        ],
+        "hit_chunk_ids": [
+          "dsid_db879b45d29c479f802f39b7684fef31::root::c_0",
+          "dsid_297879ed0af74db6aecaaea21d247916::root::c_0",
+          "dsid_f8b651a683044ad8964f34f881c63152::sec_10::c_0",
+          "dsid_29313788890d45e0bf291ea321e8c5cd::sec_8::c_0",
+          "dsid_f877499fe0e946199ceb2486f0ad5ec3::sec_21::c_0",
+          "dsid_ac3ee30dcd60482cafa9a6266c540f58::root::c_0",
+          "dsid_fb8fe2ba85354a18b777f8e23297f0ed::sec_22::c_0",
+          "dsid_a5a22873758a4b09ad9a4ca1e72a8f32::root::c_1",
+          "dsid_f9679d5fe89a423b92aa6065dba8da78::root::c_2",
+          "dsid_a13008c6423c4cc2a2ae2dc574552333::root::c_1",
+          "dsid_8fc27d8c1ead41fc8b67d11fa09c55dd::root::c_0",
+          "dsid_c2e7f8da22f8410fbc4aa31d403fb27c::root::c_0",
+          "dsid_5b35c07af53a4bb9908d43ec402a2a47::root::c_1",
+          "dsid_44bea869ace04322b48a45aff6f05b96::root::c_1",
+          "dsid_d0f3da72ec084bb1b0548944fd792cfb::root::c_1",
+          "dsid_91db14d24d404638a9a678e72ca69eaf::root::c_1",
+          "dsid_6ab4d72ae89b449a99079d3d44a2e197::root::c_2",
+          "dsid_57c113c11a474a99bdab26a84a19eda8::root::c_2",
+          "dsid_e80c27acb2f94c769fd0478eed0323e0::root::c_2",
+          "dsid_09e0d1407ed0488880899a5c6fc15113::root::c_0",
+          "dsid_aa019f1096684a479a9e997dc604ad2f::root::c_2",
+          "dsid_0c70f57be1bd4e30b01adf979c51a8cf::root::c_1",
+          "dsid_0c679d20643a4b45a0820e2b36da463b::root::c_6",
+          "dsid_6ac971ffe91f4dd4a61f9630c0f7b80f::root::c_2",
+          "dsid_05908f7644b744cc8d5d03f9c8b75971::root::c_1",
+          "dsid_627bac67105b4af2bd8d85a0a9d4c7d4::root::c_1",
+          "dsid_7ba2c3f0e20141119615c021b9489fbd::root::c_0",
+          "dsid_1513b6aa9fc64b3c884b36d04a544a2a::root::c_2",
+          "dsid_c9c1e47aa6a1455c934aa89b485bf705::sec_1::c_0",
+          "dsid_5558b61f3b3741299fbb473345577e90::root::c_1",
+          "dsid_98f417e9796b48dcb4483bfe95d34913::sec_14::c_0",
+          "dsid_6a9494da271d46cda4d822a466efe0bf::root::c_3",
+          "dsid_a5370563f60d4cdc8f81bb5341c35270::sec_9::c_0",
+          "dsid_09e0d1407ed0488880899a5c6fc15113::root::c_1",
+          "dsid_1018716404614a168d9583eb75971e9e::sec_31::c_0",
+          "dsid_80fb2bf6d0ff461e8416d908a8065b3c::root::c_1",
+          "dsid_9c2a8aef1b28418a8fbf0d3bc3ff3d4e::root::c_1",
+          "dsid_1c4594f61ff446a587952bfe86c3717c::sec_23::c_0",
+          "dsid_43bd6f11c8c54493858a871fb01d59b8::root::c_0",
+          "dsid_47fbcc9d81fd4cac8ded8c8e0625b835::root::c_1",
+          "dsid_46a5ed3f2b1d4ae08de507d2642df1a9::sec_2::c_0",
+          "dsid_cba8153f646741e881993ee1440adef2::root::c_0",
+          "dsid_0f18e80e6aa14071939e15c1d4d8b371::root::c_1",
+          "dsid_0c679d20643a4b45a0820e2b36da463b::root::c_7",
+          "dsid_b0502a23ac5e485d9a0a5c48ea13fafc::root::c_2",
+          "dsid_ae5bce3e54d34301a997d4003142e489::root::c_2",
+          "dsid_5e9f7634c88a4f5d8083312ce0b96332::root::c_0",
+          "dsid_ad9386542caa48c39a5e66850020931d::root::c_2",
+          "dsid_af15567c893c4703917ecd5fea807895::root::c_0",
+          "dsid_469a9f1debc0498ea2d2605c0d14cc82::root::c_1",
+          "dsid_f2216e744e69415d9da8dbb85294b046::root::c_1",
+          "dsid_8597c4419e574546bc760401641b4b74::root::c_0",
+          "dsid_45e2acc50df140b1ac5ae49c5625a1eb::root::c_2",
+          "dsid_297879ed0af74db6aecaaea21d247916::root::c_1",
+          "dsid_d5848a2f7f2644d38239ef4baccbb093::root::c_3",
+          "dsid_d17275aab2be49a393caf303ba79c764::root::c_0",
+          "dsid_b677b14a24054c409adb72b0566e680b::root::c_1",
+          "dsid_d0f3da72ec084bb1b0548944fd792cfb::root::c_0",
+          "dsid_afbefaf6c75642e4a6e83cc612c9de1a::root::c_0",
+          "dsid_1c0ec10b728a49388a18966ffb321106::root::c_1",
+          "dsid_140b8d34edef47daba9dc960cc65cd72::root::c_1",
+          "dsid_2a2ce5a25a9c491199b82f26319496ba::root::c_0",
+          "dsid_bb265ab0d219433ca7e12ab455f92bb0::root::c_3",
+          "dsid_ca76ce6a69a641449819769ea44f8d0c::root::c_0",
+          "dsid_1d00fb584d8f4ff7940a65379111ba82::root::c_0",
+          "dsid_eb94b34cd9a44dfeb8df078827c5556f::root::c_0",
+          "dsid_5b390cb440cc44a88f5b490d492895a1::root::c_0",
+          "dsid_fdfa073365e944b59a78255b6607b44d::root::c_1",
+          "dsid_6d601a2255774097ad86b97ef337d775::root::c_1",
+          "dsid_603b5d5581004b3189093ee80c45f5ca::sec_33::c_0",
+          "dsid_7e4099bb730d4221846fb99d5c24c3a6::root::c_4",
+          "dsid_3a9258e45d31440bb1727b2071ceee04::root::c_3"
+        ],
+        "timing_ms": 4060.71
+      },
+      {
+        "reason": "Find companion Hosted API tail-latency guardrails procedure and propagation verification.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 467,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "2026-01-29",
+          "compaction",
+          "2026-02-01",
+          "time-to-reroute",
+          "quant_profiles.kill_switch_enabled",
+          "pr-19422",
+          "quant_resolution_outcome",
+          "autosensor",
+          "http-level",
+          "cohort",
+          "killswitch_active",
+          "executed",
+          "unblocks",
+          "org-config",
+          "pt",
+          "35s",
+          "kevin",
+          "manual-only",
+          "customer-tier",
+          "interlock"
+        ],
+        "protected_seed_doc_ids": [
+          "dsid_fb8fe2ba85354a18b777f8e23297f0ed",
+          "dsid_8fc27d8c1ead41fc8b67d11fa09c55dd",
+          "dsid_f9679d5fe89a423b92aa6065dba8da78",
+          "dsid_db879b45d29c479f802f39b7684fef31",
+          "dsid_c9c1e47aa6a1455c934aa89b485bf705"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "dsid_d0f3da72ec084bb1b0548944fd792cfb",
+          "dsid_fb8fe2ba85354a18b777f8e23297f0ed",
+          "dsid_2e4653bb8e1b457b934d7309f140d5f3",
+          "dsid_db879b45d29c479f802f39b7684fef31",
+          "dsid_30866cd923f44cf8acd3f15ceb03f225",
+          "dsid_a5a22873758a4b09ad9a4ca1e72a8f32",
+          "dsid_0de3be70f6db44a9b2ffbc357d7ae329",
+          "dsid_122261b4ef3944a29409c84033e0937d",
+          "dsid_5558b61f3b3741299fbb473345577e90",
+          "dsid_ca76ce6a69a641449819769ea44f8d0c",
+          "dsid_d44e8375ebf54205853e43b6945b1c3e",
+          "dsid_89bfd999e3f64bcea6e6e39b144b04e4",
+          "dsid_c8ebce9100fc448ca3086966eec2fdb3",
+          "dsid_714331de9a3f47609502d59508e5ee35",
+          "dsid_8fc27d8c1ead41fc8b67d11fa09c55dd",
+          "dsid_c9c1e47aa6a1455c934aa89b485bf705",
+          "dsid_aa019f1096684a479a9e997dc604ad2f",
+          "dsid_23de4669649146cc8d5cd338c08f2299",
+          "dsid_6a462c0d3bd146f1916c995ddde6952b",
+          "dsid_59cf85fc600b43088358eccffa2200c7",
+          "dsid_dc2b6980fe6a45a3b02afe5906d97ac9",
+          "dsid_de2ee1361fa840458a89a791460c5663",
+          "dsid_46a5ed3f2b1d4ae08de507d2642df1a9",
+          "dsid_d0f3da72ec084bb1b0548944fd792cfb",
+          "dsid_f9679d5fe89a423b92aa6065dba8da78",
+          "dsid_e80c27acb2f94c769fd0478eed0323e0",
+          "dsid_98f417e9796b48dcb4483bfe95d34913",
+          "dsid_b159e4a4d9754a3c951e87b9a7f22cdf",
+          "dsid_999c1d4bf3ce4b17a4544955605dbc54",
+          "dsid_f2216e744e69415d9da8dbb85294b046",
+          "dsid_f8b651a683044ad8964f34f881c63152",
+          "dsid_e5b1e464966a48bf9406e6e7197fee0d",
+          "dsid_05908f7644b744cc8d5d03f9c8b75971",
+          "dsid_00500cfdbd164ccf840b9515a154a7b1",
+          "dsid_d63bb2ba7a0d48ccb85bc5d57c0ad4a9",
+          "dsid_793eb9bb2fc44a9e99a5c14938db06ea",
+          "dsid_9c2360b54eb14744be990a3bfbfd0d23",
+          "dsid_09cab1b67a094248a93419a7a1db3afd",
+          "dsid_43bd6f11c8c54493858a871fb01d59b8",
+          "dsid_bb265ab0d219433ca7e12ab455f92bb0",
+          "dsid_cc9186e475b74bd8b713e6e94c735763",
+          "dsid_51a1f00ca59746048c0c3ebba28c4862",
+          "dsid_150b485e7fd54251b937ab3d08a850dc",
+          "dsid_53b3ecf9338d4d8784e7e8897793da43",
+          "dsid_663caa88e91c44fcbe5f44da5f36adfc",
+          "dsid_6ab4d72ae89b449a99079d3d44a2e197",
+          "dsid_e58eb3f074f341e299fc55b2a9b13dd3",
+          "dsid_20e43e63badf43c9bda9edc70b88466c",
+          "dsid_a3e7c61c3d1242b2be8204a364faf153",
+          "dsid_152dc6cf35ed4c4486b46a8a72da8db9",
+          "dsid_aa5b15ee6a31429d8ce37ab2a6fbcf2f",
+          "dsid_2fef212269d444299fc620ebfb5b281a",
+          "dsid_e78a5e33518f426092f3983fb4b66dce",
+          "dsid_34454997c893412098ca7fe867937721",
+          "dsid_6147a48731ae4f25909083bb71534827",
+          "dsid_eed72f6a4b7d40a0a80d6a559019a785",
+          "dsid_d526eb0bb3fe464b9fed9c9bcfd4916b",
+          "dsid_5e12b4da35994bf7aef72a891ef833f7",
+          "dsid_46a5ed3f2b1d4ae08de507d2642df1a9",
+          "dsid_5bfcb574dfd14b8e8251964b9d2837fe",
+          "dsid_e2da2f3f2a244042b55675380b705a6a",
+          "dsid_c09734645b5f4becad29a4cb5247624d",
+          "dsid_de005719a65f476696a7cef82f5ffb15",
+          "dsid_8761a5900a7f422e8a2606576740f2bc",
+          "dsid_333784ab5df6433bad3b039977ffac03",
+          "dsid_6028186a0f5849159e208642a8b60b25",
+          "dsid_807283119ee2428d8729838f19781b30",
+          "dsid_c0d055ce4dcd4127939069a2a44b648f",
+          "dsid_c60ef5e49f034f9dbf88a274c5183159",
+          "dsid_1e7991ce22df476caff52ff3ef16ed00",
+          "dsid_b29ad14d92a14cb68fba7cd50f1a6ae3",
+          "dsid_49dc10b2742a4db889f41e9afd47f632"
+        ],
+        "hit_chunk_ids": [
+          "dsid_d0f3da72ec084bb1b0548944fd792cfb::root::c_1",
+          "dsid_fb8fe2ba85354a18b777f8e23297f0ed::sec_19::c_0",
+          "dsid_2e4653bb8e1b457b934d7309f140d5f3::root::c_2",
+          "dsid_db879b45d29c479f802f39b7684fef31::root::c_1",
+          "dsid_30866cd923f44cf8acd3f15ceb03f225::root::c_2",
+          "dsid_a5a22873758a4b09ad9a4ca1e72a8f32::root::c_1",
+          "dsid_0de3be70f6db44a9b2ffbc357d7ae329::root::c_0",
+          "dsid_122261b4ef3944a29409c84033e0937d::root::c_0",
+          "dsid_5558b61f3b3741299fbb473345577e90::root::c_0",
+          "dsid_ca76ce6a69a641449819769ea44f8d0c::root::c_1",
+          "dsid_d44e8375ebf54205853e43b6945b1c3e::root::c_4",
+          "dsid_89bfd999e3f64bcea6e6e39b144b04e4::root::c_1",
+          "dsid_c8ebce9100fc448ca3086966eec2fdb3::root::c_0",
+          "dsid_714331de9a3f47609502d59508e5ee35::root::c_2",
+          "dsid_8fc27d8c1ead41fc8b67d11fa09c55dd::root::c_0",
+          "dsid_c9c1e47aa6a1455c934aa89b485bf705::sec_2::c_0",
+          "dsid_aa019f1096684a479a9e997dc604ad2f::root::c_2",
+          "dsid_23de4669649146cc8d5cd338c08f2299::root::c_1",
+          "dsid_6a462c0d3bd146f1916c995ddde6952b::root::c_1",
+          "dsid_59cf85fc600b43088358eccffa2200c7::root::c_2",
+          "dsid_dc2b6980fe6a45a3b02afe5906d97ac9::root::c_1",
+          "dsid_de2ee1361fa840458a89a791460c5663::root::c_2",
+          "dsid_46a5ed3f2b1d4ae08de507d2642df1a9::sec_15::c_0",
+          "dsid_d0f3da72ec084bb1b0548944fd792cfb::root::c_0",
+          "dsid_f9679d5fe89a423b92aa6065dba8da78::root::c_2",
+          "dsid_e80c27acb2f94c769fd0478eed0323e0::root::c_2",
+          "dsid_98f417e9796b48dcb4483bfe95d34913::sec_3::c_0",
+          "dsid_b159e4a4d9754a3c951e87b9a7f22cdf::root::c_0",
+          "dsid_999c1d4bf3ce4b17a4544955605dbc54::root::c_4",
+          "dsid_f2216e744e69415d9da8dbb85294b046::root::c_1",
+          "dsid_f8b651a683044ad8964f34f881c63152::sec_18::c_0",
+          "dsid_e5b1e464966a48bf9406e6e7197fee0d::root::c_1",
+          "dsid_05908f7644b744cc8d5d03f9c8b75971::root::c_0",
+          "dsid_00500cfdbd164ccf840b9515a154a7b1::root::c_0",
+          "dsid_d63bb2ba7a0d48ccb85bc5d57c0ad4a9::root::c_2",
+          "dsid_793eb9bb2fc44a9e99a5c14938db06ea::root::c_0",
+          "dsid_9c2360b54eb14744be990a3bfbfd0d23::root::c_0",
+          "dsid_09cab1b67a094248a93419a7a1db3afd::root::c_0",
+          "dsid_43bd6f11c8c54493858a871fb01d59b8::root::c_0",
+          "dsid_bb265ab0d219433ca7e12ab455f92bb0::root::c_4",
+          "dsid_cc9186e475b74bd8b713e6e94c735763::root::c_2",
+          "dsid_51a1f00ca59746048c0c3ebba28c4862::root::c_0",
+          "dsid_150b485e7fd54251b937ab3d08a850dc::sec_18::c_0",
+          "dsid_53b3ecf9338d4d8784e7e8897793da43::root::c_0",
+          "dsid_663caa88e91c44fcbe5f44da5f36adfc::root::c_0",
+          "dsid_6ab4d72ae89b449a99079d3d44a2e197::root::c_0",
+          "dsid_e58eb3f074f341e299fc55b2a9b13dd3::root::c_1",
+          "dsid_20e43e63badf43c9bda9edc70b88466c::root::c_0",
+          "dsid_a3e7c61c3d1242b2be8204a364faf153::root::c_0",
+          "dsid_152dc6cf35ed4c4486b46a8a72da8db9::root::c_1",
+          "dsid_aa5b15ee6a31429d8ce37ab2a6fbcf2f::root::c_2",
+          "dsid_2fef212269d444299fc620ebfb5b281a::root::c_0",
+          "dsid_e78a5e33518f426092f3983fb4b66dce::root::c_1",
+          "dsid_34454997c893412098ca7fe867937721::root::c_0",
+          "dsid_6147a48731ae4f25909083bb71534827::sec_2::c_0",
+          "dsid_eed72f6a4b7d40a0a80d6a559019a785::root::c_2",
+          "dsid_d526eb0bb3fe464b9fed9c9bcfd4916b::root::c_3",
+          "dsid_5e12b4da35994bf7aef72a891ef833f7::root::c_1",
+          "dsid_46a5ed3f2b1d4ae08de507d2642df1a9::sec_4::c_0",
+          "dsid_5bfcb574dfd14b8e8251964b9d2837fe::root::c_1",
+          "dsid_e2da2f3f2a244042b55675380b705a6a::root::c_1",
+          "dsid_c09734645b5f4becad29a4cb5247624d::root::c_1",
+          "dsid_de005719a65f476696a7cef82f5ffb15::root::c_1",
+          "dsid_8761a5900a7f422e8a2606576740f2bc::sec_25::c_0",
+          "dsid_333784ab5df6433bad3b039977ffac03::root::c_0",
+          "dsid_6028186a0f5849159e208642a8b60b25::root::c_1",
+          "dsid_807283119ee2428d8729838f19781b30::root::c_0",
+          "dsid_c0d055ce4dcd4127939069a2a44b648f::root::c_0",
+          "dsid_c60ef5e49f034f9dbf88a274c5183159::root::c_1",
+          "dsid_1e7991ce22df476caff52ff3ef16ed00::root::c_0",
+          "dsid_b29ad14d92a14cb68fba7cd50f1a6ae3::root::c_0",
+          "dsid_49dc10b2742a4db889f41e9afd47f632::root::c_1"
+        ],
+        "timing_ms": 3978.75
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6067,
+        "output": 191,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6258
+      },
+      {
+        "turn_index": 1,
+        "input": 6919,
+        "output": 666,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 13729
+      },
+      {
+        "turn_index": 2,
+        "input": 18932,
+        "output": 591,
+        "cache_read": 13568,
+        "cache_write": 0,
+        "total_tokens": 33091
+      },
+      {
+        "turn_index": 3,
+        "input": 16237,
+        "output": 285,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 19722
+      },
+      {
+        "turn_index": 0,
+        "input": 510,
+        "output": 240,
+        "cache_read": 32896,
+        "cache_write": 0,
+        "total_tokens": 33646
+      },
+      {
+        "turn_index": 1,
+        "input": 30182,
+        "output": 263,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 36589
+      },
+      {
+        "turn_index": 2,
+        "input": 5230,
+        "output": 1217,
+        "cache_read": 36480,
+        "cache_write": 0,
+        "total_tokens": 42927
+      },
+      {
+        "turn_index": 6,
+        "input": 15178,
+        "output": 1215,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 16393
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_93685fcda1bd",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_f877499fe0e946199ceb2486f0ad5ec3",
+      "doc_version": "dv_dfded86642",
+      "section_id": "dsid_f877499fe0e946199ceb2486f0ad5ec3::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          14165
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "dfded86642a3"
+    },
+    {
+      "receipt_id": "rcpt_05e67d94795f",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_db879b45d29c479f802f39b7684fef31",
+      "doc_version": "dv_30c0b7efd3",
+      "section_id": "dsid_db879b45d29c479f802f39b7684fef31::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          6162
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "30c0b7efd301"
+    },
+    {
+      "receipt_id": "rcpt_cad67036c178",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_f8b651a683044ad8964f34f881c63152",
+      "doc_version": "dv_5b940ebc78",
+      "section_id": "dsid_f8b651a683044ad8964f34f881c63152::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          11267
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "5b940ebc78b2"
+    },
+    {
+      "receipt_id": "rcpt_279f5b763894",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_29313788890d45e0bf291ea321e8c5cd",
+      "doc_version": "dv_f3cb8530c1",
+      "section_id": "dsid_29313788890d45e0bf291ea321e8c5cd::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          13477
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "f3cb8530c145"
+    },
+    {
+      "receipt_id": "rcpt_163168e5937f",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_297879ed0af74db6aecaaea21d247916",
+      "doc_version": "dv_7ea4d3ccba",
+      "section_id": "dsid_297879ed0af74db6aecaaea21d247916::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          6541
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "7ea4d3ccbaba"
+    },
+    {
+      "receipt_id": "rcpt_614cb2751624",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_d0f3da72ec084bb1b0548944fd792cfb",
+      "doc_version": "dv_a5f8c99777",
+      "section_id": "dsid_d0f3da72ec084bb1b0548944fd792cfb::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          6313
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "a5f8c99777d1"
+    },
+    {
+      "receipt_id": "rcpt_2e58ec1fe739",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_ac3ee30dcd60482cafa9a6266c540f58",
+      "doc_version": "dv_7d010a3f20",
+      "section_id": "dsid_ac3ee30dcd60482cafa9a6266c540f58::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          7992
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "7d010a3f2045"
+    },
+    {
+      "receipt_id": "rcpt_6c04764694fd",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_91db14d24d404638a9a678e72ca69eaf",
+      "doc_version": "dv_101489c7a8",
+      "section_id": "dsid_91db14d24d404638a9a678e72ca69eaf::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          9608
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "101489c7a88d"
+    },
+    {
+      "receipt_id": "rcpt_c4eebab8647b",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_fb8fe2ba85354a18b777f8e23297f0ed",
+      "doc_version": "dv_2549e0cae0",
+      "section_id": "dsid_fb8fe2ba85354a18b777f8e23297f0ed::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          12388
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "2549e0cae0be"
+    },
+    {
+      "receipt_id": "rcpt_02f4f04e9572",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_8fc27d8c1ead41fc8b67d11fa09c55dd",
+      "doc_version": "dv_b8a4bb0c3a",
+      "section_id": "dsid_8fc27d8c1ead41fc8b67d11fa09c55dd::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          5269
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "b8a4bb0c3a57"
+    },
+    {
+      "receipt_id": "rcpt_d07a512e1a33",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_a5a22873758a4b09ad9a4ca1e72a8f32",
+      "doc_version": "dv_d3f33226c0",
+      "section_id": "dsid_a5a22873758a4b09ad9a4ca1e72a8f32::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          6372
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "d3f33226c081"
+    },
+    {
+      "receipt_id": "rcpt_f15e9ce28488",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_59cf85fc600b43088358eccffa2200c7",
+      "doc_version": "dv_e7c0b52b3c",
+      "section_id": "dsid_59cf85fc600b43088358eccffa2200c7::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8192
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": true,
+      "sha256_prefix": "83ad245c1e04"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_98503b4bf66a45c39c8f6760edf3215a|fc_05fde77e6903c2a0016b0eed8cbf7487d28e16d1845ceb42d0",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_98503b4bf66a45c39c8f6760edf3215a|fc_05fde77e6903c2a0016b0eed8cbf7487d28e16d1845ceb42d0",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_db879b45d29c479f802f39b7684fef31",
+          "dsid_297879ed0af74db6aecaaea21d247916",
+          "dsid_f8b651a683044ad8964f34f881c63152",
+          "dsid_29313788890d45e0bf291ea321e8c5cd",
+          "dsid_f877499fe0e946199ceb2486f0ad5ec3",
+          "dsid_ac3ee30dcd60482cafa9a6266c540f58",
+          "dsid_fb8fe2ba85354a18b777f8e23297f0ed",
+          "dsid_a5a22873758a4b09ad9a4ca1e72a8f32",
+          "dsid_f9679d5fe89a423b92aa6065dba8da78",
+          "dsid_a13008c6423c4cc2a2ae2dc574552333",
+          "dsid_8fc27d8c1ead41fc8b67d11fa09c55dd",
+          "dsid_c2e7f8da22f8410fbc4aa31d403fb27c",
+          "dsid_5b35c07af53a4bb9908d43ec402a2a47",
+          "dsid_44bea869ace04322b48a45aff6f05b96",
+          "dsid_d0f3da72ec084bb1b0548944fd792cfb",
+          "dsid_91db14d24d404638a9a678e72ca69eaf",
+          "dsid_6ab4d72ae89b449a99079d3d44a2e197",
+          "dsid_57c113c11a474a99bdab26a84a19eda8",
+          "dsid_e80c27acb2f94c769fd0478eed0323e0",
+          "dsid_09e0d1407ed0488880899a5c6fc15113",
+          "dsid_aa019f1096684a479a9e997dc604ad2f",
+          "dsid_0c70f57be1bd4e30b01adf979c51a8cf",
+          "dsid_0c679d20643a4b45a0820e2b36da463b",
+          "dsid_6ac971ffe91f4dd4a61f9630c0f7b80f",
+          "dsid_05908f7644b744cc8d5d03f9c8b75971",
+          "dsid_627bac67105b4af2bd8d85a0a9d4c7d4",
+          "dsid_7ba2c3f0e20141119615c021b9489fbd",
+          "dsid_1513b6aa9fc64b3c884b36d04a544a2a",
+          "dsid_c9c1e47aa6a1455c934aa89b485bf705",
+          "dsid_5558b61f3b3741299fbb473345577e90",
+          "dsid_98f417e9796b48dcb4483bfe95d34913",
+          "dsid_6a9494da271d46cda4d822a466efe0bf",
+          "dsid_a5370563f60d4cdc8f81bb5341c35270",
+          "dsid_1018716404614a168d9583eb75971e9e",
+          "dsid_80fb2bf6d0ff461e8416d908a8065b3c",
+          "dsid_9c2a8aef1b28418a8fbf0d3bc3ff3d4e",
+          "dsid_1c4594f61ff446a587952bfe86c3717c",
+          "dsid_43bd6f11c8c54493858a871fb01d59b8",
+          "dsid_47fbcc9d81fd4cac8ded8c8e0625b835",
+          "dsid_46a5ed3f2b1d4ae08de507d2642df1a9",
+          "dsid_cba8153f646741e881993ee1440adef2",
+          "dsid_0f18e80e6aa14071939e15c1d4d8b371",
+          "dsid_b0502a23ac5e485d9a0a5c48ea13fafc",
+          "dsid_ae5bce3e54d34301a997d4003142e489",
+          "dsid_5e9f7634c88a4f5d8083312ce0b96332",
+          "dsid_ad9386542caa48c39a5e66850020931d",
+          "dsid_af15567c893c4703917ecd5fea807895",
+          "dsid_469a9f1debc0498ea2d2605c0d14cc82",
+          "dsid_f2216e744e69415d9da8dbb85294b046",
+          "dsid_8597c4419e574546bc760401641b4b74",
+          "dsid_45e2acc50df140b1ac5ae49c5625a1eb",
+          "dsid_d5848a2f7f2644d38239ef4baccbb093",
+          "dsid_d17275aab2be49a393caf303ba79c764",
+          "dsid_b677b14a24054c409adb72b0566e680b",
+          "dsid_afbefaf6c75642e4a6e83cc612c9de1a",
+          "dsid_1c0ec10b728a49388a18966ffb321106",
+          "dsid_140b8d34edef47daba9dc960cc65cd72",
+          "dsid_2a2ce5a25a9c491199b82f26319496ba",
+          "dsid_bb265ab0d219433ca7e12ab455f92bb0",
+          "dsid_ca76ce6a69a641449819769ea44f8d0c",
+          "dsid_1d00fb584d8f4ff7940a65379111ba82",
+          "dsid_eb94b34cd9a44dfeb8df078827c5556f",
+          "dsid_5b390cb440cc44a88f5b490d492895a1",
+          "dsid_fdfa073365e944b59a78255b6607b44d",
+          "dsid_6d601a2255774097ad86b97ef337d775",
+          "dsid_603b5d5581004b3189093ee80c45f5ca",
+          "dsid_7e4099bb730d4221846fb99d5c24c3a6",
+          "dsid_3a9258e45d31440bb1727b2071ceee04"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/68 | snapshot=snap_enterpriserag_bench_full512k_83317781ec | profile=adaptive_hybrid | raw_hits=72 (pool=577) | mode=SORT_ONLY | jev_reranked=true | 4060.71ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=72 | distinct_docs=68 | candidate_pool=577 | Adv"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_2a0d78d1cb4b4b6da6f0074a230cc4ef|fc_0b637151637e0a7c016b0eed960ea487d2be53d7748622a157",
+          "name": "read_node",
+          "docId": "dsid_f877499fe0e946199ceb2486f0ad5ec3",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_f2314fbcf7214c1eb3c927511eb8b50f|fc_0b637151637e0a7c016b0eeda1bd6887d2baa615aeb21b1763",
+          "name": "read_node",
+          "docId": "dsid_db879b45d29c479f802f39b7684fef31",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_e32dc0f8e0a04bc9ba9a9ed261829e57|fc_0b637151637e0a7c016b0eeda1bd6c87d29a714f9dbafd9d6e",
+          "name": "read_node",
+          "docId": "dsid_f8b651a683044ad8964f34f881c63152",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_a2e41882638949808be2e903db62678a|fc_0b637151637e0a7c016b0eeda1bd6c87d2a84a4d3aa8e8f5cb",
+          "name": "read_node",
+          "docId": "dsid_29313788890d45e0bf291ea321e8c5cd",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_be722f8a649b45af95e294b97caee8e0|fc_0b637151637e0a7c016b0eeda1bd6c87d2bc4c35b12f397dd1",
+          "name": "read_node",
+          "docId": "dsid_297879ed0af74db6aecaaea21d247916",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_3c2971b44faa4b65a1192d7d96ef3032|fc_0b637151637e0a7c016b0eeda1bd6c87d2afbfe42857669102",
+          "name": "read_node",
+          "docId": "dsid_d0f3da72ec084bb1b0548944fd792cfb",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_8bc4af76806e4b7d9044f83c005e9467|fc_0b637151637e0a7c016b0eeda1bd6c87d2a7f9ec6e6dd277d0",
+          "name": "read_node",
+          "docId": "dsid_ac3ee30dcd60482cafa9a6266c540f58",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_27cbcc3748b744b3a404d07f442b6735|fc_0b637151637e0a7c016b0eeda1bd6c87d2ace4da2e0065d002",
+          "name": "read_node",
+          "docId": "dsid_91db14d24d404638a9a678e72ca69eaf",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_2a0d78d1cb4b4b6da6f0074a230cc4ef|fc_0b637151637e0a7c016b0eed960ea487d2be53d7748622a157",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_f877499fe0e946199ceb2486f0ad5ec3"
+        ],
+        "receiptIds": [
+          "rcpt_93685fcda1bd"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_f877499fe0e946199ceb2486f0ad5ec3 \"Runtime Runbook: KV Cache Compaction + Tier-Aware Eviction\" | path=\"Runtime Runbook: KV Cache Compaction + Tier-Aware Eviction\"]\n[ReadReceipt: rcpt_93685fcda1bd | doc_cite=[dsid_f877499fe0e946199ceb2486f0ad5ec3#L1-L303] | r"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_f2314fbcf7214c1eb3c927511eb8b50f|fc_0b637151637e0a7c016b0eeda1bd6887d2baa615aeb21b1763",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_db879b45d29c479f802f39b7684fef31"
+        ],
+        "receiptIds": [
+          "rcpt_05e67d94795f"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_db879b45d29c479f802f39b7684fef31 \"Runtime: KV compaction kill-switch + config plumbing (oncall-safe disable path)\" | path=\"Runtime: KV compaction kill-switch + config plumbing (oncall-safe disable path)\"]\n[ReadReceipt: rcpt_05e67d94795f | doc_cite=[dsid_db8"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_e32dc0f8e0a04bc9ba9a9ed261829e57|fc_0b637151637e0a7c016b0eeda1bd6c87d29a714f9dbafd9d6e",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_f8b651a683044ad8964f34f881c63152"
+        ],
+        "receiptIds": [
+          "rcpt_cad67036c178"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_f8b651a683044ad8964f34f881c63152 \"Runtime 1.22 Release Notes — KV Cache Compaction + Tier-Aware Eviction\" | path=\"Runtime 1.22 Release Notes — KV Cache Compaction + Tier-Aware Eviction\"]\n[ReadReceipt: rcpt_cad67036c178 | doc_cite=[dsid_f8b651a683044ad8964f3"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_a2e41882638949808be2e903db62678a|fc_0b637151637e0a7c016b0eeda1bd6c87d2a84a4d3aa8e8f5cb",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_29313788890d45e0bf291ea321e8c5cd"
+        ],
+        "receiptIds": [
+          "rcpt_279f5b763894"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_29313788890d45e0bf291ea321e8c5cd \"KV Cache Compaction Profiling Playbook\" | path=\"KV Cache Compaction Profiling Playbook\"]\n[ReadReceipt: rcpt_279f5b763894 | doc_cite=[dsid_29313788890d45e0bf291ea321e8c5cd#L1-L298] | ranges=[[0,13477]] | bytes=13477 | sha256"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_be722f8a649b45af95e294b97caee8e0|fc_0b637151637e0a7c016b0eeda1bd6c87d2bc4c35b12f397dd1",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_297879ed0af74db6aecaaea21d247916"
+        ],
+        "receiptIds": [
+          "rcpt_163168e5937f"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_297879ed0af74db6aecaaea21d247916 \"eng-releases\" | path=\"eng-releases\"]\n[ReadReceipt: rcpt_163168e5937f | doc_cite=[dsid_297879ed0af74db6aecaaea21d247916#L1-L90] | ranges=[[0,6541]] | bytes=6541 | sha256=7ea4d3ccbaba | truncated=false | cite=[dsid_297879ed0a"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_3c2971b44faa4b65a1192d7d96ef3032|fc_0b637151637e0a7c016b0eeda1bd6c87d2afbfe42857669102",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_d0f3da72ec084bb1b0548944fd792cfb"
+        ],
+        "receiptIds": [
+          "rcpt_614cb2751624"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_d0f3da72ec084bb1b0548944fd792cfb \"Latency regression after runtime-1.22 canary: elevated p99 decode latency correlated with KV compaction activity\" | path=\"Latency regression after runtime-1.22 canary: elevated p99 decode latency correlated with KV compacti"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_8bc4af76806e4b7d9044f83c005e9467|fc_0b637151637e0a7c016b0eeda1bd6c87d2a7f9ec6e6dd277d0",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_ac3ee30dcd60482cafa9a6266c540f58"
+        ],
+        "receiptIds": [
+          "rcpt_2e58ec1fe739"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_ac3ee30dcd60482cafa9a6266c540f58 \"eng-runtime\" | path=\"eng-runtime\"]\n[ReadReceipt: rcpt_2e58ec1fe739 | doc_cite=[dsid_ac3ee30dcd60482cafa9a6266c540f58#L1-L139] | ranges=[[0,7992]] | bytes=7992 | sha256=7d010a3f2045 | truncated=false | cite=[dsid_ac3ee30dcd6"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_27cbcc3748b744b3a404d07f442b6735|fc_0b637151637e0a7c016b0eeda1bd6c87d2ace4da2e0065d002",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_91db14d24d404638a9a678e72ca69eaf"
+        ],
+        "receiptIds": [
+          "rcpt_6c04764694fd"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_91db14d24d404638a9a678e72ca69eaf \"architecture\" | path=\"architecture\"]\n[ReadReceipt: rcpt_6c04764694fd | doc_cite=[dsid_91db14d24d404638a9a678e72ca69eaf#L1-L124] | ranges=[[0,9608]] | bytes=9608 | sha256=101489c7a88d | truncated=false | cite=[dsid_91db14d24"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "### Tune first\n\nFor the affected pool, the runbook recommends adjusting these budgets in order:\n\n1. **`kv.compaction.budget_ms_per_step`** — reduce by roughly **25–50%**.\n2. **`kv.compaction.budget_bytes_per_step`** — alternatively, reduce by roughly **25–50%**.\n\nStart with one budget adjustment and check its effect; don’t set budgets to zero, as that can worsen fragmentation later. If compaction is triggering too early, a next option is to raise `kv.compaction.trigger_fragmentation_ratio` by **0.03–0.05**. Keep changes pool-scoped and verify p99 and compaction time within 10 minutes. [dsid_f8"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nRead dsid_fb8fe2ba85354a18b777f8e23297f0ed for the Hosted kill-switch decision, propagation exceptions, and verification procedure. Also run one targeted bm25_search for the explicitly linked 'Hosted"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_89982e6800f64a1fba002855a0cbeb39|fc_0ac3303d39d3ce46016b0eedb70b2487d184783d6c4aeff12c",
+          "name": "read_node",
+          "docId": "dsid_fb8fe2ba85354a18b777f8e23297f0ed",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_4d72ba8387f241b5ad971f3534442be0|fc_0ac3303d39d3ce46016b0eedbb05a087d1b031c6fe76efb308",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_89982e6800f64a1fba002855a0cbeb39|fc_0ac3303d39d3ce46016b0eedb70b2487d184783d6c4aeff12c",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_fb8fe2ba85354a18b777f8e23297f0ed"
+        ],
+        "receiptIds": [
+          "rcpt_c4eebab8647b"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_fb8fe2ba85354a18b777f8e23297f0ed \"Hosted API tail-latency guardrails for KV cache compaction/eviction rollout\" | path=\"Hosted API tail-latency guardrails for KV cache compaction/eviction rollout\"]\n[ReadReceipt: rcpt_c4eebab8647b | doc_cite=[dsid_fb8fe2ba853"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_4d72ba8387f241b5ad971f3534442be0|fc_0ac3303d39d3ce46016b0eedbb05a087d1b031c6fe76efb308",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_d0f3da72ec084bb1b0548944fd792cfb",
+          "dsid_fb8fe2ba85354a18b777f8e23297f0ed",
+          "dsid_2e4653bb8e1b457b934d7309f140d5f3",
+          "dsid_db879b45d29c479f802f39b7684fef31",
+          "dsid_30866cd923f44cf8acd3f15ceb03f225",
+          "dsid_a5a22873758a4b09ad9a4ca1e72a8f32",
+          "dsid_0de3be70f6db44a9b2ffbc357d7ae329",
+          "dsid_122261b4ef3944a29409c84033e0937d",
+          "dsid_5558b61f3b3741299fbb473345577e90",
+          "dsid_ca76ce6a69a641449819769ea44f8d0c",
+          "dsid_d44e8375ebf54205853e43b6945b1c3e",
+          "dsid_89bfd999e3f64bcea6e6e39b144b04e4",
+          "dsid_c8ebce9100fc448ca3086966eec2fdb3",
+          "dsid_714331de9a3f47609502d59508e5ee35",
+          "dsid_8fc27d8c1ead41fc8b67d11fa09c55dd",
+          "dsid_c9c1e47aa6a1455c934aa89b485bf705",
+          "dsid_aa019f1096684a479a9e997dc604ad2f",
+          "dsid_23de4669649146cc8d5cd338c08f2299",
+          "dsid_6a462c0d3bd146f1916c995ddde6952b",
+          "dsid_59cf85fc600b43088358eccffa2200c7",
+          "dsid_dc2b6980fe6a45a3b02afe5906d97ac9",
+          "dsid_de2ee1361fa840458a89a791460c5663",
+          "dsid_46a5ed3f2b1d4ae08de507d2642df1a9",
+          "dsid_f9679d5fe89a423b92aa6065dba8da78",
+          "dsid_e80c27acb2f94c769fd0478eed0323e0",
+          "dsid_98f417e9796b48dcb4483bfe95d34913",
+          "dsid_b159e4a4d9754a3c951e87b9a7f22cdf",
+          "dsid_999c1d4bf3ce4b17a4544955605dbc54",
+          "dsid_f2216e744e69415d9da8dbb85294b046",
+          "dsid_f8b651a683044ad8964f34f881c63152",
+          "dsid_e5b1e464966a48bf9406e6e7197fee0d",
+          "dsid_05908f7644b744cc8d5d03f9c8b75971",
+          "dsid_00500cfdbd164ccf840b9515a154a7b1",
+          "dsid_d63bb2ba7a0d48ccb85bc5d57c0ad4a9",
+          "dsid_793eb9bb2fc44a9e99a5c14938db06ea",
+          "dsid_9c2360b54eb14744be990a3bfbfd0d23",
+          "dsid_09cab1b67a094248a93419a7a1db3afd",
+          "dsid_43bd6f11c8c54493858a871fb01d59b8",
+          "dsid_bb265ab0d219433ca7e12ab455f92bb0",
+          "dsid_cc9186e475b74bd8b713e6e94c735763",
+          "dsid_51a1f00ca59746048c0c3ebba28c4862",
+          "dsid_150b485e7fd54251b937ab3d08a850dc",
+          "dsid_53b3ecf9338d4d8784e7e8897793da43",
+          "dsid_663caa88e91c44fcbe5f44da5f36adfc",
+          "dsid_6ab4d72ae89b449a99079d3d44a2e197",
+          "dsid_e58eb3f074f341e299fc55b2a9b13dd3",
+          "dsid_20e43e63badf43c9bda9edc70b88466c",
+          "dsid_a3e7c61c3d1242b2be8204a364faf153",
+          "dsid_152dc6cf35ed4c4486b46a8a72da8db9",
+          "dsid_aa5b15ee6a31429d8ce37ab2a6fbcf2f",
+          "dsid_2fef212269d444299fc620ebfb5b281a",
+          "dsid_e78a5e33518f426092f3983fb4b66dce",
+          "dsid_34454997c893412098ca7fe867937721",
+          "dsid_6147a48731ae4f25909083bb71534827",
+          "dsid_eed72f6a4b7d40a0a80d6a559019a785",
+          "dsid_d526eb0bb3fe464b9fed9c9bcfd4916b",
+          "dsid_5e12b4da35994bf7aef72a891ef833f7",
+          "dsid_5bfcb574dfd14b8e8251964b9d2837fe",
+          "dsid_e2da2f3f2a244042b55675380b705a6a",
+          "dsid_c09734645b5f4becad29a4cb5247624d",
+          "dsid_de005719a65f476696a7cef82f5ffb15",
+          "dsid_8761a5900a7f422e8a2606576740f2bc",
+          "dsid_333784ab5df6433bad3b039977ffac03",
+          "dsid_6028186a0f5849159e208642a8b60b25",
+          "dsid_807283119ee2428d8729838f19781b30",
+          "dsid_c0d055ce4dcd4127939069a2a44b648f",
+          "dsid_c60ef5e49f034f9dbf88a274c5183159",
+          "dsid_1e7991ce22df476caff52ff3ef16ed00",
+          "dsid_b29ad14d92a14cb68fba7cd50f1a6ae3",
+          "dsid_49dc10b2742a4db889f41e9afd47f632"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/70 | snapshot=snap_enterpriserag_bench_full512k_83317781ec | profile=adaptive_hybrid | raw_hits=72 (pool=467) | mode=SORT_ONLY | jev_reranked=true | 3978.75ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=72 | distinct_docs=70 | candidate_pool=467 | Adv"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_c906ecc698ad4f7396267d12e5cd1633|fc_0df40367f7ca9870016b0eedc2899087d2ba33bb75bbf96ee8",
+          "name": "read_node",
+          "docId": "dsid_8fc27d8c1ead41fc8b67d11fa09c55dd",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_c43c3ffa60ef4637912dabd814f7e404|fc_0df40367f7ca9870016b0eedc6f71c87d2b32506343116d8a7",
+          "name": "read_node",
+          "docId": "dsid_a5a22873758a4b09ad9a4ca1e72a8f32",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_09db964c499e4eb38ab99af5f58db9f6|fc_0df40367f7ca9870016b0eedc6f71c87d29b74cb669e9b6fbf",
+          "name": "read_node",
+          "docId": "dsid_59cf85fc600b43088358eccffa2200c7",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c906ecc698ad4f7396267d12e5cd1633|fc_0df40367f7ca9870016b0eedc2899087d2ba33bb75bbf96ee8",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_8fc27d8c1ead41fc8b67d11fa09c55dd"
+        ],
+        "receiptIds": [
+          "rcpt_02f4f04e9572"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_8fc27d8c1ead41fc8b67d11fa09c55dd \"eng-platform\" | path=\"eng-platform\"]\n[ReadReceipt: rcpt_02f4f04e9572 | doc_cite=[dsid_8fc27d8c1ead41fc8b67d11fa09c55dd#L1-L55] | ranges=[[0,5269]] | bytes=5269 | sha256=b8a4bb0c3a57 | truncated=false | cite=[dsid_8fc27d8c1e"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c43c3ffa60ef4637912dabd814f7e404|fc_0df40367f7ca9870016b0eedc6f71c87d2b32506343116d8a7",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_a5a22873758a4b09ad9a4ca1e72a8f32"
+        ],
+        "receiptIds": [
+          "rcpt_d07a512e1a33"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_a5a22873758a4b09ad9a4ca1e72a8f32 \"eng-oncall\" | path=\"eng-oncall\"]\n[ReadReceipt: rcpt_d07a512e1a33 | doc_cite=[dsid_a5a22873758a4b09ad9a4ca1e72a8f32#L1-L97] | ranges=[[0,6372]] | bytes=6372 | sha256=d3f33226c081 | truncated=false | cite=[dsid_a5a22873758a4b"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_09db964c499e4eb38ab99af5f58db9f6|fc_0df40367f7ca9870016b0eedc6f71c87d29b74cb669e9b6fbf",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_59cf85fc600b43088358eccffa2200c7"
+        ],
+        "receiptIds": [
+          "rcpt_f15e9ce28488"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_59cf85fc600b43088358eccffa2200c7 \"Rollout guardrails + automated rollback policy for KV compaction/eviction (runtime-1.22)\" | path=\"Rollout guardrails + automated rollback policy for KV compaction/eviction (runtime-1.22)\"]\n[ReadReceipt: rcpt_f15e9ce28488 | "
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "## Tune compaction first\n\nFor the affected Hosted pool, adjust the per-step budgets, in this order:\n\n1. **`kv.compaction.budget_ms_per_step`**: lower it by roughly **25–50%**.\n2. **`kv.compaction.budget_bytes_per_step`**: alternatively, lower it by roughly **25–50%**.\n\nStart with one adjustment and verify the effect. If compaction is engaging too early, another option is to raise **`kv.compaction.trigger_fragmentation_ratio` by 0.03–0.05**. Avoid setting the budgets to zero as a routine correction: inadequate compaction can worsen fragmentation and allocator pressure later. Apply changes to th"
+    }
+  ]
+}

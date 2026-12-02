@@ -1,0 +1,1139 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "locomo",
+  "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/locomo/snap_locomo_v11_r2_08345fe54d",
+  "query_id": "locomo_conv-44_0126",
+  "eval_track": "ACCURACY_EXACT",
+  "question": "Why did Audrey sign up for a workshop about car maintenance?",
+  "final_answer_text": "\\boxed{Insufficient evidence}\n\nAudrey said she signed up for a **pet-bonding** workshop, but the available excerpts do not establish that she signed up for a car-maintenance workshop. [conv-44__session_6#L5-L7]",
+  "wall_clock_ms": 28997,
+  "aborted_or_timed_out": false,
+  "turn_count": 7,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 127120,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 1178,
+    "max_search_calls": 8,
+    "used_search_calls": 3,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 24158,
+    "max_jev_calls": 32,
+    "used_jev_calls": 3,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 29004
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 0,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 11,
+    "queryEntityLedgerCalls": 1,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Find Audrey's own explanation for attending a car maintenance workshop.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "reason",
+            "qi_text": "Audrey workshop car maintenance signed up"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-44__session_6",
+          "conv-44__session_27",
+          "conv-44__session_6",
+          "conv-44__session_27",
+          "conv-44__session_20",
+          "conv-44__session_17",
+          "conv-44__session_19",
+          "conv-44__session_28",
+          "conv-44__session_4",
+          "conv-44__session_24",
+          "conv-44__session_10",
+          "conv-44__session_5",
+          "conv-44__session_13",
+          "conv-44__session_19",
+          "conv-44__session_8",
+          "conv-44__session_7",
+          "conv-44__session_14",
+          "conv-44__session_28",
+          "conv-44__session_12",
+          "conv-44__session_16",
+          "conv-44__session_17",
+          "conv-44__session_11",
+          "conv-44__session_24",
+          "conv-44__session_20",
+          "conv-44__session_22"
+        ],
+        "hit_chunk_ids": [
+          "conv-44__session_6::qa_2::c_0",
+          "conv-44__session_27::qa_2::c_0",
+          "conv-44__session_6::qa_1::c_0",
+          "conv-44__session_27::qa_4::c_0",
+          "conv-44__session_20::qa_20::c_0",
+          "conv-44__session_17::qa_4::c_0",
+          "conv-44__session_19::qa_7::c_0",
+          "conv-44__session_28::qa_6::c_0",
+          "conv-44__session_4::qa_9::c_0",
+          "conv-44__session_24::qa_10::c_0",
+          "conv-44__session_10::qa_2::c_0",
+          "conv-44__session_5::qa_3::c_0",
+          "conv-44__session_13::qa_1::c_0",
+          "conv-44__session_19::qa_4::c_0",
+          "conv-44__session_8::qa_13::c_0",
+          "conv-44__session_7::qa_5::c_0",
+          "conv-44__session_14::qa_9::c_0",
+          "conv-44__session_28::qa_1::c_0",
+          "conv-44__session_12::qa_3::c_0",
+          "conv-44__session_16::qa_5::c_0",
+          "conv-44__session_17::qa_6::c_0",
+          "conv-44__session_11::qa_4::c_0",
+          "conv-44__session_24::qa_7::c_0",
+          "conv-44__session_20::qa_1::c_0",
+          "conv-44__session_22::qa_4::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 155,
+        "layer2_hits": 0,
+        "timing_ms": 116.38
+      },
+      {
+        "turn_index": 1,
+        "reason": "Search exact car maintenance vocabulary independently to identify the speaker and workshop.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "workshop",
+            "qi_text": "car maintenance workshop"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "workshop",
+            "qi_text": "workshop mechanic car signed up"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-44__session_6",
+          "conv-44__session_17",
+          "conv-44__session_27",
+          "conv-44__session_13",
+          "conv-44__session_16",
+          "conv-44__session_15",
+          "conv-44__session_12",
+          "conv-44__session_10",
+          "conv-44__session_24",
+          "conv-44__session_18",
+          "conv-44__session_27",
+          "conv-44__session_17",
+          "conv-44__session_6",
+          "conv-44__session_14",
+          "conv-44__session_23",
+          "conv-44__session_19",
+          "conv-44__session_26",
+          "conv-44__session_10",
+          "conv-44__session_4",
+          "conv-44__session_24",
+          "conv-44__session_7",
+          "conv-44__session_13",
+          "conv-44__session_11",
+          "conv-44__session_8",
+          "conv-44__session_25"
+        ],
+        "hit_chunk_ids": [
+          "conv-44__session_6::qa_1::c_0",
+          "conv-44__session_17::qa_3::c_0",
+          "conv-44__session_27::qa_3::c_0",
+          "conv-44__session_13::qa_1::c_0",
+          "conv-44__session_16::qa_1::c_0",
+          "conv-44__session_15::qa_2::c_0",
+          "conv-44__session_12::qa_3::c_0",
+          "conv-44__session_10::qa_2::c_0",
+          "conv-44__session_24::qa_4::c_0",
+          "conv-44__session_18::qa_5::c_0",
+          "conv-44__session_27::qa_2::c_0",
+          "conv-44__session_17::qa_2::c_0",
+          "conv-44__session_6::qa_2::c_0",
+          "conv-44__session_14::qa_2::c_0",
+          "conv-44__session_23::qa_8::c_0",
+          "conv-44__session_19::qa_5::c_0",
+          "conv-44__session_26::qa_5::c_0",
+          "conv-44__session_10::qa_1::c_0",
+          "conv-44__session_4::qa_1::c_0",
+          "conv-44__session_24::qa_1::c_0",
+          "conv-44__session_7::qa_1::c_0",
+          "conv-44__session_13::qa_2::c_0",
+          "conv-44__session_11::qa_14::c_0",
+          "conv-44__session_8::qa_8::c_0",
+          "conv-44__session_25::qa_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 97,
+        "layer2_hits": 0,
+        "timing_ms": 1256.52
+      },
+      {
+        "turn_index": 3,
+        "reason": "Check for differently worded automotive workshop and disambiguate pet workshop from car maintenance.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "car",
+            "qi_text": "Audrey vehicle automotive mechanic workshop"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "flyer",
+            "qi_text": "Audrey signed up workshop flyer"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-44__session_6",
+          "conv-44__session_6",
+          "conv-44__session_5",
+          "conv-44__session_17",
+          "conv-44__session_24",
+          "conv-44__session_19",
+          "conv-44__session_13",
+          "conv-44__session_26",
+          "conv-44__session_10",
+          "conv-44__session_9",
+          "conv-44__session_17",
+          "conv-44__session_12",
+          "conv-44__session_14",
+          "conv-44__session_21",
+          "conv-44__session_25",
+          "conv-44__session_28",
+          "conv-44__session_24",
+          "conv-44__session_19",
+          "conv-44__session_16",
+          "conv-44__session_15",
+          "conv-44__session_10",
+          "conv-44__session_11",
+          "conv-44__session_7",
+          "conv-44__session_26",
+          "conv-44__session_4"
+        ],
+        "hit_chunk_ids": [
+          "conv-44__session_6::qa_1::c_0",
+          "conv-44__session_6::qa_2::c_0",
+          "conv-44__session_5::qa_11::c_0",
+          "conv-44__session_17::qa_7::c_0",
+          "conv-44__session_24::qa_1::c_0",
+          "conv-44__session_19::root::c_0",
+          "conv-44__session_13::qa_1::c_0",
+          "conv-44__session_26::qa_24::c_0",
+          "conv-44__session_10::qa_2::c_0",
+          "conv-44__session_9::qa_6::c_0",
+          "conv-44__session_17::qa_3::c_0",
+          "conv-44__session_12::qa_2::c_0",
+          "conv-44__session_14::qa_14::c_0",
+          "conv-44__session_21::qa_8::c_0",
+          "conv-44__session_25::qa_1::c_0",
+          "conv-44__session_28::qa_1::c_0",
+          "conv-44__session_24::qa_11::c_0",
+          "conv-44__session_19::qa_14::c_0",
+          "conv-44__session_16::qa_1::c_0",
+          "conv-44__session_15::qa_8::c_0",
+          "conv-44__session_10::qa_1::c_0",
+          "conv-44__session_11::qa_4::c_0",
+          "conv-44__session_7::qa_4::c_0",
+          "conv-44__session_26::qa_3::c_0",
+          "conv-44__session_4::qa_15::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 129,
+        "layer2_hits": 0,
+        "timing_ms": 2451.89
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-44__session_6",
+        "section_id": "conv-44__session_6::qa_1",
+        "receipt_id": "rcpt_aa41d8a8470e",
+        "bytes_read": 835,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-44__session_25",
+        "section_id": "conv-44__session_25::qa_1",
+        "receipt_id": "rcpt_ef42219321b8",
+        "bytes_read": 739,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-44__session_27",
+        "section_id": "conv-44__session_27::root",
+        "receipt_id": "rcpt_74fd9896c2c2",
+        "bytes_read": 3988,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-44__session_17",
+        "section_id": "conv-44__session_17::root",
+        "receipt_id": "rcpt_15b787ede20d",
+        "bytes_read": 3769,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-44__session_5",
+        "section_id": "conv-44__session_5::root",
+        "receipt_id": "rcpt_d3c0fa659bb1",
+        "bytes_read": 3693,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-44__session_13",
+        "section_id": "conv-44__session_13::root",
+        "receipt_id": "rcpt_ea63a4f7778c",
+        "bytes_read": 4143,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-44__session_20",
+        "section_id": "conv-44__session_20::root",
+        "receipt_id": "rcpt_c8d478a4dbbc",
+        "bytes_read": 6991,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Find Audrey's own explanation for attending a car maintenance workshop.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 155,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "bonding",
+          "signed",
+          "pet",
+          "multi-dog",
+          "store",
+          "59",
+          "month",
+          "d27",
+          "conv-44",
+          "flyer",
+          "owner",
+          "dog",
+          "time",
+          "november",
+          "park",
+          "stumbled",
+          "bike",
+          "local",
+          "tips",
+          "03"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-44__session_6",
+          "conv-44__session_27",
+          "conv-44__session_8",
+          "conv-44__session_14",
+          "conv-44__session_20",
+          "conv-44__session_10"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-44__session_6",
+          "conv-44__session_27",
+          "conv-44__session_6",
+          "conv-44__session_27",
+          "conv-44__session_20",
+          "conv-44__session_17",
+          "conv-44__session_19",
+          "conv-44__session_28",
+          "conv-44__session_4",
+          "conv-44__session_24",
+          "conv-44__session_10",
+          "conv-44__session_5",
+          "conv-44__session_13",
+          "conv-44__session_19",
+          "conv-44__session_8",
+          "conv-44__session_7",
+          "conv-44__session_14",
+          "conv-44__session_28",
+          "conv-44__session_12",
+          "conv-44__session_16",
+          "conv-44__session_17",
+          "conv-44__session_11",
+          "conv-44__session_24",
+          "conv-44__session_20",
+          "conv-44__session_22"
+        ],
+        "hit_chunk_ids": [
+          "conv-44__session_6::qa_2::c_0",
+          "conv-44__session_27::qa_2::c_0",
+          "conv-44__session_6::qa_1::c_0",
+          "conv-44__session_27::qa_4::c_0",
+          "conv-44__session_20::qa_20::c_0",
+          "conv-44__session_17::qa_4::c_0",
+          "conv-44__session_19::qa_7::c_0",
+          "conv-44__session_28::qa_6::c_0",
+          "conv-44__session_4::qa_9::c_0",
+          "conv-44__session_24::qa_10::c_0",
+          "conv-44__session_10::qa_2::c_0",
+          "conv-44__session_5::qa_3::c_0",
+          "conv-44__session_13::qa_1::c_0",
+          "conv-44__session_19::qa_4::c_0",
+          "conv-44__session_8::qa_13::c_0",
+          "conv-44__session_7::qa_5::c_0",
+          "conv-44__session_14::qa_9::c_0",
+          "conv-44__session_28::qa_1::c_0",
+          "conv-44__session_12::qa_3::c_0",
+          "conv-44__session_16::qa_5::c_0",
+          "conv-44__session_17::qa_6::c_0",
+          "conv-44__session_11::qa_4::c_0",
+          "conv-44__session_24::qa_7::c_0",
+          "conv-44__session_20::qa_1::c_0",
+          "conv-44__session_22::qa_4::c_0"
+        ],
+        "timing_ms": 116.38
+      },
+      {
+        "reason": "Search exact car maintenance vocabulary independently to identify the speaker and workshop.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 97,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "bonding",
+          "pet",
+          "month",
+          "store",
+          "flyer",
+          "time",
+          "local",
+          "doggies",
+          "four",
+          "week",
+          "healthy",
+          "free",
+          "sounds",
+          "cool",
+          "good",
+          "great",
+          "happy",
+          "care",
+          "quick"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-44__session_6",
+          "conv-44__session_10",
+          "conv-44__session_12",
+          "conv-44__session_22",
+          "conv-44__session_5"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-44__session_6",
+          "conv-44__session_17",
+          "conv-44__session_27",
+          "conv-44__session_13",
+          "conv-44__session_16",
+          "conv-44__session_15",
+          "conv-44__session_12",
+          "conv-44__session_10",
+          "conv-44__session_24",
+          "conv-44__session_18",
+          "conv-44__session_27",
+          "conv-44__session_17",
+          "conv-44__session_6",
+          "conv-44__session_14",
+          "conv-44__session_23",
+          "conv-44__session_19",
+          "conv-44__session_26",
+          "conv-44__session_10",
+          "conv-44__session_4",
+          "conv-44__session_24",
+          "conv-44__session_7",
+          "conv-44__session_13",
+          "conv-44__session_11",
+          "conv-44__session_8",
+          "conv-44__session_25"
+        ],
+        "hit_chunk_ids": [
+          "conv-44__session_6::qa_1::c_0",
+          "conv-44__session_17::qa_3::c_0",
+          "conv-44__session_27::qa_3::c_0",
+          "conv-44__session_13::qa_1::c_0",
+          "conv-44__session_16::qa_1::c_0",
+          "conv-44__session_15::qa_2::c_0",
+          "conv-44__session_12::qa_3::c_0",
+          "conv-44__session_10::qa_2::c_0",
+          "conv-44__session_24::qa_4::c_0",
+          "conv-44__session_18::qa_5::c_0",
+          "conv-44__session_27::qa_2::c_0",
+          "conv-44__session_17::qa_2::c_0",
+          "conv-44__session_6::qa_2::c_0",
+          "conv-44__session_14::qa_2::c_0",
+          "conv-44__session_23::qa_8::c_0",
+          "conv-44__session_19::qa_5::c_0",
+          "conv-44__session_26::qa_5::c_0",
+          "conv-44__session_10::qa_1::c_0",
+          "conv-44__session_4::qa_1::c_0",
+          "conv-44__session_24::qa_1::c_0",
+          "conv-44__session_7::qa_1::c_0",
+          "conv-44__session_13::qa_2::c_0",
+          "conv-44__session_11::qa_14::c_0",
+          "conv-44__session_8::qa_8::c_0",
+          "conv-44__session_25::qa_1::c_0"
+        ],
+        "timing_ms": 1256.52
+      },
+      {
+        "reason": "Check for differently worded automotive workshop and disambiguate pet workshop from car maintenance.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 129,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "store",
+          "bonding",
+          "pet",
+          "local",
+          "month",
+          "conv-44",
+          "quick",
+          "time",
+          "conv",
+          "session",
+          "haha",
+          "03",
+          "catch",
+          "behave",
+          "d6",
+          "doggies",
+          "hi audrey",
+          "pets",
+          "ttyl",
+          "reinforcement"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-44__session_6",
+          "conv-44__session_20",
+          "conv-44__session_1",
+          "conv-44__session_10",
+          "conv-44__session_22"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-44__session_6",
+          "conv-44__session_6",
+          "conv-44__session_5",
+          "conv-44__session_17",
+          "conv-44__session_24",
+          "conv-44__session_19",
+          "conv-44__session_13",
+          "conv-44__session_26",
+          "conv-44__session_10",
+          "conv-44__session_9",
+          "conv-44__session_17",
+          "conv-44__session_12",
+          "conv-44__session_14",
+          "conv-44__session_21",
+          "conv-44__session_25",
+          "conv-44__session_28",
+          "conv-44__session_24",
+          "conv-44__session_19",
+          "conv-44__session_16",
+          "conv-44__session_15",
+          "conv-44__session_10",
+          "conv-44__session_11",
+          "conv-44__session_7",
+          "conv-44__session_26",
+          "conv-44__session_4"
+        ],
+        "hit_chunk_ids": [
+          "conv-44__session_6::qa_1::c_0",
+          "conv-44__session_6::qa_2::c_0",
+          "conv-44__session_5::qa_11::c_0",
+          "conv-44__session_17::qa_7::c_0",
+          "conv-44__session_24::qa_1::c_0",
+          "conv-44__session_19::root::c_0",
+          "conv-44__session_13::qa_1::c_0",
+          "conv-44__session_26::qa_24::c_0",
+          "conv-44__session_10::qa_2::c_0",
+          "conv-44__session_9::qa_6::c_0",
+          "conv-44__session_17::qa_3::c_0",
+          "conv-44__session_12::qa_2::c_0",
+          "conv-44__session_14::qa_14::c_0",
+          "conv-44__session_21::qa_8::c_0",
+          "conv-44__session_25::qa_1::c_0",
+          "conv-44__session_28::qa_1::c_0",
+          "conv-44__session_24::qa_11::c_0",
+          "conv-44__session_19::qa_14::c_0",
+          "conv-44__session_16::qa_1::c_0",
+          "conv-44__session_15::qa_8::c_0",
+          "conv-44__session_10::qa_1::c_0",
+          "conv-44__session_11::qa_4::c_0",
+          "conv-44__session_7::qa_4::c_0",
+          "conv-44__session_26::qa_3::c_0",
+          "conv-44__session_4::qa_15::c_0"
+        ],
+        "timing_ms": 2451.89
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6305,
+        "output": 115,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6420
+      },
+      {
+        "turn_index": 1,
+        "input": 6852,
+        "output": 164,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 13160
+      },
+      {
+        "turn_index": 2,
+        "input": 6579,
+        "output": 157,
+        "cache_read": 12800,
+        "cache_write": 0,
+        "total_tokens": 19536
+      },
+      {
+        "turn_index": 3,
+        "input": 8202,
+        "output": 210,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 14556
+      },
+      {
+        "turn_index": 4,
+        "input": 8288,
+        "output": 48,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 14480
+      },
+      {
+        "turn_index": 0,
+        "input": 420,
+        "output": 275,
+        "cache_read": 14336,
+        "cache_write": 0,
+        "total_tokens": 15031
+      },
+      {
+        "turn_index": 1,
+        "input": 11009,
+        "output": 59,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 17212
+      },
+      {
+        "turn_index": 7,
+        "input": 15146,
+        "output": 91,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 18437
+      },
+      {
+        "turn_index": 7,
+        "input": 9407,
+        "output": 59,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 9466
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_aa41d8a8470e",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-44__session_6",
+      "doc_version": "dv_75dccdc12d",
+      "section_id": "conv-44__session_6::qa_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          162,
+          997
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "46cd1a453600"
+    },
+    {
+      "receipt_id": "rcpt_ef42219321b8",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-44__session_25",
+      "doc_version": "dv_ff0662cbee",
+      "section_id": "conv-44__session_25::qa_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          170,
+          909
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "31defcc7090e"
+    },
+    {
+      "receipt_id": "rcpt_74fd9896c2c2",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-44__session_27",
+      "doc_version": "dv_35579815d8",
+      "section_id": "conv-44__session_27::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3988
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "35579815d803"
+    },
+    {
+      "receipt_id": "rcpt_15b787ede20d",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-44__session_17",
+      "doc_version": "dv_79dae2a9d8",
+      "section_id": "conv-44__session_17::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3769
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "79dae2a9d87f"
+    },
+    {
+      "receipt_id": "rcpt_d3c0fa659bb1",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-44__session_5",
+      "doc_version": "dv_51d80e2df7",
+      "section_id": "conv-44__session_5::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3693
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "51d80e2df796"
+    },
+    {
+      "receipt_id": "rcpt_ea63a4f7778c",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-44__session_13",
+      "doc_version": "dv_49b16cc4c6",
+      "section_id": "conv-44__session_13::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4143
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "49b16cc4c6b6"
+    },
+    {
+      "receipt_id": "rcpt_c8d478a4dbbc",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-44__session_20",
+      "doc_version": "dv_682bca3c93",
+      "section_id": "conv-44__session_20::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          6991
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "682bca3c93c3"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_d01c308959064b82bd9149dadbea0996|fc_00863879bc43e41a016b0ee9694e5887d1bed7e0b733440515",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_d01c308959064b82bd9149dadbea0996|fc_00863879bc43e41a016b0ee9694e5887d1bed7e0b733440515",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-44__session_6",
+          "conv-44__session_27",
+          "conv-44__session_20",
+          "conv-44__session_17",
+          "conv-44__session_19",
+          "conv-44__session_28",
+          "conv-44__session_4",
+          "conv-44__session_24",
+          "conv-44__session_10",
+          "conv-44__session_5",
+          "conv-44__session_13",
+          "conv-44__session_8",
+          "conv-44__session_7",
+          "conv-44__session_14",
+          "conv-44__session_12",
+          "conv-44__session_16",
+          "conv-44__session_11",
+          "conv-44__session_22"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-18/18 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=155) | mode=SORT_ONLY | jev_reranked=true | 116.38ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=18 | candidate_pool=155 | Advice: Hits span m"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_5733a92ca5884079a452dc6d40023c3e|fc_00863879bc43e41a016b0ee96e7be487d1917751045a84e672",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_5733a92ca5884079a452dc6d40023c3e|fc_00863879bc43e41a016b0ee96e7be487d1917751045a84e672",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-44__session_6",
+          "conv-44__session_17",
+          "conv-44__session_27",
+          "conv-44__session_13",
+          "conv-44__session_16",
+          "conv-44__session_15",
+          "conv-44__session_12",
+          "conv-44__session_10",
+          "conv-44__session_24",
+          "conv-44__session_18",
+          "conv-44__session_14",
+          "conv-44__session_23",
+          "conv-44__session_19",
+          "conv-44__session_26",
+          "conv-44__session_4",
+          "conv-44__session_7",
+          "conv-44__session_11",
+          "conv-44__session_8",
+          "conv-44__session_25"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-19/19 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=97) | mode=SORT_ONLY | jev_reranked=true | 1256.52ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=19 | candidate_pool=97 | Advice: Hits span ma"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_c72ddde7446c4a1eb9b9cfc3a604fcc9|fc_00863879bc43e41a016b0ee9719c0c87d1aa0f65c86166e18f",
+          "name": "read_node",
+          "docId": "conv-44__session_6",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_ff77dbcc85db42b4a0112485cde69fd0|fc_00863879bc43e41a016b0ee9724f9887d192f573aa9f697cec",
+          "name": "read_node",
+          "docId": "conv-44__session_25",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_7cc57ed73af94e42a6151327720e13d7|fc_00863879bc43e41a016b0ee9724f9887d1b89adc80949ee21a",
+          "name": "query_entity_ledger"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c72ddde7446c4a1eb9b9cfc3a604fcc9|fc_00863879bc43e41a016b0ee9719c0c87d1aa0f65c86166e18f",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-44__session_6"
+        ],
+        "receiptIds": [
+          "rcpt_aa41d8a8470e"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-44__session_6 \"conv-44 Session 6 (2:03 pm on 11 May, 2023)\" | path=\"conv-44 Session 6 (2:03 pm on 11 May, 2023) > Turn 1: [D6:1] [Andrew | 2:03 pm on 11 May, 2023] Hi Audrey! I had a gre\"]\n[ReadReceipt: rcpt_aa41d8a8470e | doc_cite=[conv-44__session_6#L5-L8"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ff77dbcc85db42b4a0112485cde69fd0|fc_00863879bc43e41a016b0ee9724f9887d192f573aa9f697cec",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-44__session_25"
+        ],
+        "receiptIds": [
+          "rcpt_ef42219321b8"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-44__session_25 \"conv-44 Session 25 (10:14 am on 24 October, 2023)\" | path=\"conv-44 Session 25 (10:14 am on 24 October, 2023) > Turn 1: [D25:1] [Andrew | 10:14 am on 24 October, 2023] Hi Audrey! How h\"]\n[ReadReceipt: rcpt_ef42219321b8 | doc_cite=[conv-44__se"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_7cc57ed73af94e42a6151327720e13d7|fc_00863879bc43e41a016b0ee9724f9887d1b89adc80949ee21a",
+        "toolName": "query_entity_ledger",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[Entity Ledger Query | matches=3]\n[2023-05-11] (CONFIRMED_FACT) Entity=\"Audrey\" | actor=Audrey | source=[conv-44__session_6#L7-L7] | Reported caring for four dogs and signing up for a June positive-reinforcement pet-bonding workshop after seeing a pet-store flyer.\n[2023-09-24] (CONFIRMED_FACT) Entit"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_d26672f8154844779d52d6f7b63854eb|fc_0353a3881779a307016b0ee977031487d1949a4df1a194b893",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_d26672f8154844779d52d6f7b63854eb|fc_0353a3881779a307016b0ee977031487d1949a4df1a194b893",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-44__session_6",
+          "conv-44__session_5",
+          "conv-44__session_17",
+          "conv-44__session_24",
+          "conv-44__session_19",
+          "conv-44__session_13",
+          "conv-44__session_26",
+          "conv-44__session_10",
+          "conv-44__session_9",
+          "conv-44__session_12",
+          "conv-44__session_14",
+          "conv-44__session_21",
+          "conv-44__session_25",
+          "conv-44__session_28",
+          "conv-44__session_16",
+          "conv-44__session_15",
+          "conv-44__session_11",
+          "conv-44__session_7",
+          "conv-44__session_4"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-19/19 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=129) | mode=SORT_ONLY | jev_reranked=true | 2451.89ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=19 | candidate_pool=129 | Advice: Hits span "
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\boxed{Insufficient evidence}\n\nAudrey said she signed up for a **pet-bonding** workshop, not a car-maintenance workshop. [conv-44__session_6#L5-L8]"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Abstention Unread Guard] Before concluding Insufficient evidence, high-ranked surfaced candidate document(s) remain unread via `read_node`:\n  - #2 doc=conv-44__session_27 \"conv-44 Session 27 (7:59 pm on 4 November, 2023)\"\n  - #2 doc=conv-44__session_17 \"conv-44 Session 17 (12:24 am on 24 August"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_910c80df1c6a4a99be306a1ee37dbaa6|fc_0be0813843d4d5b0016b0ee97c62e887d1862e6149c661e4a7",
+          "name": "read_node",
+          "docId": "conv-44__session_27",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_71db4028e89f434fa4a8096eae706bc3|fc_0be0813843d4d5b0016b0ee97d86a887d1aaf47d6676850538",
+          "name": "read_node",
+          "docId": "conv-44__session_17",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_5dc026f3324b4ff995187891b204704f|fc_0be0813843d4d5b0016b0ee97d86a887d1a810ea21cbb27f69",
+          "name": "read_node",
+          "docId": "conv-44__session_5",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_924bde87dfbf4c3b8c74e243335119a0|fc_0be0813843d4d5b0016b0ee97d86a887d1a49a1e51854b72da",
+          "name": "read_node",
+          "docId": "conv-44__session_13",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_04571249fc154db780ebb77cda245e2a|fc_0be0813843d4d5b0016b0ee97d86a887d1853a2500e3d8b41c",
+          "name": "read_node",
+          "docId": "conv-44__session_20",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_910c80df1c6a4a99be306a1ee37dbaa6|fc_0be0813843d4d5b0016b0ee97c62e887d1862e6149c661e4a7",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-44__session_27"
+        ],
+        "receiptIds": [
+          "rcpt_74fd9896c2c2"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-44__session_27 \"conv-44 Session 27 (7:59 pm on 4 November, 2023)\" | path=\"conv-44 Session 27 (7:59 pm on 4 November, 2023)\"]\n[ReadReceipt: rcpt_74fd9896c2c2 | doc_cite=[conv-44__session_27#L1-L39] | ranges=[[0,3988]] | bytes=3988 | sha256=35579815d803 | tru"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_71db4028e89f434fa4a8096eae706bc3|fc_0be0813843d4d5b0016b0ee97d86a887d1aaf47d6676850538",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-44__session_17"
+        ],
+        "receiptIds": [
+          "rcpt_15b787ede20d"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-44__session_17 \"conv-44 Session 17 (12:24 am on 24 August, 2023)\" | path=\"conv-44 Session 17 (12:24 am on 24 August, 2023)\"]\n[ReadReceipt: rcpt_15b787ede20d | doc_cite=[conv-44__session_17#L1-L45] | ranges=[[0,3769]] | bytes=3769 | sha256=79dae2a9d87f | tru"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_5dc026f3324b4ff995187891b204704f|fc_0be0813843d4d5b0016b0ee97d86a887d1a810ea21cbb27f69",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-44__session_5"
+        ],
+        "receiptIds": [
+          "rcpt_d3c0fa659bb1"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-44__session_5 \"conv-44 Session 5 (10:47 am on 6 May, 2023)\" | path=\"conv-44 Session 5 (10:47 am on 6 May, 2023)\"]\n[ReadReceipt: rcpt_d3c0fa659bb1 | doc_cite=[conv-44__session_5#L1-L47] | ranges=[[0,3693]] | bytes=3693 | sha256=51d80e2df796 | truncated=false"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_924bde87dfbf4c3b8c74e243335119a0|fc_0be0813843d4d5b0016b0ee97d86a887d1a49a1e51854b72da",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-44__session_13"
+        ],
+        "receiptIds": [
+          "rcpt_ea63a4f7778c"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-44__session_13 \"conv-44 Session 13 (3:52 pm on 27 July, 2023)\" | path=\"conv-44 Session 13 (3:52 pm on 27 July, 2023)\"]\n[ReadReceipt: rcpt_ea63a4f7778c | doc_cite=[conv-44__session_13#L1-L35] | ranges=[[0,4143]] | bytes=4143 | sha256=49b16cc4c6b6 | truncated"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_04571249fc154db780ebb77cda245e2a|fc_0be0813843d4d5b0016b0ee97d86a887d1853a2500e3d8b41c",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-44__session_20"
+        ],
+        "receiptIds": [
+          "rcpt_c8d478a4dbbc"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-44__session_20 \"conv-44 Session 20 (7:09 pm on 1 October, 2023)\" | path=\"conv-44 Session 20 (7:09 pm on 1 October, 2023)\"]\n[ReadReceipt: rcpt_c8d478a4dbbc | doc_cite=[conv-44__session_20#L1-L83] | ranges=[[0,6991]] | bytes=6991 | sha256=682bca3c93c3 | trunc"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\boxed{Insufficient evidence}\n\nAudrey said she signed up for a **pet-bonding** workshop, but the available evidence does not establish that she signed up for a car-maintenance workshop. [conv-44__session_6#L5-L8]"
+    }
+  ]
+}

@@ -1,0 +1,595 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "wixqa",
+  "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/wixqa/snap_wixqa_w15m1_terra_full_17fd55a6cf",
+  "query_id": "sim_0061",
+  "eval_track": "COVERAGE_NUGGETS",
+  "question": "why are some people who fill out a form listed as subscribe and unsubscribe",
+  "final_answer_text": "If you’re using **Wix Forms**, those labels describe a person’s **marketing subscription status**, not whether they successfully submitted the form. Filling out a form and agreeing to receive marketing are not always the same thing.\n\n- **Subscribed** means the person opted in—for example, by submitting a Subscribe form or selecting a subscriber opt-in checkbox on another form. [2399c8dace2f844a584e5a95e69a6ecb58e5e73d88942dd1e851daf3bd631751#L29-L33]\n- **Unsubscribed** means the person opted out. For example, they may have clicked and confirmed the unsubscribe link in a campaign email. [d2280a6f7b956cf1b419034a0b2ef730aa7af499199763ef46648a64136e286d#L19-L21]\n- **Never subscribed** means they interacted with your site but didn’t opt in to your mailing list. [401dc5b32c531feef5befec4b13da9e37ad44868e4004b09c5b3141b37eed16e#L12-L18]\n- **Subscription pending** can appear when double opt-in is enabled and the person hasn’t yet confirmed their email address. [2399c8dace2f844a584e5a95e69a6ecb58e5e73d88942dd1e851daf3bd631751#L35-L41]\n\n**To investigate**, check the form’s subscriber checkbox and whether it is checked by default or uses double opt-in. In new Wix Forms, select the form in the editor, click **Edit Form**, then select the **Subscribe** field and click **Settings**. In old Wix Forms, check the **Subscriber Opt-In** field and its **Edit Field** settings; double opt-in is under **Form Settings → Settings → Subscriber Double Opt-In**. [1896e289ca175df4ced30ee8d9dd081653366cd36385f9a35c89a622add25668#L24-L40] [1896e289ca175df4ced30ee8d9dd081653366cd36385f9a35c89a622add25668#L42-L60] [2399c8dace2f844a584e5a95e69a6ecb58e5e73d88942dd1e851daf3bd631751#L72-L80]\n\nYou can also check a person’s current email and phone status in **Contacts** in your dashboard. Only change someone to subscribed if they’ve given permission to receive your marketing messages; don’t send marketing emails or texts to people marked unsubscribed or never subscribed. [401dc5b32c531feef5befec4b13da9e37ad44868e4004b09c5b3141b37eed16e#L12-L18] [401dc5b32c531feef5befec4b13da9e37ad44868e4004b09c5b3141b37eed16e#L62-L64]",
+  "wall_clock_ms": 37577,
+  "aborted_or_timed_out": false,
+  "turn_count": 5,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 109121,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 2490,
+    "max_search_calls": 8,
+    "used_search_calls": 1,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 21419,
+    "max_jev_calls": 32,
+    "used_jev_calls": 1,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 37590
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 4,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Identify why form submitters have subscribed and unsubscribed status and relevant Wix contact and email settings.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "reason",
+            "qi_text": "form submissions contacts subscribed unsubscribed status"
+          }
+        ],
+        "hit_doc_ids": [
+          "d2280a6f7b956cf1b419034a0b2ef730aa7af499199763ef46648a64136e286d",
+          "401dc5b32c531feef5befec4b13da9e37ad44868e4004b09c5b3141b37eed16e",
+          "2399c8dace2f844a584e5a95e69a6ecb58e5e73d88942dd1e851daf3bd631751",
+          "1896e289ca175df4ced30ee8d9dd081653366cd36385f9a35c89a622add25668",
+          "d2280a6f7b956cf1b419034a0b2ef730aa7af499199763ef46648a64136e286d",
+          "3834f22ffea1bcfbe81e0babcb3ad64bc29b0fb3cdc6417c8b66be2350b3ea3e",
+          "19cddc977e2dd448d6403b8fe556b2b49d482a160120d7ee807c908cd57016f3",
+          "a591b77f0a070d2ba56e5ec94f24cfbbe9890bb5260b49a533de802033741aa5",
+          "b071a704f49ec177fbf4d4cb39937bd75f13b2be40fe6cfbdbc8e07b2c3745c6",
+          "e9e6e2421ee3a570a42cee35554d2f266831fc41a48378db8f6ab9e6dde9084e",
+          "58b5a673b876353eae946c30935a92d7a65d16fc5dc2ba64f7ff421c353cbcb4",
+          "5c8949103c40bd852011192426a0cec36c1e0b711cae33bac0f53f934c592bf1",
+          "64268f5e020b31b42146ed572ecbaa22f3050a2f999cd4ca8169850a0f0928f5",
+          "2399c8dace2f844a584e5a95e69a6ecb58e5e73d88942dd1e851daf3bd631751",
+          "3834f22ffea1bcfbe81e0babcb3ad64bc29b0fb3cdc6417c8b66be2350b3ea3e",
+          "ac1d41e53213609c876db96af301e2ede86f2821c76772ade31c04bb67574327",
+          "da1bbaf375a65d2684a61c34224544ea4da1219473c17efd5f3ee9b04276ea08",
+          "401dc5b32c531feef5befec4b13da9e37ad44868e4004b09c5b3141b37eed16e",
+          "82c34ef50ccf23c5e2cd21b76792cd97e829b1dd99b22f7b86a7fc5848b77865",
+          "43e3222e15777baa2e259e14cbeae0fa42cd89f69412fdb48efea3836d596afb",
+          "a591b77f0a070d2ba56e5ec94f24cfbbe9890bb5260b49a533de802033741aa5",
+          "d46a9df4489f79b489434a779b535ff7e48460da1ca04b6812a74a7138032366",
+          "0e15e692c3dc1a2dec21b1250ccfe15a0d4d4fc1f562237952d16aa834ab5559",
+          "19cddc977e2dd448d6403b8fe556b2b49d482a160120d7ee807c908cd57016f3",
+          "8ccb8c1da56b91f96967255cdc6b144e5699ed0c49e69ec30250c36b66deb9a2"
+        ],
+        "hit_chunk_ids": [
+          "d2280a6f7b956cf1b419034a0b2ef730aa7af499199763ef46648a64136e286d::sec_1::c_0",
+          "401dc5b32c531feef5befec4b13da9e37ad44868e4004b09c5b3141b37eed16e::root::c_0",
+          "2399c8dace2f844a584e5a95e69a6ecb58e5e73d88942dd1e851daf3bd631751::sec_4::c_0",
+          "1896e289ca175df4ced30ee8d9dd081653366cd36385f9a35c89a622add25668::sec_1::c_0",
+          "d2280a6f7b956cf1b419034a0b2ef730aa7af499199763ef46648a64136e286d::root::c_0",
+          "3834f22ffea1bcfbe81e0babcb3ad64bc29b0fb3cdc6417c8b66be2350b3ea3e::sec_6::c_0",
+          "19cddc977e2dd448d6403b8fe556b2b49d482a160120d7ee807c908cd57016f3::sec_9::c_0",
+          "a591b77f0a070d2ba56e5ec94f24cfbbe9890bb5260b49a533de802033741aa5::sec_4::c_0",
+          "b071a704f49ec177fbf4d4cb39937bd75f13b2be40fe6cfbdbc8e07b2c3745c6::sec_7::c_0",
+          "e9e6e2421ee3a570a42cee35554d2f266831fc41a48378db8f6ab9e6dde9084e::sec_4::c_0",
+          "58b5a673b876353eae946c30935a92d7a65d16fc5dc2ba64f7ff421c353cbcb4::sec_7::c_0",
+          "5c8949103c40bd852011192426a0cec36c1e0b711cae33bac0f53f934c592bf1::sec_1::c_0",
+          "64268f5e020b31b42146ed572ecbaa22f3050a2f999cd4ca8169850a0f0928f5::sec_10::c_0",
+          "2399c8dace2f844a584e5a95e69a6ecb58e5e73d88942dd1e851daf3bd631751::sec_2::c_0",
+          "3834f22ffea1bcfbe81e0babcb3ad64bc29b0fb3cdc6417c8b66be2350b3ea3e::sec_7::c_0",
+          "ac1d41e53213609c876db96af301e2ede86f2821c76772ade31c04bb67574327::sec_2::c_0",
+          "da1bbaf375a65d2684a61c34224544ea4da1219473c17efd5f3ee9b04276ea08::sec_3::c_0",
+          "401dc5b32c531feef5befec4b13da9e37ad44868e4004b09c5b3141b37eed16e::sec_3::c_0",
+          "82c34ef50ccf23c5e2cd21b76792cd97e829b1dd99b22f7b86a7fc5848b77865::sec_15::c_0",
+          "43e3222e15777baa2e259e14cbeae0fa42cd89f69412fdb48efea3836d596afb::sec_7::c_0",
+          "a591b77f0a070d2ba56e5ec94f24cfbbe9890bb5260b49a533de802033741aa5::sec_5::c_0",
+          "d46a9df4489f79b489434a779b535ff7e48460da1ca04b6812a74a7138032366::sec_11::c_0",
+          "0e15e692c3dc1a2dec21b1250ccfe15a0d4d4fc1f562237952d16aa834ab5559::root::c_0",
+          "19cddc977e2dd448d6403b8fe556b2b49d482a160120d7ee807c908cd57016f3::sec_8::c_0",
+          "8ccb8c1da56b91f96967255cdc6b144e5699ed0c49e69ec30250c36b66deb9a2::sec_6::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 145,
+        "layer2_hits": 0,
+        "timing_ms": 1260.32
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "401dc5b32c531feef5befec4b13da9e37ad44868e4004b09c5b3141b37eed16e",
+        "section_id": "401dc5b32c531feef5befec4b13da9e37ad44868e4004b09c5b3141b37eed16e::root",
+        "receipt_id": "rcpt_dd506c082c9a",
+        "bytes_read": 2779,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "1896e289ca175df4ced30ee8d9dd081653366cd36385f9a35c89a622add25668",
+        "section_id": "1896e289ca175df4ced30ee8d9dd081653366cd36385f9a35c89a622add25668::root",
+        "receipt_id": "rcpt_d96a33dac873",
+        "bytes_read": 3768,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "2399c8dace2f844a584e5a95e69a6ecb58e5e73d88942dd1e851daf3bd631751",
+        "section_id": "2399c8dace2f844a584e5a95e69a6ecb58e5e73d88942dd1e851daf3bd631751::root",
+        "receipt_id": "rcpt_2d9f8b09cf8b",
+        "bytes_read": 4657,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "d2280a6f7b956cf1b419034a0b2ef730aa7af499199763ef46648a64136e286d",
+        "section_id": "d2280a6f7b956cf1b419034a0b2ef730aa7af499199763ef46648a64136e286d::root",
+        "receipt_id": "rcpt_c821f781a2e7",
+        "bytes_read": 4209,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "19cddc977e2dd448d6403b8fe556b2b49d482a160120d7ee807c908cd57016f3",
+        "section_id": "19cddc977e2dd448d6403b8fe556b2b49d482a160120d7ee807c908cd57016f3::root",
+        "receipt_id": "rcpt_2f72153b20a4",
+        "bytes_read": 6006,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Identify why form submitters have subscribed and unsubscribed status and relevant Wix contact and email settings.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 145,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "readers",
+          "opt-in",
+          "opt",
+          "subscriber",
+          "enable",
+          "submitting",
+          "toggle",
+          "contacts",
+          "visitors",
+          "field",
+          "consent",
+          "required",
+          "selects",
+          "submits",
+          "mailing",
+          "recipient",
+          "newsletter",
+          "double",
+          "signed",
+          "removed"
+        ],
+        "protected_seed_doc_ids": [
+          "d2280a6f7b956cf1b419034a0b2ef730aa7af499199763ef46648a64136e286d",
+          "3834f22ffea1bcfbe81e0babcb3ad64bc29b0fb3cdc6417c8b66be2350b3ea3e",
+          "e9e6e2421ee3a570a42cee35554d2f266831fc41a48378db8f6ab9e6dde9084e",
+          "5c8949103c40bd852011192426a0cec36c1e0b711cae33bac0f53f934c592bf1",
+          "1896e289ca175df4ced30ee8d9dd081653366cd36385f9a35c89a622add25668"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "d2280a6f7b956cf1b419034a0b2ef730aa7af499199763ef46648a64136e286d",
+          "401dc5b32c531feef5befec4b13da9e37ad44868e4004b09c5b3141b37eed16e",
+          "2399c8dace2f844a584e5a95e69a6ecb58e5e73d88942dd1e851daf3bd631751",
+          "1896e289ca175df4ced30ee8d9dd081653366cd36385f9a35c89a622add25668",
+          "d2280a6f7b956cf1b419034a0b2ef730aa7af499199763ef46648a64136e286d",
+          "3834f22ffea1bcfbe81e0babcb3ad64bc29b0fb3cdc6417c8b66be2350b3ea3e",
+          "19cddc977e2dd448d6403b8fe556b2b49d482a160120d7ee807c908cd57016f3",
+          "a591b77f0a070d2ba56e5ec94f24cfbbe9890bb5260b49a533de802033741aa5",
+          "b071a704f49ec177fbf4d4cb39937bd75f13b2be40fe6cfbdbc8e07b2c3745c6",
+          "e9e6e2421ee3a570a42cee35554d2f266831fc41a48378db8f6ab9e6dde9084e",
+          "58b5a673b876353eae946c30935a92d7a65d16fc5dc2ba64f7ff421c353cbcb4",
+          "5c8949103c40bd852011192426a0cec36c1e0b711cae33bac0f53f934c592bf1",
+          "64268f5e020b31b42146ed572ecbaa22f3050a2f999cd4ca8169850a0f0928f5",
+          "2399c8dace2f844a584e5a95e69a6ecb58e5e73d88942dd1e851daf3bd631751",
+          "3834f22ffea1bcfbe81e0babcb3ad64bc29b0fb3cdc6417c8b66be2350b3ea3e",
+          "ac1d41e53213609c876db96af301e2ede86f2821c76772ade31c04bb67574327",
+          "da1bbaf375a65d2684a61c34224544ea4da1219473c17efd5f3ee9b04276ea08",
+          "401dc5b32c531feef5befec4b13da9e37ad44868e4004b09c5b3141b37eed16e",
+          "82c34ef50ccf23c5e2cd21b76792cd97e829b1dd99b22f7b86a7fc5848b77865",
+          "43e3222e15777baa2e259e14cbeae0fa42cd89f69412fdb48efea3836d596afb",
+          "a591b77f0a070d2ba56e5ec94f24cfbbe9890bb5260b49a533de802033741aa5",
+          "d46a9df4489f79b489434a779b535ff7e48460da1ca04b6812a74a7138032366",
+          "0e15e692c3dc1a2dec21b1250ccfe15a0d4d4fc1f562237952d16aa834ab5559",
+          "19cddc977e2dd448d6403b8fe556b2b49d482a160120d7ee807c908cd57016f3",
+          "8ccb8c1da56b91f96967255cdc6b144e5699ed0c49e69ec30250c36b66deb9a2"
+        ],
+        "hit_chunk_ids": [
+          "d2280a6f7b956cf1b419034a0b2ef730aa7af499199763ef46648a64136e286d::sec_1::c_0",
+          "401dc5b32c531feef5befec4b13da9e37ad44868e4004b09c5b3141b37eed16e::root::c_0",
+          "2399c8dace2f844a584e5a95e69a6ecb58e5e73d88942dd1e851daf3bd631751::sec_4::c_0",
+          "1896e289ca175df4ced30ee8d9dd081653366cd36385f9a35c89a622add25668::sec_1::c_0",
+          "d2280a6f7b956cf1b419034a0b2ef730aa7af499199763ef46648a64136e286d::root::c_0",
+          "3834f22ffea1bcfbe81e0babcb3ad64bc29b0fb3cdc6417c8b66be2350b3ea3e::sec_6::c_0",
+          "19cddc977e2dd448d6403b8fe556b2b49d482a160120d7ee807c908cd57016f3::sec_9::c_0",
+          "a591b77f0a070d2ba56e5ec94f24cfbbe9890bb5260b49a533de802033741aa5::sec_4::c_0",
+          "b071a704f49ec177fbf4d4cb39937bd75f13b2be40fe6cfbdbc8e07b2c3745c6::sec_7::c_0",
+          "e9e6e2421ee3a570a42cee35554d2f266831fc41a48378db8f6ab9e6dde9084e::sec_4::c_0",
+          "58b5a673b876353eae946c30935a92d7a65d16fc5dc2ba64f7ff421c353cbcb4::sec_7::c_0",
+          "5c8949103c40bd852011192426a0cec36c1e0b711cae33bac0f53f934c592bf1::sec_1::c_0",
+          "64268f5e020b31b42146ed572ecbaa22f3050a2f999cd4ca8169850a0f0928f5::sec_10::c_0",
+          "2399c8dace2f844a584e5a95e69a6ecb58e5e73d88942dd1e851daf3bd631751::sec_2::c_0",
+          "3834f22ffea1bcfbe81e0babcb3ad64bc29b0fb3cdc6417c8b66be2350b3ea3e::sec_7::c_0",
+          "ac1d41e53213609c876db96af301e2ede86f2821c76772ade31c04bb67574327::sec_2::c_0",
+          "da1bbaf375a65d2684a61c34224544ea4da1219473c17efd5f3ee9b04276ea08::sec_3::c_0",
+          "401dc5b32c531feef5befec4b13da9e37ad44868e4004b09c5b3141b37eed16e::sec_3::c_0",
+          "82c34ef50ccf23c5e2cd21b76792cd97e829b1dd99b22f7b86a7fc5848b77865::sec_15::c_0",
+          "43e3222e15777baa2e259e14cbeae0fa42cd89f69412fdb48efea3836d596afb::sec_7::c_0",
+          "a591b77f0a070d2ba56e5ec94f24cfbbe9890bb5260b49a533de802033741aa5::sec_5::c_0",
+          "d46a9df4489f79b489434a779b535ff7e48460da1ca04b6812a74a7138032366::sec_11::c_0",
+          "0e15e692c3dc1a2dec21b1250ccfe15a0d4d4fc1f562237952d16aa834ab5559::root::c_0",
+          "19cddc977e2dd448d6403b8fe556b2b49d482a160120d7ee807c908cd57016f3::sec_8::c_0",
+          "8ccb8c1da56b91f96967255cdc6b144e5699ed0c49e69ec30250c36b66deb9a2::sec_6::c_0"
+        ],
+        "timing_ms": 1260.32
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6017,
+        "output": 107,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6124
+      },
+      {
+        "turn_index": 1,
+        "input": 7459,
+        "output": 444,
+        "cache_read": 5888,
+        "cache_write": 0,
+        "total_tokens": 13791
+      },
+      {
+        "turn_index": 2,
+        "input": 6647,
+        "output": 420,
+        "cache_read": 13184,
+        "cache_write": 0,
+        "total_tokens": 20251
+      },
+      {
+        "turn_index": 3,
+        "input": 13114,
+        "output": 300,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 16614
+      },
+      {
+        "turn_index": 0,
+        "input": 828,
+        "output": 120,
+        "cache_read": 19712,
+        "cache_write": 0,
+        "total_tokens": 20660
+      },
+      {
+        "turn_index": 1,
+        "input": 2546,
+        "output": 419,
+        "cache_read": 20352,
+        "cache_write": 0,
+        "total_tokens": 23317
+      },
+      {
+        "turn_index": 5,
+        "input": 10174,
+        "output": 680,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 10854
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_dd506c082c9a",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "401dc5b32c531feef5befec4b13da9e37ad44868e4004b09c5b3141b37eed16e",
+      "doc_version": "dv_b17ac2685b",
+      "section_id": "401dc5b32c531feef5befec4b13da9e37ad44868e4004b09c5b3141b37eed16e::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          2779
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "b17ac2685b62"
+    },
+    {
+      "receipt_id": "rcpt_d96a33dac873",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "1896e289ca175df4ced30ee8d9dd081653366cd36385f9a35c89a622add25668",
+      "doc_version": "dv_6ed6f2a903",
+      "section_id": "1896e289ca175df4ced30ee8d9dd081653366cd36385f9a35c89a622add25668::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3768
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "6ed6f2a90385"
+    },
+    {
+      "receipt_id": "rcpt_2d9f8b09cf8b",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "2399c8dace2f844a584e5a95e69a6ecb58e5e73d88942dd1e851daf3bd631751",
+      "doc_version": "dv_817b36816c",
+      "section_id": "2399c8dace2f844a584e5a95e69a6ecb58e5e73d88942dd1e851daf3bd631751::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4657
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "817b36816c5d"
+    },
+    {
+      "receipt_id": "rcpt_c821f781a2e7",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "d2280a6f7b956cf1b419034a0b2ef730aa7af499199763ef46648a64136e286d",
+      "doc_version": "dv_aefe5c6354",
+      "section_id": "d2280a6f7b956cf1b419034a0b2ef730aa7af499199763ef46648a64136e286d::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4209
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "aefe5c63542b"
+    },
+    {
+      "receipt_id": "rcpt_2f72153b20a4",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "19cddc977e2dd448d6403b8fe556b2b49d482a160120d7ee807c908cd57016f3",
+      "doc_version": "dv_ad5cd4e93b",
+      "section_id": "19cddc977e2dd448d6403b8fe556b2b49d482a160120d7ee807c908cd57016f3::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          6006
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "ad5cd4e93b40"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_c5173306ba3b4d09903ac4c3c8c8bab6|fc_08b1087bb8231545016b0f1eb4a8c887d19c657511004a49f0",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c5173306ba3b4d09903ac4c3c8c8bab6|fc_08b1087bb8231545016b0f1eb4a8c887d19c657511004a49f0",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "d2280a6f7b956cf1b419034a0b2ef730aa7af499199763ef46648a64136e286d",
+          "401dc5b32c531feef5befec4b13da9e37ad44868e4004b09c5b3141b37eed16e",
+          "2399c8dace2f844a584e5a95e69a6ecb58e5e73d88942dd1e851daf3bd631751",
+          "1896e289ca175df4ced30ee8d9dd081653366cd36385f9a35c89a622add25668",
+          "3834f22ffea1bcfbe81e0babcb3ad64bc29b0fb3cdc6417c8b66be2350b3ea3e",
+          "19cddc977e2dd448d6403b8fe556b2b49d482a160120d7ee807c908cd57016f3",
+          "a591b77f0a070d2ba56e5ec94f24cfbbe9890bb5260b49a533de802033741aa5",
+          "b071a704f49ec177fbf4d4cb39937bd75f13b2be40fe6cfbdbc8e07b2c3745c6",
+          "e9e6e2421ee3a570a42cee35554d2f266831fc41a48378db8f6ab9e6dde9084e",
+          "58b5a673b876353eae946c30935a92d7a65d16fc5dc2ba64f7ff421c353cbcb4",
+          "5c8949103c40bd852011192426a0cec36c1e0b711cae33bac0f53f934c592bf1",
+          "64268f5e020b31b42146ed572ecbaa22f3050a2f999cd4ca8169850a0f0928f5",
+          "ac1d41e53213609c876db96af301e2ede86f2821c76772ade31c04bb67574327",
+          "da1bbaf375a65d2684a61c34224544ea4da1219473c17efd5f3ee9b04276ea08",
+          "82c34ef50ccf23c5e2cd21b76792cd97e829b1dd99b22f7b86a7fc5848b77865",
+          "43e3222e15777baa2e259e14cbeae0fa42cd89f69412fdb48efea3836d596afb",
+          "d46a9df4489f79b489434a779b535ff7e48460da1ca04b6812a74a7138032366",
+          "0e15e692c3dc1a2dec21b1250ccfe15a0d4d4fc1f562237952d16aa834ab5559",
+          "8ccb8c1da56b91f96967255cdc6b144e5699ed0c49e69ec30250c36b66deb9a2"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-19/19 | snapshot=snap_wixqa_w15m1_terra_full_17fd55a6cf | profile=adaptive_hybrid | raw_hits=25 (pool=145) | mode=SORT_ONLY | jev_reranked=true | 1260.32ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=19 | candidate_pool=145 | Advice: H"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_403bbdbe2ff84301bea950dfda141a99|fc_08b1087bb8231545016b0f1eb9223487d1bc1750f7952f41fc",
+          "name": "read_node",
+          "docId": "401dc5b32c531feef5befec4b13da9e37ad44868e4004b09c5b3141b37eed16e",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_21da32435ebe47028b4145c04bdee0a5|fc_08b1087bb8231545016b0f1ebc5fc087d1bd0a17a74a7dbd29",
+          "name": "read_node",
+          "docId": "1896e289ca175df4ced30ee8d9dd081653366cd36385f9a35c89a622add25668",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_47ce544c34d04956bf1b961f64854c64|fc_08b1087bb8231545016b0f1ebc5fc087d1aa91a6a309bec70d",
+          "name": "read_node",
+          "docId": "2399c8dace2f844a584e5a95e69a6ecb58e5e73d88942dd1e851daf3bd631751",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_82fa889946a94dad8141de015a48f9e6|fc_08b1087bb8231545016b0f1ebc5fc487d1ba3c3554ab268932",
+          "name": "read_node",
+          "docId": "d2280a6f7b956cf1b419034a0b2ef730aa7af499199763ef46648a64136e286d",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_403bbdbe2ff84301bea950dfda141a99|fc_08b1087bb8231545016b0f1eb9223487d1bc1750f7952f41fc",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "401dc5b32c531feef5befec4b13da9e37ad44868e4004b09c5b3141b37eed16e"
+        ],
+        "receiptIds": [
+          "rcpt_dd506c082c9a"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=401dc5b32c531feef5befec4b13da9e37ad44868e4004b09c5b3141b37eed16e \"Wix Contacts: Changing a Contact's Subscription Status\" | path=\"Wix Contacts: Changing a Contact's Subscription Status\"]\n[ReadReceipt: rcpt_dd506c082c9a | doc_cite=[401dc5b32c531feef5befec4b13da9e"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_21da32435ebe47028b4145c04bdee0a5|fc_08b1087bb8231545016b0f1ebc5fc087d1bd0a17a74a7dbd29",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "1896e289ca175df4ced30ee8d9dd081653366cd36385f9a35c89a622add25668"
+        ],
+        "receiptIds": [
+          "rcpt_d96a33dac873"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=1896e289ca175df4ced30ee8d9dd081653366cd36385f9a35c89a622add25668 \"Wix Forms: Adding a Subscriber Opt-In Checkbox to a Site Form\" | path=\"Wix Forms: Adding a Subscriber Opt-In Checkbox to a Site Form\"]\n[ReadReceipt: rcpt_d96a33dac873 | doc_cite=[1896e289ca175df4c"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_47ce544c34d04956bf1b961f64854c64|fc_08b1087bb8231545016b0f1ebc5fc087d1aa91a6a309bec70d",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "2399c8dace2f844a584e5a95e69a6ecb58e5e73d88942dd1e851daf3bd631751"
+        ],
+        "receiptIds": [
+          "rcpt_2d9f8b09cf8b"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=2399c8dace2f844a584e5a95e69a6ecb58e5e73d88942dd1e851daf3bd631751 \"Wix Forms: Enabling Double Opt-In for Subscribers\" | path=\"Wix Forms: Enabling Double Opt-In for Subscribers\"]\n[ReadReceipt: rcpt_2d9f8b09cf8b | doc_cite=[2399c8dace2f844a584e5a95e69a6ecb58e5e73d8"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_82fa889946a94dad8141de015a48f9e6|fc_08b1087bb8231545016b0f1ebc5fc487d1ba3c3554ab268932",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "d2280a6f7b956cf1b419034a0b2ef730aa7af499199763ef46648a64136e286d"
+        ],
+        "receiptIds": [
+          "rcpt_c821f781a2e7"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=d2280a6f7b956cf1b419034a0b2ef730aa7af499199763ef46648a64136e286d \"Email Marketing: About the Unsubscribe Link in Your Email Campaign\" | path=\"Email Marketing: About the Unsubscribe Link in Your Email Campaign\"]\n[ReadReceipt: rcpt_c821f781a2e7 | doc_cite=[d2280a6"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "If you’re using **Wix Forms**, those labels refer to a contact’s **marketing subscription status**, not whether they successfully submitted the form.\n\n- **Subscribed** means the person opted in to your mailing list, such as by selecting a subscriber checkbox.\n- **Unsubscribed** means the contact has opted out—for example, by confirming an unsubscribe request from a campaign email.\n- **Never subscribed** means they interacted with your site but didn’t opt in.\n- **Subscription pending** can appear if double opt-in is enabled and they haven’t yet confirmed their email. [401dc5b32c531feef5befec4b1"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nChange the contact-status citation to [401dc5b32c531feef5befec4b13da9e37ad44868e4004b09c5b3141b37eed16e#L12-L18] so it supports all three status definitions.\nInspect any named unread document(s)/lead"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_a22bc251cd854208a3be67a3425e7a10|fc_0ba9d13fa48df692016b0f1ecca4a087d1a3c7884ecf5b13d6",
+          "name": "read_node",
+          "docId": "19cddc977e2dd448d6403b8fe556b2b49d482a160120d7ee807c908cd57016f3",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_a22bc251cd854208a3be67a3425e7a10|fc_0ba9d13fa48df692016b0f1ecca4a087d1a3c7884ecf5b13d6",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "19cddc977e2dd448d6403b8fe556b2b49d482a160120d7ee807c908cd57016f3"
+        ],
+        "receiptIds": [
+          "rcpt_2f72153b20a4"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=19cddc977e2dd448d6403b8fe556b2b49d482a160120d7ee807c908cd57016f3 \"Wix Forms: Adding and Setting Up a Subscribe Form\" | path=\"Wix Forms: Adding and Setting Up a Subscribe Form\"]\n[ReadReceipt: rcpt_2f72153b20a4 | doc_cite=[19cddc977e2dd448d6403b8fe556b2b49d482a160"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "If you’re using **Wix Forms**, those labels describe a person’s **marketing subscription status**, not whether they successfully submitted the form.\n\n- **Subscribed** means they opted in to your mailing list—for example, by selecting a subscriber checkbox.\n- **Unsubscribed** means they opted out. For example, they may have confirmed an unsubscribe request from a campaign email.\n- **Never subscribed** means they interacted with your site but didn’t opt in to your mailing list.\n- **Subscription pending** can appear if double opt-in is enabled and they haven’t yet confirmed their email. [401dc5b3"
+    }
+  ]
+}

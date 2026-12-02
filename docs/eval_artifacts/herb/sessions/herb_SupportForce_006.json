@@ -1,0 +1,1276 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "herb",
+  "corpus_version": "snap_herb_v11_ee0843b8b4",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/herb/snap_herb_v11_ee0843b8b4",
+  "query_id": "herb_SupportForce_006",
+  "eval_track": "COVERAGE_NUGGETS",
+  "question": "What features could not be added to SupportForce due to security risks?",
+  "final_answer_text": "Two features were initially merged but then **reverted because of security risks**:\n\n- \\boxed{AWS Auto Scaling Group}, intended to adjust the number of EC2 instances running ortAIX based on demand. Its IAM roles and permissions were overly permissive, creating a risk of unauthorized access. [SupportForce/github_com_salesforce_ortAIX_pull_4#L9-L10] [SupportForce/github_com_salesforce_ortAIX_pull_5#L9-L10]\n- \\boxed{CloudWatch Monitoring} for ortAIX performance, health, system behavior, and resource utilization. Its implementation risked logging and exposing sensitive data. [SupportForce/github_com_salesforce_ortAIX_pull_17#L9-L10] [SupportForce/github_com_salesforce_ortAIX_pull_18#L9-L10]\n\nThe reverts were intended to be temporary: the changes could be reconsidered or reimplemented after their security issues were addressed. [SupportForce/github_com_salesforce_ortAIX_pull_5#L9-L10] [SupportForce/github_com_salesforce_ortAIX_pull_18#L9-L10]",
+  "wall_clock_ms": 38803,
+  "aborted_or_timed_out": false,
+  "turn_count": 7,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 129187,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 2528,
+    "max_search_calls": 8,
+    "used_search_calls": 2,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 9546,
+    "max_jev_calls": 32,
+    "used_jev_calls": 2,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 38815
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 10,
+    "queryEntityLedgerCalls": 1,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Identify SupportForce features excluded due to security risks and verify source context.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "features",
+            "qi_text": "SupportForce features security risks could not be added"
+          }
+        ],
+        "hit_doc_ids": [
+          "SupportForce/github_com_salesforce_ortAIX_pull_18",
+          "SupportForce/github_com_salesforce_ortAIX_pull_5",
+          "SupportForce/20260606-3-ee6b1",
+          "SupportForce/github_com_salesforce_ortAIX_pull_17",
+          "ActionGenie/github_com_salesforce_onForceX_pull_7",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_9",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_4",
+          "herb_map/SupportForce",
+          "SupportForce/20260724-0-96203",
+          "FeedbackForce/github_com_salesforce_backAIX_pull_16",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_8",
+          "ActionGenie/github_com_salesforce_onForceX_pull_14",
+          "SupportForce/20260727-5-f5248",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_10",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_18",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_7",
+          "ActionGenie/github_com_salesforce_onForceX_pull_22",
+          "SupportForce/20260727-0-1e1bb",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_7",
+          "SupportForce/20260727-8-8c137",
+          "SupportForce/20260727-1-befa1",
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_17",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_11",
+          "herb_map/ActionGenie",
+          "SupportForce/20260606-0-4a1f3"
+        ],
+        "hit_chunk_ids": [
+          "SupportForce/github_com_salesforce_ortAIX_pull_18::sec_1::c_0",
+          "SupportForce/github_com_salesforce_ortAIX_pull_5::sec_1::c_0",
+          "SupportForce/20260606-3-ee6b1::sec_1::c_0",
+          "SupportForce/github_com_salesforce_ortAIX_pull_17::sec_1::c_0",
+          "ActionGenie/github_com_salesforce_onForceX_pull_7::sec_1::c_0",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_9::sec_1::c_0",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_4::sec_1::c_0",
+          "herb_map/SupportForce::sec_6::c_0",
+          "SupportForce/20260724-0-96203::sec_1::c_0",
+          "FeedbackForce/github_com_salesforce_backAIX_pull_16::sec_1::c_0",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_8::sec_1::c_0",
+          "ActionGenie/github_com_salesforce_onForceX_pull_14::sec_1::c_0",
+          "SupportForce/20260727-5-f5248::sec_1::c_0",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_10::sec_1::c_0",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_18::sec_1::c_0",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_7::sec_1::c_0",
+          "ActionGenie/github_com_salesforce_onForceX_pull_22::sec_1::c_0",
+          "SupportForce/20260727-0-1e1bb::sec_1::c_0",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_7::sec_1::c_0",
+          "SupportForce/20260727-8-8c137::sec_1::c_0",
+          "SupportForce/20260727-1-befa1::sec_1::c_0",
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_17::sec_1::c_0",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_11::sec_1::c_0",
+          "herb_map/ActionGenie::sec_5::c_0",
+          "SupportForce/20260606-0-4a1f3::sec_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 127,
+        "layer2_hits": 0,
+        "timing_ms": 2761.98
+      },
+      {
+        "turn_index": 2,
+        "reason": "Identify the original feature in reverted SupportForce PR 4.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "original",
+            "qi_text": "SupportForce ortAIX pull 4 IAM roles permissions implementation"
+          }
+        ],
+        "hit_doc_ids": [
+          "SupportForce/github_com_salesforce_ortAIX_pull_5",
+          "SupportForce/github_com_salesforce_ortAIX_pull_4",
+          "SupportForce/20260606-12-871da",
+          "SupportForce/20260606-3-ee6b1",
+          "SupportForce/20260609-0-932b9",
+          "herb_map/SupportForce",
+          "SupportForce/20260606-13-7b252",
+          "SupportForce/20260606-5-101db",
+          "SupportForce/20260606-0-4a1f3",
+          "SupportForce/20260606-9-40d1e",
+          "ContentForce/github_com_salesforce_ContentForce_pull_4",
+          "SupportForce/20260606-6-3e033",
+          "SupportForce/github_com_salesforce_ortAIX_pull_18",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_9",
+          "SupportForce/20260606-10-4649c",
+          "SupportForce/20260606-1-059dc",
+          "SupportForce/20260606-11-c3457",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_4",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_22",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_17",
+          "SupportForce/20260606-7-81f27",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_7",
+          "SupportForce/20260606-2-86ca5",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_7",
+          "ActionGenie/github_com_salesforce_onForceX_pull_7"
+        ],
+        "hit_chunk_ids": [
+          "SupportForce/github_com_salesforce_ortAIX_pull_5::sec_1::c_0",
+          "SupportForce/github_com_salesforce_ortAIX_pull_4::sec_1::c_0",
+          "SupportForce/20260606-12-871da::sec_1::c_0",
+          "SupportForce/20260606-3-ee6b1::sec_1::c_0",
+          "SupportForce/20260609-0-932b9::sec_1::c_0",
+          "herb_map/SupportForce::sec_5::c_0",
+          "SupportForce/20260606-13-7b252::sec_1::c_0",
+          "SupportForce/20260606-5-101db::sec_1::c_0",
+          "SupportForce/20260606-0-4a1f3::sec_1::c_0",
+          "SupportForce/20260606-9-40d1e::sec_1::c_0",
+          "ContentForce/github_com_salesforce_ContentForce_pull_4::sec_1::c_0",
+          "SupportForce/20260606-6-3e033::sec_1::c_0",
+          "SupportForce/github_com_salesforce_ortAIX_pull_18::sec_1::c_0",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_9::sec_1::c_0",
+          "SupportForce/20260606-10-4649c::sec_1::c_0",
+          "SupportForce/20260606-1-059dc::sec_1::c_0",
+          "SupportForce/20260606-11-c3457::sec_1::c_0",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_4::sec_1::c_0",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_22::sec_1::c_0",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_17::sec_1::c_0",
+          "SupportForce/20260606-7-81f27::sec_1::c_0",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_7::sec_1::c_0",
+          "SupportForce/20260606-2-86ca5::sec_1::c_0",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_7::sec_1::c_0",
+          "ActionGenie/github_com_salesforce_onForceX_pull_7::sec_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 140,
+        "layer2_hits": 3,
+        "timing_ms": 2532.66
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SupportForce/github_com_salesforce_ortAIX_pull_18",
+        "section_id": "SupportForce/github_com_salesforce_ortAIX_pull_18::sec_1",
+        "receipt_id": "rcpt_30299013ebeb",
+        "bytes_read": 1143,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SupportForce/github_com_salesforce_ortAIX_pull_5",
+        "section_id": "SupportForce/github_com_salesforce_ortAIX_pull_5::sec_1",
+        "receipt_id": "rcpt_ea995bebc4f3",
+        "bytes_read": 1184,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SupportForce/github_com_salesforce_ortAIX_pull_17",
+        "section_id": "SupportForce/github_com_salesforce_ortAIX_pull_17::sec_1",
+        "receipt_id": "rcpt_865f6b7d6863",
+        "bytes_read": 1186,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SupportForce/20260606-3-ee6b1",
+        "section_id": "SupportForce/20260606-3-ee6b1::sec_1",
+        "receipt_id": "rcpt_31c5d1e0a853",
+        "bytes_read": 534,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SupportForce/github_com_salesforce_ortAIX_pull_4",
+        "section_id": "SupportForce/github_com_salesforce_ortAIX_pull_4::sec_1",
+        "receipt_id": "rcpt_65f60dce3f95",
+        "bytes_read": 1361,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SupportForce/20260606-12-871da",
+        "section_id": "SupportForce/20260606-12-871da::sec_1",
+        "receipt_id": "rcpt_f34abfcf36ba",
+        "bytes_read": 557,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SupportForce/20260609-0-932b9",
+        "section_id": "SupportForce/20260609-0-932b9::sec_1",
+        "receipt_id": "rcpt_d5d0de031423",
+        "bytes_read": 623,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SupportForce/20260606-13-7b252",
+        "section_id": "SupportForce/20260606-13-7b252::sec_1",
+        "receipt_id": "rcpt_5d6bbe4352ea",
+        "bytes_read": 490,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SupportForce/20260606-5-101db",
+        "section_id": "SupportForce/20260606-5-101db::sec_1",
+        "receipt_id": "rcpt_8d50b3db3348",
+        "bytes_read": 490,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SupportForce/20260606-0-4a1f3",
+        "section_id": "SupportForce/20260606-0-4a1f3::sec_1",
+        "receipt_id": "rcpt_82844f760af2",
+        "bytes_read": 515,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SupportForce/20260606-9-40d1e",
+        "section_id": "SupportForce/20260606-9-40d1e::sec_1",
+        "receipt_id": "rcpt_4eab77431032",
+        "bytes_read": 492,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SupportForce/20260606-6-3e033",
+        "section_id": "SupportForce/20260606-6-3e033::sec_1",
+        "receipt_id": "rcpt_90d857a6f7f4",
+        "bytes_read": 483,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SupportForce/20260606-10-4649c",
+        "section_id": "SupportForce/20260606-10-4649c::sec_1",
+        "receipt_id": "rcpt_ed77525d3de7",
+        "bytes_read": 488,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Identify SupportForce features excluded due to security risks and verify source context.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 127,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "logging",
+          "reverts",
+          "sensitive",
+          "associated",
+          "17",
+          "permissions",
+          "identified",
+          "iam roles",
+          "4",
+          "ortaix",
+          "data",
+          "address security risks",
+          "cloudwatch monitoring implementation",
+          "github_com_salesforce_ortaix_pull_18",
+          "2026-07-27t19",
+          "prs",
+          "talking",
+          "revert pr",
+          "pr",
+          "20260727-1-b307c"
+        ],
+        "protected_seed_doc_ids": [
+          "SupportForce/github_com_salesforce_ortAIX_pull_18",
+          "SupportForce/20260727-0-1e1bb",
+          "SupportForce/20260727-1-befa1",
+          "SupportForce/20260606-1-059dc",
+          "SupportForce/github_com_salesforce_ortAIX_pull_5",
+          "SupportForce/20260727-9-da6f2",
+          "SupportForce/20260727-8-8c137",
+          "SupportForce/20260727-6-470c5",
+          "SupportForce/20260727-7-80dab"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "SupportForce/github_com_salesforce_ortAIX_pull_18",
+          "SupportForce/github_com_salesforce_ortAIX_pull_5",
+          "SupportForce/20260606-3-ee6b1",
+          "SupportForce/github_com_salesforce_ortAIX_pull_17",
+          "ActionGenie/github_com_salesforce_onForceX_pull_7",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_9",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_4",
+          "herb_map/SupportForce",
+          "SupportForce/20260724-0-96203",
+          "FeedbackForce/github_com_salesforce_backAIX_pull_16",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_8",
+          "ActionGenie/github_com_salesforce_onForceX_pull_14",
+          "SupportForce/20260727-5-f5248",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_10",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_18",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_7",
+          "ActionGenie/github_com_salesforce_onForceX_pull_22",
+          "SupportForce/20260727-0-1e1bb",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_7",
+          "SupportForce/20260727-8-8c137",
+          "SupportForce/20260727-1-befa1",
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_17",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_11",
+          "herb_map/ActionGenie",
+          "SupportForce/20260606-0-4a1f3"
+        ],
+        "hit_chunk_ids": [
+          "SupportForce/github_com_salesforce_ortAIX_pull_18::sec_1::c_0",
+          "SupportForce/github_com_salesforce_ortAIX_pull_5::sec_1::c_0",
+          "SupportForce/20260606-3-ee6b1::sec_1::c_0",
+          "SupportForce/github_com_salesforce_ortAIX_pull_17::sec_1::c_0",
+          "ActionGenie/github_com_salesforce_onForceX_pull_7::sec_1::c_0",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_9::sec_1::c_0",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_4::sec_1::c_0",
+          "herb_map/SupportForce::sec_6::c_0",
+          "SupportForce/20260724-0-96203::sec_1::c_0",
+          "FeedbackForce/github_com_salesforce_backAIX_pull_16::sec_1::c_0",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_8::sec_1::c_0",
+          "ActionGenie/github_com_salesforce_onForceX_pull_14::sec_1::c_0",
+          "SupportForce/20260727-5-f5248::sec_1::c_0",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_10::sec_1::c_0",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_18::sec_1::c_0",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_7::sec_1::c_0",
+          "ActionGenie/github_com_salesforce_onForceX_pull_22::sec_1::c_0",
+          "SupportForce/20260727-0-1e1bb::sec_1::c_0",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_7::sec_1::c_0",
+          "SupportForce/20260727-8-8c137::sec_1::c_0",
+          "SupportForce/20260727-1-befa1::sec_1::c_0",
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_17::sec_1::c_0",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_11::sec_1::c_0",
+          "herb_map/ActionGenie::sec_5::c_0",
+          "SupportForce/20260606-0-4a1f3::sec_1::c_0"
+        ],
+        "timing_ms": 2761.98
+      },
+      {
+        "reason": "Identify the original feature in reverted SupportForce PR 4.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 140,
+        "layer2_hits": 3,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "overly",
+          "permissive",
+          "address security risks",
+          "revert",
+          "addresses",
+          "introduced",
+          "security",
+          "prs",
+          "revert pr",
+          "mainly",
+          "identified",
+          "2026-06-07t03",
+          "github_com_salesforce_ortaix_pull_5",
+          "concerns",
+          "concern",
+          "pr",
+          "33",
+          "2026-06-05t08",
+          "set",
+          "hey"
+        ],
+        "protected_seed_doc_ids": [
+          "herb_map/SupportForce",
+          "SupportForce/github_com_salesforce_ortAIX_pull_4",
+          "SupportForce/github_com_salesforce_ortAIX_pull_5",
+          "SupportForce/20260525-1-8fd9b",
+          "SupportForce/20260606-0-4a1f3",
+          "SupportForce/20260606-12-871da",
+          "SupportForce/20260606-10-4649c",
+          "SupportForce/20260606-13-7b252",
+          "SupportForce/20260606-5-101db"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "SupportForce/github_com_salesforce_ortAIX_pull_5",
+          "SupportForce/github_com_salesforce_ortAIX_pull_4",
+          "SupportForce/20260606-12-871da",
+          "SupportForce/20260606-3-ee6b1",
+          "SupportForce/20260609-0-932b9",
+          "herb_map/SupportForce",
+          "SupportForce/20260606-13-7b252",
+          "SupportForce/20260606-5-101db",
+          "SupportForce/20260606-0-4a1f3",
+          "SupportForce/20260606-9-40d1e",
+          "ContentForce/github_com_salesforce_ContentForce_pull_4",
+          "SupportForce/20260606-6-3e033",
+          "SupportForce/github_com_salesforce_ortAIX_pull_18",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_9",
+          "SupportForce/20260606-10-4649c",
+          "SupportForce/20260606-1-059dc",
+          "SupportForce/20260606-11-c3457",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_4",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_22",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_17",
+          "SupportForce/20260606-7-81f27",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_7",
+          "SupportForce/20260606-2-86ca5",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_7",
+          "ActionGenie/github_com_salesforce_onForceX_pull_7"
+        ],
+        "hit_chunk_ids": [
+          "SupportForce/github_com_salesforce_ortAIX_pull_5::sec_1::c_0",
+          "SupportForce/github_com_salesforce_ortAIX_pull_4::sec_1::c_0",
+          "SupportForce/20260606-12-871da::sec_1::c_0",
+          "SupportForce/20260606-3-ee6b1::sec_1::c_0",
+          "SupportForce/20260609-0-932b9::sec_1::c_0",
+          "herb_map/SupportForce::sec_5::c_0",
+          "SupportForce/20260606-13-7b252::sec_1::c_0",
+          "SupportForce/20260606-5-101db::sec_1::c_0",
+          "SupportForce/20260606-0-4a1f3::sec_1::c_0",
+          "SupportForce/20260606-9-40d1e::sec_1::c_0",
+          "ContentForce/github_com_salesforce_ContentForce_pull_4::sec_1::c_0",
+          "SupportForce/20260606-6-3e033::sec_1::c_0",
+          "SupportForce/github_com_salesforce_ortAIX_pull_18::sec_1::c_0",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_9::sec_1::c_0",
+          "SupportForce/20260606-10-4649c::sec_1::c_0",
+          "SupportForce/20260606-1-059dc::sec_1::c_0",
+          "SupportForce/20260606-11-c3457::sec_1::c_0",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_4::sec_1::c_0",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_22::sec_1::c_0",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_17::sec_1::c_0",
+          "SupportForce/20260606-7-81f27::sec_1::c_0",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_7::sec_1::c_0",
+          "SupportForce/20260606-2-86ca5::sec_1::c_0",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_7::sec_1::c_0",
+          "ActionGenie/github_com_salesforce_onForceX_pull_7::sec_1::c_0"
+        ],
+        "timing_ms": 2532.66
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6235,
+        "output": 117,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6352
+      },
+      {
+        "turn_index": 1,
+        "input": 7148,
+        "output": 295,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 13587
+      },
+      {
+        "turn_index": 2,
+        "input": 4262,
+        "output": 147,
+        "cache_read": 13184,
+        "cache_write": 0,
+        "total_tokens": 17593
+      },
+      {
+        "turn_index": 3,
+        "input": 11466,
+        "output": 73,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 17683
+      },
+      {
+        "turn_index": 4,
+        "input": 864,
+        "output": 184,
+        "cache_read": 17408,
+        "cache_write": 0,
+        "total_tokens": 18456
+      },
+      {
+        "turn_index": 5,
+        "input": 12157,
+        "output": 733,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 16090
+      },
+      {
+        "turn_index": 0,
+        "input": 546,
+        "output": 512,
+        "cache_read": 18176,
+        "cache_write": 0,
+        "total_tokens": 19234
+      },
+      {
+        "turn_index": 1,
+        "input": 10230,
+        "output": 226,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 16600
+      },
+      {
+        "turn_index": 7,
+        "input": 5879,
+        "output": 241,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6120
+      }
+    ],
+    "preDeliverySkippedTopRankReasons": [
+      {
+        "doc_id": "SupportForce/20260606-12-871da",
+        "rank": 3,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] sibling is a distinct passage concerning the PR #4 revert."
+      },
+      {
+        "doc_id": "SupportForce/20260609-0-932b9",
+        "rank": 5,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] sibling is a distinct passage about review of the Auto Scaling Group implementation."
+      },
+      {
+        "doc_id": "SupportForce/20260606-13-7b252",
+        "rank": 7,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] sibling is a distinct passage in the PR #4 security discussion."
+      },
+      {
+        "doc_id": "SupportForce/20260606-5-101db",
+        "rank": 8,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] sibling is a distinct passage in the PR #4 security discussion."
+      },
+      {
+        "doc_id": "SupportForce/20260724-0-96203",
+        "rank": 9,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] sibling is a distinct passage about the CloudWatch monitoring implementation."
+      },
+      {
+        "doc_id": "SupportForce/20260606-0-4a1f3",
+        "rank": 9,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] sibling is a distinct passage identifying security risks in the merged PR #4."
+      },
+      {
+        "doc_id": "SupportForce/20260606-9-40d1e",
+        "rank": 10,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] sibling is a distinct passage discussing a security-related revert."
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_30299013ebeb",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SupportForce/github_com_salesforce_ortAIX_pull_18",
+      "doc_version": "dv_44f1c3540b",
+      "section_id": "SupportForce/github_com_salesforce_ortAIX_pull_18::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1143
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "44f1c3540be2"
+    },
+    {
+      "receipt_id": "rcpt_ea995bebc4f3",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SupportForce/github_com_salesforce_ortAIX_pull_5",
+      "doc_version": "dv_1277f95756",
+      "section_id": "SupportForce/github_com_salesforce_ortAIX_pull_5::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1184
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "1277f9575662"
+    },
+    {
+      "receipt_id": "rcpt_865f6b7d6863",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SupportForce/github_com_salesforce_ortAIX_pull_17",
+      "doc_version": "dv_94035124db",
+      "section_id": "SupportForce/github_com_salesforce_ortAIX_pull_17::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1186
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "94035124db0e"
+    },
+    {
+      "receipt_id": "rcpt_31c5d1e0a853",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SupportForce/20260606-3-ee6b1",
+      "doc_version": "dv_0695e85ecb",
+      "section_id": "SupportForce/20260606-3-ee6b1::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          534
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "0695e85ecb1b"
+    },
+    {
+      "receipt_id": "rcpt_65f60dce3f95",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SupportForce/github_com_salesforce_ortAIX_pull_4",
+      "doc_version": "dv_5c43bdbe41",
+      "section_id": "SupportForce/github_com_salesforce_ortAIX_pull_4::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1361
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "5c43bdbe41e6"
+    },
+    {
+      "receipt_id": "rcpt_f34abfcf36ba",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SupportForce/20260606-12-871da",
+      "doc_version": "dv_e42dbc2f74",
+      "section_id": "SupportForce/20260606-12-871da::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          557
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "e42dbc2f745e"
+    },
+    {
+      "receipt_id": "rcpt_d5d0de031423",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SupportForce/20260609-0-932b9",
+      "doc_version": "dv_5278cef265",
+      "section_id": "SupportForce/20260609-0-932b9::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          623
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "5278cef26570"
+    },
+    {
+      "receipt_id": "rcpt_5d6bbe4352ea",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SupportForce/20260606-13-7b252",
+      "doc_version": "dv_660d00f399",
+      "section_id": "SupportForce/20260606-13-7b252::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          490
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "660d00f399d6"
+    },
+    {
+      "receipt_id": "rcpt_8d50b3db3348",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SupportForce/20260606-5-101db",
+      "doc_version": "dv_95755950eb",
+      "section_id": "SupportForce/20260606-5-101db::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          490
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "95755950ebb1"
+    },
+    {
+      "receipt_id": "rcpt_82844f760af2",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SupportForce/20260606-0-4a1f3",
+      "doc_version": "dv_1d28a274d1",
+      "section_id": "SupportForce/20260606-0-4a1f3::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          515
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "1d28a274d1c0"
+    },
+    {
+      "receipt_id": "rcpt_4eab77431032",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SupportForce/20260606-9-40d1e",
+      "doc_version": "dv_84b4069159",
+      "section_id": "SupportForce/20260606-9-40d1e::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          492
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "84b4069159de"
+    },
+    {
+      "receipt_id": "rcpt_90d857a6f7f4",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SupportForce/20260606-6-3e033",
+      "doc_version": "dv_1c09fd9ccf",
+      "section_id": "SupportForce/20260606-6-3e033::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          483
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "1c09fd9ccfd5"
+    },
+    {
+      "receipt_id": "rcpt_ed77525d3de7",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SupportForce/20260606-10-4649c",
+      "doc_version": "dv_a36989251d",
+      "section_id": "SupportForce/20260606-10-4649c::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          488
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "a36989251dcb"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_3ceb13c206824eb89c21527c7f2bdd31|fc_0ed2b1b49866ae5c016b0f28ecfd5887d08d391fae9a5b7d49",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_3ceb13c206824eb89c21527c7f2bdd31|fc_0ed2b1b49866ae5c016b0f28ecfd5887d08d391fae9a5b7d49",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "SupportForce/github_com_salesforce_ortAIX_pull_18",
+          "SupportForce/github_com_salesforce_ortAIX_pull_5",
+          "SupportForce/20260606-3-ee6b1",
+          "SupportForce/github_com_salesforce_ortAIX_pull_17",
+          "ActionGenie/github_com_salesforce_onForceX_pull_7",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_9",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_4",
+          "herb_map/SupportForce",
+          "SupportForce/20260724-0-96203",
+          "FeedbackForce/github_com_salesforce_backAIX_pull_16",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_8",
+          "ActionGenie/github_com_salesforce_onForceX_pull_14",
+          "SupportForce/20260727-5-f5248",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_10",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_18",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_7",
+          "ActionGenie/github_com_salesforce_onForceX_pull_22",
+          "SupportForce/20260727-0-1e1bb",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_7",
+          "SupportForce/20260727-8-8c137",
+          "SupportForce/20260727-1-befa1",
+          "EdgeForce/github_com_salesforce_EF_AIX_pull_17",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_11",
+          "herb_map/ActionGenie",
+          "SupportForce/20260606-0-4a1f3"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_herb_v11_ee0843b8b4 | profile=adaptive_hybrid | raw_hits=25 (pool=127) | mode=SORT_ONLY | jev_reranked=true | 2761.98ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=127 | Advice: Hits span many "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_d21773c4a9734679ad6cf5e37231555a|fc_0ed2b1b49866ae5c016b0f28f1a59487d0b3cd2889a72624aa",
+          "name": "read_node",
+          "docId": "SupportForce/github_com_salesforce_ortAIX_pull_18",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_aec56e8fb10447569431c32511c6e444|fc_0ed2b1b49866ae5c016b0f28f3066487d09175571700f1e3a0",
+          "name": "read_node",
+          "docId": "SupportForce/github_com_salesforce_ortAIX_pull_5",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_cbe678f58f534274aa758737ce157241|fc_0ed2b1b49866ae5c016b0f28f3066487d090d09566680175ed",
+          "name": "read_node",
+          "docId": "SupportForce/github_com_salesforce_ortAIX_pull_17",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_2a3952572c234181b39a532cc277e271|fc_0ed2b1b49866ae5c016b0f28f3066487d09dabae4cb05db109",
+          "name": "read_node",
+          "docId": "SupportForce/20260606-3-ee6b1",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_d723d0eb6ac54e72a7b2cae5a817165a|fc_0ed2b1b49866ae5c016b0f28f3066487d08e2a26973ce9f78d",
+          "name": "query_entity_ledger"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_d21773c4a9734679ad6cf5e37231555a|fc_0ed2b1b49866ae5c016b0f28f1a59487d0b3cd2889a72624aa",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SupportForce/github_com_salesforce_ortAIX_pull_18"
+        ],
+        "receiptIds": [
+          "rcpt_30299013ebeb"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SupportForce/github_com_salesforce_ortAIX_pull_18 \"[SupportForce | prs] Revert PR# 17: CloudWatch Monitoring Implementation\" | path=\"[SupportForce | prs] Revert PR# 17: CloudWatch Monitoring Implementation > [SupportForce | prs] Revert PR# 17: CloudWatch Monitor"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_aec56e8fb10447569431c32511c6e444|fc_0ed2b1b49866ae5c016b0f28f3066487d09175571700f1e3a0",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SupportForce/github_com_salesforce_ortAIX_pull_5"
+        ],
+        "receiptIds": [
+          "rcpt_ea995bebc4f3"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SupportForce/github_com_salesforce_ortAIX_pull_5 \"[SupportForce | prs] Revert PR# 4: Address Security Risks in IAM Roles and Permissions\" | path=\"[SupportForce | prs] Revert PR# 4: Address Security Risks in IAM Roles and Permissions > [SupportForce | prs] Revert"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_cbe678f58f534274aa758737ce157241|fc_0ed2b1b49866ae5c016b0f28f3066487d090d09566680175ed",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SupportForce/github_com_salesforce_ortAIX_pull_17"
+        ],
+        "receiptIds": [
+          "rcpt_865f6b7d6863"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SupportForce/github_com_salesforce_ortAIX_pull_17 \"[SupportForce | prs] Implement CloudWatch Monitoring for ortAIX\" | path=\"[SupportForce | prs] Implement CloudWatch Monitoring for ortAIX > [SupportForce | prs] Implement CloudWatch Monitoring for ortAIX\"]\n[ReadR"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_2a3952572c234181b39a532cc277e271|fc_0ed2b1b49866ae5c016b0f28f3066487d09dabae4cb05db109",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SupportForce/20260606-3-ee6b1"
+        ],
+        "receiptIds": [
+          "rcpt_31c5d1e0a853"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SupportForce/20260606-3-ee6b1 \"[SupportForce | slack] develop-hannahmiller-SupportForce\" | path=\"[SupportForce | slack] develop-hannahmiller-SupportForce > [SupportForce | slack] develop-hannahmiller-SupportForce\"]\n[ReadReceipt: rcpt_31c5d1e0a853 | doc_cite=[Sup"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_d723d0eb6ac54e72a7b2cae5a817165a|fc_0ed2b1b49866ae5c016b0f28f3066487d08e2a26973ce9f78d",
+        "toolName": "query_entity_ledger",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[Entity Ledger Query | matches=22]\n[undated] (CONFIRMED_FACT) Entity=\"SupportForce PR #17\" | actor=- | source=[#L1-L1] | The Verifier reports that the PR's author committed to reverting it soon. The underlying excerpt and exact timestamp are not supplied.\n[0000-00-00] (CONFIRMED_FACT) Entity=\"Suppor"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_64fbef4a2bd04051bb31bc073afabb03|fc_0e1979553264735e016b0f28f8adc087d0a109b83398c628a2",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_64fbef4a2bd04051bb31bc073afabb03|fc_0e1979553264735e016b0f28f8adc087d0a109b83398c628a2",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "SupportForce/github_com_salesforce_ortAIX_pull_5",
+          "SupportForce/github_com_salesforce_ortAIX_pull_4",
+          "SupportForce/20260606-12-871da",
+          "SupportForce/20260606-3-ee6b1",
+          "SupportForce/20260609-0-932b9",
+          "herb_map/SupportForce",
+          "SupportForce/20260606-13-7b252",
+          "SupportForce/20260606-5-101db",
+          "SupportForce/20260606-0-4a1f3",
+          "SupportForce/20260606-9-40d1e",
+          "ContentForce/github_com_salesforce_ContentForce_pull_4",
+          "SupportForce/20260606-6-3e033",
+          "SupportForce/github_com_salesforce_ortAIX_pull_18",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_9",
+          "SupportForce/20260606-10-4649c",
+          "SupportForce/20260606-1-059dc",
+          "SupportForce/20260606-11-c3457",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_4",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_22",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_17",
+          "SupportForce/20260606-7-81f27",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_7",
+          "SupportForce/20260606-2-86ca5",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_7",
+          "ActionGenie/github_com_salesforce_onForceX_pull_7"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_herb_v11_ee0843b8b4 | profile=adaptive_hybrid | raw_hits=25 (pool=140) | mode=SORT_ONLY | jev_reranked=true | 2532.66ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=140 | Advice: Hits span many "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_badff9f50ebd497383a0e96a2db7541a|fc_0024f526cd5ac147016b0f28fc960887d09589ece670ec9384",
+          "name": "read_node",
+          "docId": "SupportForce/github_com_salesforce_ortAIX_pull_4",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_badff9f50ebd497383a0e96a2db7541a|fc_0024f526cd5ac147016b0f28fc960887d09589ece670ec9384",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SupportForce/github_com_salesforce_ortAIX_pull_4"
+        ],
+        "receiptIds": [
+          "rcpt_65f60dce3f95"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SupportForce/github_com_salesforce_ortAIX_pull_4 \"[SupportForce | prs] Implement AWS Auto Scaling Group for ortAIX\" | path=\"[SupportForce | prs] Implement AWS Auto Scaling Group for ortAIX > [SupportForce | prs] Implement AWS Auto Scaling Group for ortAIX\"]\n[Rea"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "Two features were initially merged but then **reverted because of security risks**:\n\n- **AWS Auto Scaling Group**, which would adjust the number of EC2 instances based on demand. Its IAM roles and permissions were overly permissive, creating a risk of unauthorized access. [SupportForce/github_com_salesforce_ortAIX_pull_4#L9-L10] [SupportForce/github_com_salesforce_ortAIX_pull_5#L9-L10]\n- **AWS CloudWatch monitoring** for system health, performance, and resource utilization. Its implementation risked logging and exposing sensitive data. [SupportForce/github_com_salesforce_ortAIX_pull_17#L9-L10]"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nRead the listed distinct same-title Slack passages and check for material qualifications or additional affected features. Retain the existing grounded, cited two-feature answer unless those passages "
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_0b02931262f84e6f8a2ac2354d55c869|fc_0024f526cd5ac147016b0f29085c0887d08a0fa29f600feecf",
+          "name": "read_node",
+          "docId": "SupportForce/20260606-12-871da",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_ccb8ca3bb04445ee829c1f5744a774d2|fc_0024f526cd5ac147016b0f290ad64c87d0ad1bbe9b01ddb262",
+          "name": "read_node",
+          "docId": "SupportForce/20260609-0-932b9",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_49cb2f8b27634d61930c204a06b4a472|fc_0024f526cd5ac147016b0f290ad64c87d0adf93dbc2603a3d1",
+          "name": "read_node",
+          "docId": "SupportForce/20260606-13-7b252",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_b4e8c9b9cf4149bf93893a9491428a2c|fc_0024f526cd5ac147016b0f290ad64c87d0b04b49fd3a44aa52",
+          "name": "read_node",
+          "docId": "SupportForce/20260606-5-101db",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_2dbda2985891489598528c77ebb65910|fc_0024f526cd5ac147016b0f290ad64c87d0ad208da3c0f52af4",
+          "name": "read_node",
+          "docId": "SupportForce/20260606-0-4a1f3",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_ddd5da25af8148d19cf9172b16ee6c3d|fc_0024f526cd5ac147016b0f290ad64c87d0bc449a5b398185cb",
+          "name": "read_node",
+          "docId": "SupportForce/20260606-9-40d1e",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_9a53dafb7a5847fcb5e341457c487a2d|fc_0024f526cd5ac147016b0f290ad64c87d098f0046ef1afe750",
+          "name": "read_node",
+          "docId": "SupportForce/20260606-6-3e033",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_2ef11b2f91f44906be86be59cb543179|fc_0024f526cd5ac147016b0f290ad64c87d0a145b59ef7e74572",
+          "name": "read_node",
+          "docId": "SupportForce/20260606-10-4649c",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_0b02931262f84e6f8a2ac2354d55c869|fc_0024f526cd5ac147016b0f29085c0887d08a0fa29f600feecf",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SupportForce/20260606-12-871da"
+        ],
+        "receiptIds": [
+          "rcpt_f34abfcf36ba"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SupportForce/20260606-12-871da \"[SupportForce | slack] develop-hannahmiller-SupportForce\" | path=\"[SupportForce | slack] develop-hannahmiller-SupportForce > [SupportForce | slack] develop-hannahmiller-SupportForce\"]\n[ReadReceipt: rcpt_f34abfcf36ba | doc_cite=[Su"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ccb8ca3bb04445ee829c1f5744a774d2|fc_0024f526cd5ac147016b0f290ad64c87d0ad1bbe9b01ddb262",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SupportForce/20260609-0-932b9"
+        ],
+        "receiptIds": [
+          "rcpt_d5d0de031423"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SupportForce/20260609-0-932b9 \"[SupportForce | slack] develop-hannahmiller-SupportForce\" | path=\"[SupportForce | slack] develop-hannahmiller-SupportForce > [SupportForce | slack] develop-hannahmiller-SupportForce\"]\n[ReadReceipt: rcpt_d5d0de031423 | doc_cite=[Sup"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_49cb2f8b27634d61930c204a06b4a472|fc_0024f526cd5ac147016b0f290ad64c87d0adf93dbc2603a3d1",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SupportForce/20260606-13-7b252"
+        ],
+        "receiptIds": [
+          "rcpt_5d6bbe4352ea"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SupportForce/20260606-13-7b252 \"[SupportForce | slack] develop-hannahmiller-SupportForce\" | path=\"[SupportForce | slack] develop-hannahmiller-SupportForce > [SupportForce | slack] develop-hannahmiller-SupportForce\"]\n[ReadReceipt: rcpt_5d6bbe4352ea | doc_cite=[Su"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_b4e8c9b9cf4149bf93893a9491428a2c|fc_0024f526cd5ac147016b0f290ad64c87d0b04b49fd3a44aa52",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SupportForce/20260606-5-101db"
+        ],
+        "receiptIds": [
+          "rcpt_8d50b3db3348"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SupportForce/20260606-5-101db \"[SupportForce | slack] develop-hannahmiller-SupportForce\" | path=\"[SupportForce | slack] develop-hannahmiller-SupportForce > [SupportForce | slack] develop-hannahmiller-SupportForce\"]\n[ReadReceipt: rcpt_8d50b3db3348 | doc_cite=[Sup"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_2dbda2985891489598528c77ebb65910|fc_0024f526cd5ac147016b0f290ad64c87d0ad208da3c0f52af4",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SupportForce/20260606-0-4a1f3"
+        ],
+        "receiptIds": [
+          "rcpt_82844f760af2"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SupportForce/20260606-0-4a1f3 \"[SupportForce | slack] develop-hannahmiller-SupportForce\" | path=\"[SupportForce | slack] develop-hannahmiller-SupportForce > [SupportForce | slack] develop-hannahmiller-SupportForce\"]\n[ReadReceipt: rcpt_82844f760af2 | doc_cite=[Sup"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ddd5da25af8148d19cf9172b16ee6c3d|fc_0024f526cd5ac147016b0f290ad64c87d0bc449a5b398185cb",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SupportForce/20260606-9-40d1e"
+        ],
+        "receiptIds": [
+          "rcpt_4eab77431032"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SupportForce/20260606-9-40d1e \"[SupportForce | slack] develop-hannahmiller-SupportForce\" | path=\"[SupportForce | slack] develop-hannahmiller-SupportForce > [SupportForce | slack] develop-hannahmiller-SupportForce\"]\n[ReadReceipt: rcpt_4eab77431032 | doc_cite=[Sup"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_9a53dafb7a5847fcb5e341457c487a2d|fc_0024f526cd5ac147016b0f290ad64c87d098f0046ef1afe750",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SupportForce/20260606-6-3e033"
+        ],
+        "receiptIds": [
+          "rcpt_90d857a6f7f4"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SupportForce/20260606-6-3e033 \"[SupportForce | slack] develop-hannahmiller-SupportForce\" | path=\"[SupportForce | slack] develop-hannahmiller-SupportForce > [SupportForce | slack] develop-hannahmiller-SupportForce\"]\n[ReadReceipt: rcpt_90d857a6f7f4 | doc_cite=[Sup"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_2ef11b2f91f44906be86be59cb543179|fc_0024f526cd5ac147016b0f290ad64c87d0a145b59ef7e74572",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SupportForce/20260606-10-4649c"
+        ],
+        "receiptIds": [
+          "rcpt_ed77525d3de7"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SupportForce/20260606-10-4649c \"[SupportForce | slack] develop-hannahmiller-SupportForce\" | path=\"[SupportForce | slack] develop-hannahmiller-SupportForce > [SupportForce | slack] develop-hannahmiller-SupportForce\"]\n[ReadReceipt: rcpt_ed77525d3de7 | doc_cite=[Su"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "Two features were initially merged but then **reverted because of security risks**:\n\n- **AWS Auto Scaling Group**, intended to adjust the number of EC2 instances based on demand. Its IAM roles and permissions were overly permissive, creating a risk of unauthorized access. [SupportForce/github_com_salesforce_ortAIX_pull_4#L9-L10] [SupportForce/github_com_salesforce_ortAIX_pull_5#L9-L10]\n- **AWS CloudWatch monitoring** for system health, performance, and resource utilization. Its implementation risked logging and exposing sensitive data. [SupportForce/github_com_salesforce_ortAIX_pull_17#L9-L10]"
+    }
+  ]
+}

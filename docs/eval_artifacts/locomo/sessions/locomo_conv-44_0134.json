@@ -1,0 +1,1336 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "locomo",
+  "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/locomo/snap_locomo_v11_r2_08345fe54d",
+  "query_id": "locomo_conv-44_0134",
+  "eval_track": "ACCURACY_EXACT",
+  "question": "What is the name of Andrew's childhood dog?",
+  "final_answer_text": "\\boxed{Insufficient evidence}\n\nAndrew mentions his family’s dog but does not name it. [conv-44__session_2#L37-L39] Max was Audrey’s childhood dog. [conv-44__session_13#L17-L19]",
+  "wall_clock_ms": 32050,
+  "aborted_or_timed_out": false,
+  "turn_count": 9,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 156170,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 1424,
+    "max_search_calls": 8,
+    "used_search_calls": 2,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 24023,
+    "max_jev_calls": 32,
+    "used_jev_calls": 2,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 32095
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 0,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 10,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Identify Andrew's childhood dog in primary conversations.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "dog",
+            "qi_text": "Andrew childhood dog name"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-44__session_7",
+          "conv-44__session_2",
+          "conv-44__session_27",
+          "conv-44__session_26",
+          "conv-44__session_28",
+          "conv-44__session_13",
+          "conv-44__session_23",
+          "conv-44__session_2",
+          "conv-44__session_16",
+          "conv-44__session_4",
+          "conv-44__session_11",
+          "conv-44__session_17",
+          "conv-44__session_7",
+          "conv-44__session_19",
+          "conv-44__session_5",
+          "conv-44__session_27",
+          "conv-44__session_24",
+          "conv-44__session_18",
+          "conv-44__session_14",
+          "conv-44__session_15",
+          "conv-44__session_13",
+          "conv-44__session_23",
+          "conv-44__session_6",
+          "conv-44__session_1",
+          "conv-44__session_22"
+        ],
+        "hit_chunk_ids": [
+          "conv-44__session_7::qa_6::c_0",
+          "conv-44__session_2::qa_7::c_0",
+          "conv-44__session_27::qa_2::c_0",
+          "conv-44__session_26::qa_16::c_0",
+          "conv-44__session_28::qa_5::c_0",
+          "conv-44__session_13::qa_4::c_0",
+          "conv-44__session_23::qa_6::c_0",
+          "conv-44__session_2::qa_9::c_0",
+          "conv-44__session_16::qa_5::c_0",
+          "conv-44__session_4::qa_9::c_0",
+          "conv-44__session_11::qa_3::c_0",
+          "conv-44__session_17::qa_6::c_0",
+          "conv-44__session_7::qa_2::c_0",
+          "conv-44__session_19::qa_1::c_0",
+          "conv-44__session_5::qa_2::c_0",
+          "conv-44__session_27::qa_5::c_0",
+          "conv-44__session_24::qa_1::c_0",
+          "conv-44__session_18::qa_10::c_0",
+          "conv-44__session_14::qa_12::c_0",
+          "conv-44__session_15::qa_8::c_0",
+          "conv-44__session_13::qa_3::c_0",
+          "conv-44__session_23::qa_7::c_0",
+          "conv-44__session_6::qa_1::c_0",
+          "conv-44__session_1::qa_12::c_0",
+          "conv-44__session_22::qa_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 147,
+        "layer2_hits": 0,
+        "timing_ms": 2650.01
+      },
+      {
+        "turn_index": 2,
+        "reason": "Check independently whether Andrew himself names a childhood dog, rather than Audrey's Max.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "dog",
+            "qi_text": "Andrew childhood dog grew up puppy name"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-44__session_24",
+          "conv-44__session_14",
+          "conv-44__session_28",
+          "conv-44__session_13",
+          "conv-44__session_23",
+          "conv-44__session_12",
+          "conv-44__session_27",
+          "conv-44__session_24",
+          "conv-44__session_14",
+          "conv-44__session_19",
+          "conv-44__session_20",
+          "conv-44__session_2",
+          "conv-44__session_28",
+          "conv-44__session_6",
+          "conv-44__session_16",
+          "conv-44__session_13",
+          "conv-44__session_12",
+          "conv-44__session_23",
+          "conv-44__session_26",
+          "conv-44__session_27",
+          "conv-44__session_11",
+          "conv-44__session_5",
+          "conv-44__session_17",
+          "conv-44__session_15",
+          "conv-44__session_1"
+        ],
+        "hit_chunk_ids": [
+          "conv-44__session_24::qa_1::c_0",
+          "conv-44__session_14::qa_12::c_0",
+          "conv-44__session_28::qa_5::c_0",
+          "conv-44__session_13::qa_4::c_0",
+          "conv-44__session_23::qa_6::c_0",
+          "conv-44__session_12::qa_4::c_0",
+          "conv-44__session_27::qa_6::c_0",
+          "conv-44__session_24::qa_5::c_0",
+          "conv-44__session_14::qa_6::c_0",
+          "conv-44__session_19::qa_1::c_0",
+          "conv-44__session_20::qa_5::c_0",
+          "conv-44__session_2::qa_9::c_0",
+          "conv-44__session_28::qa_6::c_0",
+          "conv-44__session_6::qa_2::c_0",
+          "conv-44__session_16::qa_6::c_0",
+          "conv-44__session_13::qa_5::c_0",
+          "conv-44__session_12::qa_2::c_0",
+          "conv-44__session_23::qa_7::c_0",
+          "conv-44__session_26::qa_9::c_0",
+          "conv-44__session_27::qa_5::c_0",
+          "conv-44__session_11::qa_17::c_0",
+          "conv-44__session_5::qa_2::c_0",
+          "conv-44__session_17::qa_4::c_0",
+          "conv-44__session_15::qa_2::c_0",
+          "conv-44__session_1::qa_4::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 115,
+        "layer2_hits": 4,
+        "timing_ms": 1019.53
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-44__session_13",
+        "section_id": "conv-44__session_13::qa_4",
+        "receipt_id": "rcpt_5a8f27d7d5fb",
+        "bytes_read": 529,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-44__session_2",
+        "section_id": "conv-44__session_2::qa_9",
+        "receipt_id": "rcpt_6f4b3e4094fe",
+        "bytes_read": 534,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-44__session_7",
+        "section_id": "conv-44__session_7",
+        "bytes_read": 0,
+        "found": false
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-44__session_24",
+        "section_id": "conv-44__session_24",
+        "bytes_read": 0,
+        "found": false
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-44__session_14",
+        "section_id": "conv-44__session_14",
+        "bytes_read": 0,
+        "found": false
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-44__session_27",
+        "section_id": "conv-44__session_27",
+        "bytes_read": 0,
+        "found": false
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-44__session_28",
+        "section_id": "conv-44__session_28",
+        "bytes_read": 0,
+        "found": false
+      },
+      {
+        "turn_index": 6,
+        "action": "INSPECT_DOC_CARD",
+        "doc_id": "conv-44__session_7",
+        "section_id": "conv-44__session_7::root",
+        "receipt_id": "rcpt_960d3c8af83e",
+        "bytes_read": 540,
+        "found": true
+      },
+      {
+        "turn_index": 6,
+        "action": "INSPECT_DOC_CARD",
+        "doc_id": "conv-44__session_24",
+        "section_id": "conv-44__session_24::root",
+        "receipt_id": "rcpt_3721efd41308",
+        "bytes_read": 540,
+        "found": true
+      },
+      {
+        "turn_index": 6,
+        "action": "INSPECT_DOC_CARD",
+        "doc_id": "conv-44__session_14",
+        "section_id": "conv-44__session_14::root",
+        "receipt_id": "rcpt_3f4bc598482c",
+        "bytes_read": 539,
+        "found": true
+      },
+      {
+        "turn_index": 6,
+        "action": "INSPECT_DOC_CARD",
+        "doc_id": "conv-44__session_27",
+        "section_id": "conv-44__session_27::root",
+        "receipt_id": "rcpt_35cb500259d4",
+        "bytes_read": 540,
+        "found": true
+      },
+      {
+        "turn_index": 6,
+        "action": "INSPECT_DOC_CARD",
+        "doc_id": "conv-44__session_28",
+        "section_id": "conv-44__session_28::root",
+        "receipt_id": "rcpt_2f4a4cf95d2a",
+        "bytes_read": 538,
+        "found": true
+      },
+      {
+        "turn_index": 7,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-44__session_7",
+        "section_id": "conv-44__session_7::root",
+        "receipt_id": "rcpt_e141208d8787",
+        "bytes_read": 2631,
+        "found": true
+      },
+      {
+        "turn_index": 7,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-44__session_24",
+        "section_id": "conv-44__session_24::root",
+        "receipt_id": "rcpt_f6df364dc44f",
+        "bytes_read": 3777,
+        "found": true
+      },
+      {
+        "turn_index": 7,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-44__session_14",
+        "section_id": "conv-44__session_14::root",
+        "receipt_id": "rcpt_1c9bee21f5a9",
+        "bytes_read": 5914,
+        "found": true
+      },
+      {
+        "turn_index": 7,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-44__session_27",
+        "section_id": "conv-44__session_27::root",
+        "receipt_id": "rcpt_74fd9896c2c2",
+        "bytes_read": 3988,
+        "found": true
+      },
+      {
+        "turn_index": 7,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-44__session_28",
+        "section_id": "conv-44__session_28::root",
+        "receipt_id": "rcpt_bcb5035800b8",
+        "bytes_read": 3953,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Identify Andrew's childhood dog in primary conversations.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 147,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "multi-dog",
+          "owner",
+          "pet",
+          "discouraged",
+          "max",
+          "tips",
+          "one",
+          "52",
+          "d13",
+          "determined",
+          "42",
+          "conv-44",
+          "pup",
+          "park",
+          "27",
+          "kissing",
+          "furry",
+          "friend",
+          "remind",
+          "cage"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-44__session_13",
+          "conv-44__session_7",
+          "conv-44__session_27",
+          "conv-44__session_5",
+          "conv-44__session_2",
+          "conv-44__session_14",
+          "conv-44__session_19",
+          "conv-44__session_18"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-44__session_7",
+          "conv-44__session_2",
+          "conv-44__session_27",
+          "conv-44__session_26",
+          "conv-44__session_28",
+          "conv-44__session_13",
+          "conv-44__session_23",
+          "conv-44__session_2",
+          "conv-44__session_16",
+          "conv-44__session_4",
+          "conv-44__session_11",
+          "conv-44__session_17",
+          "conv-44__session_7",
+          "conv-44__session_19",
+          "conv-44__session_5",
+          "conv-44__session_27",
+          "conv-44__session_24",
+          "conv-44__session_18",
+          "conv-44__session_14",
+          "conv-44__session_15",
+          "conv-44__session_13",
+          "conv-44__session_23",
+          "conv-44__session_6",
+          "conv-44__session_1",
+          "conv-44__session_22"
+        ],
+        "hit_chunk_ids": [
+          "conv-44__session_7::qa_6::c_0",
+          "conv-44__session_2::qa_7::c_0",
+          "conv-44__session_27::qa_2::c_0",
+          "conv-44__session_26::qa_16::c_0",
+          "conv-44__session_28::qa_5::c_0",
+          "conv-44__session_13::qa_4::c_0",
+          "conv-44__session_23::qa_6::c_0",
+          "conv-44__session_2::qa_9::c_0",
+          "conv-44__session_16::qa_5::c_0",
+          "conv-44__session_4::qa_9::c_0",
+          "conv-44__session_11::qa_3::c_0",
+          "conv-44__session_17::qa_6::c_0",
+          "conv-44__session_7::qa_2::c_0",
+          "conv-44__session_19::qa_1::c_0",
+          "conv-44__session_5::qa_2::c_0",
+          "conv-44__session_27::qa_5::c_0",
+          "conv-44__session_24::qa_1::c_0",
+          "conv-44__session_18::qa_10::c_0",
+          "conv-44__session_14::qa_12::c_0",
+          "conv-44__session_15::qa_8::c_0",
+          "conv-44__session_13::qa_3::c_0",
+          "conv-44__session_23::qa_7::c_0",
+          "conv-44__session_6::qa_1::c_0",
+          "conv-44__session_1::qa_12::c_0",
+          "conv-44__session_22::qa_1::c_0"
+        ],
+        "timing_ms": 2650.01
+      },
+      {
+        "reason": "Check independently whether Andrew himself names a childhood dog, rather than Audrey's Max.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 115,
+        "layer2_hits": 4,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "close",
+          "hopes",
+          "buddy",
+          "max",
+          "one",
+          "d24",
+          "named",
+          "conv-44",
+          "worries",
+          "buddies",
+          "pup",
+          "05",
+          "remind",
+          "toby",
+          "tennis",
+          "park",
+          "kissing",
+          "playful",
+          "19",
+          "6"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-44__session_13",
+          "conv-44__session_5",
+          "conv-44__session_14",
+          "conv-44__session_1",
+          "conv-44__session_2",
+          "conv-44__session_12",
+          "conv-44__session_27"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-44__session_24",
+          "conv-44__session_14",
+          "conv-44__session_28",
+          "conv-44__session_13",
+          "conv-44__session_23",
+          "conv-44__session_12",
+          "conv-44__session_27",
+          "conv-44__session_24",
+          "conv-44__session_14",
+          "conv-44__session_19",
+          "conv-44__session_20",
+          "conv-44__session_2",
+          "conv-44__session_28",
+          "conv-44__session_6",
+          "conv-44__session_16",
+          "conv-44__session_13",
+          "conv-44__session_12",
+          "conv-44__session_23",
+          "conv-44__session_26",
+          "conv-44__session_27",
+          "conv-44__session_11",
+          "conv-44__session_5",
+          "conv-44__session_17",
+          "conv-44__session_15",
+          "conv-44__session_1"
+        ],
+        "hit_chunk_ids": [
+          "conv-44__session_24::qa_1::c_0",
+          "conv-44__session_14::qa_12::c_0",
+          "conv-44__session_28::qa_5::c_0",
+          "conv-44__session_13::qa_4::c_0",
+          "conv-44__session_23::qa_6::c_0",
+          "conv-44__session_12::qa_4::c_0",
+          "conv-44__session_27::qa_6::c_0",
+          "conv-44__session_24::qa_5::c_0",
+          "conv-44__session_14::qa_6::c_0",
+          "conv-44__session_19::qa_1::c_0",
+          "conv-44__session_20::qa_5::c_0",
+          "conv-44__session_2::qa_9::c_0",
+          "conv-44__session_28::qa_6::c_0",
+          "conv-44__session_6::qa_2::c_0",
+          "conv-44__session_16::qa_6::c_0",
+          "conv-44__session_13::qa_5::c_0",
+          "conv-44__session_12::qa_2::c_0",
+          "conv-44__session_23::qa_7::c_0",
+          "conv-44__session_26::qa_9::c_0",
+          "conv-44__session_27::qa_5::c_0",
+          "conv-44__session_11::qa_17::c_0",
+          "conv-44__session_5::qa_2::c_0",
+          "conv-44__session_17::qa_4::c_0",
+          "conv-44__session_15::qa_2::c_0",
+          "conv-44__session_1::qa_4::c_0"
+        ],
+        "timing_ms": 1019.53
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6295,
+        "output": 105,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6400
+      },
+      {
+        "turn_index": 1,
+        "input": 7363,
+        "output": 57,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 13564
+      },
+      {
+        "turn_index": 2,
+        "input": 735,
+        "output": 201,
+        "cache_read": 13312,
+        "cache_write": 0,
+        "total_tokens": 14248
+      },
+      {
+        "turn_index": 3,
+        "input": 6671,
+        "output": 62,
+        "cache_read": 13952,
+        "cache_write": 0,
+        "total_tokens": 20685
+      },
+      {
+        "turn_index": 4,
+        "input": 14194,
+        "output": 58,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 14252
+      },
+      {
+        "turn_index": 0,
+        "input": 448,
+        "output": 267,
+        "cache_read": 14080,
+        "cache_write": 0,
+        "total_tokens": 14795
+      },
+      {
+        "turn_index": 1,
+        "input": 2690,
+        "output": 195,
+        "cache_read": 6016,
+        "cache_write": 0,
+        "total_tokens": 8901
+      },
+      {
+        "turn_index": 2,
+        "input": 8251,
+        "output": 275,
+        "cache_read": 8576,
+        "cache_write": 0,
+        "total_tokens": 17102
+      },
+      {
+        "turn_index": 3,
+        "input": 7692,
+        "output": 58,
+        "cache_read": 16640,
+        "cache_write": 0,
+        "total_tokens": 24390
+      },
+      {
+        "turn_index": 9,
+        "input": 14449,
+        "output": 88,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 14537
+      },
+      {
+        "turn_index": 9,
+        "input": 8662,
+        "output": 58,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 8720
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_5a8f27d7d5fb",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-44__session_13",
+      "doc_version": "dv_49b16cc4c6",
+      "section_id": "conv-44__session_13::qa_4",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          1706,
+          2235
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "11ff7eac0aef"
+    },
+    {
+      "receipt_id": "rcpt_6f4b3e4094fe",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-44__session_2",
+      "doc_version": "dv_38e38a38f0",
+      "section_id": "conv-44__session_2::qa_9",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          2770,
+          3304
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "2f14d4dd8e55"
+    },
+    {
+      "receipt_id": "rcpt_960d3c8af83e",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-44__session_7",
+      "doc_version": "dv_757dfbb82d",
+      "section_id": "conv-44__session_7::root",
+      "read_scope": "DOC_INSPECT_CARD",
+      "actual_read_ranges": [],
+      "unread_child_section_ids": [
+        "conv-44__session_7::qa_1",
+        "conv-44__session_7::qa_2",
+        "conv-44__session_7::qa_3",
+        "conv-44__session_7::qa_4",
+        "conv-44__session_7::qa_5",
+        "conv-44__session_7::qa_6",
+        "conv-44__session_7::qa_7"
+      ],
+      "is_truncated": true,
+      "sha256_prefix": "193d4282deda"
+    },
+    {
+      "receipt_id": "rcpt_3721efd41308",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-44__session_24",
+      "doc_version": "dv_00edd1a1e6",
+      "section_id": "conv-44__session_24::root",
+      "read_scope": "DOC_INSPECT_CARD",
+      "actual_read_ranges": [],
+      "unread_child_section_ids": [
+        "conv-44__session_24::qa_1",
+        "conv-44__session_24::qa_2",
+        "conv-44__session_24::qa_3",
+        "conv-44__session_24::qa_4",
+        "conv-44__session_24::qa_5",
+        "conv-44__session_24::qa_6",
+        "conv-44__session_24::qa_7",
+        "conv-44__session_24::qa_8",
+        "conv-44__session_24::qa_9",
+        "conv-44__session_24::qa_10",
+        "conv-44__session_24::qa_11"
+      ],
+      "is_truncated": true,
+      "sha256_prefix": "edfe2748a9a6"
+    },
+    {
+      "receipt_id": "rcpt_3f4bc598482c",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-44__session_14",
+      "doc_version": "dv_28ac4cd12f",
+      "section_id": "conv-44__session_14::root",
+      "read_scope": "DOC_INSPECT_CARD",
+      "actual_read_ranges": [],
+      "unread_child_section_ids": [
+        "conv-44__session_14::qa_1",
+        "conv-44__session_14::qa_2",
+        "conv-44__session_14::qa_3",
+        "conv-44__session_14::qa_4",
+        "conv-44__session_14::qa_5",
+        "conv-44__session_14::qa_6",
+        "conv-44__session_14::qa_7",
+        "conv-44__session_14::qa_8",
+        "conv-44__session_14::qa_9",
+        "conv-44__session_14::qa_10",
+        "conv-44__session_14::qa_11",
+        "conv-44__session_14::qa_12",
+        "conv-44__session_14::qa_13",
+        "conv-44__session_14::qa_14"
+      ],
+      "is_truncated": true,
+      "sha256_prefix": "3d89f27079e1"
+    },
+    {
+      "receipt_id": "rcpt_35cb500259d4",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-44__session_27",
+      "doc_version": "dv_35579815d8",
+      "section_id": "conv-44__session_27::root",
+      "read_scope": "DOC_INSPECT_CARD",
+      "actual_read_ranges": [],
+      "unread_child_section_ids": [
+        "conv-44__session_27::qa_1",
+        "conv-44__session_27::qa_2",
+        "conv-44__session_27::qa_3",
+        "conv-44__session_27::qa_4",
+        "conv-44__session_27::qa_5",
+        "conv-44__session_27::qa_6",
+        "conv-44__session_27::qa_7",
+        "conv-44__session_27::qa_8",
+        "conv-44__session_27::qa_9"
+      ],
+      "is_truncated": true,
+      "sha256_prefix": "4940b04dfb3e"
+    },
+    {
+      "receipt_id": "rcpt_2f4a4cf95d2a",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-44__session_28",
+      "doc_version": "dv_1a04ab524c",
+      "section_id": "conv-44__session_28::root",
+      "read_scope": "DOC_INSPECT_CARD",
+      "actual_read_ranges": [],
+      "unread_child_section_ids": [
+        "conv-44__session_28::qa_1",
+        "conv-44__session_28::qa_2",
+        "conv-44__session_28::qa_3",
+        "conv-44__session_28::qa_4",
+        "conv-44__session_28::qa_5",
+        "conv-44__session_28::qa_6",
+        "conv-44__session_28::qa_7",
+        "conv-44__session_28::qa_8",
+        "conv-44__session_28::qa_9"
+      ],
+      "is_truncated": true,
+      "sha256_prefix": "e58bb8135907"
+    },
+    {
+      "receipt_id": "rcpt_e141208d8787",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-44__session_7",
+      "doc_version": "dv_757dfbb82d",
+      "section_id": "conv-44__session_7::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          2631
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "757dfbb82d36"
+    },
+    {
+      "receipt_id": "rcpt_f6df364dc44f",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-44__session_24",
+      "doc_version": "dv_00edd1a1e6",
+      "section_id": "conv-44__session_24::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3777
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "00edd1a1e6e9"
+    },
+    {
+      "receipt_id": "rcpt_1c9bee21f5a9",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-44__session_14",
+      "doc_version": "dv_28ac4cd12f",
+      "section_id": "conv-44__session_14::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          5914
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "28ac4cd12f10"
+    },
+    {
+      "receipt_id": "rcpt_74fd9896c2c2",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-44__session_27",
+      "doc_version": "dv_35579815d8",
+      "section_id": "conv-44__session_27::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3988
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "35579815d803"
+    },
+    {
+      "receipt_id": "rcpt_bcb5035800b8",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-44__session_28",
+      "doc_version": "dv_1a04ab524c",
+      "section_id": "conv-44__session_28::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3953
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "1a04ab524cbc"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_483ff9e5148849848113941c76af50b9|fc_00ec8bc1f99a58d7016b0ee912688887d09352d096b27dfd76",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_483ff9e5148849848113941c76af50b9|fc_00ec8bc1f99a58d7016b0ee912688887d09352d096b27dfd76",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-44__session_7",
+          "conv-44__session_2",
+          "conv-44__session_27",
+          "conv-44__session_26",
+          "conv-44__session_28",
+          "conv-44__session_13",
+          "conv-44__session_23",
+          "conv-44__session_16",
+          "conv-44__session_4",
+          "conv-44__session_11",
+          "conv-44__session_17",
+          "conv-44__session_19",
+          "conv-44__session_5",
+          "conv-44__session_24",
+          "conv-44__session_18",
+          "conv-44__session_14",
+          "conv-44__session_15",
+          "conv-44__session_6",
+          "conv-44__session_1",
+          "conv-44__session_22"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/20 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=147) | mode=SORT_ONLY | jev_reranked=true | 2650.01ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=20 | candidate_pool=147 | Advice: Hits span "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_8d25c1fb2b014e4fa0e92c25f09dc543|fc_00ec8bc1f99a58d7016b0ee91718a887d086680d56ea52300d",
+          "name": "read_node",
+          "docId": "conv-44__session_13",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_8d25c1fb2b014e4fa0e92c25f09dc543|fc_00ec8bc1f99a58d7016b0ee91718a887d086680d56ea52300d",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-44__session_13"
+        ],
+        "receiptIds": [
+          "rcpt_5a8f27d7d5fb"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-44__session_13 \"conv-44 Session 13 (3:52 pm on 27 July, 2023)\" | path=\"conv-44 Session 13 (3:52 pm on 27 July, 2023) > Turn 4: [D13:7] [Andrew | 3:52 pm on 27 July, 2023] Wow, they sound amaz\"]\n[ReadReceipt: rcpt_5a8f27d7d5fb | doc_cite=[conv-44__session_13"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_d7cfb085e1114267b6912bd270164195|fc_00ec8bc1f99a58d7016b0ee91a7c6887d0875595f077644db8",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_d7cfb085e1114267b6912bd270164195|fc_00ec8bc1f99a58d7016b0ee91a7c6887d0875595f077644db8",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-44__session_24",
+          "conv-44__session_14",
+          "conv-44__session_28",
+          "conv-44__session_13",
+          "conv-44__session_23",
+          "conv-44__session_12",
+          "conv-44__session_27",
+          "conv-44__session_19",
+          "conv-44__session_20",
+          "conv-44__session_2",
+          "conv-44__session_6",
+          "conv-44__session_16",
+          "conv-44__session_26",
+          "conv-44__session_11",
+          "conv-44__session_5",
+          "conv-44__session_17",
+          "conv-44__session_15",
+          "conv-44__session_1"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-18/18 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=115) | mode=SORT_ONLY | jev_reranked=true | 1019.53ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=18 | candidate_pool=115 | Advice: Hits span "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_19896ec9ce0c419698b5484986f50f3d|fc_00ec8bc1f99a58d7016b0ee91e014c87d094f22166ba612f48",
+          "name": "read_node",
+          "docId": "conv-44__session_2",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_19896ec9ce0c419698b5484986f50f3d|fc_00ec8bc1f99a58d7016b0ee91e014c87d094f22166ba612f48",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-44__session_2"
+        ],
+        "receiptIds": [
+          "rcpt_6f4b3e4094fe"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-44__session_2 \"conv-44 Session 2 (2:42 pm on 2 April, 2023)\" | path=\"conv-44 Session 2 (2:42 pm on 2 April, 2023) > Turn 9: [D2:17] [Audrey | 2:42 pm on 2 April, 2023] Our furry friends ma\"]\n[ReadReceipt: rcpt_6f4b3e4094fe | doc_cite=[conv-44__session_2#L37"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\boxed{Insufficient evidence}\n\nAndrew mentions his family’s dog but does not name it. [conv-44__session_2#L37-L40] Max was Audrey’s childhood dog. [conv-44__session_13#L17-L20]"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Abstention Unread Guard] Before concluding Insufficient evidence, high-ranked surfaced candidate document(s) remain unread via `read_node`:\n  - #1 doc=conv-44__session_7 \"conv-44 Session 7 (11:27 am on 2 June, 2023)\"\n  - #1 doc=conv-44__session_24 \"conv-44 Session 24 (6:12 pm on 19 October, 202"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_e9e5c236f0094094a30c22c18d4d21e4|fc_065a767e477d3f25016b0ee92141d487d0b016878b10dc8052",
+          "name": "read_node",
+          "docId": "conv-44__session_7",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_6830e36a35f6459888ff6435b8487e4b|fc_065a767e477d3f25016b0ee922830487d0ab6d89264d3a01ba",
+          "name": "read_node",
+          "docId": "conv-44__session_24",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_78f6c487d4424504b11274724674b630|fc_065a767e477d3f25016b0ee922830887d090b5e091b6ee7b24",
+          "name": "read_node",
+          "docId": "conv-44__session_14",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_88de29b893dd4cecaa353214cf7ebb34|fc_065a767e477d3f25016b0ee922830887d09eb95ccc43feaeaa",
+          "name": "read_node",
+          "docId": "conv-44__session_27",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_7c6a5d0604f740debec00aaba8e57448|fc_065a767e477d3f25016b0ee922830887d0af6e0201d8814c0a",
+          "name": "read_node",
+          "docId": "conv-44__session_28",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_e9e5c236f0094094a30c22c18d4d21e4|fc_065a767e477d3f25016b0ee92141d487d0b016878b10dc8052",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[read_node NOT_FOUND] Section 'conv-44__session_7' not found in document 'conv-44__session_7'."
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_6830e36a35f6459888ff6435b8487e4b|fc_065a767e477d3f25016b0ee922830487d0ab6d89264d3a01ba",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[read_node NOT_FOUND] Section 'conv-44__session_24' not found in document 'conv-44__session_24'."
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_78f6c487d4424504b11274724674b630|fc_065a767e477d3f25016b0ee922830887d090b5e091b6ee7b24",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[read_node NOT_FOUND] Section 'conv-44__session_14' not found in document 'conv-44__session_14'."
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_88de29b893dd4cecaa353214cf7ebb34|fc_065a767e477d3f25016b0ee922830887d09eb95ccc43feaeaa",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[read_node NOT_FOUND] Section 'conv-44__session_27' not found in document 'conv-44__session_27'."
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_7c6a5d0604f740debec00aaba8e57448|fc_065a767e477d3f25016b0ee922830887d0af6e0201d8814c0a",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[read_node NOT_FOUND] Section 'conv-44__session_28' not found in document 'conv-44__session_28'."
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_906f12d10b124f429a06c3aaa54ef425|fc_0da0df517c30220a016b0ee92415b087d0b269869262d20ac5",
+          "name": "read_node",
+          "docId": "conv-44__session_7",
+          "action": "INSPECT_DOC_CARD"
+        },
+        {
+          "id": "call_5885d47022874ac4a87a88e34663146d|fc_0da0df517c30220a016b0ee924f8c487d0b8ae51fdc70bbef7",
+          "name": "read_node",
+          "docId": "conv-44__session_24",
+          "action": "INSPECT_DOC_CARD"
+        },
+        {
+          "id": "call_6b9c3fa9dd644028b51868d0fd8a5521|fc_0da0df517c30220a016b0ee924f8c487d08c17e917fb6cc698",
+          "name": "read_node",
+          "docId": "conv-44__session_14",
+          "action": "INSPECT_DOC_CARD"
+        },
+        {
+          "id": "call_dd25a9053cdc44a28f9e33f83de39c8b|fc_0da0df517c30220a016b0ee924f8c487d09f8418d742c228f4",
+          "name": "read_node",
+          "docId": "conv-44__session_27",
+          "action": "INSPECT_DOC_CARD"
+        },
+        {
+          "id": "call_1e3a502863d44219ad64d8830b5e472e|fc_0da0df517c30220a016b0ee924f8c487d09bb99ac2adbb8802",
+          "name": "read_node",
+          "docId": "conv-44__session_28",
+          "action": "INSPECT_DOC_CARD"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_906f12d10b124f429a06c3aaa54ef425|fc_0da0df517c30220a016b0ee92415b087d0b269869262d20ac5",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-44__session_7"
+        ],
+        "receiptIds": [
+          "rcpt_960d3c8af83e"
+        ],
+        "textPreview": "[read_node INSPECT_DOC_CARD | doc=conv-44__session_7 \"conv-44 Session 7 (11:27 am on 2 June, 2023)\" | path=\"conv-44 Session 7 (11:27 am on 2 June, 2023)\"]\n[ReadReceipt: rcpt_960d3c8af83e | ranges=[] | bytes=540 | sha256=193d4282deda | truncated=true]\n[Document Navigation Map]\nAI_Nav_Hint (non-author"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_5885d47022874ac4a87a88e34663146d|fc_0da0df517c30220a016b0ee924f8c487d0b8ae51fdc70bbef7",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-44__session_24"
+        ],
+        "receiptIds": [
+          "rcpt_3721efd41308"
+        ],
+        "textPreview": "[read_node INSPECT_DOC_CARD | doc=conv-44__session_24 \"conv-44 Session 24 (6:12 pm on 19 October, 2023)\" | path=\"conv-44 Session 24 (6:12 pm on 19 October, 2023)\"]\n[ReadReceipt: rcpt_3721efd41308 | ranges=[] | bytes=540 | sha256=edfe2748a9a6 | truncated=true]\n[Document Navigation Map]\nAI_Nav_Hint (n"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_6b9c3fa9dd644028b51868d0fd8a5521|fc_0da0df517c30220a016b0ee924f8c487d08c17e917fb6cc698",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-44__session_14"
+        ],
+        "receiptIds": [
+          "rcpt_3f4bc598482c"
+        ],
+        "textPreview": "[read_node INSPECT_DOC_CARD | doc=conv-44__session_14 \"conv-44 Session 14 (11:05 am on 4 August, 2023)\" | path=\"conv-44 Session 14 (11:05 am on 4 August, 2023)\"]\n[ReadReceipt: rcpt_3f4bc598482c | ranges=[] | bytes=539 | sha256=3d89f27079e1 | truncated=true]\n[Document Navigation Map]\nAI_Nav_Hint (non"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_dd25a9053cdc44a28f9e33f83de39c8b|fc_0da0df517c30220a016b0ee924f8c487d09f8418d742c228f4",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-44__session_27"
+        ],
+        "receiptIds": [
+          "rcpt_35cb500259d4"
+        ],
+        "textPreview": "[read_node INSPECT_DOC_CARD | doc=conv-44__session_27 \"conv-44 Session 27 (7:59 pm on 4 November, 2023)\" | path=\"conv-44 Session 27 (7:59 pm on 4 November, 2023)\"]\n[ReadReceipt: rcpt_35cb500259d4 | ranges=[] | bytes=540 | sha256=4940b04dfb3e | truncated=true]\n[Document Navigation Map]\nAI_Nav_Hint (n"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_1e3a502863d44219ad64d8830b5e472e|fc_0da0df517c30220a016b0ee924f8c487d09bb99ac2adbb8802",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-44__session_28"
+        ],
+        "receiptIds": [
+          "rcpt_2f4a4cf95d2a"
+        ],
+        "textPreview": "[read_node INSPECT_DOC_CARD | doc=conv-44__session_28 \"conv-44 Session 28 (9:02 am on 22 November, 2023)\" | path=\"conv-44 Session 28 (9:02 am on 22 November, 2023)\"]\n[ReadReceipt: rcpt_2f4a4cf95d2a | ranges=[] | bytes=538 | sha256=e58bb8135907 | truncated=true]\n[Document Navigation Map]\nAI_Nav_Hint "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_d47191e2f32a454897cd69ae7ceb44e9|fc_0859d9b652c62328016b0ee9277cd087d0a8c08051a9cbd55a",
+          "name": "read_node",
+          "docId": "conv-44__session_7",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_7d983b26c9af42d7bd5bac723e226e2a|fc_0859d9b652c62328016b0ee928c7f487d08c192f1c9ed3da73",
+          "name": "read_node",
+          "docId": "conv-44__session_24",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_b755b086fda14a868aeafe688adfcc18|fc_0859d9b652c62328016b0ee928c7f487d08b02f81cd4a7ceb8",
+          "name": "read_node",
+          "docId": "conv-44__session_14",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_8f23157c03ac4bb497f6275d9a0c54c5|fc_0859d9b652c62328016b0ee928c7f487d0884698a77244fbae",
+          "name": "read_node",
+          "docId": "conv-44__session_27",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_4ba9a5a0229046b088bdb73d1a301efe|fc_0859d9b652c62328016b0ee928c7f487d08a9c29d0c429a656",
+          "name": "read_node",
+          "docId": "conv-44__session_28",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_d47191e2f32a454897cd69ae7ceb44e9|fc_0859d9b652c62328016b0ee9277cd087d0a8c08051a9cbd55a",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-44__session_7"
+        ],
+        "receiptIds": [
+          "rcpt_e141208d8787"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-44__session_7 \"conv-44 Session 7 (11:27 am on 2 June, 2023)\" | path=\"conv-44 Session 7 (11:27 am on 2 June, 2023)\"]\n[ReadReceipt: rcpt_e141208d8787 | doc_cite=[conv-44__session_7#L1-L29] | ranges=[[0,2631]] | bytes=2631 | sha256=757dfbb82d36 | truncated=fal"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_7d983b26c9af42d7bd5bac723e226e2a|fc_0859d9b652c62328016b0ee928c7f487d08c192f1c9ed3da73",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-44__session_24"
+        ],
+        "receiptIds": [
+          "rcpt_f6df364dc44f"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-44__session_24 \"conv-44 Session 24 (6:12 pm on 19 October, 2023)\" | path=\"conv-44 Session 24 (6:12 pm on 19 October, 2023)\"]\n[ReadReceipt: rcpt_f6df364dc44f | doc_cite=[conv-44__session_24#L1-L47] | ranges=[[0,3777]] | bytes=3777 | sha256=00edd1a1e6e9 | tru"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_b755b086fda14a868aeafe688adfcc18|fc_0859d9b652c62328016b0ee928c7f487d08b02f81cd4a7ceb8",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-44__session_14"
+        ],
+        "receiptIds": [
+          "rcpt_1c9bee21f5a9"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-44__session_14 \"conv-44 Session 14 (11:05 am on 4 August, 2023)\" | path=\"conv-44 Session 14 (11:05 am on 4 August, 2023)\"]\n[ReadReceipt: rcpt_1c9bee21f5a9 | doc_cite=[conv-44__session_14#L1-L57] | ranges=[[0,5914]] | bytes=5914 | sha256=28ac4cd12f10 | trunc"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_8f23157c03ac4bb497f6275d9a0c54c5|fc_0859d9b652c62328016b0ee928c7f487d0884698a77244fbae",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-44__session_27"
+        ],
+        "receiptIds": [
+          "rcpt_74fd9896c2c2"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-44__session_27 \"conv-44 Session 27 (7:59 pm on 4 November, 2023)\" | path=\"conv-44 Session 27 (7:59 pm on 4 November, 2023)\"]\n[ReadReceipt: rcpt_74fd9896c2c2 | doc_cite=[conv-44__session_27#L1-L39] | ranges=[[0,3988]] | bytes=3988 | sha256=35579815d803 | tru"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_4ba9a5a0229046b088bdb73d1a301efe|fc_0859d9b652c62328016b0ee928c7f487d08a9c29d0c429a656",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-44__session_28"
+        ],
+        "receiptIds": [
+          "rcpt_bcb5035800b8"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-44__session_28 \"conv-44 Session 28 (9:02 am on 22 November, 2023)\" | path=\"conv-44 Session 28 (9:02 am on 22 November, 2023)\"]\n[ReadReceipt: rcpt_bcb5035800b8 | doc_cite=[conv-44__session_28#L1-L39] | ranges=[[0,3953]] | bytes=3953 | sha256=1a04ab524cbc | t"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\boxed{Insufficient evidence}\n\nAndrew mentions his family’s dog but does not name it. [conv-44__session_2#L37-L40] Max was Audrey’s childhood dog. [conv-44__session_13#L17-L20]"
+    }
+  ]
+}

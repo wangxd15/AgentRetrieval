@@ -47,6 +47,13 @@ import {
   type ExpansionSeedInput,
 } from "./sag2-analyzer.ts";
 import {
+  filterSag2ExpandedTermsPostExtraction,
+  filterSag2ExpandedTermsWithLlm,
+  resolveSag2FilterConfig,
+  SAG2_CANDIDATE_POOL_LIMIT,
+  type Sag2LlmFilterConfig,
+} from "./sag2-filter.ts";
+import {
   bodyCandidatesSmall,
   buildPreviewSnippet,
   dfBodyMap,
@@ -310,6 +317,8 @@ export interface TsSearchEngineOptions {
   sparseModelDir?: string;
   env?: Record<string, string | undefined>;
   sparseDocEncoder?: SparseDocumentEncoderBackend;
+  sag2FilterConfig?: Sag2LlmFilterConfig | null;
+  enableSag2PostClean?: boolean;
 }
 
 export class TsSearchEngine {
@@ -321,6 +330,8 @@ export class TsSearchEngine {
 
   private sparseEncoder: SparseQueryEncoder | null = null;
   private sparseDocEncoder: SparseDocumentEncoderBackend | null = null;
+  private readonly sag2FilterConfig: Sag2LlmFilterConfig | null;
+  private readonly defaultEnableSag2PostClean: boolean;
   private sparseQueryCache = new Map<string, SparseQueryVector>();
   private wpShatterCache = new Map<string, number>();
   private jevScoreCache = new Map<string, number>();
@@ -332,6 +343,14 @@ export class TsSearchEngine {
     this.customEnv = options.env;
     this.explicitSparseModelDir = options.sparseModelDir;
     this.sparseDocEncoder = options.sparseDocEncoder ?? null;
+    this.sag2FilterConfig =
+      options.sag2FilterConfig !== undefined
+        ? options.sag2FilterConfig
+        : resolveSag2FilterConfig(this.repoRoot, this.customEnv);
+    const postCleanEnv =
+      this.customEnv?.AR_SAG2_POST_CLEAN?.trim() ?? process.env.AR_SAG2_POST_CLEAN?.trim();
+    this.defaultEnableSag2PostClean =
+      options.enableSag2PostClean ?? (postCleanEnv === "1" || postCleanEnv === "true");
   }
 
   private resolveSparseModelDir(): string {
@@ -630,6 +649,7 @@ export class TsSearchEngine {
       allowedZvecFilter: string | null;
       aggByOrd: Map<number, CandAgg>;
       r1Depth: number;
+      cleanSag2Expansion?: boolean;
     },
   ): Promise<{
     expandedTerms: string[];
@@ -817,11 +837,15 @@ export class TsSearchEngine {
       },
     });
 
+    const usePostClean = Boolean(params.cleanSag2Expansion || this.defaultEnableSag2PostClean);
+    const useLlmFilter = Boolean(this.sag2FilterConfig);
+    const expandPoolLimit =
+      usePostClean || useLlmFilter ? Math.max(JEV_TERM_LIMIT, SAG2_CANDIDATE_POOL_LIMIT) : JEV_TERM_LIMIT;
     let expandRes = runExpandTerms(
       {
         question: origQuery,
         seeds,
-        limit: JEV_TERM_LIMIT,
+        limit: expandPoolLimit,
         maxCandidateChunks: JEV_PHRASE_CANDIDATE_LIMIT,
       },
       makeExpandDeps(false),
@@ -831,20 +855,35 @@ export class TsSearchEngine {
         {
           question: origQuery,
           seeds,
-          limit: JEV_TERM_LIMIT,
+          limit: expandPoolLimit,
           maxCandidateChunks: null,
         },
         makeExpandDeps(true),
       );
     }
 
-    const expandedObjs = (expandRes.ok ? expandRes.terms : []).filter((t) => {
+    const validRawExpanded = (expandRes.ok ? expandRes.terms : []).filter((t) => {
       HEX_ID_RE.lastIndex = 0;
       if (HEX_ID_RE.test(t.term)) return false;
       if (RM3_OPAQUE_ID_RE.test(t.term)) return false;
       const low = t.term.toLowerCase();
       return low !== "wiki" && low !== "msgs" && low !== "refs";
     });
+    const cleanExpandedPool =
+      usePostClean || useLlmFilter
+        ? filterSag2ExpandedTermsPostExtraction(validRawExpanded, expandPoolLimit)
+        : validRawExpanded;
+    let expandedObjs = cleanExpandedPool.slice(0, JEV_TERM_LIMIT);
+    if (this.sag2FilterConfig && cleanExpandedPool.length > 0) {
+      const llmPicked = await filterSag2ExpandedTermsWithLlm({
+        question: origQuery,
+        candidates: cleanExpandedPool,
+        config: this.sag2FilterConfig,
+      });
+      if (llmPicked && llmPicked.length >= 3) {
+        expandedObjs = llmPicked;
+      }
+    }
     const expandedTerms = expandedObjs.map((t) => t.term);
     if (expandedObjs.length === 0) {
       return { expandedTerms: [], hopSortedOrds: [], hopBestHits: new Map() };
@@ -1917,6 +1956,7 @@ export class TsSearchEngine {
       r0RankedPool: number[];
       aggByOrd: Map<number, CandAgg>;
       topK: number;
+      cleanSag2Expansion?: boolean;
     },
   ): Promise<{
     expandedTerms: string[];
@@ -1942,6 +1982,7 @@ export class TsSearchEngine {
       allowedZvecFilter: params.allowedZvecFilter,
       aggByOrd: params.aggByOrd,
       r1Depth: Math.max(params.topK * 2, JEV_POOL),
+      cleanSag2Expansion: params.cleanSag2Expansion,
     });
 
     if (expandedTerms.length === 0 || hopSortedOrds.length === 0) {
@@ -2012,6 +2053,7 @@ export class TsSearchEngine {
     const topK = Math.max(1, Math.min(Math.trunc(Number(params.top_k ?? 12)), 200));
     const mergePolicy = String(params.multi_qi_merge_policy ?? "RRF_WITH_PER_QI_QUOTA");
     const enableSag2 = Boolean(params.enable_entity_expansion || params.enable_sag2);
+    const cleanSag2Expansion = Boolean(params.clean_sag2_expansion);
     const perQiQuota = Math.trunc(Number(params.per_qi_quota ?? 2));
     const rankingBoostTerms = Array.isArray(params.ranking_boost_terms)
       ? params.ranking_boost_terms.map((t) => String(t ?? "").trim()).filter(Boolean)
@@ -2870,6 +2912,7 @@ export class TsSearchEngine {
             allowedZvecFilter,
             aggByOrd,
             r1Depth: Math.max(topK * 2, r1JevPoolLimit),
+            cleanSag2Expansion,
           });
           for (const t of hopRes.expandedTerms) {
             if (!expandedTerms.includes(t)) expandedTerms.push(t);
@@ -2997,6 +3040,7 @@ export class TsSearchEngine {
         r0RankedPool: finalOrds,
         aggByOrd,
         topK: effectiveTopK,
+        cleanSag2Expansion,
       });
       expandedTerms = r1Res.expandedTerms;
       protectedOrds = r1Res.protectedOrds;

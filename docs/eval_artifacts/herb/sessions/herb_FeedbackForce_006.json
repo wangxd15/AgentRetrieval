@@ -1,0 +1,960 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "herb",
+  "corpus_version": "snap_herb_v11_ee0843b8b4",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/herb/snap_herb_v11_ee0843b8b4",
+  "query_id": "herb_FeedbackForce_006",
+  "eval_track": "COVERAGE_NUGGETS",
+  "question": "What new features about integration with enterprise systems are added to FeedbackForce?",
+  "final_answer_text": "FeedbackForce’s enterprise-integration additions center on a **middleware layer** that connects to enterprise interfaces without requiring changes to the core application logic. [FeedbackForce/product_dev_backAIX_1#L22-L24]\n\n- **Two-way JSON and XML conversion:** JSON-to-XML conversion supports enterprise systems that require XML input; XML-to-JSON conversion supports the reverse flow. The middleware is reported as fully integrated with enterprise system interfaces. [FeedbackForce/github_com_salesforce_backAIX_pull_5#L9-L13] [FeedbackForce/product_dev_FeedbackForce_5#L13-L14] [FeedbackForce/product_dev_FeedbackForce_8#L13-L14]\n- **Error handling and logging:** Conversion errors are handled gracefully, with relevant details logged for debugging and the conversion process not interrupted unnecessarily. Unit tests simulate error scenarios. [FeedbackForce/product_dev_FeedbackForce_6#L13-L15] [FeedbackForce/20260813-0-5b87c#L9-L9]\n- **High-volume processing:** Middleware optimization improved handling of large data volumes by **30% in initial tests**, supporting scalability under heavy load. [FeedbackForce/product_dev_FeedbackForce_6#L19-L20] [FeedbackForce/product_dev_FeedbackForce_7#L11-L13]\n\nThe team identified **SAP and Oracle as priorities** because of their high data flows; the excerpts do not explicitly confirm individual integrations with either system. [FeedbackForce/product_dev_FeedbackForce_7#L19-L21]",
+  "wall_clock_ms": 106667,
+  "aborted_or_timed_out": false,
+  "turn_count": 5,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 106085,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 2091,
+    "max_search_calls": 8,
+    "used_search_calls": 1,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 29400,
+    "max_jev_calls": 32,
+    "used_jev_calls": 1,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 106690
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 1,
+    "queryEntityLedgerCalls": 1,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Identify FeedbackForce enterprise system integration feature additions and supporting primary documents.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "features",
+            "qi_text": "FeedbackForce enterprise systems integration new features"
+          }
+        ],
+        "hit_doc_ids": [
+          "FeedbackForce/product_dev_FeedbackForce_8",
+          "FeedbackForce/github_com_salesforce_backAIX_pull_5",
+          "FeedbackForce/20260813-0-5b87c",
+          "FeedbackForce/product_dev_FeedbackForce_5",
+          "FeedbackForce/product_dev_FeedbackForce_7",
+          "FeedbackForce/product_dev_FeedbackForce_4",
+          "herb_map/FeedbackForce",
+          "FeedbackForce/product_dev_backAIX_1",
+          "FeedbackForce/20260714-1-08110",
+          "FeedbackForce/20260714-0-ef6fd",
+          "FeedbackForce/product_dev_FeedbackForce_3",
+          "FeedbackForce/20260816-3-5c34e",
+          "FeedbackForce/20260714-2-14a78",
+          "FeedbackForce/product_dev_backAIX_2",
+          "FeedbackForce/product_dev_FeedbackForce_8",
+          "ForecastForce/20260724-0-2548a",
+          "FeedbackForce/product_dev_FeedbackForce_6",
+          "FeedbackForce/20260816-1-d8f9e",
+          "herb_map/FeedbackForce",
+          "FeedbackForce/product_dev_FeedbackForce_4",
+          "AutoTuneForce/product_dev_ATF_AIX_1",
+          "InsightForce/product_dev_ghtAIX_1",
+          "AnomalyForce/product_dev_AnomalyForce_1",
+          "FeedbackForce/20261124-4-c493b",
+          "FeedbackForce/20260714-6-d4800"
+        ],
+        "hit_chunk_ids": [
+          "FeedbackForce/product_dev_FeedbackForce_8::sec_1::c_0",
+          "FeedbackForce/github_com_salesforce_backAIX_pull_5::sec_1::c_0",
+          "FeedbackForce/20260813-0-5b87c::sec_1::c_0",
+          "FeedbackForce/product_dev_FeedbackForce_5::sec_1::c_0",
+          "FeedbackForce/product_dev_FeedbackForce_7::sec_1::c_0",
+          "FeedbackForce/product_dev_FeedbackForce_4::sec_1::c_0",
+          "herb_map/FeedbackForce::sec_5::c_0",
+          "FeedbackForce/product_dev_backAIX_1::sec_1::c_1",
+          "FeedbackForce/20260714-1-08110::sec_1::c_0",
+          "FeedbackForce/20260714-0-ef6fd::sec_1::c_0",
+          "FeedbackForce/product_dev_FeedbackForce_3::sec_1::c_0",
+          "FeedbackForce/20260816-3-5c34e::sec_1::c_0",
+          "FeedbackForce/20260714-2-14a78::sec_1::c_0",
+          "FeedbackForce/product_dev_backAIX_2::sec_1::c_0",
+          "FeedbackForce/product_dev_FeedbackForce_8::sec_1::c_1",
+          "ForecastForce/20260724-0-2548a::sec_1::c_0",
+          "FeedbackForce/product_dev_FeedbackForce_6::sec_1::c_1",
+          "FeedbackForce/20260816-1-d8f9e::sec_1::c_0",
+          "herb_map/FeedbackForce::sec_6::c_1",
+          "FeedbackForce/product_dev_FeedbackForce_4::sec_1::c_1",
+          "AutoTuneForce/product_dev_ATF_AIX_1::sec_1::c_0",
+          "InsightForce/product_dev_ghtAIX_1::sec_1::c_1",
+          "AnomalyForce/product_dev_AnomalyForce_1::sec_1::c_1",
+          "FeedbackForce/20261124-4-c493b::sec_1::c_0",
+          "FeedbackForce/20260714-6-d4800::sec_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 106,
+        "layer2_hits": 0,
+        "timing_ms": 2341.21
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "FeedbackForce/product_dev_FeedbackForce_8",
+        "section_id": "FeedbackForce/product_dev_FeedbackForce_8::sec_1",
+        "receipt_id": "rcpt_d46a1da1f33b",
+        "bytes_read": 3224,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "FeedbackForce/github_com_salesforce_backAIX_pull_5",
+        "section_id": "FeedbackForce/github_com_salesforce_backAIX_pull_5::sec_1",
+        "receipt_id": "rcpt_77dd0428d565",
+        "bytes_read": 1327,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "FeedbackForce/20260813-0-5b87c",
+        "section_id": "FeedbackForce/20260813-0-5b87c::sec_1",
+        "receipt_id": "rcpt_6d0ea8f425b8",
+        "bytes_read": 712,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "FeedbackForce/product_dev_FeedbackForce_5",
+        "section_id": "FeedbackForce/product_dev_FeedbackForce_5::sec_1",
+        "receipt_id": "rcpt_348a96c0497c",
+        "bytes_read": 3106,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "FeedbackForce/product_dev_FeedbackForce_7",
+        "section_id": "FeedbackForce/product_dev_FeedbackForce_7::sec_1",
+        "receipt_id": "rcpt_d0cbe87d914e",
+        "bytes_read": 3040,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "FeedbackForce/product_dev_FeedbackForce_6",
+        "section_id": "FeedbackForce/product_dev_FeedbackForce_6::sec_1",
+        "receipt_id": "rcpt_5f577a7724f9",
+        "bytes_read": 3613,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "FeedbackForce/product_dev_backAIX_1",
+        "section_id": "FeedbackForce/product_dev_backAIX_1::sec_1",
+        "receipt_id": "rcpt_7a4dc05c2635",
+        "bytes_read": 5779,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "FeedbackForce/product_dev_FeedbackForce_4",
+        "section_id": "FeedbackForce/product_dev_FeedbackForce_4::sec_1",
+        "receipt_id": "rcpt_5ce66847dcea",
+        "bytes_read": 3404,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "FeedbackForce/20260714-1-08110",
+        "section_id": "FeedbackForce/20260714-1-08110::sec_1",
+        "receipt_id": "rcpt_6b3cc07c236b",
+        "bytes_read": 550,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "FeedbackForce/20260714-0-ef6fd",
+        "section_id": "FeedbackForce/20260714-0-ef6fd::sec_1",
+        "receipt_id": "rcpt_16c448a28b61",
+        "bytes_read": 635,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "wiki_entity::herb_feedbackforce_json_to_xml_conversion_middleware_cc838e",
+        "section_id": "wiki_entity::herb_feedbackforce_json_to_xml_conversion_middleware_cc838e::sec_1",
+        "receipt_id": "rcpt_cae7f49de13c",
+        "bytes_read": 3494,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "FeedbackForce/20260813-1-6c204",
+        "section_id": "FeedbackForce/20260813-1-6c204::sec_1",
+        "receipt_id": "rcpt_7ea2841cc047",
+        "bytes_read": 516,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Identify FeedbackForce enterprise system integration feature additions and supporting primary documents.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 106,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "xml",
+          "json",
+          "conversion",
+          "david miller",
+          "compatible",
+          "converts",
+          "task",
+          "support",
+          "formats",
+          "streamline",
+          "enabling",
+          "require",
+          "core",
+          "changing",
+          "format",
+          "input",
+          "product_dev_feedbackforce_8",
+          "component",
+          "middleware",
+          "product_dev_feedbackforce_4"
+        ],
+        "protected_seed_doc_ids": [
+          "FeedbackForce/product_dev_FeedbackForce_4",
+          "FeedbackForce/product_dev_backAIX_1",
+          "FeedbackForce/product_dev_FeedbackForce_7",
+          "FeedbackForce/product_dev_FeedbackForce_8",
+          "FeedbackForce/product_dev_FeedbackForce_3",
+          "FeedbackForce/20260714-0-ef6fd",
+          "FeedbackForce/20260714-4-7f144",
+          "FeedbackForce/20260714-5-c3915",
+          "FeedbackForce/20260714-6-d4800"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "FeedbackForce/product_dev_FeedbackForce_8",
+          "FeedbackForce/github_com_salesforce_backAIX_pull_5",
+          "FeedbackForce/20260813-0-5b87c",
+          "FeedbackForce/product_dev_FeedbackForce_5",
+          "FeedbackForce/product_dev_FeedbackForce_7",
+          "FeedbackForce/product_dev_FeedbackForce_4",
+          "herb_map/FeedbackForce",
+          "FeedbackForce/product_dev_backAIX_1",
+          "FeedbackForce/20260714-1-08110",
+          "FeedbackForce/20260714-0-ef6fd",
+          "FeedbackForce/product_dev_FeedbackForce_3",
+          "FeedbackForce/20260816-3-5c34e",
+          "FeedbackForce/20260714-2-14a78",
+          "FeedbackForce/product_dev_backAIX_2",
+          "FeedbackForce/product_dev_FeedbackForce_8",
+          "ForecastForce/20260724-0-2548a",
+          "FeedbackForce/product_dev_FeedbackForce_6",
+          "FeedbackForce/20260816-1-d8f9e",
+          "herb_map/FeedbackForce",
+          "FeedbackForce/product_dev_FeedbackForce_4",
+          "AutoTuneForce/product_dev_ATF_AIX_1",
+          "InsightForce/product_dev_ghtAIX_1",
+          "AnomalyForce/product_dev_AnomalyForce_1",
+          "FeedbackForce/20261124-4-c493b",
+          "FeedbackForce/20260714-6-d4800"
+        ],
+        "hit_chunk_ids": [
+          "FeedbackForce/product_dev_FeedbackForce_8::sec_1::c_0",
+          "FeedbackForce/github_com_salesforce_backAIX_pull_5::sec_1::c_0",
+          "FeedbackForce/20260813-0-5b87c::sec_1::c_0",
+          "FeedbackForce/product_dev_FeedbackForce_5::sec_1::c_0",
+          "FeedbackForce/product_dev_FeedbackForce_7::sec_1::c_0",
+          "FeedbackForce/product_dev_FeedbackForce_4::sec_1::c_0",
+          "herb_map/FeedbackForce::sec_5::c_0",
+          "FeedbackForce/product_dev_backAIX_1::sec_1::c_1",
+          "FeedbackForce/20260714-1-08110::sec_1::c_0",
+          "FeedbackForce/20260714-0-ef6fd::sec_1::c_0",
+          "FeedbackForce/product_dev_FeedbackForce_3::sec_1::c_0",
+          "FeedbackForce/20260816-3-5c34e::sec_1::c_0",
+          "FeedbackForce/20260714-2-14a78::sec_1::c_0",
+          "FeedbackForce/product_dev_backAIX_2::sec_1::c_0",
+          "FeedbackForce/product_dev_FeedbackForce_8::sec_1::c_1",
+          "ForecastForce/20260724-0-2548a::sec_1::c_0",
+          "FeedbackForce/product_dev_FeedbackForce_6::sec_1::c_1",
+          "FeedbackForce/20260816-1-d8f9e::sec_1::c_0",
+          "herb_map/FeedbackForce::sec_6::c_1",
+          "FeedbackForce/product_dev_FeedbackForce_4::sec_1::c_1",
+          "AutoTuneForce/product_dev_ATF_AIX_1::sec_1::c_0",
+          "InsightForce/product_dev_ghtAIX_1::sec_1::c_1",
+          "AnomalyForce/product_dev_AnomalyForce_1::sec_1::c_1",
+          "FeedbackForce/20261124-4-c493b::sec_1::c_0",
+          "FeedbackForce/20260714-6-d4800::sec_1::c_0"
+        ],
+        "timing_ms": 2341.21
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6231,
+        "output": 112,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6343
+      },
+      {
+        "turn_index": 1,
+        "input": 5924,
+        "output": 481,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 12549
+      },
+      {
+        "turn_index": 2,
+        "input": 19446,
+        "output": 244,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 19690
+      },
+      {
+        "turn_index": 3,
+        "input": 12388,
+        "output": 392,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 15980
+      },
+      {
+        "turn_index": 0,
+        "input": 7557,
+        "output": 300,
+        "cache_read": 12416,
+        "cache_write": 0,
+        "total_tokens": 20273
+      },
+      {
+        "turn_index": 1,
+        "input": 23842,
+        "output": 245,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 24087
+      },
+      {
+        "turn_index": 5,
+        "input": 8937,
+        "output": 317,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 9254
+      }
+    ],
+    "preDeliverySkippedTopRankReasons": [
+      {
+        "doc_id": "FeedbackForce/20260714-1-08110",
+        "rank": 9,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] sibling is a distinct passage about review and testing of the enterprise conversion middleware."
+      },
+      {
+        "doc_id": "FeedbackForce/20260714-0-ef6fd",
+        "rank": 10,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] sibling is a distinct passage directly concerning XML compatibility with enterprise systems."
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_d46a1da1f33b",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "FeedbackForce/product_dev_FeedbackForce_8",
+      "doc_version": "dv_a101eb36a5",
+      "section_id": "FeedbackForce/product_dev_FeedbackForce_8::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3224
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "a101eb36a555"
+    },
+    {
+      "receipt_id": "rcpt_77dd0428d565",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "FeedbackForce/github_com_salesforce_backAIX_pull_5",
+      "doc_version": "dv_d7b0a037c1",
+      "section_id": "FeedbackForce/github_com_salesforce_backAIX_pull_5::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1327
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "d7b0a037c192"
+    },
+    {
+      "receipt_id": "rcpt_6d0ea8f425b8",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "FeedbackForce/20260813-0-5b87c",
+      "doc_version": "dv_d41c149ed5",
+      "section_id": "FeedbackForce/20260813-0-5b87c::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          712
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "d41c149ed54d"
+    },
+    {
+      "receipt_id": "rcpt_348a96c0497c",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "FeedbackForce/product_dev_FeedbackForce_5",
+      "doc_version": "dv_4947848137",
+      "section_id": "FeedbackForce/product_dev_FeedbackForce_5::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3106
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "494784813739"
+    },
+    {
+      "receipt_id": "rcpt_d0cbe87d914e",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "FeedbackForce/product_dev_FeedbackForce_7",
+      "doc_version": "dv_401c5d6137",
+      "section_id": "FeedbackForce/product_dev_FeedbackForce_7::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3040
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "401c5d6137d2"
+    },
+    {
+      "receipt_id": "rcpt_5f577a7724f9",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "FeedbackForce/product_dev_FeedbackForce_6",
+      "doc_version": "dv_8fe89896fc",
+      "section_id": "FeedbackForce/product_dev_FeedbackForce_6::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3613
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "8fe89896fcbf"
+    },
+    {
+      "receipt_id": "rcpt_7a4dc05c2635",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "FeedbackForce/product_dev_backAIX_1",
+      "doc_version": "dv_ca645cac78",
+      "section_id": "FeedbackForce/product_dev_backAIX_1::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          5779
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "ca645cac78ea"
+    },
+    {
+      "receipt_id": "rcpt_5ce66847dcea",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "FeedbackForce/product_dev_FeedbackForce_4",
+      "doc_version": "dv_f113dbee77",
+      "section_id": "FeedbackForce/product_dev_FeedbackForce_4::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3404
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "f113dbee775c"
+    },
+    {
+      "receipt_id": "rcpt_6b3cc07c236b",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "FeedbackForce/20260714-1-08110",
+      "doc_version": "dv_5dda6b7934",
+      "section_id": "FeedbackForce/20260714-1-08110::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          550
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "5dda6b7934f6"
+    },
+    {
+      "receipt_id": "rcpt_16c448a28b61",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "FeedbackForce/20260714-0-ef6fd",
+      "doc_version": "dv_3622c67d00",
+      "section_id": "FeedbackForce/20260714-0-ef6fd::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          635
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "3622c67d000d"
+    },
+    {
+      "receipt_id": "rcpt_cae7f49de13c",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "wiki_entity::herb_feedbackforce_json_to_xml_conversion_middleware_cc838e",
+      "doc_version": "dv_194cb1e620",
+      "section_id": "wiki_entity::herb_feedbackforce_json_to_xml_conversion_middleware_cc838e::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3494
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "194cb1e62034"
+    },
+    {
+      "receipt_id": "rcpt_7ea2841cc047",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "FeedbackForce/20260813-1-6c204",
+      "doc_version": "dv_5cd12c2a7f",
+      "section_id": "FeedbackForce/20260813-1-6c204::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          516
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "5cd12c2a7ff2"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_9757c9c4661e4153969b8a8bceed96a1|fc_06c7ca0609984156016b0f267c033887d298cdfbb02a94945c",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_9757c9c4661e4153969b8a8bceed96a1|fc_06c7ca0609984156016b0f267c033887d298cdfbb02a94945c",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "FeedbackForce/product_dev_FeedbackForce_8",
+          "FeedbackForce/github_com_salesforce_backAIX_pull_5",
+          "FeedbackForce/20260813-0-5b87c",
+          "FeedbackForce/product_dev_FeedbackForce_5",
+          "FeedbackForce/product_dev_FeedbackForce_7",
+          "FeedbackForce/product_dev_FeedbackForce_4",
+          "herb_map/FeedbackForce",
+          "FeedbackForce/product_dev_backAIX_1",
+          "FeedbackForce/20260714-1-08110",
+          "FeedbackForce/20260714-0-ef6fd",
+          "FeedbackForce/product_dev_FeedbackForce_3",
+          "FeedbackForce/20260816-3-5c34e",
+          "FeedbackForce/20260714-2-14a78",
+          "FeedbackForce/product_dev_backAIX_2",
+          "ForecastForce/20260724-0-2548a",
+          "FeedbackForce/product_dev_FeedbackForce_6",
+          "FeedbackForce/20260816-1-d8f9e",
+          "AutoTuneForce/product_dev_ATF_AIX_1",
+          "InsightForce/product_dev_ghtAIX_1",
+          "AnomalyForce/product_dev_AnomalyForce_1",
+          "FeedbackForce/20261124-4-c493b",
+          "FeedbackForce/20260714-6-d4800"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/22 | snapshot=snap_herb_v11_ee0843b8b4 | profile=adaptive_hybrid | raw_hits=25 (pool=106) | mode=SORT_ONLY | jev_reranked=true | 2341.21ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=22 | candidate_pool=106 | Advice: Hits span many "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_09bb9ee0968141599f71bcaf0674b887|fc_0797fcdea030f23d016b0f2683371087d2b0f4b1d440b20795",
+          "name": "read_node",
+          "docId": "FeedbackForce/product_dev_FeedbackForce_8",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_ce1bdf81fda84c58bf2698500f10977b|fc_0797fcdea030f23d016b0f268b914c87d296c0a7c8c8629cba",
+          "name": "read_node",
+          "docId": "FeedbackForce/github_com_salesforce_backAIX_pull_5",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_d43384a4225445bc9a855f856e7d71dd|fc_0797fcdea030f23d016b0f268b914c87d28ddd176a1d4ef627",
+          "name": "read_node",
+          "docId": "FeedbackForce/20260813-0-5b87c",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_336170f028914f0a8f2bb93589d5d2d9|fc_0797fcdea030f23d016b0f268b914c87d2b7986f319f397e15",
+          "name": "read_node",
+          "docId": "FeedbackForce/product_dev_FeedbackForce_5",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_c0a8beb9a17e4810978fbb360d9f0968|fc_0797fcdea030f23d016b0f268b914c87d29aaf9ede520f3eca",
+          "name": "read_node",
+          "docId": "FeedbackForce/product_dev_FeedbackForce_7",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_dc9acf64b9d14ae1817306d495e963b2|fc_0797fcdea030f23d016b0f268b914c87d28df9f5947217f0a2",
+          "name": "read_node",
+          "docId": "FeedbackForce/product_dev_FeedbackForce_6",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_d8966073e26f4b9a8679035c80840041|fc_0797fcdea030f23d016b0f268b914c87d2a4172eb991ad9a6c",
+          "name": "read_node",
+          "docId": "FeedbackForce/product_dev_backAIX_1",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_c94599fc060b4f1b8ae225ccd2829ff4|fc_0797fcdea030f23d016b0f268b914c87d28060f5fe4649b933",
+          "name": "read_node",
+          "docId": "FeedbackForce/product_dev_FeedbackForce_4",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_09bb9ee0968141599f71bcaf0674b887|fc_0797fcdea030f23d016b0f2683371087d2b0f4b1d440b20795",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "FeedbackForce/product_dev_FeedbackForce_8"
+        ],
+        "receiptIds": [
+          "rcpt_d46a1da1f33b"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=FeedbackForce/product_dev_FeedbackForce_8 \"[FeedbackForce | meeting_transcripts] product_dev_FeedbackForce_8\" | path=\"[FeedbackForce | meeting_transcripts] product_dev_FeedbackForce_8 > [FeedbackForce | meeting_transcripts] product_dev_FeedbackForce_8\"]\n[ReadRec"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ce1bdf81fda84c58bf2698500f10977b|fc_0797fcdea030f23d016b0f268b914c87d296c0a7c8c8629cba",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "FeedbackForce/github_com_salesforce_backAIX_pull_5"
+        ],
+        "receiptIds": [
+          "rcpt_77dd0428d565"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=FeedbackForce/github_com_salesforce_backAIX_pull_5 \"[FeedbackForce | prs] Implement JSON to XML Conversion Middleware\" | path=\"[FeedbackForce | prs] Implement JSON to XML Conversion Middleware > [FeedbackForce | prs] Implement JSON to XML Conversion Middleware\"]"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_d43384a4225445bc9a855f856e7d71dd|fc_0797fcdea030f23d016b0f268b914c87d28ddd176a1d4ef627",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "FeedbackForce/20260813-0-5b87c"
+        ],
+        "receiptIds": [
+          "rcpt_6d0ea8f425b8"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=FeedbackForce/20260813-0-5b87c \"[FeedbackForce | slack] develop-iansmith-FeedbackForce\" | path=\"[FeedbackForce | slack] develop-iansmith-FeedbackForce > [FeedbackForce | slack] develop-iansmith-FeedbackForce\"]\n[ReadReceipt: rcpt_6d0ea8f425b8 | doc_cite=[Feedback"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_336170f028914f0a8f2bb93589d5d2d9|fc_0797fcdea030f23d016b0f268b914c87d2b7986f319f397e15",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "FeedbackForce/product_dev_FeedbackForce_5"
+        ],
+        "receiptIds": [
+          "rcpt_348a96c0497c"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=FeedbackForce/product_dev_FeedbackForce_5 \"[FeedbackForce | meeting_transcripts] product_dev_FeedbackForce_5\" | path=\"[FeedbackForce | meeting_transcripts] product_dev_FeedbackForce_5 > [FeedbackForce | meeting_transcripts] product_dev_FeedbackForce_5\"]\n[ReadRec"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c0a8beb9a17e4810978fbb360d9f0968|fc_0797fcdea030f23d016b0f268b914c87d29aaf9ede520f3eca",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "FeedbackForce/product_dev_FeedbackForce_7"
+        ],
+        "receiptIds": [
+          "rcpt_d0cbe87d914e"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=FeedbackForce/product_dev_FeedbackForce_7 \"[FeedbackForce | meeting_transcripts] product_dev_FeedbackForce_7\" | path=\"[FeedbackForce | meeting_transcripts] product_dev_FeedbackForce_7 > [FeedbackForce | meeting_transcripts] product_dev_FeedbackForce_7\"]\n[ReadRec"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_dc9acf64b9d14ae1817306d495e963b2|fc_0797fcdea030f23d016b0f268b914c87d28df9f5947217f0a2",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "FeedbackForce/product_dev_FeedbackForce_6"
+        ],
+        "receiptIds": [
+          "rcpt_5f577a7724f9"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=FeedbackForce/product_dev_FeedbackForce_6 \"[FeedbackForce | meeting_transcripts] product_dev_FeedbackForce_6\" | path=\"[FeedbackForce | meeting_transcripts] product_dev_FeedbackForce_6 > [FeedbackForce | meeting_transcripts] product_dev_FeedbackForce_6\"]\n[ReadRec"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_d8966073e26f4b9a8679035c80840041|fc_0797fcdea030f23d016b0f268b914c87d2a4172eb991ad9a6c",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "FeedbackForce/product_dev_backAIX_1"
+        ],
+        "receiptIds": [
+          "rcpt_7a4dc05c2635"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=FeedbackForce/product_dev_backAIX_1 \"[FeedbackForce | meeting_transcripts] product_dev_backAIX_1\" | path=\"[FeedbackForce | meeting_transcripts] product_dev_backAIX_1 > [FeedbackForce | meeting_transcripts] product_dev_backAIX_1\"]\n[ReadReceipt: rcpt_7a4dc05c2635 "
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c94599fc060b4f1b8ae225ccd2829ff4|fc_0797fcdea030f23d016b0f268b914c87d28060f5fe4649b933",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "FeedbackForce/product_dev_FeedbackForce_4"
+        ],
+        "receiptIds": [
+          "rcpt_5ce66847dcea"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=FeedbackForce/product_dev_FeedbackForce_4 \"[FeedbackForce | meeting_transcripts] product_dev_FeedbackForce_4\" | path=\"[FeedbackForce | meeting_transcripts] product_dev_FeedbackForce_4 > [FeedbackForce | meeting_transcripts] product_dev_FeedbackForce_4\"]\n[ReadRec"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "FeedbackForce’s enterprise-integration additions center on a **middleware layer**:\n\n- **Two-way JSON and XML conversion:** JSON-to-XML supports systems that require XML input, while XML-to-JSON supports the reverse flow. [FeedbackForce/github_com_salesforce_backAIX_pull_5#L9-L13] [FeedbackForce/product_dev_FeedbackForce_5#L13-L16]\n- **Enterprise interface integration:** The team reported the middleware fully integrated with enterprise system interfaces, with data flowing in JSON and XML formats. [FeedbackForce/product_dev_FeedbackForce_8#L13-L15]\n- **Error handling and logging:** Conversion er"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nRead the two distinct same-title Slack passages and the middleware entity wiki. Call query_entity_ledger for the enterprise-integration feature set, and verify any uncovered relevant source_doc_ids w"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_f87b822fd9134ba0a96a66747fdb2d4f|fc_041341a1996a02fe016b0f26bd96ac87d2a6cd84198d055811",
+          "name": "query_entity_ledger"
+        },
+        {
+          "id": "call_4caf0b3b4f8b4782ac48454b935e376d|fc_041341a1996a02fe016b0f26c2aed487d2bb154373b3d62f6b",
+          "name": "read_node",
+          "docId": "FeedbackForce/20260714-1-08110",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_df581602548d426da738d4f3c7d3b7e2|fc_041341a1996a02fe016b0f26c2aed487d2bef95a57b1784979",
+          "name": "read_node",
+          "docId": "FeedbackForce/20260714-0-ef6fd",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_e844205eb920488f8a88aa10606d5bf3|fc_041341a1996a02fe016b0f26c2aed487d2a69477015cf74c04",
+          "name": "read_node",
+          "docId": "wiki_entity::herb_feedbackforce_json_to_xml_conversion_middleware_cc838e",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_ce9724c23503491399b8871edc10c6ab|fc_041341a1996a02fe016b0f26c2aed487d2adf116c1e42de6ff",
+          "name": "read_node",
+          "docId": "FeedbackForce/20260813-1-6c204",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_f87b822fd9134ba0a96a66747fdb2d4f|fc_041341a1996a02fe016b0f26bd96ac87d2a6cd84198d055811",
+        "toolName": "query_entity_ledger",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[Entity Ledger Query | matches=8]\n[2026-05-02] (CONFIRMED_FACT) Entity=\"InsightForce\" | actor=`eid_9e9883de` | source=[InsightForce/20260502-1-53f64#L9-L9] | The speaker cited purported Node.js PR 3229 for JWT verification and Django PR 3230 for JWT authentication middleware.\n[2026-05-02] (PROPOSED)"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_4caf0b3b4f8b4782ac48454b935e376d|fc_041341a1996a02fe016b0f26c2aed487d2bb154373b3d62f6b",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "FeedbackForce/20260714-1-08110"
+        ],
+        "receiptIds": [
+          "rcpt_6b3cc07c236b"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=FeedbackForce/20260714-1-08110 \"[FeedbackForce | slack] develop-iansmith-FeedbackForce\" | path=\"[FeedbackForce | slack] develop-iansmith-FeedbackForce > [FeedbackForce | slack] develop-iansmith-FeedbackForce\"]\n[ReadReceipt: rcpt_6b3cc07c236b | doc_cite=[Feedback"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_df581602548d426da738d4f3c7d3b7e2|fc_041341a1996a02fe016b0f26c2aed487d2bef95a57b1784979",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "FeedbackForce/20260714-0-ef6fd"
+        ],
+        "receiptIds": [
+          "rcpt_16c448a28b61"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=FeedbackForce/20260714-0-ef6fd \"[FeedbackForce | slack] develop-iansmith-FeedbackForce\" | path=\"[FeedbackForce | slack] develop-iansmith-FeedbackForce > [FeedbackForce | slack] develop-iansmith-FeedbackForce\"]\n[ReadReceipt: rcpt_16c448a28b61 | doc_cite=[Feedback"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_e844205eb920488f8a88aa10606d5bf3|fc_041341a1996a02fe016b0f26c2aed487d2a69477015cf74c04",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "wiki_entity::herb_feedbackforce_json_to_xml_conversion_middleware_cc838e"
+        ],
+        "receiptIds": [
+          "rcpt_cae7f49de13c"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=wiki_entity::herb_feedbackforce_json_to_xml_conversion_middleware_cc838e \"[Entity Wiki] JSON to XML Conversion Middleware\" | path=\"[Entity Wiki] JSON to XML Conversion Middleware > JSON to XML Conversion Middleware\"]\n[ReadReceipt: rcpt_cae7f49de13c | doc_cite=[w"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ce9724c23503491399b8871edc10c6ab|fc_041341a1996a02fe016b0f26c2aed487d2adf116c1e42de6ff",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "FeedbackForce/20260813-1-6c204"
+        ],
+        "receiptIds": [
+          "rcpt_7ea2841cc047"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=FeedbackForce/20260813-1-6c204 \"[FeedbackForce | slack] develop-iansmith-FeedbackForce\" | path=\"[FeedbackForce | slack] develop-iansmith-FeedbackForce > [FeedbackForce | slack] develop-iansmith-FeedbackForce\"]\n[ReadReceipt: rcpt_7ea2841cc047 | doc_cite=[Feedback"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "FeedbackForce’s enterprise-integration additions center on a **middleware layer**:\n\n- **Two-way JSON and XML conversion:** JSON-to-XML supports systems that require XML input, while XML-to-JSON supports the reverse flow. [FeedbackForce/github_com_salesforce_backAIX_pull_5#L9-L13] [FeedbackForce/product_dev_FeedbackForce_5#L13-L16]\n- **Enterprise interface integration:** The team reported the middleware fully integrated with enterprise system interfaces, with data flowing in JSON and XML formats. [FeedbackForce/product_dev_FeedbackForce_8#L13-L15]\n- **Error handling and logging:** Conversion er"
+    }
+  ]
+}

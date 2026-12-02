@@ -1,0 +1,1167 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "enterpriserag_bench",
+  "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/enterpriserag_bench/snap_enterpriserag_bench_full512k_83317781ec",
+  "query_id": "qst_0354",
+  "eval_track": "HYBRID",
+  "question": "How should we explain and remediate a case where a customers invoice token total is higher than their Usage API export because streaming retries were double-counted, and what approvals are required before issuing a credit or changing the ledger?",
+  "final_answer_text": "## Customer explanation\n\n> We found a metering error affecting some streaming requests that our servers retried or routed to a fallback. The billing ledger counted more than one chargeable record for a single logical request, while the Usage API export de-duplicated it. That made the invoice higher than the export. This was **our metering error, not a difference in tokenization rules**. We will reconcile the affected requests, share corrected totals, and work with Finance on a credit for the verified overcharge. [dsid_d04dea2d736445c3af6934b900a12ef9#L34-L55]\n\nIn the documented Acme case, a partial stream terminated, the gateway retried it, and the billing hook emitted two chargeable records; the first attempt had a missing or empty customer idempotency key. The Usage API instead de-duplicated on `(account_id, request_id, event_sequence)`. One traced request appeared once in the export at 3,412 tokens but twice in the ledger at 3,412 tokens each. [dsid_d04dea2d736445c3af6934b900a12ef9#L34-L47]\n\nAn internal retry of one logical request should not be charged twice. **Do not assume every retry is a duplicate**, however: a separate client retry without an idempotency key may legitimately be counted as a new request. Check headers and traces for the affected requests. [dsid_2f1f0358b85148f19d38f619891bfb15#L30-L36]\n\n## Investigation and remediation\n\n1. **Open a dispute and link the Finance investigation.** Customer Success owns communication; Billing and Finance investigate with Engineering’s logs and traces. Acknowledge the customer within 24 business hours and record the customer and invoice IDs, disputed amount, reason and supporting documents. The SOP targets an initial investigation within five business days and resolution within 15 business days for standard disputes. [dsid_aa7d980ac8ed4595a7218643f0981cd2#L17-L48]\n\n2. **Reconcile like for like and quantify the overcharge.** Confirm the invoice’s actual usage period and UTC boundaries, account, model, region, plan and contracted rate. Compare ledger and usage-event aggregates by day, model and region, then trace representative request IDs and attempts. Also check export freshness and late events, dimensions, cache attribution, applied credits and pricing so unrelated differences are not mistaken for retry duplication. Calculate the confirmed excess at the applicable rates and retain the evidence and queries. [dsid_d04dea2d736445c3af6934b900a12ef9#L12-L40] [dsid_75ecfc7e203940e688f760fa8b5aeb48#L1-L9] [dsid_b1768cb55a51472da76e3c826ce6ef1e#L28-L38] [dsid_aa7d980ac8ed4595a7218643f0981cd2#L50-L71]\n\n   For example, Acme’s February invoice for the stated January usage window showed **9,842,110 tokens**, versus **9,521,774** in the Usage API export: an initial difference of **320,336 tokens, or 3.36%**, concentrated in streaming `rw-llama-70b-instruct` requests in us-east from January 18–24. Duplicate ledger rows were confirmed for a subset; the case calls for corrected totals and a credit for confirmed overbilling. [dsid_d04dea2d736445c3af6934b900a12ef9#L12-L21] [dsid_d04dea2d736445c3af6934b900a12ef9#L34-L55]\n\n3. **Have Finance decide and execute the remedy.** The preferred approach for confirmed overbilling is a credit memo, normally applied to the next invoice, rather than retroactively reissuing the invoice. Prepare the memo with the original invoice, amount, reason, approver and GL impact, and attach the investigation and usage evidence. Give the customer the corrected breakdown, the approved remedy and its timing. [dsid_d04dea2d736445c3af6934b900a12ef9#L49-L60] [dsid_aa7d980ac8ed4595a7218643f0981cd2#L93-L96]\n\n4. **Fix forward and verify.** Engineering should use a stable logical-request deduplication key across attempts, make superseded or aborted attempts non-billable, and bill the final successful attempt once. Validate with forced-retry regression tests and staging/shadow-billing comparisons; monitor duplicate rates and ledger drift during rollout. The documented Hosted API rollout required Finance/RevRec sign-off before 100% rollout; the related plan also called for Product sign-off on experiment segmentation and SRE sign-off on alerts and runbooks. The latter fix was reported at 100% on February 24, with monitoring looking good. [dsid_38e7aac0d2ed4545b7a92c2c441825a1#L2-L25] [dsid_447a67dce0454d63bce9c544f7fa2cd3#L74-L89] [dsid_447a67dce0454d63bce9c544f7fa2cd3#L110-L115]\n\n## Approvals and ledger safeguards\n\n**A credit approval is not, by itself, authorization to rewrite historical invoices or the ledger.** Apply the credit approval matrix before issuing a memo: [dsid_aa7d980ac8ed4595a7218643f0981cd2#L73-L77]\n\n| Credit or impact | Required approval or review |\n|---|---|\n| Under $1,000 | Billing Finance Lead |\n| $1,000–$50,000 | Finance Manager **and** Billing Lead |\n| Over $50,000 **or multi-period impact** | Finance Director **and** Legal review |\n\nBilling Finance issues the credit memo and approves accounting entries; the Finance GL team posts the entry. Legal also reviews disputes meeting contract escalation criteria or involving potential legacy liability. A credit memo reducing receivables is recorded, for example, as a debit to Revenue Reduction and a credit to Accounts Receivable. [dsid_aa7d980ac8ed4595a7218643f0981cd2#L17-L30] [dsid_aa7d980ac8ed4595a7218643f0981cd2#L79-L82]\n\nFor a **manual ledger adjustment**, the documented workflow requirements call for a Finance/Ops user with the `billing-adjust` role, a mandatory reason, linked evidence and one secondary approver for adjustments up to $50,000. The adjustment must be an immutable entry showing original and adjusted balances; controls must block double-applied credits and negative historical invoice totals. A reversal is a **new entry** referencing the original, with a reason and the same approver role. These workflow controls supplement rather than replace Finance and Legal approval. [dsid_57fbbefd54234d45b0d8f02da077175f#L1-L12]\n\nFor **retroactive invoice-impacting changes**, the retry-fix decision was forward-only: do not backfill or reissue merely because a credit was approved. Explicit Finance/Legal approval and customer communication are required for retroactive invoice changes; Finance specifically said not to reissue the disputed invoices without Legal sign-off. If a post-close adjustment affects previously recognized revenue, it requires an adjusting journal entry and disclosure under accounting policy, with Finance and Legal notified; the stated disclosure threshold is cumulative impact over $250,000. [dsid_447a67dce0454d63bce9c544f7fa2cd3#L93-L101] [dsid_447a67dce0454d63bce9c544f7fa2cd3#L110-L113] [dsid_aa7d980ac8ed4595a7218643f0981cd2#L88-L91]",
+  "wall_clock_ms": 63548,
+  "aborted_or_timed_out": false,
+  "turn_count": 5,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 149439,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 5954,
+    "max_search_calls": 8,
+    "used_search_calls": 1,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 91693,
+    "max_jev_calls": 32,
+    "used_jev_calls": 1,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 63556
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 0,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Locate primary incident and policy evidence for streaming retry token discrepancies, remediation, credit and ledger approvals.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "incident",
+            "qi_text": "invoice token total Usage API export streaming retries double counted"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "approvals",
+            "qi_text": "credit ledger changes approvals billing usage"
+          }
+        ],
+        "hit_doc_ids": [
+          "dsid_aa7d980ac8ed4595a7218643f0981cd2",
+          "dsid_d04dea2d736445c3af6934b900a12ef9",
+          "dsid_57fbbefd54234d45b0d8f02da077175f",
+          "dsid_37c49d4085084251ad836b645a7c4446",
+          "dsid_2445ddd5c3b844a98c4142bcab21d816",
+          "dsid_00cf3d288ff44fb196e48d1ad5f0ba08",
+          "dsid_97b399adfe1946abac9f10eeeb72adb4",
+          "dsid_a0025ef4a4c8491da44be8d86166337b",
+          "dsid_75ecfc7e203940e688f760fa8b5aeb48",
+          "dsid_b1768cb55a51472da76e3c826ce6ef1e",
+          "dsid_1d82f061c04c481fb0b4592c7d18a1d0",
+          "dsid_ba7126c2a343455a8c9f4f81a9e65a03",
+          "dsid_5152f689a38648e1ad2c8254831cf046",
+          "dsid_2f1f0358b85148f19d38f619891bfb15",
+          "dsid_7177d43bbc304e1ca74b4181900e23b1",
+          "dsid_447a67dce0454d63bce9c544f7fa2cd3",
+          "dsid_07dc279f747d43eca04d585e994c9351",
+          "dsid_e3055b6684b845968ad333e10105a725",
+          "dsid_c097c2c042014500a55f72e4d6136f01",
+          "dsid_5a1015e02d804d248599075700de1567",
+          "dsid_38e7aac0d2ed4545b7a92c2c441825a1",
+          "dsid_1665787dbb6d45ae8f219ccc4fbc4b4e",
+          "dsid_50f2d4e313dd4bd6ba53c397da7f2a57",
+          "dsid_750076e693fb45fab8068a719312ca2d",
+          "dsid_ea9662ff995c4b75a8c9ea40c25a1c9b",
+          "dsid_ce25bc4eeaf9484b9c9b9468bfc61563",
+          "dsid_f88fe1bc399c4b40aa45881e5de0bbea",
+          "dsid_637f250ccf2b42eba1af43ddb42b1797",
+          "dsid_75ecfc7e203940e688f760fa8b5aeb48",
+          "dsid_d0b982531a3c4efa94283027dffe4814",
+          "dsid_6e9d54122a894d3586bcbecbcf506bb8",
+          "dsid_54efcee13bd2409cbb52975f01cb404a",
+          "dsid_c2eea91ba4e04a4aa9843ee46c721973",
+          "dsid_64aae7da8dee42e9ac903310dd622d63",
+          "dsid_6bcd2694a62e4ce781de07c253832b7a",
+          "dsid_447a67dce0454d63bce9c544f7fa2cd3",
+          "dsid_b382842530a94210b871c48c712b49b2",
+          "dsid_a248e2ab46f146688eebb67c4f129286",
+          "dsid_760b306b7c604528b6f4346172a022a4",
+          "dsid_a0302d6fdac04ba1aae6a7d4626272db",
+          "dsid_fd3f961d8f6a4e39a6fbc039172061c0",
+          "dsid_752b416e532a44e18038051bc28eb056",
+          "dsid_885de0788375407e9090b959b5e6320d",
+          "dsid_f9e9d1e53eec4da4ab2121e5a8992f07",
+          "dsid_20ea6d6bf769484c884e03d06d998337",
+          "dsid_a58a995882154ecb913da266895abe5a",
+          "dsid_4b1916ba27a647de82e872438c944e22",
+          "dsid_6342e0b887de47029c322300ec537ec7",
+          "dsid_2196878ec3614ffb82ba3a1b1861fb3f",
+          "dsid_9a18d1ee48254a62be1026257d6b04ed",
+          "dsid_38f81a8145f34dd78ff80454f956168b",
+          "dsid_b630cf7a92f242438bb151429f1b460c",
+          "dsid_8bf8c7657ed74a449dcde6cfa4f5c90d",
+          "dsid_38e7aac0d2ed4545b7a92c2c441825a1",
+          "dsid_c923724ea01049a296b03557cd96526b",
+          "dsid_6b20ee4e9227470ba692f45e2fb29ad4",
+          "dsid_d576b3fcb88f4e0f99de3aab6efebb05",
+          "dsid_dc8da53aae4c4a81be13ae8e519cd42d",
+          "dsid_74a8ffed61b546678edae66b72960f36",
+          "dsid_40ed9c59d6394f3e9aca984ad5bfd7a5",
+          "dsid_897c19907e424e668ad729b4d612b9f5",
+          "dsid_9a6751df9eab4d1099c81147ce70bdf7",
+          "dsid_6c354df140dd408783318fcbbcfb92f2",
+          "dsid_a7b732a6a6ef4d15af3dc13fab4e761b",
+          "dsid_6b9f201e81a14798ace1b2478ad2f193",
+          "dsid_6ee39843a57b4bed918b64d4180c12f6",
+          "dsid_7aca4fd5d3d241b7a4902eb262e067c2",
+          "dsid_b0620de6f1cc4b6d907fa0ce276a5851",
+          "dsid_fbef748993aa4572855e5b10473e9b8b",
+          "dsid_6b00d5dcb42d4b5da35574b0fbcc2d7a",
+          "dsid_43d9ee67569d48cb8c0150df7e2369e6",
+          "dsid_18b05b1366ef456499ab9fd774df4d07"
+        ],
+        "hit_chunk_ids": [
+          "dsid_aa7d980ac8ed4595a7218643f0981cd2::root::c_1",
+          "dsid_d04dea2d736445c3af6934b900a12ef9::root::c_1",
+          "dsid_57fbbefd54234d45b0d8f02da077175f::root::c_0",
+          "dsid_37c49d4085084251ad836b645a7c4446::root::c_1",
+          "dsid_2445ddd5c3b844a98c4142bcab21d816::root::c_0",
+          "dsid_00cf3d288ff44fb196e48d1ad5f0ba08::root::c_0",
+          "dsid_97b399adfe1946abac9f10eeeb72adb4::root::c_0",
+          "dsid_a0025ef4a4c8491da44be8d86166337b::root::c_1",
+          "dsid_75ecfc7e203940e688f760fa8b5aeb48::root::c_0",
+          "dsid_b1768cb55a51472da76e3c826ce6ef1e::root::c_0",
+          "dsid_1d82f061c04c481fb0b4592c7d18a1d0::root::c_0",
+          "dsid_ba7126c2a343455a8c9f4f81a9e65a03::root::c_1",
+          "dsid_5152f689a38648e1ad2c8254831cf046::sec_1::c_0",
+          "dsid_2f1f0358b85148f19d38f619891bfb15::root::c_0",
+          "dsid_7177d43bbc304e1ca74b4181900e23b1::root::c_0",
+          "dsid_447a67dce0454d63bce9c544f7fa2cd3::root::c_0",
+          "dsid_07dc279f747d43eca04d585e994c9351::root::c_0",
+          "dsid_e3055b6684b845968ad333e10105a725::root::c_1",
+          "dsid_c097c2c042014500a55f72e4d6136f01::root::c_0",
+          "dsid_5a1015e02d804d248599075700de1567::root::c_0",
+          "dsid_38e7aac0d2ed4545b7a92c2c441825a1::root::c_0",
+          "dsid_1665787dbb6d45ae8f219ccc4fbc4b4e::root::c_1",
+          "dsid_50f2d4e313dd4bd6ba53c397da7f2a57::root::c_1",
+          "dsid_750076e693fb45fab8068a719312ca2d::root::c_0",
+          "dsid_ea9662ff995c4b75a8c9ea40c25a1c9b::root::c_1",
+          "dsid_ce25bc4eeaf9484b9c9b9468bfc61563::root::c_0",
+          "dsid_f88fe1bc399c4b40aa45881e5de0bbea::root::c_1",
+          "dsid_637f250ccf2b42eba1af43ddb42b1797::root::c_1",
+          "dsid_75ecfc7e203940e688f760fa8b5aeb48::root::c_1",
+          "dsid_d0b982531a3c4efa94283027dffe4814::root::c_2",
+          "dsid_6e9d54122a894d3586bcbecbcf506bb8::root::c_0",
+          "dsid_54efcee13bd2409cbb52975f01cb404a::root::c_0",
+          "dsid_c2eea91ba4e04a4aa9843ee46c721973::root::c_0",
+          "dsid_64aae7da8dee42e9ac903310dd622d63::root::c_0",
+          "dsid_6bcd2694a62e4ce781de07c253832b7a::root::c_1",
+          "dsid_447a67dce0454d63bce9c544f7fa2cd3::root::c_2",
+          "dsid_b382842530a94210b871c48c712b49b2::root::c_1",
+          "dsid_a248e2ab46f146688eebb67c4f129286::root::c_0",
+          "dsid_760b306b7c604528b6f4346172a022a4::root::c_0",
+          "dsid_a0302d6fdac04ba1aae6a7d4626272db::root::c_0",
+          "dsid_fd3f961d8f6a4e39a6fbc039172061c0::root::c_0",
+          "dsid_752b416e532a44e18038051bc28eb056::root::c_0",
+          "dsid_885de0788375407e9090b959b5e6320d::root::c_0",
+          "dsid_f9e9d1e53eec4da4ab2121e5a8992f07::root::c_0",
+          "dsid_20ea6d6bf769484c884e03d06d998337::root::c_0",
+          "dsid_a58a995882154ecb913da266895abe5a::root::c_0",
+          "dsid_4b1916ba27a647de82e872438c944e22::root::c_1",
+          "dsid_6342e0b887de47029c322300ec537ec7::root::c_1",
+          "dsid_2196878ec3614ffb82ba3a1b1861fb3f::root::c_0",
+          "dsid_9a18d1ee48254a62be1026257d6b04ed::root::c_0",
+          "dsid_38f81a8145f34dd78ff80454f956168b::root::c_0",
+          "dsid_b630cf7a92f242438bb151429f1b460c::root::c_0",
+          "dsid_8bf8c7657ed74a449dcde6cfa4f5c90d::root::c_1",
+          "dsid_38e7aac0d2ed4545b7a92c2c441825a1::root::c_2",
+          "dsid_c923724ea01049a296b03557cd96526b::root::c_0",
+          "dsid_6b20ee4e9227470ba692f45e2fb29ad4::root::c_0",
+          "dsid_d576b3fcb88f4e0f99de3aab6efebb05::root::c_0",
+          "dsid_dc8da53aae4c4a81be13ae8e519cd42d::root::c_3",
+          "dsid_74a8ffed61b546678edae66b72960f36::root::c_0",
+          "dsid_40ed9c59d6394f3e9aca984ad5bfd7a5::root::c_1",
+          "dsid_897c19907e424e668ad729b4d612b9f5::sec_9::c_0",
+          "dsid_9a6751df9eab4d1099c81147ce70bdf7::root::c_0",
+          "dsid_6c354df140dd408783318fcbbcfb92f2::root::c_0",
+          "dsid_a7b732a6a6ef4d15af3dc13fab4e761b::root::c_1",
+          "dsid_6b9f201e81a14798ace1b2478ad2f193::root::c_0",
+          "dsid_6ee39843a57b4bed918b64d4180c12f6::root::c_0",
+          "dsid_7aca4fd5d3d241b7a4902eb262e067c2::root::c_0",
+          "dsid_b0620de6f1cc4b6d907fa0ce276a5851::root::c_0",
+          "dsid_fbef748993aa4572855e5b10473e9b8b::root::c_1",
+          "dsid_6b00d5dcb42d4b5da35574b0fbcc2d7a::root::c_0",
+          "dsid_43d9ee67569d48cb8c0150df7e2369e6::root::c_1",
+          "dsid_18b05b1366ef456499ab9fd774df4d07::root::c_1"
+        ],
+        "retrieved_count": 72,
+        "jev_reranked": true,
+        "total_candidates": 657,
+        "layer2_hits": 0,
+        "timing_ms": 2712.36
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_aa7d980ac8ed4595a7218643f0981cd2",
+        "section_id": "dsid_aa7d980ac8ed4595a7218643f0981cd2::root",
+        "receipt_id": "rcpt_1d9f31bd1e98",
+        "bytes_read": 8192,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_d04dea2d736445c3af6934b900a12ef9",
+        "section_id": "dsid_d04dea2d736445c3af6934b900a12ef9::root",
+        "receipt_id": "rcpt_eed115552fd2",
+        "bytes_read": 7668,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_57fbbefd54234d45b0d8f02da077175f",
+        "section_id": "dsid_57fbbefd54234d45b0d8f02da077175f::root",
+        "receipt_id": "rcpt_912514ff9968",
+        "bytes_read": 5727,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_37c49d4085084251ad836b645a7c4446",
+        "section_id": "dsid_37c49d4085084251ad836b645a7c4446::root",
+        "receipt_id": "rcpt_13b66e558ad3",
+        "bytes_read": 7065,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_2445ddd5c3b844a98c4142bcab21d816",
+        "section_id": "dsid_2445ddd5c3b844a98c4142bcab21d816::root",
+        "receipt_id": "rcpt_d65f1a1b4607",
+        "bytes_read": 3981,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_75ecfc7e203940e688f760fa8b5aeb48",
+        "section_id": "dsid_75ecfc7e203940e688f760fa8b5aeb48::root",
+        "receipt_id": "rcpt_93364c7558c0",
+        "bytes_read": 8192,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_b1768cb55a51472da76e3c826ce6ef1e",
+        "section_id": "dsid_b1768cb55a51472da76e3c826ce6ef1e::root",
+        "receipt_id": "rcpt_15da92f0519e",
+        "bytes_read": 8192,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_447a67dce0454d63bce9c544f7fa2cd3",
+        "section_id": "dsid_447a67dce0454d63bce9c544f7fa2cd3::root",
+        "receipt_id": "rcpt_e5baa1de896b",
+        "bytes_read": 8192,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_aa7d980ac8ed4595a7218643f0981cd2",
+        "section_id": "dsid_aa7d980ac8ed4595a7218643f0981cd2::root",
+        "receipt_id": "rcpt_a428d408dc12",
+        "bytes_read": 10020,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_447a67dce0454d63bce9c544f7fa2cd3",
+        "section_id": "dsid_447a67dce0454d63bce9c544f7fa2cd3::root",
+        "receipt_id": "rcpt_30731696a673",
+        "bytes_read": 10176,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_2f1f0358b85148f19d38f619891bfb15",
+        "section_id": "dsid_2f1f0358b85148f19d38f619891bfb15::root",
+        "receipt_id": "rcpt_3038089b605e",
+        "bytes_read": 7518,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_38e7aac0d2ed4545b7a92c2c441825a1",
+        "section_id": "dsid_38e7aac0d2ed4545b7a92c2c441825a1::root",
+        "receipt_id": "rcpt_b02a605dba02",
+        "bytes_read": 6770,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Locate primary incident and policy evidence for streaming retry token discrepancies, remediation, credit and ledger approvals.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 657,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "083.76",
+          "448.90",
+          "532.66",
+          "pr-27463-fix-double-counting-on-stream-retry",
+          "discrepancy",
+          "acct_01492",
+          "inv-2026-02-1187",
+          "2026-02-24t19",
+          "1770043123-usage-recon-discrepancy-acme",
+          "s-001",
+          "sup-28463",
+          "counting",
+          "rw-llama-70b-instruct",
+          "541",
+          "double-counting",
+          "shadow-billing",
+          "004",
+          "186",
+          "superseded",
+          "442"
+        ],
+        "protected_seed_doc_ids": [
+          "dsid_d04dea2d736445c3af6934b900a12ef9",
+          "dsid_a592f24d2f3b4c21ba507b20c832d069",
+          "dsid_a7b732a6a6ef4d15af3dc13fab4e761b",
+          "dsid_b630cf7a92f242438bb151429f1b460c",
+          "dsid_b7d02d940c1b4ff8bd1f3461c106d286"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "dsid_aa7d980ac8ed4595a7218643f0981cd2",
+          "dsid_d04dea2d736445c3af6934b900a12ef9",
+          "dsid_57fbbefd54234d45b0d8f02da077175f",
+          "dsid_37c49d4085084251ad836b645a7c4446",
+          "dsid_2445ddd5c3b844a98c4142bcab21d816",
+          "dsid_00cf3d288ff44fb196e48d1ad5f0ba08",
+          "dsid_97b399adfe1946abac9f10eeeb72adb4",
+          "dsid_a0025ef4a4c8491da44be8d86166337b",
+          "dsid_75ecfc7e203940e688f760fa8b5aeb48",
+          "dsid_b1768cb55a51472da76e3c826ce6ef1e",
+          "dsid_1d82f061c04c481fb0b4592c7d18a1d0",
+          "dsid_ba7126c2a343455a8c9f4f81a9e65a03",
+          "dsid_5152f689a38648e1ad2c8254831cf046",
+          "dsid_2f1f0358b85148f19d38f619891bfb15",
+          "dsid_7177d43bbc304e1ca74b4181900e23b1",
+          "dsid_447a67dce0454d63bce9c544f7fa2cd3",
+          "dsid_07dc279f747d43eca04d585e994c9351",
+          "dsid_e3055b6684b845968ad333e10105a725",
+          "dsid_c097c2c042014500a55f72e4d6136f01",
+          "dsid_5a1015e02d804d248599075700de1567",
+          "dsid_38e7aac0d2ed4545b7a92c2c441825a1",
+          "dsid_1665787dbb6d45ae8f219ccc4fbc4b4e",
+          "dsid_50f2d4e313dd4bd6ba53c397da7f2a57",
+          "dsid_750076e693fb45fab8068a719312ca2d",
+          "dsid_ea9662ff995c4b75a8c9ea40c25a1c9b",
+          "dsid_ce25bc4eeaf9484b9c9b9468bfc61563",
+          "dsid_f88fe1bc399c4b40aa45881e5de0bbea",
+          "dsid_637f250ccf2b42eba1af43ddb42b1797",
+          "dsid_75ecfc7e203940e688f760fa8b5aeb48",
+          "dsid_d0b982531a3c4efa94283027dffe4814",
+          "dsid_6e9d54122a894d3586bcbecbcf506bb8",
+          "dsid_54efcee13bd2409cbb52975f01cb404a",
+          "dsid_c2eea91ba4e04a4aa9843ee46c721973",
+          "dsid_64aae7da8dee42e9ac903310dd622d63",
+          "dsid_6bcd2694a62e4ce781de07c253832b7a",
+          "dsid_447a67dce0454d63bce9c544f7fa2cd3",
+          "dsid_b382842530a94210b871c48c712b49b2",
+          "dsid_a248e2ab46f146688eebb67c4f129286",
+          "dsid_760b306b7c604528b6f4346172a022a4",
+          "dsid_a0302d6fdac04ba1aae6a7d4626272db",
+          "dsid_fd3f961d8f6a4e39a6fbc039172061c0",
+          "dsid_752b416e532a44e18038051bc28eb056",
+          "dsid_885de0788375407e9090b959b5e6320d",
+          "dsid_f9e9d1e53eec4da4ab2121e5a8992f07",
+          "dsid_20ea6d6bf769484c884e03d06d998337",
+          "dsid_a58a995882154ecb913da266895abe5a",
+          "dsid_4b1916ba27a647de82e872438c944e22",
+          "dsid_6342e0b887de47029c322300ec537ec7",
+          "dsid_2196878ec3614ffb82ba3a1b1861fb3f",
+          "dsid_9a18d1ee48254a62be1026257d6b04ed",
+          "dsid_38f81a8145f34dd78ff80454f956168b",
+          "dsid_b630cf7a92f242438bb151429f1b460c",
+          "dsid_8bf8c7657ed74a449dcde6cfa4f5c90d",
+          "dsid_38e7aac0d2ed4545b7a92c2c441825a1",
+          "dsid_c923724ea01049a296b03557cd96526b",
+          "dsid_6b20ee4e9227470ba692f45e2fb29ad4",
+          "dsid_d576b3fcb88f4e0f99de3aab6efebb05",
+          "dsid_dc8da53aae4c4a81be13ae8e519cd42d",
+          "dsid_74a8ffed61b546678edae66b72960f36",
+          "dsid_40ed9c59d6394f3e9aca984ad5bfd7a5",
+          "dsid_897c19907e424e668ad729b4d612b9f5",
+          "dsid_9a6751df9eab4d1099c81147ce70bdf7",
+          "dsid_6c354df140dd408783318fcbbcfb92f2",
+          "dsid_a7b732a6a6ef4d15af3dc13fab4e761b",
+          "dsid_6b9f201e81a14798ace1b2478ad2f193",
+          "dsid_6ee39843a57b4bed918b64d4180c12f6",
+          "dsid_7aca4fd5d3d241b7a4902eb262e067c2",
+          "dsid_b0620de6f1cc4b6d907fa0ce276a5851",
+          "dsid_fbef748993aa4572855e5b10473e9b8b",
+          "dsid_6b00d5dcb42d4b5da35574b0fbcc2d7a",
+          "dsid_43d9ee67569d48cb8c0150df7e2369e6",
+          "dsid_18b05b1366ef456499ab9fd774df4d07"
+        ],
+        "hit_chunk_ids": [
+          "dsid_aa7d980ac8ed4595a7218643f0981cd2::root::c_1",
+          "dsid_d04dea2d736445c3af6934b900a12ef9::root::c_1",
+          "dsid_57fbbefd54234d45b0d8f02da077175f::root::c_0",
+          "dsid_37c49d4085084251ad836b645a7c4446::root::c_1",
+          "dsid_2445ddd5c3b844a98c4142bcab21d816::root::c_0",
+          "dsid_00cf3d288ff44fb196e48d1ad5f0ba08::root::c_0",
+          "dsid_97b399adfe1946abac9f10eeeb72adb4::root::c_0",
+          "dsid_a0025ef4a4c8491da44be8d86166337b::root::c_1",
+          "dsid_75ecfc7e203940e688f760fa8b5aeb48::root::c_0",
+          "dsid_b1768cb55a51472da76e3c826ce6ef1e::root::c_0",
+          "dsid_1d82f061c04c481fb0b4592c7d18a1d0::root::c_0",
+          "dsid_ba7126c2a343455a8c9f4f81a9e65a03::root::c_1",
+          "dsid_5152f689a38648e1ad2c8254831cf046::sec_1::c_0",
+          "dsid_2f1f0358b85148f19d38f619891bfb15::root::c_0",
+          "dsid_7177d43bbc304e1ca74b4181900e23b1::root::c_0",
+          "dsid_447a67dce0454d63bce9c544f7fa2cd3::root::c_0",
+          "dsid_07dc279f747d43eca04d585e994c9351::root::c_0",
+          "dsid_e3055b6684b845968ad333e10105a725::root::c_1",
+          "dsid_c097c2c042014500a55f72e4d6136f01::root::c_0",
+          "dsid_5a1015e02d804d248599075700de1567::root::c_0",
+          "dsid_38e7aac0d2ed4545b7a92c2c441825a1::root::c_0",
+          "dsid_1665787dbb6d45ae8f219ccc4fbc4b4e::root::c_1",
+          "dsid_50f2d4e313dd4bd6ba53c397da7f2a57::root::c_1",
+          "dsid_750076e693fb45fab8068a719312ca2d::root::c_0",
+          "dsid_ea9662ff995c4b75a8c9ea40c25a1c9b::root::c_1",
+          "dsid_ce25bc4eeaf9484b9c9b9468bfc61563::root::c_0",
+          "dsid_f88fe1bc399c4b40aa45881e5de0bbea::root::c_1",
+          "dsid_637f250ccf2b42eba1af43ddb42b1797::root::c_1",
+          "dsid_75ecfc7e203940e688f760fa8b5aeb48::root::c_1",
+          "dsid_d0b982531a3c4efa94283027dffe4814::root::c_2",
+          "dsid_6e9d54122a894d3586bcbecbcf506bb8::root::c_0",
+          "dsid_54efcee13bd2409cbb52975f01cb404a::root::c_0",
+          "dsid_c2eea91ba4e04a4aa9843ee46c721973::root::c_0",
+          "dsid_64aae7da8dee42e9ac903310dd622d63::root::c_0",
+          "dsid_6bcd2694a62e4ce781de07c253832b7a::root::c_1",
+          "dsid_447a67dce0454d63bce9c544f7fa2cd3::root::c_2",
+          "dsid_b382842530a94210b871c48c712b49b2::root::c_1",
+          "dsid_a248e2ab46f146688eebb67c4f129286::root::c_0",
+          "dsid_760b306b7c604528b6f4346172a022a4::root::c_0",
+          "dsid_a0302d6fdac04ba1aae6a7d4626272db::root::c_0",
+          "dsid_fd3f961d8f6a4e39a6fbc039172061c0::root::c_0",
+          "dsid_752b416e532a44e18038051bc28eb056::root::c_0",
+          "dsid_885de0788375407e9090b959b5e6320d::root::c_0",
+          "dsid_f9e9d1e53eec4da4ab2121e5a8992f07::root::c_0",
+          "dsid_20ea6d6bf769484c884e03d06d998337::root::c_0",
+          "dsid_a58a995882154ecb913da266895abe5a::root::c_0",
+          "dsid_4b1916ba27a647de82e872438c944e22::root::c_1",
+          "dsid_6342e0b887de47029c322300ec537ec7::root::c_1",
+          "dsid_2196878ec3614ffb82ba3a1b1861fb3f::root::c_0",
+          "dsid_9a18d1ee48254a62be1026257d6b04ed::root::c_0",
+          "dsid_38f81a8145f34dd78ff80454f956168b::root::c_0",
+          "dsid_b630cf7a92f242438bb151429f1b460c::root::c_0",
+          "dsid_8bf8c7657ed74a449dcde6cfa4f5c90d::root::c_1",
+          "dsid_38e7aac0d2ed4545b7a92c2c441825a1::root::c_2",
+          "dsid_c923724ea01049a296b03557cd96526b::root::c_0",
+          "dsid_6b20ee4e9227470ba692f45e2fb29ad4::root::c_0",
+          "dsid_d576b3fcb88f4e0f99de3aab6efebb05::root::c_0",
+          "dsid_dc8da53aae4c4a81be13ae8e519cd42d::root::c_3",
+          "dsid_74a8ffed61b546678edae66b72960f36::root::c_0",
+          "dsid_40ed9c59d6394f3e9aca984ad5bfd7a5::root::c_1",
+          "dsid_897c19907e424e668ad729b4d612b9f5::sec_9::c_0",
+          "dsid_9a6751df9eab4d1099c81147ce70bdf7::root::c_0",
+          "dsid_6c354df140dd408783318fcbbcfb92f2::root::c_0",
+          "dsid_a7b732a6a6ef4d15af3dc13fab4e761b::root::c_1",
+          "dsid_6b9f201e81a14798ace1b2478ad2f193::root::c_0",
+          "dsid_6ee39843a57b4bed918b64d4180c12f6::root::c_0",
+          "dsid_7aca4fd5d3d241b7a4902eb262e067c2::root::c_0",
+          "dsid_b0620de6f1cc4b6d907fa0ce276a5851::root::c_0",
+          "dsid_fbef748993aa4572855e5b10473e9b8b::root::c_1",
+          "dsid_6b00d5dcb42d4b5da35574b0fbcc2d7a::root::c_0",
+          "dsid_43d9ee67569d48cb8c0150df7e2369e6::root::c_1",
+          "dsid_18b05b1366ef456499ab9fd774df4d07::root::c_1"
+        ],
+        "timing_ms": 2712.36
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6046,
+        "output": 187,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6233
+      },
+      {
+        "turn_index": 1,
+        "input": 6759,
+        "output": 649,
+        "cache_read": 5888,
+        "cache_write": 0,
+        "total_tokens": 13296
+      },
+      {
+        "turn_index": 2,
+        "input": 15870,
+        "output": 998,
+        "cache_read": 12544,
+        "cache_write": 0,
+        "total_tokens": 29412
+      },
+      {
+        "turn_index": 3,
+        "input": 15956,
+        "output": 408,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 19564
+      },
+      {
+        "turn_index": 0,
+        "input": 1503,
+        "output": 392,
+        "cache_read": 28288,
+        "cache_write": 0,
+        "total_tokens": 30183
+      },
+      {
+        "turn_index": 1,
+        "input": 8849,
+        "output": 1563,
+        "cache_read": 29696,
+        "cache_write": 0,
+        "total_tokens": 40108
+      },
+      {
+        "turn_index": 5,
+        "input": 14840,
+        "output": 1757,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 16597
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_1d9f31bd1e98",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_aa7d980ac8ed4595a7218643f0981cd2",
+      "doc_version": "dv_be95ce6bc0",
+      "section_id": "dsid_aa7d980ac8ed4595a7218643f0981cd2::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8192
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": true,
+      "sha256_prefix": "9df301775994"
+    },
+    {
+      "receipt_id": "rcpt_eed115552fd2",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_d04dea2d736445c3af6934b900a12ef9",
+      "doc_version": "dv_20910a455b",
+      "section_id": "dsid_d04dea2d736445c3af6934b900a12ef9::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          7668
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "20910a455be6"
+    },
+    {
+      "receipt_id": "rcpt_912514ff9968",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_57fbbefd54234d45b0d8f02da077175f",
+      "doc_version": "dv_2dd56d8284",
+      "section_id": "dsid_57fbbefd54234d45b0d8f02da077175f::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          5727
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "2dd56d828464"
+    },
+    {
+      "receipt_id": "rcpt_13b66e558ad3",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_37c49d4085084251ad836b645a7c4446",
+      "doc_version": "dv_9cf413c740",
+      "section_id": "dsid_37c49d4085084251ad836b645a7c4446::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          7065
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "9cf413c7406d"
+    },
+    {
+      "receipt_id": "rcpt_d65f1a1b4607",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_2445ddd5c3b844a98c4142bcab21d816",
+      "doc_version": "dv_985c2d2022",
+      "section_id": "dsid_2445ddd5c3b844a98c4142bcab21d816::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3981
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "985c2d2022df"
+    },
+    {
+      "receipt_id": "rcpt_93364c7558c0",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_75ecfc7e203940e688f760fa8b5aeb48",
+      "doc_version": "dv_bf423965ba",
+      "section_id": "dsid_75ecfc7e203940e688f760fa8b5aeb48::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8192
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": true,
+      "sha256_prefix": "eee3365fc8ec"
+    },
+    {
+      "receipt_id": "rcpt_15da92f0519e",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_b1768cb55a51472da76e3c826ce6ef1e",
+      "doc_version": "dv_93ffd91d48",
+      "section_id": "dsid_b1768cb55a51472da76e3c826ce6ef1e::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8192
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": true,
+      "sha256_prefix": "4440ae1c040e"
+    },
+    {
+      "receipt_id": "rcpt_e5baa1de896b",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_447a67dce0454d63bce9c544f7fa2cd3",
+      "doc_version": "dv_6fc2e8d960",
+      "section_id": "dsid_447a67dce0454d63bce9c544f7fa2cd3::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8192
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": true,
+      "sha256_prefix": "9c31cb606c17"
+    },
+    {
+      "receipt_id": "rcpt_a428d408dc12",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_aa7d980ac8ed4595a7218643f0981cd2",
+      "doc_version": "dv_be95ce6bc0",
+      "section_id": "dsid_aa7d980ac8ed4595a7218643f0981cd2::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          10020
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "be95ce6bc076"
+    },
+    {
+      "receipt_id": "rcpt_30731696a673",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_447a67dce0454d63bce9c544f7fa2cd3",
+      "doc_version": "dv_6fc2e8d960",
+      "section_id": "dsid_447a67dce0454d63bce9c544f7fa2cd3::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          10176
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "6fc2e8d9600e"
+    },
+    {
+      "receipt_id": "rcpt_3038089b605e",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_2f1f0358b85148f19d38f619891bfb15",
+      "doc_version": "dv_653a3eb14e",
+      "section_id": "dsid_2f1f0358b85148f19d38f619891bfb15::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          7518
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "653a3eb14e23"
+    },
+    {
+      "receipt_id": "rcpt_b02a605dba02",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_38e7aac0d2ed4545b7a92c2c441825a1",
+      "doc_version": "dv_cbe120dafc",
+      "section_id": "dsid_38e7aac0d2ed4545b7a92c2c441825a1::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          6770
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "cbe120dafc51"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_2dc16fb55ce240148641749f8cd52a4c|fc_0c70ff157daf9acf016b0ede2cbea487d1a41862bb89ae530b",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_2dc16fb55ce240148641749f8cd52a4c|fc_0c70ff157daf9acf016b0ede2cbea487d1a41862bb89ae530b",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_aa7d980ac8ed4595a7218643f0981cd2",
+          "dsid_d04dea2d736445c3af6934b900a12ef9",
+          "dsid_57fbbefd54234d45b0d8f02da077175f",
+          "dsid_37c49d4085084251ad836b645a7c4446",
+          "dsid_2445ddd5c3b844a98c4142bcab21d816",
+          "dsid_00cf3d288ff44fb196e48d1ad5f0ba08",
+          "dsid_97b399adfe1946abac9f10eeeb72adb4",
+          "dsid_a0025ef4a4c8491da44be8d86166337b",
+          "dsid_75ecfc7e203940e688f760fa8b5aeb48",
+          "dsid_b1768cb55a51472da76e3c826ce6ef1e",
+          "dsid_1d82f061c04c481fb0b4592c7d18a1d0",
+          "dsid_ba7126c2a343455a8c9f4f81a9e65a03",
+          "dsid_5152f689a38648e1ad2c8254831cf046",
+          "dsid_2f1f0358b85148f19d38f619891bfb15",
+          "dsid_7177d43bbc304e1ca74b4181900e23b1",
+          "dsid_447a67dce0454d63bce9c544f7fa2cd3",
+          "dsid_07dc279f747d43eca04d585e994c9351",
+          "dsid_e3055b6684b845968ad333e10105a725",
+          "dsid_c097c2c042014500a55f72e4d6136f01",
+          "dsid_5a1015e02d804d248599075700de1567",
+          "dsid_38e7aac0d2ed4545b7a92c2c441825a1",
+          "dsid_1665787dbb6d45ae8f219ccc4fbc4b4e",
+          "dsid_50f2d4e313dd4bd6ba53c397da7f2a57",
+          "dsid_750076e693fb45fab8068a719312ca2d",
+          "dsid_ea9662ff995c4b75a8c9ea40c25a1c9b",
+          "dsid_ce25bc4eeaf9484b9c9b9468bfc61563",
+          "dsid_f88fe1bc399c4b40aa45881e5de0bbea",
+          "dsid_637f250ccf2b42eba1af43ddb42b1797",
+          "dsid_d0b982531a3c4efa94283027dffe4814",
+          "dsid_6e9d54122a894d3586bcbecbcf506bb8",
+          "dsid_54efcee13bd2409cbb52975f01cb404a",
+          "dsid_c2eea91ba4e04a4aa9843ee46c721973",
+          "dsid_64aae7da8dee42e9ac903310dd622d63",
+          "dsid_6bcd2694a62e4ce781de07c253832b7a",
+          "dsid_b382842530a94210b871c48c712b49b2",
+          "dsid_a248e2ab46f146688eebb67c4f129286",
+          "dsid_760b306b7c604528b6f4346172a022a4",
+          "dsid_a0302d6fdac04ba1aae6a7d4626272db",
+          "dsid_fd3f961d8f6a4e39a6fbc039172061c0",
+          "dsid_752b416e532a44e18038051bc28eb056",
+          "dsid_885de0788375407e9090b959b5e6320d",
+          "dsid_f9e9d1e53eec4da4ab2121e5a8992f07",
+          "dsid_20ea6d6bf769484c884e03d06d998337",
+          "dsid_a58a995882154ecb913da266895abe5a",
+          "dsid_4b1916ba27a647de82e872438c944e22",
+          "dsid_6342e0b887de47029c322300ec537ec7",
+          "dsid_2196878ec3614ffb82ba3a1b1861fb3f",
+          "dsid_9a18d1ee48254a62be1026257d6b04ed",
+          "dsid_38f81a8145f34dd78ff80454f956168b",
+          "dsid_b630cf7a92f242438bb151429f1b460c",
+          "dsid_8bf8c7657ed74a449dcde6cfa4f5c90d",
+          "dsid_c923724ea01049a296b03557cd96526b",
+          "dsid_6b20ee4e9227470ba692f45e2fb29ad4",
+          "dsid_d576b3fcb88f4e0f99de3aab6efebb05",
+          "dsid_dc8da53aae4c4a81be13ae8e519cd42d",
+          "dsid_74a8ffed61b546678edae66b72960f36",
+          "dsid_40ed9c59d6394f3e9aca984ad5bfd7a5",
+          "dsid_897c19907e424e668ad729b4d612b9f5",
+          "dsid_9a6751df9eab4d1099c81147ce70bdf7",
+          "dsid_6c354df140dd408783318fcbbcfb92f2",
+          "dsid_a7b732a6a6ef4d15af3dc13fab4e761b",
+          "dsid_6b9f201e81a14798ace1b2478ad2f193",
+          "dsid_6ee39843a57b4bed918b64d4180c12f6",
+          "dsid_7aca4fd5d3d241b7a4902eb262e067c2",
+          "dsid_b0620de6f1cc4b6d907fa0ce276a5851",
+          "dsid_fbef748993aa4572855e5b10473e9b8b",
+          "dsid_6b00d5dcb42d4b5da35574b0fbcc2d7a",
+          "dsid_43d9ee67569d48cb8c0150df7e2369e6",
+          "dsid_18b05b1366ef456499ab9fd774df4d07"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/69 | snapshot=snap_enterpriserag_bench_full512k_83317781ec | profile=adaptive_hybrid | raw_hits=72 (pool=657) | mode=SORT_ONLY | jev_reranked=true | 2712.36ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=72 | distinct_docs=69 | candidate_pool=657 | Adv"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_80b0c35d8a444d0daa0acc5c1e51a625|fc_0c70ff157daf9acf016b0ede32336487d18b18378657597e32",
+          "name": "read_node",
+          "docId": "dsid_aa7d980ac8ed4595a7218643f0981cd2",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_089fafecc4e3457a9b5051d332ad065c|fc_0c70ff157daf9acf016b0ede362a2887d1a87205075d7633ed",
+          "name": "read_node",
+          "docId": "dsid_d04dea2d736445c3af6934b900a12ef9",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_9f4a85dfe95a46489f122ae687feb2ea|fc_0c70ff157daf9acf016b0ede362a2887d19e8f99db41537e86",
+          "name": "read_node",
+          "docId": "dsid_57fbbefd54234d45b0d8f02da077175f",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_2478b3615a04428f901f0957f039336e|fc_0c70ff157daf9acf016b0ede362a2887d19f81c042962cd7a8",
+          "name": "read_node",
+          "docId": "dsid_37c49d4085084251ad836b645a7c4446",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_e9981bf6276b48ee88ff85021dda8471|fc_0c70ff157daf9acf016b0ede362a2887d1a0e1d04eaa30571c",
+          "name": "read_node",
+          "docId": "dsid_2445ddd5c3b844a98c4142bcab21d816",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_b3f1c147ed3e4060b481634f1ab9f2bd|fc_0c70ff157daf9acf016b0ede362a2887d1aca05bcba10e9cfd",
+          "name": "read_node",
+          "docId": "dsid_75ecfc7e203940e688f760fa8b5aeb48",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_10854209e08d419b84ffb17ed347935e|fc_0c70ff157daf9acf016b0ede362a2887d19a66dbf387e920bb",
+          "name": "read_node",
+          "docId": "dsid_b1768cb55a51472da76e3c826ce6ef1e",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_32ad15dd068845c1ab30461053ec1472|fc_0c70ff157daf9acf016b0ede362a2887d195bfbdde5bd847b5",
+          "name": "read_node",
+          "docId": "dsid_447a67dce0454d63bce9c544f7fa2cd3",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_80b0c35d8a444d0daa0acc5c1e51a625|fc_0c70ff157daf9acf016b0ede32336487d18b18378657597e32",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_aa7d980ac8ed4595a7218643f0981cd2"
+        ],
+        "receiptIds": [
+          "rcpt_1d9f31bd1e98"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_aa7d980ac8ed4595a7218643f0981cd2 \"Billing Adjustments, Credit Memo & Invoice Dispute SOP\" | path=\"Billing Adjustments, Credit Memo & Invoice Dispute SOP\"]\n[ReadReceipt: rcpt_1d9f31bd1e98 | doc_cite=[dsid_aa7d980ac8ed4595a7218643f0981cd2#L1-L153] | ranges=[["
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_089fafecc4e3457a9b5051d332ad065c|fc_0c70ff157daf9acf016b0ede362a2887d1a87205075d7633ed",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_d04dea2d736445c3af6934b900a12ef9"
+        ],
+        "receiptIds": [
+          "rcpt_eed115552fd2"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_d04dea2d736445c3af6934b900a12ef9 \"Invoice token counts do not match Usage API export (Acme AI) — suspected duplicate metering on streaming retry/fallback\" | path=\"Invoice token counts do not match Usage API export (Acme AI) — suspected duplicate metering on"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_9f4a85dfe95a46489f122ae687feb2ea|fc_0c70ff157daf9acf016b0ede362a2887d19e8f99db41537e86",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_57fbbefd54234d45b0d8f02da077175f"
+        ],
+        "receiptIds": [
+          "rcpt_912514ff9968"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_57fbbefd54234d45b0d8f02da077175f \"Billing adjustments and anomaly resolution playbook\" | path=\"Billing adjustments and anomaly resolution playbook\"]\n[ReadReceipt: rcpt_912514ff9968 | doc_cite=[dsid_57fbbefd54234d45b0d8f02da077175f#L1-L31] | ranges=[[0,5727]"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_2478b3615a04428f901f0957f039336e|fc_0c70ff157daf9acf016b0ede362a2887d19f81c042962cd7a8",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_37c49d4085084251ad836b645a7c4446"
+        ],
+        "receiptIds": [
+          "rcpt_13b66e558ad3"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_37c49d4085084251ad836b645a7c4446 \"Invoice spike: suspected token duplication from retries\" | path=\"Invoice spike: suspected token duplication from retries\"]\n[ReadReceipt: rcpt_13b66e558ad3 | doc_cite=[dsid_37c49d4085084251ad836b645a7c4446#L1-L1] | ranges=[["
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_e9981bf6276b48ee88ff85021dda8471|fc_0c70ff157daf9acf016b0ede362a2887d1a0e1d04eaa30571c",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_2445ddd5c3b844a98c4142bcab21d816"
+        ],
+        "receiptIds": [
+          "rcpt_d65f1a1b4607"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_2445ddd5c3b844a98c4142bcab21d816 \"eng-platform\" | path=\"eng-platform\"]\n[ReadReceipt: rcpt_d65f1a1b4607 | doc_cite=[dsid_2445ddd5c3b844a98c4142bcab21d816#L1-L37] | ranges=[[0,3981]] | bytes=3981 | sha256=985c2d2022df | truncated=false | cite=[dsid_2445ddd5c3"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_b3f1c147ed3e4060b481634f1ab9f2bd|fc_0c70ff157daf9acf016b0ede362a2887d1aca05bcba10e9cfd",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_75ecfc7e203940e688f760fa8b5aeb48"
+        ],
+        "receiptIds": [
+          "rcpt_93364c7558c0"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_75ecfc7e203940e688f760fa8b5aeb48 \"Invoice discrepancy samples — Feb 2026 (invoice vs usage export)\" | path=\"Invoice discrepancy samples — Feb 2026 (invoice vs usage export)\"]\n[ReadReceipt: rcpt_93364c7558c0 | doc_cite=[dsid_75ecfc7e203940e688f760fa8b5aeb48#"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_10854209e08d419b84ffb17ed347935e|fc_0c70ff157daf9acf016b0ede362a2887d19a66dbf387e920bb",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_b1768cb55a51472da76e3c826ce6ef1e"
+        ],
+        "receiptIds": [
+          "rcpt_15da92f0519e"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_b1768cb55a51472da76e3c826ce6ef1e \"Pricing + usage review with Acme AI\" | path=\"Pricing + usage review with Acme AI\"]\n[ReadReceipt: rcpt_15da92f0519e | doc_cite=[dsid_b1768cb55a51472da76e3c826ce6ef1e#L1-L86] | ranges=[[0,8192]] | bytes=8192 | sha256=4440ae1c"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_32ad15dd068845c1ab30461053ec1472|fc_0c70ff157daf9acf016b0ede362a2887d195bfbdde5bd847b5",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_447a67dce0454d63bce9c544f7fa2cd3"
+        ],
+        "receiptIds": [
+          "rcpt_e5baa1de896b"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_447a67dce0454d63bce9c544f7fa2cd3 \"Fix token double-counting when server-side retry/fallback occurs (esp. streaming)\" | path=\"Fix token double-counting when server-side retry/fallback occurs (esp. streaming)\"]\n[ReadReceipt: rcpt_e5baa1de896b | doc_cite=[dsid"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "## Customer explanation\n\n“We found a metering bug affecting a subset of streaming requests retried or routed to a fallback by our servers. The invoice ledger recorded duplicate chargeable usage for some logical requests, while the Usage API export de-duplicated those records. This is **not a tokenization difference**, and you should not be charged twice for the same logical request. We’ll provide a reconciled breakdown and credit the confirmed overcharge.” [dsid_d04dea2d736445c3af6934b900a12ef9#L28-L52]\n\nFor the documented Acme AI case, the invoice showed **9,842,110** tokens versus **9,521,77"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nAdd the verified manual-adjustment controls from dsid_57fbbefd54234d45b0d8f02da077175f#L7-L12: a billing-adjust-role user, mandatory reason and evidence, a secondary approver, immutable entries, safe"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_34dc56ea21d641ae8f9848278499c1f0|fc_01c70016d51b48fb016b0ede49f19087d28eb10b1fea037421",
+          "name": "read_node",
+          "docId": "dsid_aa7d980ac8ed4595a7218643f0981cd2",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_3f2aa8ada80642a79b054e2cfde62181|fc_01c70016d51b48fb016b0ede4c144087d2b5d3c74802ae25de",
+          "name": "read_node",
+          "docId": "dsid_447a67dce0454d63bce9c544f7fa2cd3",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_db49bb13d9664117ade2a8b29d5d4343|fc_01c70016d51b48fb016b0ede4c144087d2be93b3bf2b443d59",
+          "name": "read_node",
+          "docId": "dsid_2f1f0358b85148f19d38f619891bfb15",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_df790a6b1f9a46108461424a4135fc31|fc_01c70016d51b48fb016b0ede4c144087d2bd0094e2b2e13709",
+          "name": "read_node",
+          "docId": "dsid_38e7aac0d2ed4545b7a92c2c441825a1",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_34dc56ea21d641ae8f9848278499c1f0|fc_01c70016d51b48fb016b0ede49f19087d28eb10b1fea037421",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_aa7d980ac8ed4595a7218643f0981cd2"
+        ],
+        "receiptIds": [
+          "rcpt_a428d408dc12"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_aa7d980ac8ed4595a7218643f0981cd2 \"Billing Adjustments, Credit Memo & Invoice Dispute SOP\" | path=\"Billing Adjustments, Credit Memo & Invoice Dispute SOP\"]\n[ReadReceipt: rcpt_a428d408dc12 | doc_cite=[dsid_aa7d980ac8ed4595a7218643f0981cd2#L1-L192] | ranges=[["
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_3f2aa8ada80642a79b054e2cfde62181|fc_01c70016d51b48fb016b0ede4c144087d2b5d3c74802ae25de",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_447a67dce0454d63bce9c544f7fa2cd3"
+        ],
+        "receiptIds": [
+          "rcpt_30731696a673"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_447a67dce0454d63bce9c544f7fa2cd3 \"Fix token double-counting when server-side retry/fallback occurs (esp. streaming)\" | path=\"Fix token double-counting when server-side retry/fallback occurs (esp. streaming)\"]\n[ReadReceipt: rcpt_30731696a673 | doc_cite=[dsid"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_db49bb13d9664117ade2a8b29d5d4343|fc_01c70016d51b48fb016b0ede4c144087d2be93b3bf2b443d59",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_2f1f0358b85148f19d38f619891bfb15"
+        ],
+        "receiptIds": [
+          "rcpt_3038089b605e"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_2f1f0358b85148f19d38f619891bfb15 \"Acme AI reports being double-charged tokens on retry/fallback path (streaming) in Hosted API\" | path=\"Acme AI reports being double-charged tokens on retry/fallback path (streaming) in Hosted API\"]\n[ReadReceipt: rcpt_3038089"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_df790a6b1f9a46108461424a4135fc31|fc_01c70016d51b48fb016b0ede4c144087d2bd0094e2b2e13709",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_38e7aac0d2ed4545b7a92c2c441825a1"
+        ],
+        "receiptIds": [
+          "rcpt_b02a605dba02"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_38e7aac0d2ed4545b7a92c2c441825a1 \"Fix double-counting on stream retry/fallback for Hosted API metering\" | path=\"Fix double-counting on stream retry/fallback for Hosted API metering\"]\n[ReadReceipt: rcpt_b02a605dba02 | doc_cite=[dsid_38e7aac0d2ed4545b7a92c2c4"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "## How to explain it\n\n> We found a metering bug affecting some streaming requests that our servers retried or routed to a fallback. The billing ledger counted more than one chargeable record for a single logical request, while the Usage API export de-duplicated those records. That made the invoice total higher than the export. This was **our metering error, not a tokenization difference**. We will share a reconciled breakdown and credit the verified overcharge.\n\nIn the documented Acme case, an aborted partial stream and a subsequent internal retry both produced ledger records because a stable "
+    }
+  ]
+}

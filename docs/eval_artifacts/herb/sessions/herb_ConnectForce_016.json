@@ -1,0 +1,1082 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "herb",
+  "corpus_version": "snap_herb_v11_ee0843b8b4",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/herb/snap_herb_v11_ee0843b8b4",
+  "query_id": "herb_ConnectForce_016",
+  "eval_track": "COVERAGE_NUGGETS",
+  "question": "Find all unresolved issues reported by BlueWave in the ConnectForce product?",
+  "final_answer_text": "The available ConnectForce records identify **one issue affecting BlueWave** for which no fix is documented:\n\n- **Excessive Logging Overhead** — The Backend API’s logging was too verbose, creating significant overhead and slowing API request processing. The issue was reported on August 30, 2026, as affecting CUST-0051, identified as Eve Martin, a software engineer at BlueWave. [ConnectForce/20260829-1-68708#L1-L10]\n  - **Status:** Ian Miller agreed to investigate and optimize the logging mechanism and later said he would provide updates. The available follow-up does not confirm a fix, so the issue’s current resolution status is unverified. [ConnectForce/20260829-2-92585#L1-L9] [ConnectForce/20260829-8-950c1#L1-L9]",
+  "wall_clock_ms": 44379,
+  "aborted_or_timed_out": false,
+  "turn_count": 6,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 123385,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 2062,
+    "max_search_calls": 8,
+    "used_search_calls": 1,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 13184,
+    "max_jev_calls": 32,
+    "used_jev_calls": 1,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 44396
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 5,
+    "queryEntityLedgerCalls": 1,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Identify BlueWave-reported ConnectForce issues and their current resolution status.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "issues",
+            "qi_text": "BlueWave ConnectForce unresolved issues"
+          }
+        ],
+        "hit_doc_ids": [
+          "ConnectForce/20260829-1-68708",
+          "herb_map/ConnectForce",
+          "metadata/customers_data",
+          "metadata/customers_data",
+          "ConnectForce/20260909-5-387ef",
+          "ConnectForce/20260829-9-72ca3",
+          "ConnectForce/20260829-10-e7c31",
+          "ConnectForce/20260829-8-950c1",
+          "herb_map/ConnectForce",
+          "ConnectForce/20260725-4-49931",
+          "ConnectForce/20260909-8-1ae94",
+          "ConnectForce/20260709-8-b3268",
+          "ConnectForce/20260725-8-6af8b",
+          "ConnectForce/20260725-0-8a7c2",
+          "KnowledgeForce/20270212-3-4129f",
+          "ConnectForce/20260725-5-11501",
+          "herb_map/MonitorForce",
+          "herb_map/CollaborateForce",
+          "ConnectForce/20260909-10-dd862",
+          "ConnectForce/20260725-3-dc3c9",
+          "herb_map/KnowledgeForce",
+          "ConnectForce/20260709-9-ca64f",
+          "KnowledgeForce/20270212-5-be296",
+          "herb_map/SummarizeForce",
+          "ConnectForce/20260725-7-b3f7b"
+        ],
+        "hit_chunk_ids": [
+          "ConnectForce/20260829-1-68708::sec_1::c_0",
+          "herb_map/ConnectForce::sec_4::c_0",
+          "metadata/customers_data::sec_4::c_0",
+          "metadata/customers_data::sec_5::c_0",
+          "ConnectForce/20260909-5-387ef::sec_1::c_0",
+          "ConnectForce/20260829-9-72ca3::sec_1::c_0",
+          "ConnectForce/20260829-10-e7c31::sec_1::c_0",
+          "ConnectForce/20260829-8-950c1::sec_1::c_0",
+          "herb_map/ConnectForce::sec_3::c_1",
+          "ConnectForce/20260725-4-49931::sec_1::c_0",
+          "ConnectForce/20260909-8-1ae94::sec_1::c_0",
+          "ConnectForce/20260709-8-b3268::sec_1::c_0",
+          "ConnectForce/20260725-8-6af8b::sec_1::c_0",
+          "ConnectForce/20260725-0-8a7c2::sec_1::c_0",
+          "KnowledgeForce/20270212-3-4129f::sec_1::c_0",
+          "ConnectForce/20260725-5-11501::sec_1::c_0",
+          "herb_map/MonitorForce::sec_4::c_0",
+          "herb_map/CollaborateForce::sec_4::c_0",
+          "ConnectForce/20260909-10-dd862::sec_1::c_0",
+          "ConnectForce/20260725-3-dc3c9::sec_1::c_0",
+          "herb_map/KnowledgeForce::sec_4::c_0",
+          "ConnectForce/20260709-9-ca64f::sec_1::c_0",
+          "KnowledgeForce/20270212-5-be296::sec_1::c_0",
+          "herb_map/SummarizeForce::sec_4::c_0",
+          "ConnectForce/20260725-7-b3f7b::sec_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 172,
+        "layer2_hits": 0,
+        "timing_ms": 1719.53
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ConnectForce/20260829-1-68708",
+        "section_id": "ConnectForce/20260829-1-68708::sec_1",
+        "receipt_id": "rcpt_29d41906d766",
+        "bytes_read": 802,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "herb_map/ConnectForce",
+        "section_id": "herb_map/ConnectForce::sec_4",
+        "receipt_id": "rcpt_434c4675e41f",
+        "bytes_read": 1123,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ConnectForce/20260829-3-4f878",
+        "section_id": "ConnectForce/20260829-3-4f878::sec_1",
+        "receipt_id": "rcpt_cc75fb597cbd",
+        "bytes_read": 773,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ConnectForce/20260829-5-8680d",
+        "section_id": "ConnectForce/20260829-5-8680d::sec_1",
+        "receipt_id": "rcpt_c94f7979117b",
+        "bytes_read": 808,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ConnectForce/20260909-5-387ef",
+        "section_id": "ConnectForce/20260909-5-387ef::sec_1",
+        "receipt_id": "rcpt_6de4cda281d4",
+        "bytes_read": 819,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ConnectForce/20260829-8-950c1",
+        "section_id": "ConnectForce/20260829-8-950c1::sec_1",
+        "receipt_id": "rcpt_2f73ae8d83e2",
+        "bytes_read": 425,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "herb_map/ConnectForce",
+        "section_id": "herb_map/ConnectForce::sec_3",
+        "receipt_id": "rcpt_a236c000d39c",
+        "bytes_read": 4613,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ConnectForce/20260829-2-92585",
+        "section_id": "ConnectForce/20260829-2-92585::sec_1",
+        "receipt_id": "rcpt_2d72fb44de6b",
+        "bytes_read": 498,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ConnectForce/20260725-3-dc3c9",
+        "section_id": "ConnectForce/20260725-3-dc3c9::sec_1",
+        "receipt_id": "rcpt_6db2f904af58",
+        "bytes_read": 683,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ConnectForce/20260725-5-11501",
+        "section_id": "ConnectForce/20260725-5-11501::sec_1",
+        "receipt_id": "rcpt_bcb6ecacfb28",
+        "bytes_read": 703,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ConnectForce/20260725-0-8a7c2",
+        "section_id": "ConnectForce/20260725-0-8a7c2::sec_1",
+        "receipt_id": "rcpt_1a9db653b057",
+        "bytes_read": 500,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ConnectForce/20260829-9-72ca3",
+        "section_id": "ConnectForce/20260829-9-72ca3::sec_1",
+        "receipt_id": "rcpt_4278fd7cd477",
+        "bytes_read": 451,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ConnectForce/20260829-10-e7c31",
+        "section_id": "ConnectForce/20260829-10-e7c31::sec_1",
+        "receipt_id": "rcpt_f667e75e566a",
+        "bytes_read": 447,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "INSPECT_DOC_CARD",
+        "doc_id": "herb_map/ConnectForce",
+        "section_id": "herb_map/ConnectForce::root",
+        "receipt_id": "rcpt_12be7498e4e3",
+        "bytes_read": 539,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Identify BlueWave-reported ConnectForce issues and their current resolution status.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 172,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "cust",
+          "cust-0051",
+          "eve martin",
+          "20260829-1-68708",
+          "datasolutions",
+          "cust-0017",
+          "kate harris",
+          "20260709-1-90bfb",
+          "20260709-3-ea600",
+          "90bfb",
+          "ea600",
+          "cust-0050",
+          "cust-0056",
+          "david king",
+          "rachel king",
+          "20260829-3-4f878",
+          "20260829-5-8680d",
+          "20260909-5-387ef",
+          "387ef",
+          "4f878"
+        ],
+        "protected_seed_doc_ids": [
+          "ConnectForce/20260829-1-68708",
+          "herb_map/ConnectForce",
+          "ConnectForce/20260709-8-b3268",
+          "LeadForce/20260426-4-ad3a8",
+          "ConnectForce/20260829-8-950c1",
+          "ConnectForce/20260725-4-49931",
+          "ConnectForce/20260725-5-11501",
+          "ConnectForce/20260725-3-dc3c9",
+          "ConnectForce/20260725-7-b3f7b"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "ConnectForce/20260829-1-68708",
+          "herb_map/ConnectForce",
+          "metadata/customers_data",
+          "metadata/customers_data",
+          "ConnectForce/20260909-5-387ef",
+          "ConnectForce/20260829-9-72ca3",
+          "ConnectForce/20260829-10-e7c31",
+          "ConnectForce/20260829-8-950c1",
+          "herb_map/ConnectForce",
+          "ConnectForce/20260725-4-49931",
+          "ConnectForce/20260909-8-1ae94",
+          "ConnectForce/20260709-8-b3268",
+          "ConnectForce/20260725-8-6af8b",
+          "ConnectForce/20260725-0-8a7c2",
+          "KnowledgeForce/20270212-3-4129f",
+          "ConnectForce/20260725-5-11501",
+          "herb_map/MonitorForce",
+          "herb_map/CollaborateForce",
+          "ConnectForce/20260909-10-dd862",
+          "ConnectForce/20260725-3-dc3c9",
+          "herb_map/KnowledgeForce",
+          "ConnectForce/20260709-9-ca64f",
+          "KnowledgeForce/20270212-5-be296",
+          "herb_map/SummarizeForce",
+          "ConnectForce/20260725-7-b3f7b"
+        ],
+        "hit_chunk_ids": [
+          "ConnectForce/20260829-1-68708::sec_1::c_0",
+          "herb_map/ConnectForce::sec_4::c_0",
+          "metadata/customers_data::sec_4::c_0",
+          "metadata/customers_data::sec_5::c_0",
+          "ConnectForce/20260909-5-387ef::sec_1::c_0",
+          "ConnectForce/20260829-9-72ca3::sec_1::c_0",
+          "ConnectForce/20260829-10-e7c31::sec_1::c_0",
+          "ConnectForce/20260829-8-950c1::sec_1::c_0",
+          "herb_map/ConnectForce::sec_3::c_1",
+          "ConnectForce/20260725-4-49931::sec_1::c_0",
+          "ConnectForce/20260909-8-1ae94::sec_1::c_0",
+          "ConnectForce/20260709-8-b3268::sec_1::c_0",
+          "ConnectForce/20260725-8-6af8b::sec_1::c_0",
+          "ConnectForce/20260725-0-8a7c2::sec_1::c_0",
+          "KnowledgeForce/20270212-3-4129f::sec_1::c_0",
+          "ConnectForce/20260725-5-11501::sec_1::c_0",
+          "herb_map/MonitorForce::sec_4::c_0",
+          "herb_map/CollaborateForce::sec_4::c_0",
+          "ConnectForce/20260909-10-dd862::sec_1::c_0",
+          "ConnectForce/20260725-3-dc3c9::sec_1::c_0",
+          "herb_map/KnowledgeForce::sec_4::c_0",
+          "ConnectForce/20260709-9-ca64f::sec_1::c_0",
+          "KnowledgeForce/20270212-5-be296::sec_1::c_0",
+          "herb_map/SummarizeForce::sec_4::c_0",
+          "ConnectForce/20260725-7-b3f7b::sec_1::c_0"
+        ],
+        "timing_ms": 1719.53
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6235,
+        "output": 114,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6349
+      },
+      {
+        "turn_index": 1,
+        "input": 7880,
+        "output": 29,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 14053
+      },
+      {
+        "turn_index": 2,
+        "input": 3858,
+        "output": 386,
+        "cache_read": 13824,
+        "cache_write": 0,
+        "total_tokens": 18068
+      },
+      {
+        "turn_index": 3,
+        "input": 4038,
+        "output": 136,
+        "cache_read": 17536,
+        "cache_write": 0,
+        "total_tokens": 21710
+      },
+      {
+        "turn_index": 4,
+        "input": 8857,
+        "output": 551,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 9408
+      },
+      {
+        "turn_index": 0,
+        "input": 633,
+        "output": 487,
+        "cache_read": 21376,
+        "cache_write": 0,
+        "total_tokens": 22496
+      },
+      {
+        "turn_index": 1,
+        "input": 6177,
+        "output": 175,
+        "cache_read": 21888,
+        "cache_write": 0,
+        "total_tokens": 28240
+      },
+      {
+        "turn_index": 6,
+        "input": 4939,
+        "output": 184,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 5123
+      }
+    ],
+    "preDeliverySkippedTopRankReasons": [
+      {
+        "doc_id": "ConnectForce/20260829-9-72ca3",
+        "rank": 6,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] sibling is a distinct thread passage that may contain a relevant progress or resolution update."
+      },
+      {
+        "doc_id": "ConnectForce/20260829-10-e7c31",
+        "rank": 7,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] sibling is a distinct passage from the issue thread and may add customer or status details."
+      },
+      {
+        "doc_id": "ConnectForce/20260709-8-b3268",
+        "rank": 12,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] sibling is a distinct, earlier issue-thread passage whose customer and issue context should be checked."
+      },
+      {
+        "doc_id": "ConnectForce/20260709-9-ca64f",
+        "rank": 22,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] sibling is a distinct passage from an earlier ConnectForce bug thread that may identify another issue or its status."
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_29d41906d766",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ConnectForce/20260829-1-68708",
+      "doc_version": "dv_5458a47aa2",
+      "section_id": "ConnectForce/20260829-1-68708::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          802
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "5458a47aa2fa"
+    },
+    {
+      "receipt_id": "rcpt_434c4675e41f",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "herb_map/ConnectForce",
+      "doc_version": "dv_e230077430",
+      "section_id": "herb_map/ConnectForce::sec_4",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          5075,
+          6198
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "b39d1b9282bf"
+    },
+    {
+      "receipt_id": "rcpt_cc75fb597cbd",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ConnectForce/20260829-3-4f878",
+      "doc_version": "dv_48c237d6ff",
+      "section_id": "ConnectForce/20260829-3-4f878::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          773
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "48c237d6ff59"
+    },
+    {
+      "receipt_id": "rcpt_c94f7979117b",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ConnectForce/20260829-5-8680d",
+      "doc_version": "dv_9984750881",
+      "section_id": "ConnectForce/20260829-5-8680d::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          808
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "9984750881a1"
+    },
+    {
+      "receipt_id": "rcpt_6de4cda281d4",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ConnectForce/20260909-5-387ef",
+      "doc_version": "dv_2ba585543d",
+      "section_id": "ConnectForce/20260909-5-387ef::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          819
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "2ba585543d8c"
+    },
+    {
+      "receipt_id": "rcpt_2f73ae8d83e2",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ConnectForce/20260829-8-950c1",
+      "doc_version": "dv_336ea680f5",
+      "section_id": "ConnectForce/20260829-8-950c1::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          425
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "336ea680f53e"
+    },
+    {
+      "receipt_id": "rcpt_a236c000d39c",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "herb_map/ConnectForce",
+      "doc_version": "dv_e230077430",
+      "section_id": "herb_map/ConnectForce::sec_3",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          462,
+          5075
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "42af883c9fe1"
+    },
+    {
+      "receipt_id": "rcpt_2d72fb44de6b",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ConnectForce/20260829-2-92585",
+      "doc_version": "dv_c39ca3e8b6",
+      "section_id": "ConnectForce/20260829-2-92585::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          498
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "c39ca3e8b662"
+    },
+    {
+      "receipt_id": "rcpt_6db2f904af58",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ConnectForce/20260725-3-dc3c9",
+      "doc_version": "dv_b0f58aad58",
+      "section_id": "ConnectForce/20260725-3-dc3c9::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          683
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "b0f58aad5896"
+    },
+    {
+      "receipt_id": "rcpt_bcb6ecacfb28",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ConnectForce/20260725-5-11501",
+      "doc_version": "dv_7496d25a50",
+      "section_id": "ConnectForce/20260725-5-11501::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          703
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "7496d25a50c7"
+    },
+    {
+      "receipt_id": "rcpt_1a9db653b057",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ConnectForce/20260725-0-8a7c2",
+      "doc_version": "dv_93239d5996",
+      "section_id": "ConnectForce/20260725-0-8a7c2::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          500
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "93239d59967c"
+    },
+    {
+      "receipt_id": "rcpt_4278fd7cd477",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ConnectForce/20260829-9-72ca3",
+      "doc_version": "dv_567be20b48",
+      "section_id": "ConnectForce/20260829-9-72ca3::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          451
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "567be20b48a9"
+    },
+    {
+      "receipt_id": "rcpt_f667e75e566a",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ConnectForce/20260829-10-e7c31",
+      "doc_version": "dv_ecf85bfaa4",
+      "section_id": "ConnectForce/20260829-10-e7c31::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          447
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "ecf85bfaa44e"
+    },
+    {
+      "receipt_id": "rcpt_12be7498e4e3",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "herb_map/ConnectForce",
+      "doc_version": "dv_e230077430",
+      "section_id": "herb_map/ConnectForce::root",
+      "read_scope": "DOC_INSPECT_CARD",
+      "actual_read_ranges": [],
+      "unread_child_section_ids": [
+        "herb_map/ConnectForce::sec_1",
+        "herb_map/ConnectForce::sec_2",
+        "herb_map/ConnectForce::sec_3",
+        "herb_map/ConnectForce::sec_4",
+        "herb_map/ConnectForce::sec_5",
+        "herb_map/ConnectForce::sec_6"
+      ],
+      "is_truncated": true,
+      "sha256_prefix": "4113424d2db9"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_c77032212c024a5eb256be731aa56429|fc_0e3d943d81663232016b0f25de7da087d2823cd45c6db56d06",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c77032212c024a5eb256be731aa56429|fc_0e3d943d81663232016b0f25de7da087d2823cd45c6db56d06",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "ConnectForce/20260829-1-68708",
+          "herb_map/ConnectForce",
+          "metadata/customers_data",
+          "ConnectForce/20260909-5-387ef",
+          "ConnectForce/20260829-9-72ca3",
+          "ConnectForce/20260829-10-e7c31",
+          "ConnectForce/20260829-8-950c1",
+          "ConnectForce/20260725-4-49931",
+          "ConnectForce/20260909-8-1ae94",
+          "ConnectForce/20260709-8-b3268",
+          "ConnectForce/20260725-8-6af8b",
+          "ConnectForce/20260725-0-8a7c2",
+          "KnowledgeForce/20270212-3-4129f",
+          "ConnectForce/20260725-5-11501",
+          "herb_map/MonitorForce",
+          "herb_map/CollaborateForce",
+          "ConnectForce/20260909-10-dd862",
+          "ConnectForce/20260725-3-dc3c9",
+          "herb_map/KnowledgeForce",
+          "ConnectForce/20260709-9-ca64f",
+          "KnowledgeForce/20270212-5-be296",
+          "herb_map/SummarizeForce",
+          "ConnectForce/20260725-7-b3f7b"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/23 | snapshot=snap_herb_v11_ee0843b8b4 | profile=adaptive_hybrid | raw_hits=25 (pool=172) | mode=SORT_ONLY | jev_reranked=true | 1719.53ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=23 | candidate_pool=172 | Advice: Hits span many "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_e115599be95d4893afb2b3be225b7fc8|fc_0e3d943d81663232016b0f25e2c0a487d2be83fdd8cf46e7f5",
+          "name": "query_entity_ledger"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_e115599be95d4893afb2b3be225b7fc8|fc_0e3d943d81663232016b0f25e2c0a487d2be83fdd8cf46e7f5",
+        "toolName": "query_entity_ledger",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[Entity Ledger Query | matches=55]\n[undated] (CONFIRMED_FACT) Entity=\"Data Mapping Engine\" | actor=- | source=[ConnectForce/20260709-1-90bfb#L10-L10] | Incorrect data type conversion can cause data corruption or loss during mapping.\n[undated] (CONFIRMED_FACT) Entity=\"Data Mapping Engine\" | actor=- |"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_072d4c52550747c19963be130b535f4c|fc_0e3d943d81663232016b0f25e4a9d487d29e10da9d9020580c",
+          "name": "read_node",
+          "docId": "ConnectForce/20260829-1-68708",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_b8de40c3ef224a74bbafef88ab64e829|fc_0e3d943d81663232016b0f25e69d1887d2bd21900989e0c12f",
+          "name": "read_node",
+          "docId": "herb_map/ConnectForce",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_3e9135abae9745f1824109256e45fc08|fc_0e3d943d81663232016b0f25e69d1887d2b674e5f6df482c94",
+          "name": "read_node",
+          "docId": "ConnectForce/20260829-3-4f878",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_3f5ffaf5dd1545da8304cdf5060190f0|fc_0e3d943d81663232016b0f25e69d1887d2b0cd55190899b434",
+          "name": "read_node",
+          "docId": "ConnectForce/20260829-5-8680d",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_bfa46559b5a843388703e2d9299d14b4|fc_0e3d943d81663232016b0f25e69d1887d2a76c880c839e6e2f",
+          "name": "read_node",
+          "docId": "ConnectForce/20260909-5-387ef",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_ee1c5a0792f64af2ac31d7e1e7d6f9ce|fc_0e3d943d81663232016b0f25e69d1887d2ab02af039157a2dd",
+          "name": "read_node",
+          "docId": "ConnectForce/20260829-8-950c1",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_072d4c52550747c19963be130b535f4c|fc_0e3d943d81663232016b0f25e4a9d487d29e10da9d9020580c",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ConnectForce/20260829-1-68708"
+        ],
+        "receiptIds": [
+          "rcpt_29d41906d766"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ConnectForce/20260829-1-68708 \"[ConnectForce | slack] bug-alicemartinez-ConnectForce\" | path=\"[ConnectForce | slack] bug-alicemartinez-ConnectForce > [ConnectForce | slack] bug-alicemartinez-ConnectForce\"]\n[ReadReceipt: rcpt_29d41906d766 | doc_cite=[ConnectForce"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_b8de40c3ef224a74bbafef88ab64e829|fc_0e3d943d81663232016b0f25e69d1887d2bd21900989e0c12f",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "herb_map/ConnectForce"
+        ],
+        "receiptIds": [
+          "rcpt_434c4675e41f"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=herb_map/ConnectForce \"[HERB Entity & Artifact Map] ConnectForce\" | path=\"[HERB Entity & Artifact Map] ConnectForce > ConnectForce — Entity & Artifact Navigation Map > Observed Customers (Resolved via metadata/customers_data)\"]\n[ReadReceipt: rcpt_434c4675e41f | "
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_3e9135abae9745f1824109256e45fc08|fc_0e3d943d81663232016b0f25e69d1887d2b674e5f6df482c94",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ConnectForce/20260829-3-4f878"
+        ],
+        "receiptIds": [
+          "rcpt_cc75fb597cbd"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ConnectForce/20260829-3-4f878 \"[ConnectForce | slack] bug-alicemartinez-ConnectForce\" | path=\"[ConnectForce | slack] bug-alicemartinez-ConnectForce > [ConnectForce | slack] bug-alicemartinez-ConnectForce\"]\n[ReadReceipt: rcpt_cc75fb597cbd | doc_cite=[ConnectForce"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_3f5ffaf5dd1545da8304cdf5060190f0|fc_0e3d943d81663232016b0f25e69d1887d2b0cd55190899b434",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ConnectForce/20260829-5-8680d"
+        ],
+        "receiptIds": [
+          "rcpt_c94f7979117b"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ConnectForce/20260829-5-8680d \"[ConnectForce | slack] bug-alicemartinez-ConnectForce\" | path=\"[ConnectForce | slack] bug-alicemartinez-ConnectForce > [ConnectForce | slack] bug-alicemartinez-ConnectForce\"]\n[ReadReceipt: rcpt_c94f7979117b | doc_cite=[ConnectForce"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_bfa46559b5a843388703e2d9299d14b4|fc_0e3d943d81663232016b0f25e69d1887d2a76c880c839e6e2f",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ConnectForce/20260909-5-387ef"
+        ],
+        "receiptIds": [
+          "rcpt_6de4cda281d4"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ConnectForce/20260909-5-387ef \"[ConnectForce | slack] bug-hannahmiller-ConnectForce\" | path=\"[ConnectForce | slack] bug-hannahmiller-ConnectForce > [ConnectForce | slack] bug-hannahmiller-ConnectForce\"]\n[ReadReceipt: rcpt_6de4cda281d4 | doc_cite=[ConnectForce/20"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ee1c5a0792f64af2ac31d7e1e7d6f9ce|fc_0e3d943d81663232016b0f25e69d1887d2ab02af039157a2dd",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ConnectForce/20260829-8-950c1"
+        ],
+        "receiptIds": [
+          "rcpt_2f73ae8d83e2"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ConnectForce/20260829-8-950c1 \"[ConnectForce | slack] bug-alicemartinez-ConnectForce\" | path=\"[ConnectForce | slack] bug-alicemartinez-ConnectForce > [ConnectForce | slack] bug-alicemartinez-ConnectForce\"]\n[ReadReceipt: rcpt_2f73ae8d83e2 | doc_cite=[ConnectForce"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "The available ConnectForce records identify **one issue affecting BlueWave** for which no resolution is documented:\n\n- **Excessive Logging Overhead:** The Backend API’s logging is too verbose, creating significant overhead and slowing API request processing. It was reported as affecting Eve Martin of BlueWave (CUST-0051) on August 30, 2026. Ian Miller was asked to investigate and said he would provide updates; the available record does not confirm a fix. [ConnectForce/20260829-1-68708#L1-L10] [ConnectForce/20260829-8-950c1#L1-L9]"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nInspect the unread portions of herb_map/ConnectForce for all BlueWave customers and their linked artifacts, then read the relevant issue and follow-up records to establish customer identity and docum"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_f395f6af78fb40a5a0d3b97b8c752906|fc_0f4ae2c995fe724b016b0f25f911ec87d2b79c08717ca7ee90",
+          "name": "read_node",
+          "docId": "herb_map/ConnectForce",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_fef8abe7c4274026b9d2ab253c2d9afd|fc_0f4ae2c995fe724b016b0f25fb81e887d28b4d707167b4cee1",
+          "name": "read_node",
+          "docId": "ConnectForce/20260829-2-92585",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_5dfb033c8a8f4474a5eb23a69694ecb4|fc_0f4ae2c995fe724b016b0f25fb81e887d2a68566105864afed",
+          "name": "read_node",
+          "docId": "ConnectForce/20260725-3-dc3c9",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_fefca100e11e44b696ae532d976a9a4f|fc_0f4ae2c995fe724b016b0f25fb81e887d2b8c502f5513f43b2",
+          "name": "read_node",
+          "docId": "ConnectForce/20260725-5-11501",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_0de121e1080f4da291340d0db2ec7f06|fc_0f4ae2c995fe724b016b0f25fb81e887d2a6ca5049a71f476d",
+          "name": "read_node",
+          "docId": "ConnectForce/20260725-0-8a7c2",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_da217abfc639476eb60b435ee7476117|fc_0f4ae2c995fe724b016b0f25fb81e887d2a4a2ffbd8bf25697",
+          "name": "read_node",
+          "docId": "ConnectForce/20260829-9-72ca3",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_fb0c96ed74df41b2bc91cef7c44de714|fc_0f4ae2c995fe724b016b0f25fb81e887d28e376f28e7d71ceb",
+          "name": "read_node",
+          "docId": "ConnectForce/20260829-10-e7c31",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_b1759ac03b4b4a06a6b3dfc2bfe40e66|fc_0f4ae2c995fe724b016b0f25fb81e887d2bed4771832820079",
+          "name": "read_node",
+          "docId": "herb_map/ConnectForce",
+          "action": "INSPECT_DOC_CARD"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_f395f6af78fb40a5a0d3b97b8c752906|fc_0f4ae2c995fe724b016b0f25f911ec87d2b79c08717ca7ee90",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "herb_map/ConnectForce"
+        ],
+        "receiptIds": [
+          "rcpt_a236c000d39c"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=herb_map/ConnectForce \"[HERB Entity & Artifact Map] ConnectForce\" | path=\"[HERB Entity & Artifact Map] ConnectForce > ConnectForce — Entity & Artifact Navigation Map > Observed Team & Speakers (Resolved via metadata/employee)\"]\n[ReadReceipt: rcpt_a236c000d39c | "
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_fef8abe7c4274026b9d2ab253c2d9afd|fc_0f4ae2c995fe724b016b0f25fb81e887d28b4d707167b4cee1",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ConnectForce/20260829-2-92585"
+        ],
+        "receiptIds": [
+          "rcpt_2d72fb44de6b"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ConnectForce/20260829-2-92585 \"[ConnectForce | slack] bug-alicemartinez-ConnectForce\" | path=\"[ConnectForce | slack] bug-alicemartinez-ConnectForce > [ConnectForce | slack] bug-alicemartinez-ConnectForce\"]\n[ReadReceipt: rcpt_2d72fb44de6b | doc_cite=[ConnectForce"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_5dfb033c8a8f4474a5eb23a69694ecb4|fc_0f4ae2c995fe724b016b0f25fb81e887d2a68566105864afed",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ConnectForce/20260725-3-dc3c9"
+        ],
+        "receiptIds": [
+          "rcpt_6db2f904af58"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ConnectForce/20260725-3-dc3c9 \"[ConnectForce | slack] bug-alicedavis-ConnectForce\" | path=\"[ConnectForce | slack] bug-alicedavis-ConnectForce > [ConnectForce | slack] bug-alicedavis-ConnectForce\"]\n[ReadReceipt: rcpt_6db2f904af58 | doc_cite=[ConnectForce/20260725"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_fefca100e11e44b696ae532d976a9a4f|fc_0f4ae2c995fe724b016b0f25fb81e887d2b8c502f5513f43b2",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ConnectForce/20260725-5-11501"
+        ],
+        "receiptIds": [
+          "rcpt_bcb6ecacfb28"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ConnectForce/20260725-5-11501 \"[ConnectForce | slack] bug-alicedavis-ConnectForce\" | path=\"[ConnectForce | slack] bug-alicedavis-ConnectForce > [ConnectForce | slack] bug-alicedavis-ConnectForce\"]\n[ReadReceipt: rcpt_bcb6ecacfb28 | doc_cite=[ConnectForce/20260725"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_0de121e1080f4da291340d0db2ec7f06|fc_0f4ae2c995fe724b016b0f25fb81e887d2a6ca5049a71f476d",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ConnectForce/20260725-0-8a7c2"
+        ],
+        "receiptIds": [
+          "rcpt_1a9db653b057"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ConnectForce/20260725-0-8a7c2 \"[ConnectForce | slack] bug-alicedavis-ConnectForce\" | path=\"[ConnectForce | slack] bug-alicedavis-ConnectForce > [ConnectForce | slack] bug-alicedavis-ConnectForce\"]\n[ReadReceipt: rcpt_1a9db653b057 | doc_cite=[ConnectForce/20260725"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_da217abfc639476eb60b435ee7476117|fc_0f4ae2c995fe724b016b0f25fb81e887d2a4a2ffbd8bf25697",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ConnectForce/20260829-9-72ca3"
+        ],
+        "receiptIds": [
+          "rcpt_4278fd7cd477"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ConnectForce/20260829-9-72ca3 \"[ConnectForce | slack] bug-alicemartinez-ConnectForce\" | path=\"[ConnectForce | slack] bug-alicemartinez-ConnectForce > [ConnectForce | slack] bug-alicemartinez-ConnectForce\"]\n[ReadReceipt: rcpt_4278fd7cd477 | doc_cite=[ConnectForce"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_fb0c96ed74df41b2bc91cef7c44de714|fc_0f4ae2c995fe724b016b0f25fb81e887d28e376f28e7d71ceb",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ConnectForce/20260829-10-e7c31"
+        ],
+        "receiptIds": [
+          "rcpt_f667e75e566a"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ConnectForce/20260829-10-e7c31 \"[ConnectForce | slack] bug-alicemartinez-ConnectForce\" | path=\"[ConnectForce | slack] bug-alicemartinez-ConnectForce > [ConnectForce | slack] bug-alicemartinez-ConnectForce\"]\n[ReadReceipt: rcpt_f667e75e566a | doc_cite=[ConnectForc"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_b1759ac03b4b4a06a6b3dfc2bfe40e66|fc_0f4ae2c995fe724b016b0f25fb81e887d2bed4771832820079",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "herb_map/ConnectForce"
+        ],
+        "receiptIds": [
+          "rcpt_12be7498e4e3"
+        ],
+        "textPreview": "[read_node INSPECT_DOC_CARD | doc=herb_map/ConnectForce \"[HERB Entity & Artifact Map] ConnectForce\" | path=\"[HERB Entity & Artifact Map] ConnectForce\"]\n[ReadReceipt: rcpt_12be7498e4e3 | ranges=[] | bytes=539 | sha256=4113424d2db9 | truncated=true]\n[Document Navigation Map]\nSections (7):\n  [herb_map/"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "The available ConnectForce records identify **one issue affecting BlueWave** for which no fix is documented:\n\n- **Excessive Logging Overhead** — The Backend API’s logging was too verbose, creating significant overhead and slowing API request processing. The issue was reported on August 30, 2026 as affecting Eve Martin of BlueWave (CUST-0051). [ConnectForce/20260829-1-68708#L1-L10]\n  - **Status:** Ian Miller agreed to investigate and optimize the logging mechanism, then said he would provide updates. The available follow-up does not confirm a fix, so its current resolution status is unverified."
+    }
+  ]
+}

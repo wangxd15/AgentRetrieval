@@ -1,0 +1,937 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "musique",
+  "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>_llmwiki_musique500/snapshots/musique/snap_musique_llmwiki500_0a754c410e",
+  "query_id": "3hop1__423001_503371_21711",
+  "eval_track": "ACCURACY_EXACT",
+  "question": "When was the Palau de la Generalitat constructed in the city where Martin of the region of Pedrola died?",
+  "final_answer_text": "\\boxed{15th century}\n\nThe Palau de la Generalitat in Barcelona was built for the kings of Aragon. [musique_p_e300efdaab3e#L1-L1] Pedrola is in Aragon, and Martin was king of Aragon and count of Barcelona. [musique_p_1b5d3dc23781#L1-L1] [musique_p_6c9aae8c1e8f#L1-L1] The retrieved biography does not specify his place of death.",
+  "wall_clock_ms": 35252,
+  "aborted_or_timed_out": false,
+  "turn_count": 6,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 75834,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 1239,
+    "max_search_calls": 8,
+    "used_search_calls": 3,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 1077,
+    "max_jev_calls": 32,
+    "used_jev_calls": 3,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 35284
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 0,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Identify Martin associated with Pedrola and the city of his death, then locate the palace construction date.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "person",
+            "qi_text": "Martin Pedrola died city"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "palace",
+            "qi_text": "Palau de la Generalitat constructed"
+          }
+        ],
+        "hit_doc_ids": [
+          "musique_p_e300efdaab3e",
+          "musique_p_6c9aae8c1e8f",
+          "musique_p_911b7c3eca84",
+          "musique_p_1dc3d88c9bcf",
+          "musique_p_1b5d3dc23781",
+          "musique_p_a08eebdc13ec",
+          "musique_p_3c74b6598114",
+          "musique_p_288ad6404702",
+          "musique_p_8f8cf1959a5b",
+          "musique_p_d346789b8ee1",
+          "musique_p_731668dbebfc",
+          "musique_p_d55c29924b27",
+          "musique_p_3da8f6c179dd",
+          "musique_p_6ded4e179d23",
+          "musique_p_2e792c0b5c47",
+          "musique_p_5e5a373f8590",
+          "musique_p_931fddf50108",
+          "musique_p_a4875d6d2443",
+          "musique_p_0ece9b6241f9",
+          "musique_p_ecd6ed6b28f2",
+          "musique_p_26bfa6cd428b",
+          "musique_p_6d9918bccb16",
+          "musique_p_9dd8c0ed0b74",
+          "musique_p_bbcb2dab72ab",
+          "musique_p_2ae181028d35"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_e300efdaab3e::root::c_0",
+          "musique_p_6c9aae8c1e8f::root::c_0",
+          "musique_p_911b7c3eca84::root::c_0",
+          "musique_p_1dc3d88c9bcf::root::c_0",
+          "musique_p_1b5d3dc23781::root::c_0",
+          "musique_p_a08eebdc13ec::root::c_0",
+          "musique_p_3c74b6598114::root::c_0",
+          "musique_p_288ad6404702::root::c_0",
+          "musique_p_8f8cf1959a5b::root::c_0",
+          "musique_p_d346789b8ee1::root::c_0",
+          "musique_p_731668dbebfc::root::c_0",
+          "musique_p_d55c29924b27::root::c_0",
+          "musique_p_3da8f6c179dd::root::c_0",
+          "musique_p_6ded4e179d23::root::c_0",
+          "musique_p_2e792c0b5c47::root::c_0",
+          "musique_p_5e5a373f8590::root::c_0",
+          "musique_p_931fddf50108::root::c_0",
+          "musique_p_a4875d6d2443::root::c_0",
+          "musique_p_0ece9b6241f9::root::c_0",
+          "musique_p_ecd6ed6b28f2::root::c_0",
+          "musique_p_26bfa6cd428b::root::c_0",
+          "musique_p_6d9918bccb16::root::c_0",
+          "musique_p_9dd8c0ed0b74::root::c_0",
+          "musique_p_bbcb2dab72ab::root::c_0",
+          "musique_p_2ae181028d35::root::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 151,
+        "layer2_hits": 2,
+        "timing_ms": 1384.66
+      },
+      {
+        "turn_index": 2,
+        "reason": "Verify the city where Martin of Aragon died using a separate biographical passage.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "death",
+            "qi_text": "Martin Aragon died Barcelona 1410"
+          }
+        ],
+        "hit_doc_ids": [
+          "musique_p_6c9aae8c1e8f",
+          "musique_p_0b54debf27f7",
+          "musique_p_4f549f7c24eb",
+          "musique_p_a78a9e2b6cb7",
+          "musique_p_824a38b09d76",
+          "musique_p_e300efdaab3e",
+          "musique_p_0201d4147b95",
+          "musique_p_aca4ca58f5fa",
+          "musique_p_96ea24c60a4b",
+          "musique_p_5c524eec6115",
+          "musique_p_656dac22b74e",
+          "musique_p_2807c28116af",
+          "musique_p_80f271979803",
+          "musique_p_83835c58f8cf",
+          "musique_p_50f8fa6d381a",
+          "musique_p_c77c00591d1b",
+          "musique_p_1dfef704b7c2",
+          "musique_p_481d44a28905",
+          "musique_p_edd83392ed0f",
+          "musique_p_889d3aa2e1de",
+          "musique_p_e8a633918a42",
+          "musique_p_69e7f446de71",
+          "musique_p_37f55a3cb713",
+          "musique_p_5b581f11747a",
+          "musique_p_2376b0a5c308"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_6c9aae8c1e8f::root::c_0",
+          "musique_p_0b54debf27f7::root::c_0",
+          "musique_p_4f549f7c24eb::root::c_0",
+          "musique_p_a78a9e2b6cb7::root::c_0",
+          "musique_p_824a38b09d76::root::c_0",
+          "musique_p_e300efdaab3e::root::c_0",
+          "musique_p_0201d4147b95::root::c_0",
+          "musique_p_aca4ca58f5fa::root::c_0",
+          "musique_p_96ea24c60a4b::root::c_0",
+          "musique_p_5c524eec6115::root::c_0",
+          "musique_p_656dac22b74e::root::c_0",
+          "musique_p_2807c28116af::root::c_0",
+          "musique_p_80f271979803::root::c_0",
+          "musique_p_83835c58f8cf::root::c_0",
+          "musique_p_50f8fa6d381a::root::c_0",
+          "musique_p_c77c00591d1b::root::c_0",
+          "musique_p_1dfef704b7c2::root::c_0",
+          "musique_p_481d44a28905::root::c_0",
+          "musique_p_edd83392ed0f::root::c_0",
+          "musique_p_889d3aa2e1de::root::c_0",
+          "musique_p_e8a633918a42::root::c_0",
+          "musique_p_69e7f446de71::root::c_0",
+          "musique_p_37f55a3cb713::root::c_0",
+          "musique_p_5b581f11747a::root::c_0",
+          "musique_p_2376b0a5c308::root::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 93,
+        "layer2_hits": 1,
+        "timing_ms": 1108.95
+      },
+      {
+        "turn_index": 4,
+        "reason": "Verify Martin of Aragon's place of death and the Barcelona link.",
+        "sub_queries": [
+          {
+            "qi_id": "death",
+            "target_slot_id": "deathcity",
+            "qi_text": "Martin of Aragon died Barcelona death place"
+          }
+        ],
+        "hit_doc_ids": [
+          "musique_p_6c9aae8c1e8f",
+          "musique_p_0b54debf27f7",
+          "musique_p_a78a9e2b6cb7",
+          "musique_p_4f549f7c24eb",
+          "musique_p_824a38b09d76",
+          "musique_p_96ea24c60a4b",
+          "musique_p_656dac22b74e",
+          "musique_p_e300efdaab3e",
+          "musique_p_0201d4147b95",
+          "musique_p_9185e12757f8",
+          "musique_p_d0bf301827a7",
+          "musique_p_342273d86c0c",
+          "musique_p_c49802b0ac31",
+          "musique_p_5db4c8d04e4f",
+          "musique_p_f30f1e2cb52e",
+          "musique_p_5c524eec6115",
+          "musique_p_26bfa6cd428b",
+          "musique_p_80f271979803",
+          "musique_p_c77c00591d1b",
+          "musique_p_0f10ca692604",
+          "musique_p_13f1443b82c5",
+          "musique_p_fc92cade9539",
+          "musique_p_edd83392ed0f",
+          "musique_p_481d44a28905",
+          "musique_p_50f8fa6d381a"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_6c9aae8c1e8f::root::c_0",
+          "musique_p_0b54debf27f7::root::c_0",
+          "musique_p_a78a9e2b6cb7::root::c_0",
+          "musique_p_4f549f7c24eb::root::c_0",
+          "musique_p_824a38b09d76::root::c_0",
+          "musique_p_96ea24c60a4b::root::c_0",
+          "musique_p_656dac22b74e::root::c_0",
+          "musique_p_e300efdaab3e::root::c_0",
+          "musique_p_0201d4147b95::root::c_0",
+          "musique_p_9185e12757f8::root::c_0",
+          "musique_p_d0bf301827a7::root::c_0",
+          "musique_p_342273d86c0c::root::c_0",
+          "musique_p_c49802b0ac31::root::c_0",
+          "musique_p_5db4c8d04e4f::root::c_0",
+          "musique_p_f30f1e2cb52e::root::c_0",
+          "musique_p_5c524eec6115::root::c_0",
+          "musique_p_26bfa6cd428b::root::c_0",
+          "musique_p_80f271979803::root::c_0",
+          "musique_p_c77c00591d1b::root::c_0",
+          "musique_p_0f10ca692604::root::c_0",
+          "musique_p_13f1443b82c5::root::c_0",
+          "musique_p_fc92cade9539::root::c_0",
+          "musique_p_edd83392ed0f::root::c_0",
+          "musique_p_481d44a28905::root::c_0",
+          "musique_p_50f8fa6d381a::root::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 109,
+        "layer2_hits": 1,
+        "timing_ms": 1245.9
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "musique_p_e300efdaab3e",
+        "section_id": "musique_p_e300efdaab3e::root",
+        "receipt_id": "rcpt_c10c5dfab1a7",
+        "bytes_read": 533,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "musique_p_6c9aae8c1e8f",
+        "section_id": "musique_p_6c9aae8c1e8f::root",
+        "receipt_id": "rcpt_a637ea5fc269",
+        "bytes_read": 375,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "musique_p_1b5d3dc23781",
+        "section_id": "musique_p_1b5d3dc23781::root",
+        "receipt_id": "rcpt_f47836bacc9f",
+        "bytes_read": 169,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Identify Martin associated with Pedrola and the city of his death, then locate the palace construction date.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 151,
+        "layer2_hits": 2,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "palace",
+          "kings",
+          "royal",
+          "conciergerie",
+          "survivals",
+          "doge",
+          "built",
+          "residences",
+          "aragon",
+          "partial",
+          "venice",
+          "15th",
+          "valencia",
+          "former",
+          "lleida",
+          "barcelona",
+          "les",
+          "ci",
+          "famous",
+          "paris"
+        ],
+        "protected_seed_doc_ids": [
+          "musique_p_ff7f0f004a60",
+          "musique_p_e300efdaab3e",
+          "musique_p_1dc3d88c9bcf",
+          "musique_p_1b5d3dc23781",
+          "musique_p_6c9aae8c1e8f"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "musique_p_e300efdaab3e",
+          "musique_p_6c9aae8c1e8f",
+          "musique_p_911b7c3eca84",
+          "musique_p_1dc3d88c9bcf",
+          "musique_p_1b5d3dc23781",
+          "musique_p_a08eebdc13ec",
+          "musique_p_3c74b6598114",
+          "musique_p_288ad6404702",
+          "musique_p_8f8cf1959a5b",
+          "musique_p_d346789b8ee1",
+          "musique_p_731668dbebfc",
+          "musique_p_d55c29924b27",
+          "musique_p_3da8f6c179dd",
+          "musique_p_6ded4e179d23",
+          "musique_p_2e792c0b5c47",
+          "musique_p_5e5a373f8590",
+          "musique_p_931fddf50108",
+          "musique_p_a4875d6d2443",
+          "musique_p_0ece9b6241f9",
+          "musique_p_ecd6ed6b28f2",
+          "musique_p_26bfa6cd428b",
+          "musique_p_6d9918bccb16",
+          "musique_p_9dd8c0ed0b74",
+          "musique_p_bbcb2dab72ab",
+          "musique_p_2ae181028d35"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_e300efdaab3e::root::c_0",
+          "musique_p_6c9aae8c1e8f::root::c_0",
+          "musique_p_911b7c3eca84::root::c_0",
+          "musique_p_1dc3d88c9bcf::root::c_0",
+          "musique_p_1b5d3dc23781::root::c_0",
+          "musique_p_a08eebdc13ec::root::c_0",
+          "musique_p_3c74b6598114::root::c_0",
+          "musique_p_288ad6404702::root::c_0",
+          "musique_p_8f8cf1959a5b::root::c_0",
+          "musique_p_d346789b8ee1::root::c_0",
+          "musique_p_731668dbebfc::root::c_0",
+          "musique_p_d55c29924b27::root::c_0",
+          "musique_p_3da8f6c179dd::root::c_0",
+          "musique_p_6ded4e179d23::root::c_0",
+          "musique_p_2e792c0b5c47::root::c_0",
+          "musique_p_5e5a373f8590::root::c_0",
+          "musique_p_931fddf50108::root::c_0",
+          "musique_p_a4875d6d2443::root::c_0",
+          "musique_p_0ece9b6241f9::root::c_0",
+          "musique_p_ecd6ed6b28f2::root::c_0",
+          "musique_p_26bfa6cd428b::root::c_0",
+          "musique_p_6d9918bccb16::root::c_0",
+          "musique_p_9dd8c0ed0b74::root::c_0",
+          "musique_p_bbcb2dab72ab::root::c_0",
+          "musique_p_2ae181028d35::root::c_0"
+        ],
+        "timing_ms": 1384.66
+      },
+      {
+        "reason": "Verify the city where Martin of Aragon died using a separate biographical passage.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 93,
+        "layer2_hits": 1,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "count",
+          "1396",
+          "martin ii",
+          "1356",
+          "1409",
+          "ecclesiastic",
+          "corsica",
+          "humane",
+          "sardinia",
+          "sicily",
+          "valencia",
+          "king",
+          "elder",
+          "29",
+          "31",
+          "palace",
+          "called",
+          "kings",
+          "july",
+          "crown"
+        ],
+        "protected_seed_doc_ids": [
+          "musique_p_6c9aae8c1e8f",
+          "musique_p_0b54debf27f7",
+          "musique_p_e300efdaab3e",
+          "musique_p_80f271979803",
+          "musique_p_481d44a28905"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "musique_p_6c9aae8c1e8f",
+          "musique_p_0b54debf27f7",
+          "musique_p_4f549f7c24eb",
+          "musique_p_a78a9e2b6cb7",
+          "musique_p_824a38b09d76",
+          "musique_p_e300efdaab3e",
+          "musique_p_0201d4147b95",
+          "musique_p_aca4ca58f5fa",
+          "musique_p_96ea24c60a4b",
+          "musique_p_5c524eec6115",
+          "musique_p_656dac22b74e",
+          "musique_p_2807c28116af",
+          "musique_p_80f271979803",
+          "musique_p_83835c58f8cf",
+          "musique_p_50f8fa6d381a",
+          "musique_p_c77c00591d1b",
+          "musique_p_1dfef704b7c2",
+          "musique_p_481d44a28905",
+          "musique_p_edd83392ed0f",
+          "musique_p_889d3aa2e1de",
+          "musique_p_e8a633918a42",
+          "musique_p_69e7f446de71",
+          "musique_p_37f55a3cb713",
+          "musique_p_5b581f11747a",
+          "musique_p_2376b0a5c308"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_6c9aae8c1e8f::root::c_0",
+          "musique_p_0b54debf27f7::root::c_0",
+          "musique_p_4f549f7c24eb::root::c_0",
+          "musique_p_a78a9e2b6cb7::root::c_0",
+          "musique_p_824a38b09d76::root::c_0",
+          "musique_p_e300efdaab3e::root::c_0",
+          "musique_p_0201d4147b95::root::c_0",
+          "musique_p_aca4ca58f5fa::root::c_0",
+          "musique_p_96ea24c60a4b::root::c_0",
+          "musique_p_5c524eec6115::root::c_0",
+          "musique_p_656dac22b74e::root::c_0",
+          "musique_p_2807c28116af::root::c_0",
+          "musique_p_80f271979803::root::c_0",
+          "musique_p_83835c58f8cf::root::c_0",
+          "musique_p_50f8fa6d381a::root::c_0",
+          "musique_p_c77c00591d1b::root::c_0",
+          "musique_p_1dfef704b7c2::root::c_0",
+          "musique_p_481d44a28905::root::c_0",
+          "musique_p_edd83392ed0f::root::c_0",
+          "musique_p_889d3aa2e1de::root::c_0",
+          "musique_p_e8a633918a42::root::c_0",
+          "musique_p_69e7f446de71::root::c_0",
+          "musique_p_37f55a3cb713::root::c_0",
+          "musique_p_5b581f11747a::root::c_0",
+          "musique_p_2376b0a5c308::root::c_0"
+        ],
+        "timing_ms": 1108.95
+      },
+      {
+        "reason": "Verify Martin of Aragon's place of death and the Barcelona link.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 109,
+        "layer2_hits": 1,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "count",
+          "1396",
+          "martin ii",
+          "1356",
+          "1409",
+          "ecclesiastic",
+          "1410",
+          "corsica",
+          "humane",
+          "sardinia",
+          "sicily",
+          "valencia",
+          "king",
+          "elder",
+          "palace",
+          "kings",
+          "crown",
+          "29",
+          "31",
+          "royal"
+        ],
+        "protected_seed_doc_ids": [
+          "musique_p_6c9aae8c1e8f",
+          "musique_p_0b54debf27f7",
+          "musique_p_0201d4147b95",
+          "musique_p_e300efdaab3e",
+          "musique_p_80f271979803"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "musique_p_6c9aae8c1e8f",
+          "musique_p_0b54debf27f7",
+          "musique_p_a78a9e2b6cb7",
+          "musique_p_4f549f7c24eb",
+          "musique_p_824a38b09d76",
+          "musique_p_96ea24c60a4b",
+          "musique_p_656dac22b74e",
+          "musique_p_e300efdaab3e",
+          "musique_p_0201d4147b95",
+          "musique_p_9185e12757f8",
+          "musique_p_d0bf301827a7",
+          "musique_p_342273d86c0c",
+          "musique_p_c49802b0ac31",
+          "musique_p_5db4c8d04e4f",
+          "musique_p_f30f1e2cb52e",
+          "musique_p_5c524eec6115",
+          "musique_p_26bfa6cd428b",
+          "musique_p_80f271979803",
+          "musique_p_c77c00591d1b",
+          "musique_p_0f10ca692604",
+          "musique_p_13f1443b82c5",
+          "musique_p_fc92cade9539",
+          "musique_p_edd83392ed0f",
+          "musique_p_481d44a28905",
+          "musique_p_50f8fa6d381a"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_6c9aae8c1e8f::root::c_0",
+          "musique_p_0b54debf27f7::root::c_0",
+          "musique_p_a78a9e2b6cb7::root::c_0",
+          "musique_p_4f549f7c24eb::root::c_0",
+          "musique_p_824a38b09d76::root::c_0",
+          "musique_p_96ea24c60a4b::root::c_0",
+          "musique_p_656dac22b74e::root::c_0",
+          "musique_p_e300efdaab3e::root::c_0",
+          "musique_p_0201d4147b95::root::c_0",
+          "musique_p_9185e12757f8::root::c_0",
+          "musique_p_d0bf301827a7::root::c_0",
+          "musique_p_342273d86c0c::root::c_0",
+          "musique_p_c49802b0ac31::root::c_0",
+          "musique_p_5db4c8d04e4f::root::c_0",
+          "musique_p_f30f1e2cb52e::root::c_0",
+          "musique_p_5c524eec6115::root::c_0",
+          "musique_p_26bfa6cd428b::root::c_0",
+          "musique_p_80f271979803::root::c_0",
+          "musique_p_c77c00591d1b::root::c_0",
+          "musique_p_0f10ca692604::root::c_0",
+          "musique_p_13f1443b82c5::root::c_0",
+          "musique_p_fc92cade9539::root::c_0",
+          "musique_p_edd83392ed0f::root::c_0",
+          "musique_p_481d44a28905::root::c_0",
+          "musique_p_50f8fa6d381a::root::c_0"
+        ],
+        "timing_ms": 1245.9
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6208,
+        "output": 179,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6387
+      },
+      {
+        "turn_index": 1,
+        "input": 4225,
+        "output": 198,
+        "cache_read": 6016,
+        "cache_write": 0,
+        "total_tokens": 10439
+      },
+      {
+        "turn_index": 2,
+        "input": 1013,
+        "output": 158,
+        "cache_read": 10112,
+        "cache_write": 0,
+        "total_tokens": 11283
+      },
+      {
+        "turn_index": 3,
+        "input": 5256,
+        "output": 95,
+        "cache_read": 6016,
+        "cache_write": 0,
+        "total_tokens": 11367
+      },
+      {
+        "turn_index": 4,
+        "input": 7544,
+        "output": 206,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 7750
+      },
+      {
+        "turn_index": 0,
+        "input": 501,
+        "output": 145,
+        "cache_read": 11136,
+        "cache_write": 0,
+        "total_tokens": 11782
+      },
+      {
+        "turn_index": 1,
+        "input": 4143,
+        "output": 143,
+        "cache_read": 11520,
+        "cache_write": 0,
+        "total_tokens": 15806
+      },
+      {
+        "turn_index": 6,
+        "input": 2144,
+        "output": 115,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 2259
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_c10c5dfab1a7",
+      "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+      "doc_id": "musique_p_e300efdaab3e",
+      "doc_version": "dv_6edf4d4f86",
+      "section_id": "musique_p_e300efdaab3e::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          533
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "6edf4d4f8656"
+    },
+    {
+      "receipt_id": "rcpt_a637ea5fc269",
+      "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+      "doc_id": "musique_p_6c9aae8c1e8f",
+      "doc_version": "dv_22205d5918",
+      "section_id": "musique_p_6c9aae8c1e8f::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          375
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "22205d591818"
+    },
+    {
+      "receipt_id": "rcpt_f47836bacc9f",
+      "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+      "doc_id": "musique_p_1b5d3dc23781",
+      "doc_version": "dv_ab224bd71e",
+      "section_id": "musique_p_1b5d3dc23781::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          169
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "ab224bd71ecf"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_751827bf2b6e4a209ef0f1d02ea76642|fc_031eefd00fdcc7b8016b0f135101a487d18a02c28ae444f0fc",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_751827bf2b6e4a209ef0f1d02ea76642|fc_031eefd00fdcc7b8016b0f135101a487d18a02c28ae444f0fc",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_e300efdaab3e",
+          "musique_p_6c9aae8c1e8f",
+          "musique_p_911b7c3eca84",
+          "musique_p_1dc3d88c9bcf",
+          "musique_p_1b5d3dc23781",
+          "musique_p_a08eebdc13ec",
+          "musique_p_3c74b6598114",
+          "musique_p_288ad6404702",
+          "musique_p_8f8cf1959a5b",
+          "musique_p_d346789b8ee1",
+          "musique_p_731668dbebfc",
+          "musique_p_d55c29924b27",
+          "musique_p_3da8f6c179dd",
+          "musique_p_6ded4e179d23",
+          "musique_p_2e792c0b5c47",
+          "musique_p_5e5a373f8590",
+          "musique_p_931fddf50108",
+          "musique_p_a4875d6d2443",
+          "musique_p_0ece9b6241f9",
+          "musique_p_ecd6ed6b28f2",
+          "musique_p_26bfa6cd428b",
+          "musique_p_6d9918bccb16",
+          "musique_p_9dd8c0ed0b74",
+          "musique_p_bbcb2dab72ab",
+          "musique_p_2ae181028d35"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_musique_llmwiki500_0a754c410e | profile=adaptive_hybrid | raw_hits=25 (pool=151) | mode=SORT_ONLY | jev_reranked=true | 1384.66ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=151 | Advice: Hits "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_4cf490e2c87b409fbf4f97b943334cb5|fc_031eefd00fdcc7b8016b0f1354c23087d1b726a629557d0151",
+          "name": "read_node",
+          "docId": "musique_p_e300efdaab3e",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_f12d8858908b4156aa8cb85981d5e7cc|fc_031eefd00fdcc7b8016b0f1355ac5c87d1bf79a0139c2f9c90",
+          "name": "read_node",
+          "docId": "musique_p_6c9aae8c1e8f",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_78201affe1f5429c867cbfcdf693c41f|fc_031eefd00fdcc7b8016b0f1355ac5c87d18563d74a05f1db2a",
+          "name": "read_node",
+          "docId": "musique_p_1b5d3dc23781",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_4cf490e2c87b409fbf4f97b943334cb5|fc_031eefd00fdcc7b8016b0f1354c23087d1b726a629557d0151",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_e300efdaab3e"
+        ],
+        "receiptIds": [
+          "rcpt_c10c5dfab1a7"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_e300efdaab3e \"Gothic architecture\" | path=\"Gothic architecture\"]\n[ReadReceipt: rcpt_c10c5dfab1a7 | doc_cite=[musique_p_e300efdaab3e#L1-L1] | ranges=[[0,533]] | bytes=533 | sha256=6edf4d4f8656 | truncated=false | cite=[musique_p_e300efdaab3e:musique_p_e"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_f12d8858908b4156aa8cb85981d5e7cc|fc_031eefd00fdcc7b8016b0f1355ac5c87d1bf79a0139c2f9c90",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_6c9aae8c1e8f"
+        ],
+        "receiptIds": [
+          "rcpt_a637ea5fc269"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_6c9aae8c1e8f \"Martin of Aragon\" | path=\"Martin of Aragon\"]\n[ReadReceipt: rcpt_a637ea5fc269 | doc_cite=[musique_p_6c9aae8c1e8f#L1-L1] | ranges=[[0,375]] | bytes=375 | sha256=22205d591818 | truncated=false | cite=[musique_p_6c9aae8c1e8f:musique_p_6c9aae8"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_78201affe1f5429c867cbfcdf693c41f|fc_031eefd00fdcc7b8016b0f1355ac5c87d18563d74a05f1db2a",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_1b5d3dc23781"
+        ],
+        "receiptIds": [
+          "rcpt_f47836bacc9f"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_1b5d3dc23781 \"Pedrola\" | path=\"Pedrola\"]\n[ReadReceipt: rcpt_f47836bacc9f | doc_cite=[musique_p_1b5d3dc23781#L1-L1] | ranges=[[0,169]] | bytes=169 | sha256=ab224bd71ecf | truncated=false | cite=[musique_p_1b5d3dc23781:musique_p_1b5d3dc23781::root:sectio"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_f1535f00a9c645198370d577bec55ed5|fc_0a8d82ca4ccf762e016b0f1358f7d487d29cf46cd6f1870987",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_f1535f00a9c645198370d577bec55ed5|fc_0a8d82ca4ccf762e016b0f1358f7d487d29cf46cd6f1870987",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_6c9aae8c1e8f",
+          "musique_p_0b54debf27f7",
+          "musique_p_4f549f7c24eb",
+          "musique_p_a78a9e2b6cb7",
+          "musique_p_824a38b09d76",
+          "musique_p_e300efdaab3e",
+          "musique_p_0201d4147b95",
+          "musique_p_aca4ca58f5fa",
+          "musique_p_96ea24c60a4b",
+          "musique_p_5c524eec6115",
+          "musique_p_656dac22b74e",
+          "musique_p_2807c28116af",
+          "musique_p_80f271979803",
+          "musique_p_83835c58f8cf",
+          "musique_p_50f8fa6d381a",
+          "musique_p_c77c00591d1b",
+          "musique_p_1dfef704b7c2",
+          "musique_p_481d44a28905",
+          "musique_p_edd83392ed0f",
+          "musique_p_889d3aa2e1de",
+          "musique_p_e8a633918a42",
+          "musique_p_69e7f446de71",
+          "musique_p_37f55a3cb713",
+          "musique_p_5b581f11747a",
+          "musique_p_2376b0a5c308"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_musique_llmwiki500_0a754c410e | profile=adaptive_hybrid | raw_hits=25 (pool=93) | mode=SORT_ONLY | jev_reranked=true | 1108.95ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=93 | Advice: Hits sp"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\boxed{15th century}\n\nThe Palau de la Generalitat in Barcelona was built in that century. [musique_p_e300efdaab3e#L1-L1] Pedrola is in Aragon, of which Martin was king. [musique_p_1b5d3dc23781#L1-L1] [musique_p_6c9aae8c1e8f#L1-L1]"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nRun a targeted bm25_search for \"Martin of Aragon died Barcelona death place\" and verify the death city with read_node. Retain the cited construction date if the city link is confirmed.\nInspect any na"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_d444c18797e341bbae49aa3fa38211ae|fc_03c685270181912a016b0f1364a6e087d29404dfd4d74244da",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_d444c18797e341bbae49aa3fa38211ae|fc_03c685270181912a016b0f1364a6e087d29404dfd4d74244da",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_6c9aae8c1e8f",
+          "musique_p_0b54debf27f7",
+          "musique_p_a78a9e2b6cb7",
+          "musique_p_4f549f7c24eb",
+          "musique_p_824a38b09d76",
+          "musique_p_96ea24c60a4b",
+          "musique_p_656dac22b74e",
+          "musique_p_e300efdaab3e",
+          "musique_p_0201d4147b95",
+          "musique_p_9185e12757f8",
+          "musique_p_d0bf301827a7",
+          "musique_p_342273d86c0c",
+          "musique_p_c49802b0ac31",
+          "musique_p_5db4c8d04e4f",
+          "musique_p_f30f1e2cb52e",
+          "musique_p_5c524eec6115",
+          "musique_p_26bfa6cd428b",
+          "musique_p_80f271979803",
+          "musique_p_c77c00591d1b",
+          "musique_p_0f10ca692604",
+          "musique_p_13f1443b82c5",
+          "musique_p_fc92cade9539",
+          "musique_p_edd83392ed0f",
+          "musique_p_481d44a28905",
+          "musique_p_50f8fa6d381a"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_musique_llmwiki500_0a754c410e | profile=adaptive_hybrid | raw_hits=25 (pool=109) | mode=SORT_ONLY | jev_reranked=true | 1245.9ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=109 | Advice: Hits s"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\boxed{15th century}\n\nThe Palau de la Generalitat in Barcelona was built in the 15th century. [musique_p_e300efdaab3e#L1-L1] Pedrola is in Aragon, and Martin was king of Aragon and count of Barcelona. [musique_p_1b5d3dc23781#L1-L1] [musique_p_6c9aae8c1e8f#L1-L1] The retrieved biography does not specify his place of death."
+    }
+  ]
+}

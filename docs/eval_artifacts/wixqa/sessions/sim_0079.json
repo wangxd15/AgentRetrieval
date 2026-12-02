@@ -1,0 +1,522 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "wixqa",
+  "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/wixqa/snap_wixqa_w15m1_terra_full_17fd55a6cf",
+  "query_id": "sim_0079",
+  "eval_track": "COVERAGE_NUGGETS",
+  "question": "how to switch my domain connection to pointing from Wix to another host",
+  "final_answer_text": "You can point your domain to a website hosted elsewhere without necessarily transferring the domain. The steps depend on **where your DNS is currently managed**.\n\n### If your DNS is managed in Wix\n\n1. Ask your new website host for the **A and CNAME records**, including the host names and values. If your domain was purchased from Wix, tell the host you need to connect it **without changing name servers**. [f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3#L11-L18]\n2. In your Wix account, go to **Domains**.\n3. Click **More Actions** next to your domain and select **Manage DNS Records**. [f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3#L24-L32]\n4. Update or add the records your new host provides:\n   - **CNAME:** Hover over the relevant record and click **Edit**, or select **+ Add Record** under **CNAME (Aliases)**. Enter the host name and value, including the `www` prefix in the host name.\n   - **A record:** Hover over the relevant record and click **Edit**, or select **+ Add Record** under **A (Host)**. Enter the host name and the IP address supplied by your host. If instructed to use `@` as the host name, leave that field blank in Wix.\n   - Click **Got it** if prompted, then **Save** and **Save Changes**. [f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3#L34-L66] [f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3#L76-L102]\n\nAvoid changing unrelated records, such as email records, unless your provider instructs you to. DNS changes can take **up to 48 hours** to complete. [f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3#L140-L142]\n\n**Important:** Wix says you cannot change the name servers of a domain purchased from Wix. If your new host requires different name servers, you’ll need to transfer the domain away from Wix instead. [737d247928f7f3352ff4f45169e23598e50be19f45d684a4a61f1edd8f4ac886#L7-L11]\n\n### If your DNS is managed outside Wix\n\nLog in to your DNS provider and replace the website records with those supplied by your new host. Wix cannot manage records hosted elsewhere, so contact your DNS provider if you need help. [6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9#L14-L16] [6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9#L59-L63]\n\nIf the domain was purchased elsewhere but currently uses Wix name servers, contact your domain provider for help disconnecting it from Wix’s name servers or pointing it away from Wix’s IP address. Preserve any required email and other DNS records when moving DNS. [231322720dab0e099d1ad4da059954875dd9753313e0355c283a1ed73e43c818#L10-L17]",
+  "wall_clock_ms": 44775,
+  "aborted_or_timed_out": false,
+  "turn_count": 3,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 58242,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 2185,
+    "max_search_calls": 8,
+    "used_search_calls": 1,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 10528,
+    "max_jev_calls": 32,
+    "used_jev_calls": 1,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 44838
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 0,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 0,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 2,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Find Wix instructions for switching an existing domain connection from Wix to an external host using pointing, including necessary prerequisites and limitations.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "steps",
+            "qi_text": "switch domain connection pointing Wix another host nameservers DNS"
+          }
+        ],
+        "hit_doc_ids": [
+          "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3",
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523",
+          "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3",
+          "58a8c12fee654106b4b102a102fc1849dd84c65307d7fd5631b11e425533d6ed",
+          "737d247928f7f3352ff4f45169e23598e50be19f45d684a4a61f1edd8f4ac886",
+          "231322720dab0e099d1ad4da059954875dd9753313e0355c283a1ed73e43c818",
+          "f5c9f44a576976e96ae75ac06e549213af0178daa4bdfd6c89e1bd4fce5fbc95",
+          "cf6bab02097f612b9037212b4466a5e775f50962fa391e0882e1cc7dbdab1dfb",
+          "260c7a284c8fc47689ef1e442a56382767881fd051c1a6cfc1c0ee8f72fa3d09",
+          "23c695d8bb96518defe44476105cfaa7a38f6b00e51c8394b526b2e7a356b7a5",
+          "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417",
+          "0ba2ff2766c2c07bd5a09d2b10bf56d70d0d0c5558e372537d905217c3921a5a",
+          "4d67d4b89df26275fc54eaf3ce2549826f6ad7ced9914d2aa0ef91ba37441900",
+          "a734a80194d8ff1f2f333814e7802695b8b5327c6eba001c61b9bed22909f709",
+          "8a5d43f98c713e756106a2550c8ead9e4a16c91d2b55f9a240f82bb75fd12782",
+          "3bb5111e3b9e0c3242ed5a9fc25f4a5ac1d17d9afe5f6db59176a7022ba3ee0d",
+          "cf18d0def5791d095b0b422d562fa99eae8e40d0821d65ae59ea60fb51de48d2",
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9",
+          "f2f8145446975b37ef19b5730ff18bc380fd1e857a3ef4f48d98d42eafd73008",
+          "a338afcdc4dee2ad9d409d569e44b78ec960ff9251856cb739eca0d8cca170a1",
+          "70c5701b2738049ed4bb862eac491cad8def47d4fb7bbd36cb2846dc115ebefa",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523",
+          "58a8c12fee654106b4b102a102fc1849dd84c65307d7fd5631b11e425533d6ed",
+          "3647760eaafa0bdfdcac5de6e25cbe8d84ac3e2115888a89feb0a958bea492ee"
+        ],
+        "hit_chunk_ids": [
+          "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3::root::c_0",
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9::sec_3::c_0",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523::sec_11::c_0",
+          "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3::sec_2::c_0",
+          "58a8c12fee654106b4b102a102fc1849dd84c65307d7fd5631b11e425533d6ed::sec_8::c_0",
+          "737d247928f7f3352ff4f45169e23598e50be19f45d684a4a61f1edd8f4ac886::root::c_0",
+          "231322720dab0e099d1ad4da059954875dd9753313e0355c283a1ed73e43c818::sec_1::c_0",
+          "f5c9f44a576976e96ae75ac06e549213af0178daa4bdfd6c89e1bd4fce5fbc95::sec_7::c_0",
+          "cf6bab02097f612b9037212b4466a5e775f50962fa391e0882e1cc7dbdab1dfb::sec_5::c_0",
+          "260c7a284c8fc47689ef1e442a56382767881fd051c1a6cfc1c0ee8f72fa3d09::sec_3::c_0",
+          "23c695d8bb96518defe44476105cfaa7a38f6b00e51c8394b526b2e7a356b7a5::sec_6::c_0",
+          "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417::sec_20::c_0",
+          "0ba2ff2766c2c07bd5a09d2b10bf56d70d0d0c5558e372537d905217c3921a5a::root::c_0",
+          "4d67d4b89df26275fc54eaf3ce2549826f6ad7ced9914d2aa0ef91ba37441900::sec_1::c_0",
+          "a734a80194d8ff1f2f333814e7802695b8b5327c6eba001c61b9bed22909f709::root::c_0",
+          "8a5d43f98c713e756106a2550c8ead9e4a16c91d2b55f9a240f82bb75fd12782::sec_3::c_0",
+          "3bb5111e3b9e0c3242ed5a9fc25f4a5ac1d17d9afe5f6db59176a7022ba3ee0d::sec_3::c_0",
+          "cf18d0def5791d095b0b422d562fa99eae8e40d0821d65ae59ea60fb51de48d2::sec_3::c_0",
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9::sec_4::c_0",
+          "f2f8145446975b37ef19b5730ff18bc380fd1e857a3ef4f48d98d42eafd73008::root::c_0",
+          "a338afcdc4dee2ad9d409d569e44b78ec960ff9251856cb739eca0d8cca170a1::sec_2::c_0",
+          "70c5701b2738049ed4bb862eac491cad8def47d4fb7bbd36cb2846dc115ebefa::root::c_0",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523::sec_8::c_0",
+          "58a8c12fee654106b4b102a102fc1849dd84c65307d7fd5631b11e425533d6ed::root::c_0",
+          "3647760eaafa0bdfdcac5de6e25cbe8d84ac3e2115888a89feb0a958bea492ee::sec_2::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 112,
+        "layer2_hits": 0,
+        "timing_ms": 1697.53
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3",
+        "section_id": "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3::root",
+        "receipt_id": "rcpt_530490bcae3a",
+        "bytes_read": 4907,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9",
+        "section_id": "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9::root",
+        "receipt_id": "rcpt_d0265e54f8b7",
+        "bytes_read": 4120,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "737d247928f7f3352ff4f45169e23598e50be19f45d684a4a61f1edd8f4ac886",
+        "section_id": "737d247928f7f3352ff4f45169e23598e50be19f45d684a4a61f1edd8f4ac886::root",
+        "receipt_id": "rcpt_47f6580830a4",
+        "bytes_read": 690,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "231322720dab0e099d1ad4da059954875dd9753313e0355c283a1ed73e43c818",
+        "section_id": "231322720dab0e099d1ad4da059954875dd9753313e0355c283a1ed73e43c818::root",
+        "receipt_id": "rcpt_a020f51bd81d",
+        "bytes_read": 811,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Find Wix instructions for switching an existing domain connection from Wix to an external host using pointing, including necessary prerequisites and limitations.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 112,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "dns",
+          "records",
+          "hosted",
+          "method",
+          "servers",
+          "cname",
+          "pointing method",
+          "withoutchanging",
+          "outside",
+          "point",
+          "external",
+          "company",
+          "manages",
+          "connecting",
+          "nameservers",
+          "change",
+          "connecting your godaddy domain",
+          "manage",
+          "name",
+          "instructions"
+        ],
+        "protected_seed_doc_ids": [
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523",
+          "f5c9f44a576976e96ae75ac06e549213af0178daa4bdfd6c89e1bd4fce5fbc95",
+          "a338afcdc4dee2ad9d409d569e44b78ec960ff9251856cb739eca0d8cca170a1",
+          "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417",
+          "8ec364c26f7fe2f167eb973bd9b09703f06c9cb1896705c18dc6fc212495d998"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3",
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523",
+          "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3",
+          "58a8c12fee654106b4b102a102fc1849dd84c65307d7fd5631b11e425533d6ed",
+          "737d247928f7f3352ff4f45169e23598e50be19f45d684a4a61f1edd8f4ac886",
+          "231322720dab0e099d1ad4da059954875dd9753313e0355c283a1ed73e43c818",
+          "f5c9f44a576976e96ae75ac06e549213af0178daa4bdfd6c89e1bd4fce5fbc95",
+          "cf6bab02097f612b9037212b4466a5e775f50962fa391e0882e1cc7dbdab1dfb",
+          "260c7a284c8fc47689ef1e442a56382767881fd051c1a6cfc1c0ee8f72fa3d09",
+          "23c695d8bb96518defe44476105cfaa7a38f6b00e51c8394b526b2e7a356b7a5",
+          "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417",
+          "0ba2ff2766c2c07bd5a09d2b10bf56d70d0d0c5558e372537d905217c3921a5a",
+          "4d67d4b89df26275fc54eaf3ce2549826f6ad7ced9914d2aa0ef91ba37441900",
+          "a734a80194d8ff1f2f333814e7802695b8b5327c6eba001c61b9bed22909f709",
+          "8a5d43f98c713e756106a2550c8ead9e4a16c91d2b55f9a240f82bb75fd12782",
+          "3bb5111e3b9e0c3242ed5a9fc25f4a5ac1d17d9afe5f6db59176a7022ba3ee0d",
+          "cf18d0def5791d095b0b422d562fa99eae8e40d0821d65ae59ea60fb51de48d2",
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9",
+          "f2f8145446975b37ef19b5730ff18bc380fd1e857a3ef4f48d98d42eafd73008",
+          "a338afcdc4dee2ad9d409d569e44b78ec960ff9251856cb739eca0d8cca170a1",
+          "70c5701b2738049ed4bb862eac491cad8def47d4fb7bbd36cb2846dc115ebefa",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523",
+          "58a8c12fee654106b4b102a102fc1849dd84c65307d7fd5631b11e425533d6ed",
+          "3647760eaafa0bdfdcac5de6e25cbe8d84ac3e2115888a89feb0a958bea492ee"
+        ],
+        "hit_chunk_ids": [
+          "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3::root::c_0",
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9::sec_3::c_0",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523::sec_11::c_0",
+          "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3::sec_2::c_0",
+          "58a8c12fee654106b4b102a102fc1849dd84c65307d7fd5631b11e425533d6ed::sec_8::c_0",
+          "737d247928f7f3352ff4f45169e23598e50be19f45d684a4a61f1edd8f4ac886::root::c_0",
+          "231322720dab0e099d1ad4da059954875dd9753313e0355c283a1ed73e43c818::sec_1::c_0",
+          "f5c9f44a576976e96ae75ac06e549213af0178daa4bdfd6c89e1bd4fce5fbc95::sec_7::c_0",
+          "cf6bab02097f612b9037212b4466a5e775f50962fa391e0882e1cc7dbdab1dfb::sec_5::c_0",
+          "260c7a284c8fc47689ef1e442a56382767881fd051c1a6cfc1c0ee8f72fa3d09::sec_3::c_0",
+          "23c695d8bb96518defe44476105cfaa7a38f6b00e51c8394b526b2e7a356b7a5::sec_6::c_0",
+          "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417::sec_20::c_0",
+          "0ba2ff2766c2c07bd5a09d2b10bf56d70d0d0c5558e372537d905217c3921a5a::root::c_0",
+          "4d67d4b89df26275fc54eaf3ce2549826f6ad7ced9914d2aa0ef91ba37441900::sec_1::c_0",
+          "a734a80194d8ff1f2f333814e7802695b8b5327c6eba001c61b9bed22909f709::root::c_0",
+          "8a5d43f98c713e756106a2550c8ead9e4a16c91d2b55f9a240f82bb75fd12782::sec_3::c_0",
+          "3bb5111e3b9e0c3242ed5a9fc25f4a5ac1d17d9afe5f6db59176a7022ba3ee0d::sec_3::c_0",
+          "cf18d0def5791d095b0b422d562fa99eae8e40d0821d65ae59ea60fb51de48d2::sec_3::c_0",
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9::sec_4::c_0",
+          "f2f8145446975b37ef19b5730ff18bc380fd1e857a3ef4f48d98d42eafd73008::root::c_0",
+          "a338afcdc4dee2ad9d409d569e44b78ec960ff9251856cb739eca0d8cca170a1::sec_2::c_0",
+          "70c5701b2738049ed4bb862eac491cad8def47d4fb7bbd36cb2846dc115ebefa::root::c_0",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523::sec_8::c_0",
+          "58a8c12fee654106b4b102a102fc1849dd84c65307d7fd5631b11e425533d6ed::root::c_0",
+          "3647760eaafa0bdfdcac5de6e25cbe8d84ac3e2115888a89feb0a958bea492ee::sec_2::c_0"
+        ],
+        "timing_ms": 1697.53
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6016,
+        "output": 135,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6151
+      },
+      {
+        "turn_index": 1,
+        "input": 7962,
+        "output": 470,
+        "cache_read": 5888,
+        "cache_write": 0,
+        "total_tokens": 14320
+      },
+      {
+        "turn_index": 2,
+        "input": 5061,
+        "output": 601,
+        "cache_read": 13696,
+        "cache_write": 0,
+        "total_tokens": 19358
+      },
+      {
+        "turn_index": 3,
+        "input": 12476,
+        "output": 146,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 12622
+      },
+      {
+        "turn_index": 3,
+        "input": 7143,
+        "output": 833,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 7976
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_530490bcae3a",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3",
+      "doc_version": "dv_06e9de72e7",
+      "section_id": "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4907
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "06e9de72e72b"
+    },
+    {
+      "receipt_id": "rcpt_d0265e54f8b7",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9",
+      "doc_version": "dv_486d6e1ccd",
+      "section_id": "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4120
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "486d6e1ccd82"
+    },
+    {
+      "receipt_id": "rcpt_47f6580830a4",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "737d247928f7f3352ff4f45169e23598e50be19f45d684a4a61f1edd8f4ac886",
+      "doc_version": "dv_811b65d3d2",
+      "section_id": "737d247928f7f3352ff4f45169e23598e50be19f45d684a4a61f1edd8f4ac886::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          690
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "811b65d3d216"
+    },
+    {
+      "receipt_id": "rcpt_a020f51bd81d",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "231322720dab0e099d1ad4da059954875dd9753313e0355c283a1ed73e43c818",
+      "doc_version": "dv_f833b0c6bc",
+      "section_id": "231322720dab0e099d1ad4da059954875dd9753313e0355c283a1ed73e43c818::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          811
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "f833b0c6bc41"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_21264c8476cb4589b238fcd6ea6c3551|fc_0a1e6f85fe3745af016b0f246fab8887d0897bdaf521f75e05",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_21264c8476cb4589b238fcd6ea6c3551|fc_0a1e6f85fe3745af016b0f246fab8887d0897bdaf521f75e05",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3",
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9",
+          "b114ada5c4b3dc235f5ef0d3ee425107fa316aaaf5ffd886575a306f9677e523",
+          "58a8c12fee654106b4b102a102fc1849dd84c65307d7fd5631b11e425533d6ed",
+          "737d247928f7f3352ff4f45169e23598e50be19f45d684a4a61f1edd8f4ac886",
+          "231322720dab0e099d1ad4da059954875dd9753313e0355c283a1ed73e43c818",
+          "f5c9f44a576976e96ae75ac06e549213af0178daa4bdfd6c89e1bd4fce5fbc95",
+          "cf6bab02097f612b9037212b4466a5e775f50962fa391e0882e1cc7dbdab1dfb",
+          "260c7a284c8fc47689ef1e442a56382767881fd051c1a6cfc1c0ee8f72fa3d09",
+          "23c695d8bb96518defe44476105cfaa7a38f6b00e51c8394b526b2e7a356b7a5",
+          "9fc70d88423ae68403ccb81a8aac36ddb5fd9a7ac9d57c35ba163e3dcb841417",
+          "0ba2ff2766c2c07bd5a09d2b10bf56d70d0d0c5558e372537d905217c3921a5a",
+          "4d67d4b89df26275fc54eaf3ce2549826f6ad7ced9914d2aa0ef91ba37441900",
+          "a734a80194d8ff1f2f333814e7802695b8b5327c6eba001c61b9bed22909f709",
+          "8a5d43f98c713e756106a2550c8ead9e4a16c91d2b55f9a240f82bb75fd12782",
+          "3bb5111e3b9e0c3242ed5a9fc25f4a5ac1d17d9afe5f6db59176a7022ba3ee0d",
+          "cf18d0def5791d095b0b422d562fa99eae8e40d0821d65ae59ea60fb51de48d2",
+          "f2f8145446975b37ef19b5730ff18bc380fd1e857a3ef4f48d98d42eafd73008",
+          "a338afcdc4dee2ad9d409d569e44b78ec960ff9251856cb739eca0d8cca170a1",
+          "70c5701b2738049ed4bb862eac491cad8def47d4fb7bbd36cb2846dc115ebefa",
+          "3647760eaafa0bdfdcac5de6e25cbe8d84ac3e2115888a89feb0a958bea492ee"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/21 | snapshot=snap_wixqa_w15m1_terra_full_17fd55a6cf | profile=adaptive_hybrid | raw_hits=25 (pool=112) | mode=SORT_ONLY | jev_reranked=true | 1697.53ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=21 | candidate_pool=112 | Advice: H"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_b0b7023281fc4e0dbaef868c25c59d5b|fc_0a1e6f85fe3745af016b0f2473fc5087d0bcce8da4977469c4",
+          "name": "read_node",
+          "docId": "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_c9e2ba8f7743414f9f342825f3c76ec3|fc_0a1e6f85fe3745af016b0f2477671887d08852c97900de4409",
+          "name": "read_node",
+          "docId": "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_1905e2d1a94047bd9fea73bf2fce1520|fc_0a1e6f85fe3745af016b0f2477671c87d09cc61acde3ee6518",
+          "name": "read_node",
+          "docId": "737d247928f7f3352ff4f45169e23598e50be19f45d684a4a61f1edd8f4ac886",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_d1cbadd2018f4bf69a985ea7cba48e4b|fc_0a1e6f85fe3745af016b0f2477671c87d0af7008d7bdf35422",
+          "name": "read_node",
+          "docId": "231322720dab0e099d1ad4da059954875dd9753313e0355c283a1ed73e43c818",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_b0b7023281fc4e0dbaef868c25c59d5b|fc_0a1e6f85fe3745af016b0f2473fc5087d0bcce8da4977469c4",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3"
+        ],
+        "receiptIds": [
+          "rcpt_530490bcae3a"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36571d2ed28e3 \"Connecting a Wix Domain to an External Site\" | path=\"Connecting a Wix Domain to an External Site\"]\n[ReadReceipt: rcpt_530490bcae3a | doc_cite=[f31827e591d6d7e78f82fed298e8ef5a2539c2adb892efd9e2b36"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c9e2ba8f7743414f9f342825f3c76ec3|fc_0a1e6f85fe3745af016b0f2477671887d08852c97900de4409",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9"
+        ],
+        "receiptIds": [
+          "rcpt_d0265e54f8b7"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713da56bc9 \"Switching Your Domain's Connection Method\" | path=\"Switching Your Domain's Connection Method\"]\n[ReadReceipt: rcpt_d0265e54f8b7 | doc_cite=[6f6ae57fef0e4a673bacf3026b4536cffc110ca6b41b9eea84ce4b713"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_1905e2d1a94047bd9fea73bf2fce1520|fc_0a1e6f85fe3745af016b0f2477671c87d09cc61acde3ee6518",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "737d247928f7f3352ff4f45169e23598e50be19f45d684a4a61f1edd8f4ac886"
+        ],
+        "receiptIds": [
+          "rcpt_47f6580830a4"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=737d247928f7f3352ff4f45169e23598e50be19f45d684a4a61f1edd8f4ac886 \"Request: Changing Name Server (NS) Records for a Wix Domain\" | path=\"Request: Changing Name Server (NS) Records for a Wix Domain\"]\n[ReadReceipt: rcpt_47f6580830a4 | doc_cite=[737d247928f7f3352ff4f"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_d1cbadd2018f4bf69a985ea7cba48e4b|fc_0a1e6f85fe3745af016b0f2477671c87d0af7008d7bdf35422",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "231322720dab0e099d1ad4da059954875dd9753313e0355c283a1ed73e43c818"
+        ],
+        "receiptIds": [
+          "rcpt_a020f51bd81d"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=231322720dab0e099d1ad4da059954875dd9753313e0355c283a1ed73e43c818 \"Removing a Domain from Your Wix Account\" | path=\"Removing a Domain from Your Wix Account\"]\n[ReadReceipt: rcpt_a020f51bd81d | doc_cite=[231322720dab0e099d1ad4da059954875dd9753313e0355c283a1ed73e43c"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "You can point your domain to a website hosted elsewhere without necessarily transferring the domain. The steps depend on **where your DNS is currently managed**.\n\n### If your domain’s DNS is managed in Wix\n\n1. Ask your new website host for the **A and CNAME records** needed to connect your domain. Tell them you need to point the domain **without changing its name servers**.\n2. In your Wix account, go to **Domains**.\n3. Click **More Actions** next to your domain, then select **Manage DNS Records**.\n4. Edit or add the records supplied by your new host:\n   - Under **CNAME (Aliases)**, enter the h"
+    }
+  ]
+}

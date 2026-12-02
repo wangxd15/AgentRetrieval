@@ -1,0 +1,1377 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "locomo",
+  "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/locomo/snap_locomo_v11_r2_08345fe54d",
+  "query_id": "locomo_conv-47_0174",
+  "eval_track": "ACCURACY_EXACT",
+  "question": "What did John prepare for the first time in the cooking class?",
+  "final_answer_text": "\\(\\boxed{Insufficient evidence}\\)\n\nJames, not John, reported preparing an omelette in the cooking class. [conv-47__session_23#L29-L35]",
+  "wall_clock_ms": 80579,
+  "aborted_or_timed_out": false,
+  "turn_count": 11,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 182545,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 1713,
+    "max_search_calls": 8,
+    "used_search_calls": 2,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 29809,
+    "max_jev_calls": 32,
+    "used_jev_calls": 2,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 80618
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 2,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 0,
+    "cleanFinalizerAccepted": 0,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 10,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Find John's first-time cooking class preparation in primary conversation.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "dish",
+            "qi_text": "John cooking class prepared first time"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-47__session_23",
+          "conv-47__session_16",
+          "conv-47__session_7",
+          "conv-47__session_23",
+          "conv-47__session_8",
+          "conv-47__session_22",
+          "conv-47__session_28",
+          "conv-47__session_24",
+          "conv-47__session_21",
+          "conv-47__session_25",
+          "conv-47__session_1",
+          "conv-47__session_12",
+          "conv-47__session_6",
+          "conv-47__session_9",
+          "conv-47__session_7",
+          "conv-47__session_3",
+          "conv-47__session_13",
+          "conv-47__session_28",
+          "conv-47__session_22",
+          "conv-47__session_25",
+          "conv-47__session_20",
+          "conv-47__session_10",
+          "conv-47__session_14",
+          "conv-47__session_15",
+          "conv-47__session_9"
+        ],
+        "hit_chunk_ids": [
+          "conv-47__session_23::qa_7::c_0",
+          "conv-47__session_16::qa_5::c_0",
+          "conv-47__session_7::qa_6::c_0",
+          "conv-47__session_23::qa_8::c_0",
+          "conv-47__session_8::qa_17::c_0",
+          "conv-47__session_22::qa_5::c_0",
+          "conv-47__session_28::qa_10::c_0",
+          "conv-47__session_24::qa_3::c_0",
+          "conv-47__session_21::qa_7::c_0",
+          "conv-47__session_25::qa_4::c_0",
+          "conv-47__session_1::qa_4::c_0",
+          "conv-47__session_12::qa_6::c_0",
+          "conv-47__session_6::qa_4::c_0",
+          "conv-47__session_9::qa_5::c_0",
+          "conv-47__session_7::qa_10::c_0",
+          "conv-47__session_3::qa_3::c_0",
+          "conv-47__session_13::qa_4::c_0",
+          "conv-47__session_28::qa_2::c_0",
+          "conv-47__session_22::qa_1::c_0",
+          "conv-47__session_25::qa_5::c_0",
+          "conv-47__session_20::qa_7::c_0",
+          "conv-47__session_10::qa_6::c_0",
+          "conv-47__session_14::qa_5::c_0",
+          "conv-47__session_15::qa_1::c_0",
+          "conv-47__session_9::qa_12::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 134,
+        "layer2_hits": 1,
+        "timing_ms": 837.96
+      },
+      {
+        "turn_index": 2,
+        "reason": "Check for separate John cooking class account beyond James's omelette, testing speaker mismatch.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "dish",
+            "qi_text": "John cooking lessons made first time dish"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-47__session_23",
+          "conv-47__session_28",
+          "conv-47__session_16",
+          "conv-47__session_22",
+          "conv-47__session_23",
+          "conv-47__session_25",
+          "conv-47__session_12",
+          "conv-47__session_3",
+          "conv-47__session_5",
+          "conv-47__session_17",
+          "conv-47__session_28",
+          "conv-47__session_24",
+          "conv-47__session_8",
+          "conv-47__session_7",
+          "conv-47__session_21",
+          "conv-47__session_1",
+          "conv-47__session_6",
+          "conv-47__session_22",
+          "conv-47__session_10",
+          "conv-47__session_13",
+          "conv-47__session_25",
+          "conv-47__session_9",
+          "conv-47__session_20",
+          "conv-47__session_15",
+          "conv-47__session_19"
+        ],
+        "hit_chunk_ids": [
+          "conv-47__session_23::qa_7::c_0",
+          "conv-47__session_28::qa_11::c_0",
+          "conv-47__session_16::qa_4::c_0",
+          "conv-47__session_22::qa_6::c_0",
+          "conv-47__session_23::qa_8::c_0",
+          "conv-47__session_25::qa_12::c_0",
+          "conv-47__session_12::qa_5::c_0",
+          "conv-47__session_3::qa_3::c_0",
+          "conv-47__session_5::qa_1::c_0",
+          "conv-47__session_17::qa_8::c_0",
+          "conv-47__session_28::qa_2::c_0",
+          "conv-47__session_24::qa_3::c_0",
+          "conv-47__session_8::qa_6::c_0",
+          "conv-47__session_7::qa_4::c_0",
+          "conv-47__session_21::qa_7::c_0",
+          "conv-47__session_1::qa_3::c_0",
+          "conv-47__session_6::qa_4::c_0",
+          "conv-47__session_22::qa_7::c_0",
+          "conv-47__session_10::qa_6::c_0",
+          "conv-47__session_13::qa_5::c_0",
+          "conv-47__session_25::qa_1::c_0",
+          "conv-47__session_9::qa_10::c_0",
+          "conv-47__session_20::qa_4::c_0",
+          "conv-47__session_15::qa_7::c_0",
+          "conv-47__session_19::qa_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 129,
+        "layer2_hits": 3,
+        "timing_ms": 1193.11
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-47__session_23",
+        "section_id": "conv-47__session_23::qa_7",
+        "receipt_id": "rcpt_d9a28b4778f6",
+        "bytes_read": 453,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-47__session_16",
+        "section_id": "conv-47__session_16::qa_4",
+        "receipt_id": "rcpt_0c48d4c2ec72",
+        "bytes_read": 399,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-47__session_28",
+        "section_id": "conv-47__session_28::qa_2",
+        "receipt_id": "rcpt_98c3ac62a73d",
+        "bytes_read": 347,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-47__session_7",
+        "section_id": "conv-47__session_7::qa_4",
+        "receipt_id": "rcpt_e436b8e93380",
+        "bytes_read": 286,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-47__session_22",
+        "section_id": "conv-47__session_22::qa_6",
+        "receipt_id": "rcpt_632cd39c4d1a",
+        "bytes_read": 313,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-47__session_8",
+        "section_id": "conv-47__session_8::qa_6",
+        "receipt_id": "rcpt_965fcb63c6ce",
+        "bytes_read": 410,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-47__session_16",
+        "section_id": "conv-47__session_16",
+        "bytes_read": 0,
+        "found": false
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-47__session_28",
+        "section_id": "conv-47__session_28",
+        "bytes_read": 0,
+        "found": false
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-47__session_7",
+        "section_id": "conv-47__session_7",
+        "bytes_read": 0,
+        "found": false
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-47__session_22",
+        "section_id": "conv-47__session_22",
+        "bytes_read": 0,
+        "found": false
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-47__session_8",
+        "section_id": "conv-47__session_8",
+        "bytes_read": 0,
+        "found": false
+      },
+      {
+        "turn_index": 6,
+        "action": "INSPECT_DOC_CARD",
+        "doc_id": "conv-47__session_16",
+        "section_id": "conv-47__session_16::root",
+        "receipt_id": "rcpt_7f453c238afc",
+        "bytes_read": 538,
+        "found": true
+      },
+      {
+        "turn_index": 7,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-47__session_16",
+        "section_id": "conv-47__session_16::root",
+        "receipt_id": "rcpt_5a8d56ba6875",
+        "bytes_read": 2829,
+        "found": true
+      },
+      {
+        "turn_index": 7,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-47__session_28",
+        "section_id": "conv-47__session_28::root",
+        "receipt_id": "rcpt_4ecb478f6b4f",
+        "bytes_read": 6022,
+        "found": true
+      },
+      {
+        "turn_index": 7,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-47__session_7",
+        "section_id": "conv-47__session_7::root",
+        "receipt_id": "rcpt_1d946daadb03",
+        "bytes_read": 3692,
+        "found": true
+      },
+      {
+        "turn_index": 7,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-47__session_22",
+        "section_id": "conv-47__session_22::root",
+        "receipt_id": "rcpt_5d9d1d4619a3",
+        "bytes_read": 3989,
+        "found": true
+      },
+      {
+        "turn_index": 7,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-47__session_8",
+        "section_id": "conv-47__session_8::root",
+        "receipt_id": "rcpt_7bcbf5a2e126",
+        "bytes_read": 6639,
+        "found": true
+      },
+      {
+        "turn_index": 9,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-47__session_23",
+        "section_id": "conv-47__session_23::root",
+        "receipt_id": "rcpt_4984d59281f0",
+        "bytes_read": 3892,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Find John's first-time cooking class preparation in primary conversation.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 134,
+        "layer2_hits": 1,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "cheap",
+          "per",
+          "d23",
+          "cook",
+          "signed",
+          "omelette",
+          "23",
+          "september",
+          "toronto",
+          "yes",
+          "ago",
+          "courses",
+          "coding",
+          "days",
+          "cost",
+          "father",
+          "4",
+          "two",
+          "learned",
+          "prepared"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-47__session_23",
+          "conv-47__session_16",
+          "conv-47__session_20",
+          "conv-47__session_8",
+          "conv-47__session_1",
+          "conv-47__session_25"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-47__session_23",
+          "conv-47__session_16",
+          "conv-47__session_7",
+          "conv-47__session_23",
+          "conv-47__session_8",
+          "conv-47__session_22",
+          "conv-47__session_28",
+          "conv-47__session_24",
+          "conv-47__session_21",
+          "conv-47__session_25",
+          "conv-47__session_1",
+          "conv-47__session_12",
+          "conv-47__session_6",
+          "conv-47__session_9",
+          "conv-47__session_7",
+          "conv-47__session_3",
+          "conv-47__session_13",
+          "conv-47__session_28",
+          "conv-47__session_22",
+          "conv-47__session_25",
+          "conv-47__session_20",
+          "conv-47__session_10",
+          "conv-47__session_14",
+          "conv-47__session_15",
+          "conv-47__session_9"
+        ],
+        "hit_chunk_ids": [
+          "conv-47__session_23::qa_7::c_0",
+          "conv-47__session_16::qa_5::c_0",
+          "conv-47__session_7::qa_6::c_0",
+          "conv-47__session_23::qa_8::c_0",
+          "conv-47__session_8::qa_17::c_0",
+          "conv-47__session_22::qa_5::c_0",
+          "conv-47__session_28::qa_10::c_0",
+          "conv-47__session_24::qa_3::c_0",
+          "conv-47__session_21::qa_7::c_0",
+          "conv-47__session_25::qa_4::c_0",
+          "conv-47__session_1::qa_4::c_0",
+          "conv-47__session_12::qa_6::c_0",
+          "conv-47__session_6::qa_4::c_0",
+          "conv-47__session_9::qa_5::c_0",
+          "conv-47__session_7::qa_10::c_0",
+          "conv-47__session_3::qa_3::c_0",
+          "conv-47__session_13::qa_4::c_0",
+          "conv-47__session_28::qa_2::c_0",
+          "conv-47__session_22::qa_1::c_0",
+          "conv-47__session_25::qa_5::c_0",
+          "conv-47__session_20::qa_7::c_0",
+          "conv-47__session_10::qa_6::c_0",
+          "conv-47__session_14::qa_5::c_0",
+          "conv-47__session_15::qa_1::c_0",
+          "conv-47__session_9::qa_12::c_0"
+        ],
+        "timing_ms": 837.96
+      },
+      {
+        "reason": "Check for separate John cooking class account beyond James's omelette, testing speaker mismatch.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 129,
+        "layer2_hits": 3,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "cook",
+          "omelette",
+          "courses",
+          "cost",
+          "d23",
+          "prepared",
+          "liked",
+          "dishes",
+          "signed",
+          "lesson",
+          "23",
+          "september",
+          "class",
+          "yes",
+          "simple",
+          "ago",
+          "creation",
+          "days",
+          "learn",
+          "cheap"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-47__session_23",
+          "conv-47__session_21",
+          "conv-47__session_28",
+          "conv-47__session_13",
+          "conv-47__session_6",
+          "conv-47__session_22"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-47__session_23",
+          "conv-47__session_28",
+          "conv-47__session_16",
+          "conv-47__session_22",
+          "conv-47__session_23",
+          "conv-47__session_25",
+          "conv-47__session_12",
+          "conv-47__session_3",
+          "conv-47__session_5",
+          "conv-47__session_17",
+          "conv-47__session_28",
+          "conv-47__session_24",
+          "conv-47__session_8",
+          "conv-47__session_7",
+          "conv-47__session_21",
+          "conv-47__session_1",
+          "conv-47__session_6",
+          "conv-47__session_22",
+          "conv-47__session_10",
+          "conv-47__session_13",
+          "conv-47__session_25",
+          "conv-47__session_9",
+          "conv-47__session_20",
+          "conv-47__session_15",
+          "conv-47__session_19"
+        ],
+        "hit_chunk_ids": [
+          "conv-47__session_23::qa_7::c_0",
+          "conv-47__session_28::qa_11::c_0",
+          "conv-47__session_16::qa_4::c_0",
+          "conv-47__session_22::qa_6::c_0",
+          "conv-47__session_23::qa_8::c_0",
+          "conv-47__session_25::qa_12::c_0",
+          "conv-47__session_12::qa_5::c_0",
+          "conv-47__session_3::qa_3::c_0",
+          "conv-47__session_5::qa_1::c_0",
+          "conv-47__session_17::qa_8::c_0",
+          "conv-47__session_28::qa_2::c_0",
+          "conv-47__session_24::qa_3::c_0",
+          "conv-47__session_8::qa_6::c_0",
+          "conv-47__session_7::qa_4::c_0",
+          "conv-47__session_21::qa_7::c_0",
+          "conv-47__session_1::qa_3::c_0",
+          "conv-47__session_6::qa_4::c_0",
+          "conv-47__session_22::qa_7::c_0",
+          "conv-47__session_10::qa_6::c_0",
+          "conv-47__session_13::qa_5::c_0",
+          "conv-47__session_25::qa_1::c_0",
+          "conv-47__session_9::qa_10::c_0",
+          "conv-47__session_20::qa_4::c_0",
+          "conv-47__session_15::qa_7::c_0",
+          "conv-47__session_19::qa_1::c_0"
+        ],
+        "timing_ms": 1193.11
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6304,
+        "output": 121,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6425
+      },
+      {
+        "turn_index": 1,
+        "input": 6960,
+        "output": 58,
+        "cache_read": 6272,
+        "cache_write": 0,
+        "total_tokens": 13290
+      },
+      {
+        "turn_index": 2,
+        "input": 639,
+        "output": 178,
+        "cache_read": 13184,
+        "cache_write": 0,
+        "total_tokens": 14001
+      },
+      {
+        "turn_index": 3,
+        "input": 6868,
+        "output": 13,
+        "cache_read": 13824,
+        "cache_write": 0,
+        "total_tokens": 20705
+      },
+      {
+        "turn_index": 0,
+        "input": 7995,
+        "output": 283,
+        "cache_read": 6272,
+        "cache_write": 0,
+        "total_tokens": 14550
+      },
+      {
+        "turn_index": 1,
+        "input": 10111,
+        "output": 314,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 10425
+      },
+      {
+        "turn_index": 2,
+        "input": 4345,
+        "output": 43,
+        "cache_read": 6272,
+        "cache_write": 0,
+        "total_tokens": 10660
+      },
+      {
+        "turn_index": 3,
+        "input": 1826,
+        "output": 260,
+        "cache_read": 10240,
+        "cache_write": 0,
+        "total_tokens": 12326
+      },
+      {
+        "turn_index": 4,
+        "input": 8355,
+        "output": 13,
+        "cache_read": 12160,
+        "cache_write": 0,
+        "total_tokens": 20528
+      },
+      {
+        "turn_index": 9,
+        "input": 14594,
+        "output": 329,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 18123
+      },
+      {
+        "turn_index": 0,
+        "input": 434,
+        "output": 59,
+        "cache_read": 20352,
+        "cache_write": 0,
+        "total_tokens": 20845
+      },
+      {
+        "turn_index": 1,
+        "input": 1602,
+        "output": 42,
+        "cache_read": 20736,
+        "cache_write": 0,
+        "total_tokens": 22380
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_d9a28b4778f6",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-47__session_23",
+      "doc_version": "dv_438ad2b015",
+      "section_id": "conv-47__session_23::qa_7",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          2569,
+          3022
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "3fb6bedac604"
+    },
+    {
+      "receipt_id": "rcpt_0c48d4c2ec72",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-47__session_16",
+      "doc_version": "dv_0edb3e8674",
+      "section_id": "conv-47__session_16::qa_4",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          1419,
+          1818
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "2037b594513b"
+    },
+    {
+      "receipt_id": "rcpt_98c3ac62a73d",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-47__session_28",
+      "doc_version": "dv_0c0c445128",
+      "section_id": "conv-47__session_28::qa_2",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          369,
+          716
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "2249b1e0fd13"
+    },
+    {
+      "receipt_id": "rcpt_e436b8e93380",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-47__session_7",
+      "doc_version": "dv_ec897711e0",
+      "section_id": "conv-47__session_7::qa_4",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          1150,
+          1436
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "981fa47fed09"
+    },
+    {
+      "receipt_id": "rcpt_632cd39c4d1a",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-47__session_22",
+      "doc_version": "dv_3c013f5bb5",
+      "section_id": "conv-47__session_22::qa_6",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          2475,
+          2788
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "7de2eb5d5cda"
+    },
+    {
+      "receipt_id": "rcpt_965fcb63c6ce",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-47__session_8",
+      "doc_version": "dv_ced5b3fd5d",
+      "section_id": "conv-47__session_8::qa_6",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          1767,
+          2177
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "2200baa1f151"
+    },
+    {
+      "receipt_id": "rcpt_7f453c238afc",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-47__session_16",
+      "doc_version": "dv_0edb3e8674",
+      "section_id": "conv-47__session_16::root",
+      "read_scope": "DOC_INSPECT_CARD",
+      "actual_read_ranges": [],
+      "unread_child_section_ids": [
+        "conv-47__session_16::qa_1",
+        "conv-47__session_16::qa_2",
+        "conv-47__session_16::qa_3",
+        "conv-47__session_16::qa_4",
+        "conv-47__session_16::qa_5",
+        "conv-47__session_16::qa_6",
+        "conv-47__session_16::qa_7",
+        "conv-47__session_16::qa_8"
+      ],
+      "is_truncated": true,
+      "sha256_prefix": "9f790872c481"
+    },
+    {
+      "receipt_id": "rcpt_5a8d56ba6875",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-47__session_16",
+      "doc_version": "dv_0edb3e8674",
+      "section_id": "conv-47__session_16::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          2829
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "0edb3e86749f"
+    },
+    {
+      "receipt_id": "rcpt_4ecb478f6b4f",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-47__session_28",
+      "doc_version": "dv_0c0c445128",
+      "section_id": "conv-47__session_28::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          6022
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "0c0c445128a4"
+    },
+    {
+      "receipt_id": "rcpt_1d946daadb03",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-47__session_7",
+      "doc_version": "dv_ec897711e0",
+      "section_id": "conv-47__session_7::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3692
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "ec897711e096"
+    },
+    {
+      "receipt_id": "rcpt_5d9d1d4619a3",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-47__session_22",
+      "doc_version": "dv_3c013f5bb5",
+      "section_id": "conv-47__session_22::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3989
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "3c013f5bb529"
+    },
+    {
+      "receipt_id": "rcpt_7bcbf5a2e126",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-47__session_8",
+      "doc_version": "dv_ced5b3fd5d",
+      "section_id": "conv-47__session_8::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          6639
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "ced5b3fd5d3c"
+    },
+    {
+      "receipt_id": "rcpt_4984d59281f0",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-47__session_23",
+      "doc_version": "dv_438ad2b015",
+      "section_id": "conv-47__session_23::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3892
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "438ad2b01503"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_7ff1f1aff4b642b583d4c276044e55ab|fc_05e6654a22d7b3fb016b0ef3f871a487d08c5d44ee0d8ae576",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_7ff1f1aff4b642b583d4c276044e55ab|fc_05e6654a22d7b3fb016b0ef3f871a487d08c5d44ee0d8ae576",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-47__session_23",
+          "conv-47__session_16",
+          "conv-47__session_7",
+          "conv-47__session_8",
+          "conv-47__session_22",
+          "conv-47__session_28",
+          "conv-47__session_24",
+          "conv-47__session_21",
+          "conv-47__session_25",
+          "conv-47__session_1",
+          "conv-47__session_12",
+          "conv-47__session_6",
+          "conv-47__session_9",
+          "conv-47__session_3",
+          "conv-47__session_13",
+          "conv-47__session_20",
+          "conv-47__session_10",
+          "conv-47__session_14",
+          "conv-47__session_15"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-19/19 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=134) | mode=SORT_ONLY | jev_reranked=true | 837.96ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=19 | candidate_pool=134 | Advice: Hits span m"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_09f24fdb93e341a7a70e1bdb6dd1325a|fc_0481c19fe4b02d36016b0ef3fde57087d089e9c93e138ddf77",
+          "name": "read_node",
+          "docId": "conv-47__session_23",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_09f24fdb93e341a7a70e1bdb6dd1325a|fc_0481c19fe4b02d36016b0ef3fde57087d089e9c93e138ddf77",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-47__session_23"
+        ],
+        "receiptIds": [
+          "rcpt_d9a28b4778f6"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-47__session_23 \"conv-47 Session 23 (9:23 pm on 4 September, 2022)\" | path=\"conv-47 Session 23 (9:23 pm on 4 September, 2022) > Turn 7: [D23:13] [James | 9:23 pm on 4 September, 2022] Yes, two days ag\"]\n[ReadReceipt: rcpt_d9a28b4778f6 | doc_cite=[conv-47__se"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_fe789f402c664a49aa4123aa7ab7180a|fc_01a0716789df5f48016b0ef408dcbc87d0b10f7327ce564762",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_fe789f402c664a49aa4123aa7ab7180a|fc_01a0716789df5f48016b0ef408dcbc87d0b10f7327ce564762",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-47__session_23",
+          "conv-47__session_28",
+          "conv-47__session_16",
+          "conv-47__session_22",
+          "conv-47__session_25",
+          "conv-47__session_12",
+          "conv-47__session_3",
+          "conv-47__session_5",
+          "conv-47__session_17",
+          "conv-47__session_24",
+          "conv-47__session_8",
+          "conv-47__session_7",
+          "conv-47__session_21",
+          "conv-47__session_1",
+          "conv-47__session_6",
+          "conv-47__session_10",
+          "conv-47__session_13",
+          "conv-47__session_9",
+          "conv-47__session_20",
+          "conv-47__session_15",
+          "conv-47__session_19"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/21 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=129) | mode=SORT_ONLY | jev_reranked=true | 1193.11ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=21 | candidate_pool=129 | Advice: Hits span "
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{Insufficient evidence}\\)"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Abstention Unread Guard] Before concluding Insufficient evidence, high-ranked surfaced candidate document(s) remain unread via `read_node`:\n  - #2 doc=conv-47__session_16 \"conv-47 Session 16 (5:13 pm on 9 July, 2022)\"\n  - #2 doc=conv-47__session_28 \"conv-47 Session 28 (7:36 pm on 21 October, 20"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_cb60a7b4ed974c5f9a2dae2362c80784|fc_0c0f93fa8f25409b016b0ef41113ec87d0a2f5a293f956d4a0",
+          "name": "read_node",
+          "docId": "conv-47__session_16",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_9f45141f8b9f46b380895959861f671b|fc_0c0f93fa8f25409b016b0ef415dddc87d082f2e14069794d3c",
+          "name": "read_node",
+          "docId": "conv-47__session_28",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_7ec43709f6d442d5ad08f117919505a3|fc_0c0f93fa8f25409b016b0ef415dddc87d087d9f66d66d398ee",
+          "name": "read_node",
+          "docId": "conv-47__session_7",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_993b66e7a9104fa9832edc4de15ffe71|fc_0c0f93fa8f25409b016b0ef415dddc87d0a2268211af8cf7f7",
+          "name": "read_node",
+          "docId": "conv-47__session_22",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_93413f3463b643e192ef683a8a5373b9|fc_0c0f93fa8f25409b016b0ef415dddc87d0ae6451c6befbc931",
+          "name": "read_node",
+          "docId": "conv-47__session_8",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_cb60a7b4ed974c5f9a2dae2362c80784|fc_0c0f93fa8f25409b016b0ef41113ec87d0a2f5a293f956d4a0",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-47__session_16"
+        ],
+        "receiptIds": [
+          "rcpt_0c48d4c2ec72"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-47__session_16 \"conv-47 Session 16 (5:13 pm on 9 July, 2022)\" | path=\"conv-47 Session 16 (5:13 pm on 9 July, 2022) > Turn 4: [D16:7] [James | 5:13 pm on 9 July, 2022] Just three days ago, I\"]\n[ReadReceipt: rcpt_0c48d4c2ec72 | doc_cite=[conv-47__session_16#L"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_9f45141f8b9f46b380895959861f671b|fc_0c0f93fa8f25409b016b0ef415dddc87d082f2e14069794d3c",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-47__session_28"
+        ],
+        "receiptIds": [
+          "rcpt_98c3ac62a73d"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-47__session_28 \"conv-47 Session 28 (7:36 pm on 21 October, 2022)\" | path=\"conv-47 Session 28 (7:36 pm on 21 October, 2022) > Turn 2: [D28:3] [James | 7:36 pm on 21 October, 2022] Three days ago my \"]\n[ReadReceipt: rcpt_98c3ac62a73d | doc_cite=[conv-47__sess"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_7ec43709f6d442d5ad08f117919505a3|fc_0c0f93fa8f25409b016b0ef415dddc87d087d9f66d66d398ee",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-47__session_7"
+        ],
+        "receiptIds": [
+          "rcpt_e436b8e93380"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-47__session_7 \"conv-47 Session 7 (11:04 am on 23 April, 2022)\" | path=\"conv-47 Session 7 (11:04 am on 23 April, 2022) > Turn 4: [D7:7] [John | 11:04 am on 23 April, 2022] Agreed! It is a great\"]\n[ReadReceipt: rcpt_e436b8e93380 | doc_cite=[conv-47__session_7"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_993b66e7a9104fa9832edc4de15ffe71|fc_0c0f93fa8f25409b016b0ef415dddc87d0a2268211af8cf7f7",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-47__session_22"
+        ],
+        "receiptIds": [
+          "rcpt_632cd39c4d1a"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-47__session_22 \"conv-47 Session 22 (6:53 pm on 1 September, 2022)\" | path=\"conv-47 Session 22 (6:53 pm on 1 September, 2022) > Turn 6: [D22:11] [James | 6:53 pm on 1 September, 2022] Wow, John! Cool \"]\n[ReadReceipt: rcpt_632cd39c4d1a | doc_cite=[conv-47__se"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_93413f3463b643e192ef683a8a5373b9|fc_0c0f93fa8f25409b016b0ef415dddc87d0ae6451c6befbc931",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-47__session_8"
+        ],
+        "receiptIds": [
+          "rcpt_965fcb63c6ce"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-47__session_8 \"conv-47 Session 8 (2:36 pm on 29 April, 2022)\" | path=\"conv-47 Session 8 (2:36 pm on 29 April, 2022) > Turn 6: [D8:11] [James | 2:36 pm on 29 April, 2022] That sounds challeng\"]\n[ReadReceipt: rcpt_965fcb63c6ce | doc_cite=[conv-47__session_8#L"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_933cffdb2d1243df87e6ec362433a2d3|fc_081d41df37d8991d016b0ef41b3e3887d0bf8185ce54485837",
+          "name": "read_node",
+          "docId": "conv-47__session_16",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_496a4e70695e40c481ed3f6fbedbdfba|fc_081d41df37d8991d016b0ef41db39c87d098ac76d6ff82fb8e",
+          "name": "read_node",
+          "docId": "conv-47__session_28",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_e34318a36b644abc84ab9acf6e54e8ce|fc_081d41df37d8991d016b0ef41db39c87d0b6f0ea8e6f96af2a",
+          "name": "read_node",
+          "docId": "conv-47__session_7",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_0e953dd006ce4a13bb94bf7e3b70efef|fc_081d41df37d8991d016b0ef41db39c87d0bce5e6ab3043c9b8",
+          "name": "read_node",
+          "docId": "conv-47__session_22",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_91f947b0a56044ec8f4b4b7d1d19b68e|fc_081d41df37d8991d016b0ef41db39c87d098227bf812094ba6",
+          "name": "read_node",
+          "docId": "conv-47__session_8",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_933cffdb2d1243df87e6ec362433a2d3|fc_081d41df37d8991d016b0ef41b3e3887d0bf8185ce54485837",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[read_node NOT_FOUND] Section 'conv-47__session_16' not found in document 'conv-47__session_16'."
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_496a4e70695e40c481ed3f6fbedbdfba|fc_081d41df37d8991d016b0ef41db39c87d098ac76d6ff82fb8e",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[read_node NOT_FOUND] Section 'conv-47__session_28' not found in document 'conv-47__session_28'."
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_e34318a36b644abc84ab9acf6e54e8ce|fc_081d41df37d8991d016b0ef41db39c87d0b6f0ea8e6f96af2a",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[read_node NOT_FOUND] Section 'conv-47__session_7' not found in document 'conv-47__session_7'."
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_0e953dd006ce4a13bb94bf7e3b70efef|fc_081d41df37d8991d016b0ef41db39c87d0bce5e6ab3043c9b8",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[read_node NOT_FOUND] Section 'conv-47__session_22' not found in document 'conv-47__session_22'."
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_91f947b0a56044ec8f4b4b7d1d19b68e|fc_081d41df37d8991d016b0ef41db39c87d098227bf812094ba6",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[read_node NOT_FOUND] Section 'conv-47__session_8' not found in document 'conv-47__session_8'."
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_6d4fa945b99549dc93c47e99736186f9|fc_0e161db3d4d0716c016b0ef4221cd487d0986b81ef0e47556d",
+          "name": "read_node",
+          "docId": "conv-47__session_16",
+          "action": "INSPECT_DOC_CARD"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_6d4fa945b99549dc93c47e99736186f9|fc_0e161db3d4d0716c016b0ef4221cd487d0986b81ef0e47556d",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-47__session_16"
+        ],
+        "receiptIds": [
+          "rcpt_7f453c238afc"
+        ],
+        "textPreview": "[read_node INSPECT_DOC_CARD | doc=conv-47__session_16 \"conv-47 Session 16 (5:13 pm on 9 July, 2022)\" | path=\"conv-47 Session 16 (5:13 pm on 9 July, 2022)\"]\n[ReadReceipt: rcpt_7f453c238afc | ranges=[] | bytes=538 | sha256=9f790872c481 | truncated=true]\n[Document Navigation Map]\nAI_Nav_Hint (non-autho"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_fcdccbd448e5468d972f216abc3c7145|fc_09e9e6ca0038667a016b0ef42523fc87d08e90e72d20f67937",
+          "name": "read_node",
+          "docId": "conv-47__session_16",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_459ffddcfb664d8595ec3a6ab3dab17b|fc_09e9e6ca0038667a016b0ef42983fc87d0a0ca591f7aa995d4",
+          "name": "read_node",
+          "docId": "conv-47__session_28",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_7f802a33d7fe4b8a8ad81062b36bf5bd|fc_09e9e6ca0038667a016b0ef42983fc87d081ac0d393eb91956",
+          "name": "read_node",
+          "docId": "conv-47__session_7",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_88901e6359b54d1db3d6533abcbc5377|fc_09e9e6ca0038667a016b0ef42983fc87d0baec15d4a3118c3a",
+          "name": "read_node",
+          "docId": "conv-47__session_22",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_dbdf9fa6cb93427ca7efb4298183a1b3|fc_09e9e6ca0038667a016b0ef42983fc87d083e1ee4a1fe84d82",
+          "name": "read_node",
+          "docId": "conv-47__session_8",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_fcdccbd448e5468d972f216abc3c7145|fc_09e9e6ca0038667a016b0ef42523fc87d08e90e72d20f67937",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-47__session_16"
+        ],
+        "receiptIds": [
+          "rcpt_5a8d56ba6875"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-47__session_16 \"conv-47 Session 16 (5:13 pm on 9 July, 2022)\" | path=\"conv-47 Session 16 (5:13 pm on 9 July, 2022)\"]\n[ReadReceipt: rcpt_5a8d56ba6875 | doc_cite=[conv-47__session_16#L1-L35] | ranges=[[0,2829]] | bytes=2829 | sha256=0edb3e86749f | truncated=f"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_459ffddcfb664d8595ec3a6ab3dab17b|fc_09e9e6ca0038667a016b0ef42983fc87d0a0ca591f7aa995d4",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-47__session_28"
+        ],
+        "receiptIds": [
+          "rcpt_4ecb478f6b4f"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-47__session_28 \"conv-47 Session 28 (7:36 pm on 21 October, 2022)\" | path=\"conv-47 Session 28 (7:36 pm on 21 October, 2022)\"]\n[ReadReceipt: rcpt_4ecb478f6b4f | doc_cite=[conv-47__session_28#L1-L73] | ranges=[[0,6022]] | bytes=6022 | sha256=0c0c445128a4 | tru"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_7f802a33d7fe4b8a8ad81062b36bf5bd|fc_09e9e6ca0038667a016b0ef42983fc87d081ac0d393eb91956",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-47__session_7"
+        ],
+        "receiptIds": [
+          "rcpt_1d946daadb03"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-47__session_7 \"conv-47 Session 7 (11:04 am on 23 April, 2022)\" | path=\"conv-47 Session 7 (11:04 am on 23 April, 2022)\"]\n[ReadReceipt: rcpt_1d946daadb03 | doc_cite=[conv-47__session_7#L1-L45] | ranges=[[0,3692]] | bytes=3692 | sha256=ec897711e096 | truncated"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_88901e6359b54d1db3d6533abcbc5377|fc_09e9e6ca0038667a016b0ef42983fc87d0baec15d4a3118c3a",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-47__session_22"
+        ],
+        "receiptIds": [
+          "rcpt_5d9d1d4619a3"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-47__session_22 \"conv-47 Session 22 (6:53 pm on 1 September, 2022)\" | path=\"conv-47 Session 22 (6:53 pm on 1 September, 2022)\"]\n[ReadReceipt: rcpt_5d9d1d4619a3 | doc_cite=[conv-47__session_22#L1-L41] | ranges=[[0,3989]] | bytes=3989 | sha256=3c013f5bb529 | t"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_dbdf9fa6cb93427ca7efb4298183a1b3|fc_09e9e6ca0038667a016b0ef42983fc87d083e1ee4a1fe84d82",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-47__session_8"
+        ],
+        "receiptIds": [
+          "rcpt_7bcbf5a2e126"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-47__session_8 \"conv-47 Session 8 (2:36 pm on 29 April, 2022)\" | path=\"conv-47 Session 8 (2:36 pm on 29 April, 2022)\"]\n[ReadReceipt: rcpt_7bcbf5a2e126 | doc_cite=[conv-47__session_8#L1-L83] | ranges=[[0,6639]] | bytes=6639 | sha256=ced5b3fd5d3c | truncated=f"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{Insufficient evidence}\\)"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Your draft abstained, while quality verification identified grounded evidence or unread primary lead(s):\nRead the remaining cooking-class exchange in conv-47__session_23, especially the lines after L31, to check whether John describes preparing anything himself. Do no"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_b47e63eb41964abeab9c462bb7945916|fc_018f485d2783bb99016b0ef43e738487d08c6058bc9513cba6",
+          "name": "read_node",
+          "docId": "conv-47__session_23",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_b47e63eb41964abeab9c462bb7945916|fc_018f485d2783bb99016b0ef43e738487d08c6058bc9513cba6",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-47__session_23"
+        ],
+        "receiptIds": [
+          "rcpt_4984d59281f0"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-47__session_23 \"conv-47 Session 23 (9:23 pm on 4 September, 2022)\" | path=\"conv-47 Session 23 (9:23 pm on 4 September, 2022)\"]\n[ReadReceipt: rcpt_4984d59281f0 | doc_cite=[conv-47__session_23#L1-L45] | ranges=[[0,3892]] | bytes=3892 | sha256=438ad2b01503 | t"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{Insufficient evidence}\\)\n\nJames, not John, reported preparing an omelette in the cooking class. [conv-47__session_23#L29-L35]"
+    }
+  ]
+}

@@ -1,0 +1,612 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "wixqa",
+  "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/wixqa/snap_wixqa_w15m1_terra_full_17fd55a6cf",
+  "query_id": "exp_0101",
+  "eval_track": "COVERAGE_NUGGETS",
+  "question": "My customers are unable to complete orders with the message \"Sorry, we are not accepting orders.\" I am using cash on delivery as the payment method and do not have a premium plan. If I want to receive manual payments, do I have to buy a plan?",
+  "final_answer_text": "\\(\\boxed{Yes}\\). To accept orders through your Wix site using manual payments—including cash on delivery—you need to upgrade the site to a **Premium or Studio plan that supports payments**, even though you collect the money offline. [116fadba066537f8bce3108c75d3be41913f93663ba366c1cbcc41e61578543a#L19-L23] [51aca93604e8d423b3a87c0126335c5864f343205d7441aa23171523bb26c7aa#L24-L25]\n\nAfter upgrading:\n\n1. Go to **Accept Payments** in your site dashboard.\n2. Click **Connect** next to **Manual Payments**.\n3. Select **Cash on delivery**, enter your payment instructions, and click **Connect**.\n4. Once you receive payment, manually mark the order as paid. [116fadba066537f8bce3108c75d3be41913f93663ba366c1cbcc41e61578543a#L35-L45] [116fadba066537f8bce3108c75d3be41913f93663ba366c1cbcc41e61578543a#L65-L69]\n\n**If you are in India:** Wix distinguishes the manual-payment workaround from a COD feature that collects an online payment only after fulfillment; its request article says that latter feature is not currently available. [7a6e4f2cd1d83b2d52442a3c315f2f44176e88e74499f5b5b88bfc5dea8f146e#L1-L9]\n\nThe missing plan needs to be addressed, though the error message alone does not establish whether it is the only issue. If checkout still fails afterward, check your payment setup and applicable delivery or pickup rules. [4e37d1744a02eefcf2fcd1ee1c0de5d1bd674848ff9e8de2e3e94c9be69ee2b0#L17-L40]",
+  "wall_clock_ms": 65174,
+  "aborted_or_timed_out": false,
+  "turn_count": 6,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 125413,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 2228,
+    "max_search_calls": 8,
+    "used_search_calls": 1,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 16368,
+    "max_jev_calls": 32,
+    "used_jev_calls": 1,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 65204
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 2,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 0,
+    "cleanFinalizerAccepted": 0,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 4,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Find Wix ordering error and premium requirements for manual cash on delivery payments.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "error",
+            "qi_text": "\"Sorry, we are not accepting orders\" cash on delivery premium plan manual payments"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "plan",
+            "qi_text": "manual payments cash on delivery premium plan required receive payments"
+          }
+        ],
+        "hit_doc_ids": [
+          "116fadba066537f8bce3108c75d3be41913f93663ba366c1cbcc41e61578543a",
+          "51aca93604e8d423b3a87c0126335c5864f343205d7441aa23171523bb26c7aa",
+          "224234e0fd75fa83a80776a6a19beca920e23c4dd0317bd52c922da44a91b2fa",
+          "0c4ecc580bb7fa0c1d472b762f72e7fd1c50fbd05ac8bbfbc10578ca269890d5",
+          "e1ee076a41ed273f0ce91a7ac9e49567b333a58bb080fa5623c79075f58ffe28",
+          "f3af2738042268da0d704f46be5e7cfcb9ab099b8715bb960043d6c83c9a8f73",
+          "7a6e4f2cd1d83b2d52442a3c315f2f44176e88e74499f5b5b88bfc5dea8f146e",
+          "967aa79d3fd35e73fc372c81fc158bcc958f019e404d2e5d35aae93dff513948",
+          "09f8a53674e864e3be35ec5133836085b662e5518598ccbf290d1f59ad8685dc",
+          "073e252cd6c92ce32058b89b2b83714f5e7b31fafd5570bcfeddc9854c8786ff",
+          "9bf18dc24fbe1699beea4ea50fe1ac0ccdfe811623662cd87c6dd78ac9100d78",
+          "4fe1f0f9a809d35ec007c9df101207171288bc9f8b714477485c7e544f94c89e",
+          "3f205339485422fc43402cb1e1926010fc02c6f0310f529da3b523e4f2929bdd",
+          "ffcb6ec5942058623309d5c93e7387ff7eaa3c1745ce48b6d6928b142d4f3631",
+          "cbdeb7277230f3f9f2f227ddc39b777fc2676ab9d1858cf089c68c782a6c2a97",
+          "f6c867409f22677a4cb07e940e62a2ac1b7567ffc1df88b26a6bc9f7503c2f1b",
+          "116fadba066537f8bce3108c75d3be41913f93663ba366c1cbcc41e61578543a",
+          "bbc20e15e3f121fbf0cbf1d2bb90319854fddb2ae3a9fe52727ac003fc70875d",
+          "5210cdca4d870589b6592929fc4c22e507131c80310b328afe9ebee2e404ead3",
+          "8007b881789b1240c6abd5861d3c8db346aefd60ccf98395b9d8dde8b7a4323b",
+          "4e37d1744a02eefcf2fcd1ee1c0de5d1bd674848ff9e8de2e3e94c9be69ee2b0",
+          "51aca93604e8d423b3a87c0126335c5864f343205d7441aa23171523bb26c7aa",
+          "c6e9ce655a9d59d6fcb8574895619b0f06012880184aa30ece0b110fe8b16db1",
+          "967aa79d3fd35e73fc372c81fc158bcc958f019e404d2e5d35aae93dff513948",
+          "72d1e860aae4be40ec1f7bd9f5fb47fc24af33069ba34cdeaf6501d9d4a9c9c2"
+        ],
+        "hit_chunk_ids": [
+          "116fadba066537f8bce3108c75d3be41913f93663ba366c1cbcc41e61578543a::root::c_0",
+          "51aca93604e8d423b3a87c0126335c5864f343205d7441aa23171523bb26c7aa::root::c_0",
+          "224234e0fd75fa83a80776a6a19beca920e23c4dd0317bd52c922da44a91b2fa::sec_12::c_0",
+          "0c4ecc580bb7fa0c1d472b762f72e7fd1c50fbd05ac8bbfbc10578ca269890d5::sec_14::c_0",
+          "e1ee076a41ed273f0ce91a7ac9e49567b333a58bb080fa5623c79075f58ffe28::sec_12::c_0",
+          "f3af2738042268da0d704f46be5e7cfcb9ab099b8715bb960043d6c83c9a8f73::sec_3::c_0",
+          "7a6e4f2cd1d83b2d52442a3c315f2f44176e88e74499f5b5b88bfc5dea8f146e::root::c_0",
+          "967aa79d3fd35e73fc372c81fc158bcc958f019e404d2e5d35aae93dff513948::root::c_0",
+          "09f8a53674e864e3be35ec5133836085b662e5518598ccbf290d1f59ad8685dc::sec_5::c_0",
+          "073e252cd6c92ce32058b89b2b83714f5e7b31fafd5570bcfeddc9854c8786ff::sec_2::c_0",
+          "9bf18dc24fbe1699beea4ea50fe1ac0ccdfe811623662cd87c6dd78ac9100d78::root::c_0",
+          "4fe1f0f9a809d35ec007c9df101207171288bc9f8b714477485c7e544f94c89e::sec_11::c_0",
+          "3f205339485422fc43402cb1e1926010fc02c6f0310f529da3b523e4f2929bdd::root::c_0",
+          "ffcb6ec5942058623309d5c93e7387ff7eaa3c1745ce48b6d6928b142d4f3631::sec_12::c_0",
+          "cbdeb7277230f3f9f2f227ddc39b777fc2676ab9d1858cf089c68c782a6c2a97::root::c_0",
+          "f6c867409f22677a4cb07e940e62a2ac1b7567ffc1df88b26a6bc9f7503c2f1b::root::c_0",
+          "116fadba066537f8bce3108c75d3be41913f93663ba366c1cbcc41e61578543a::sec_1::c_0",
+          "bbc20e15e3f121fbf0cbf1d2bb90319854fddb2ae3a9fe52727ac003fc70875d::root::c_0",
+          "5210cdca4d870589b6592929fc4c22e507131c80310b328afe9ebee2e404ead3::root::c_0",
+          "8007b881789b1240c6abd5861d3c8db346aefd60ccf98395b9d8dde8b7a4323b::root::c_0",
+          "4e37d1744a02eefcf2fcd1ee1c0de5d1bd674848ff9e8de2e3e94c9be69ee2b0::root::c_0",
+          "51aca93604e8d423b3a87c0126335c5864f343205d7441aa23171523bb26c7aa::sec_1::c_0",
+          "c6e9ce655a9d59d6fcb8574895619b0f06012880184aa30ece0b110fe8b16db1::sec_12::c_0",
+          "967aa79d3fd35e73fc372c81fc158bcc958f019e404d2e5d35aae93dff513948::sec_2::c_0",
+          "72d1e860aae4be40ec1f7bd9f5fb47fc24af33069ba34cdeaf6501d9d4a9c9c2::sec_10::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 181,
+        "layer2_hits": 0,
+        "timing_ms": 3300.91
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "116fadba066537f8bce3108c75d3be41913f93663ba366c1cbcc41e61578543a",
+        "section_id": "116fadba066537f8bce3108c75d3be41913f93663ba366c1cbcc41e61578543a::root",
+        "receipt_id": "rcpt_e55513b0ac65",
+        "bytes_read": 3546,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "4e37d1744a02eefcf2fcd1ee1c0de5d1bd674848ff9e8de2e3e94c9be69ee2b0",
+        "section_id": "4e37d1744a02eefcf2fcd1ee1c0de5d1bd674848ff9e8de2e3e94c9be69ee2b0::root",
+        "receipt_id": "rcpt_cf8c65c8634f",
+        "bytes_read": 3471,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "3f205339485422fc43402cb1e1926010fc02c6f0310f529da3b523e4f2929bdd",
+        "section_id": "3f205339485422fc43402cb1e1926010fc02c6f0310f529da3b523e4f2929bdd::root",
+        "receipt_id": "rcpt_00612cf115f9",
+        "bytes_read": 1729,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "51aca93604e8d423b3a87c0126335c5864f343205d7441aa23171523bb26c7aa",
+        "section_id": "51aca93604e8d423b3a87c0126335c5864f343205d7441aa23171523bb26c7aa::root",
+        "receipt_id": "rcpt_882fa56528b0",
+        "bytes_read": 7069,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "7a6e4f2cd1d83b2d52442a3c315f2f44176e88e74499f5b5b88bfc5dea8f146e",
+        "section_id": "7a6e4f2cd1d83b2d52442a3c315f2f44176e88e74499f5b5b88bfc5dea8f146e::root",
+        "receipt_id": "rcpt_325e5f05dcd3",
+        "bytes_read": 553,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Find Wix ordering error and premium requirements for manual cash on delivery payments.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 181,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "cod",
+          "india",
+          "pay",
+          "cryptocurrency",
+          "cbd",
+          "request",
+          "depending",
+          "bnpl",
+          "apple pay",
+          "connecting pay now",
+          "adding google pay",
+          "adding tap",
+          "adding affirm",
+          "adding afterpay",
+          "wix stores troubleshooting",
+          "adding apple pay",
+          "choice",
+          "offline",
+          "setting your location",
+          "alternative"
+        ],
+        "protected_seed_doc_ids": [
+          "7a6e4f2cd1d83b2d52442a3c315f2f44176e88e74499f5b5b88bfc5dea8f146e",
+          "116fadba066537f8bce3108c75d3be41913f93663ba366c1cbcc41e61578543a",
+          "5210cdca4d870589b6592929fc4c22e507131c80310b328afe9ebee2e404ead3",
+          "7a11362cff579768a1b6f78d30ddb1c66078829e2bece371e96536b83b6e482c",
+          "531c27033e30a7f5a15d022ed0e718290df6b9ce187e6a5de5e66bf7e4494aec",
+          "a6530824ab787a29dd01f6f111a0a4603a433e81d2248dc05f755ccc24149cab"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "116fadba066537f8bce3108c75d3be41913f93663ba366c1cbcc41e61578543a",
+          "51aca93604e8d423b3a87c0126335c5864f343205d7441aa23171523bb26c7aa",
+          "224234e0fd75fa83a80776a6a19beca920e23c4dd0317bd52c922da44a91b2fa",
+          "0c4ecc580bb7fa0c1d472b762f72e7fd1c50fbd05ac8bbfbc10578ca269890d5",
+          "e1ee076a41ed273f0ce91a7ac9e49567b333a58bb080fa5623c79075f58ffe28",
+          "f3af2738042268da0d704f46be5e7cfcb9ab099b8715bb960043d6c83c9a8f73",
+          "7a6e4f2cd1d83b2d52442a3c315f2f44176e88e74499f5b5b88bfc5dea8f146e",
+          "967aa79d3fd35e73fc372c81fc158bcc958f019e404d2e5d35aae93dff513948",
+          "09f8a53674e864e3be35ec5133836085b662e5518598ccbf290d1f59ad8685dc",
+          "073e252cd6c92ce32058b89b2b83714f5e7b31fafd5570bcfeddc9854c8786ff",
+          "9bf18dc24fbe1699beea4ea50fe1ac0ccdfe811623662cd87c6dd78ac9100d78",
+          "4fe1f0f9a809d35ec007c9df101207171288bc9f8b714477485c7e544f94c89e",
+          "3f205339485422fc43402cb1e1926010fc02c6f0310f529da3b523e4f2929bdd",
+          "ffcb6ec5942058623309d5c93e7387ff7eaa3c1745ce48b6d6928b142d4f3631",
+          "cbdeb7277230f3f9f2f227ddc39b777fc2676ab9d1858cf089c68c782a6c2a97",
+          "f6c867409f22677a4cb07e940e62a2ac1b7567ffc1df88b26a6bc9f7503c2f1b",
+          "116fadba066537f8bce3108c75d3be41913f93663ba366c1cbcc41e61578543a",
+          "bbc20e15e3f121fbf0cbf1d2bb90319854fddb2ae3a9fe52727ac003fc70875d",
+          "5210cdca4d870589b6592929fc4c22e507131c80310b328afe9ebee2e404ead3",
+          "8007b881789b1240c6abd5861d3c8db346aefd60ccf98395b9d8dde8b7a4323b",
+          "4e37d1744a02eefcf2fcd1ee1c0de5d1bd674848ff9e8de2e3e94c9be69ee2b0",
+          "51aca93604e8d423b3a87c0126335c5864f343205d7441aa23171523bb26c7aa",
+          "c6e9ce655a9d59d6fcb8574895619b0f06012880184aa30ece0b110fe8b16db1",
+          "967aa79d3fd35e73fc372c81fc158bcc958f019e404d2e5d35aae93dff513948",
+          "72d1e860aae4be40ec1f7bd9f5fb47fc24af33069ba34cdeaf6501d9d4a9c9c2"
+        ],
+        "hit_chunk_ids": [
+          "116fadba066537f8bce3108c75d3be41913f93663ba366c1cbcc41e61578543a::root::c_0",
+          "51aca93604e8d423b3a87c0126335c5864f343205d7441aa23171523bb26c7aa::root::c_0",
+          "224234e0fd75fa83a80776a6a19beca920e23c4dd0317bd52c922da44a91b2fa::sec_12::c_0",
+          "0c4ecc580bb7fa0c1d472b762f72e7fd1c50fbd05ac8bbfbc10578ca269890d5::sec_14::c_0",
+          "e1ee076a41ed273f0ce91a7ac9e49567b333a58bb080fa5623c79075f58ffe28::sec_12::c_0",
+          "f3af2738042268da0d704f46be5e7cfcb9ab099b8715bb960043d6c83c9a8f73::sec_3::c_0",
+          "7a6e4f2cd1d83b2d52442a3c315f2f44176e88e74499f5b5b88bfc5dea8f146e::root::c_0",
+          "967aa79d3fd35e73fc372c81fc158bcc958f019e404d2e5d35aae93dff513948::root::c_0",
+          "09f8a53674e864e3be35ec5133836085b662e5518598ccbf290d1f59ad8685dc::sec_5::c_0",
+          "073e252cd6c92ce32058b89b2b83714f5e7b31fafd5570bcfeddc9854c8786ff::sec_2::c_0",
+          "9bf18dc24fbe1699beea4ea50fe1ac0ccdfe811623662cd87c6dd78ac9100d78::root::c_0",
+          "4fe1f0f9a809d35ec007c9df101207171288bc9f8b714477485c7e544f94c89e::sec_11::c_0",
+          "3f205339485422fc43402cb1e1926010fc02c6f0310f529da3b523e4f2929bdd::root::c_0",
+          "ffcb6ec5942058623309d5c93e7387ff7eaa3c1745ce48b6d6928b142d4f3631::sec_12::c_0",
+          "cbdeb7277230f3f9f2f227ddc39b777fc2676ab9d1858cf089c68c782a6c2a97::root::c_0",
+          "f6c867409f22677a4cb07e940e62a2ac1b7567ffc1df88b26a6bc9f7503c2f1b::root::c_0",
+          "116fadba066537f8bce3108c75d3be41913f93663ba366c1cbcc41e61578543a::sec_1::c_0",
+          "bbc20e15e3f121fbf0cbf1d2bb90319854fddb2ae3a9fe52727ac003fc70875d::root::c_0",
+          "5210cdca4d870589b6592929fc4c22e507131c80310b328afe9ebee2e404ead3::root::c_0",
+          "8007b881789b1240c6abd5861d3c8db346aefd60ccf98395b9d8dde8b7a4323b::root::c_0",
+          "4e37d1744a02eefcf2fcd1ee1c0de5d1bd674848ff9e8de2e3e94c9be69ee2b0::root::c_0",
+          "51aca93604e8d423b3a87c0126335c5864f343205d7441aa23171523bb26c7aa::sec_1::c_0",
+          "c6e9ce655a9d59d6fcb8574895619b0f06012880184aa30ece0b110fe8b16db1::sec_12::c_0",
+          "967aa79d3fd35e73fc372c81fc158bcc958f019e404d2e5d35aae93dff513948::sec_2::c_0",
+          "72d1e860aae4be40ec1f7bd9f5fb47fc24af33069ba34cdeaf6501d9d4a9c9c2::sec_10::c_0"
+        ],
+        "timing_ms": 3300.91
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6060,
+        "output": 197,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6257
+      },
+      {
+        "turn_index": 1,
+        "input": 8012,
+        "output": 454,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 14610
+      },
+      {
+        "turn_index": 2,
+        "input": 6780,
+        "output": 350,
+        "cache_read": 14464,
+        "cache_write": 0,
+        "total_tokens": 21594
+      },
+      {
+        "turn_index": 0,
+        "input": 209,
+        "output": 363,
+        "cache_read": 21504,
+        "cache_write": 0,
+        "total_tokens": 22076
+      },
+      {
+        "turn_index": 4,
+        "input": 13696,
+        "output": 278,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 17174
+      },
+      {
+        "turn_index": 0,
+        "input": 503,
+        "output": 134,
+        "cache_read": 21888,
+        "cache_write": 0,
+        "total_tokens": 22525
+      },
+      {
+        "turn_index": 1,
+        "input": 553,
+        "output": 452,
+        "cache_read": 22400,
+        "cache_write": 0,
+        "total_tokens": 23405
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_e55513b0ac65",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "116fadba066537f8bce3108c75d3be41913f93663ba366c1cbcc41e61578543a",
+      "doc_version": "dv_f17ea65c80",
+      "section_id": "116fadba066537f8bce3108c75d3be41913f93663ba366c1cbcc41e61578543a::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3546
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "f17ea65c80bc"
+    },
+    {
+      "receipt_id": "rcpt_cf8c65c8634f",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "4e37d1744a02eefcf2fcd1ee1c0de5d1bd674848ff9e8de2e3e94c9be69ee2b0",
+      "doc_version": "dv_04adb0a647",
+      "section_id": "4e37d1744a02eefcf2fcd1ee1c0de5d1bd674848ff9e8de2e3e94c9be69ee2b0::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3471
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "04adb0a647c9"
+    },
+    {
+      "receipt_id": "rcpt_00612cf115f9",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "3f205339485422fc43402cb1e1926010fc02c6f0310f529da3b523e4f2929bdd",
+      "doc_version": "dv_67728796db",
+      "section_id": "3f205339485422fc43402cb1e1926010fc02c6f0310f529da3b523e4f2929bdd::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1729
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "67728796db1d"
+    },
+    {
+      "receipt_id": "rcpt_882fa56528b0",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "51aca93604e8d423b3a87c0126335c5864f343205d7441aa23171523bb26c7aa",
+      "doc_version": "dv_908c300ef9",
+      "section_id": "51aca93604e8d423b3a87c0126335c5864f343205d7441aa23171523bb26c7aa::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          7069
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "908c300ef916"
+    },
+    {
+      "receipt_id": "rcpt_325e5f05dcd3",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "7a6e4f2cd1d83b2d52442a3c315f2f44176e88e74499f5b5b88bfc5dea8f146e",
+      "doc_version": "dv_3b44dc1dbf",
+      "section_id": "7a6e4f2cd1d83b2d52442a3c315f2f44176e88e74499f5b5b88bfc5dea8f146e::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          553
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "3b44dc1dbf8a"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_36e31e977840486ea989cfaf6f241345|fc_0f0a530cbff94f80016b0f1c8ad90c87d198cade27e10b20f7",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_36e31e977840486ea989cfaf6f241345|fc_0f0a530cbff94f80016b0f1c8ad90c87d198cade27e10b20f7",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "116fadba066537f8bce3108c75d3be41913f93663ba366c1cbcc41e61578543a",
+          "51aca93604e8d423b3a87c0126335c5864f343205d7441aa23171523bb26c7aa",
+          "224234e0fd75fa83a80776a6a19beca920e23c4dd0317bd52c922da44a91b2fa",
+          "0c4ecc580bb7fa0c1d472b762f72e7fd1c50fbd05ac8bbfbc10578ca269890d5",
+          "e1ee076a41ed273f0ce91a7ac9e49567b333a58bb080fa5623c79075f58ffe28",
+          "f3af2738042268da0d704f46be5e7cfcb9ab099b8715bb960043d6c83c9a8f73",
+          "7a6e4f2cd1d83b2d52442a3c315f2f44176e88e74499f5b5b88bfc5dea8f146e",
+          "967aa79d3fd35e73fc372c81fc158bcc958f019e404d2e5d35aae93dff513948",
+          "09f8a53674e864e3be35ec5133836085b662e5518598ccbf290d1f59ad8685dc",
+          "073e252cd6c92ce32058b89b2b83714f5e7b31fafd5570bcfeddc9854c8786ff",
+          "9bf18dc24fbe1699beea4ea50fe1ac0ccdfe811623662cd87c6dd78ac9100d78",
+          "4fe1f0f9a809d35ec007c9df101207171288bc9f8b714477485c7e544f94c89e",
+          "3f205339485422fc43402cb1e1926010fc02c6f0310f529da3b523e4f2929bdd",
+          "ffcb6ec5942058623309d5c93e7387ff7eaa3c1745ce48b6d6928b142d4f3631",
+          "cbdeb7277230f3f9f2f227ddc39b777fc2676ab9d1858cf089c68c782a6c2a97",
+          "f6c867409f22677a4cb07e940e62a2ac1b7567ffc1df88b26a6bc9f7503c2f1b",
+          "bbc20e15e3f121fbf0cbf1d2bb90319854fddb2ae3a9fe52727ac003fc70875d",
+          "5210cdca4d870589b6592929fc4c22e507131c80310b328afe9ebee2e404ead3",
+          "8007b881789b1240c6abd5861d3c8db346aefd60ccf98395b9d8dde8b7a4323b",
+          "4e37d1744a02eefcf2fcd1ee1c0de5d1bd674848ff9e8de2e3e94c9be69ee2b0",
+          "c6e9ce655a9d59d6fcb8574895619b0f06012880184aa30ece0b110fe8b16db1",
+          "72d1e860aae4be40ec1f7bd9f5fb47fc24af33069ba34cdeaf6501d9d4a9c9c2"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/22 | snapshot=snap_wixqa_w15m1_terra_full_17fd55a6cf | profile=adaptive_hybrid | raw_hits=25 (pool=181) | mode=SORT_ONLY | jev_reranked=true | 3300.91ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=22 | candidate_pool=181 | Advice: H"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_19fda05b8e10437f83fe08087d3fe6d3|fc_0c0b5f568a43dad0016b0f1c941a1487d1bfbc067bec2902f7",
+          "name": "read_node",
+          "docId": "116fadba066537f8bce3108c75d3be41913f93663ba366c1cbcc41e61578543a",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_dd1d0757734d4b6abeb6676d6b425cec|fc_0c0b5f568a43dad0016b0f1c9bd3d087d187dae5f0d5e77f25",
+          "name": "read_node",
+          "docId": "4e37d1744a02eefcf2fcd1ee1c0de5d1bd674848ff9e8de2e3e94c9be69ee2b0",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_5f7ffee63bd341d3a98036a111b29060|fc_0c0b5f568a43dad0016b0f1c9bd3d087d18e61f532ae9de1ac",
+          "name": "read_node",
+          "docId": "3f205339485422fc43402cb1e1926010fc02c6f0310f529da3b523e4f2929bdd",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_3ac69224562546e59101b890dffc5fad|fc_0c0b5f568a43dad0016b0f1c9bd3d087d19f3912981dae3b55",
+          "name": "read_node",
+          "docId": "51aca93604e8d423b3a87c0126335c5864f343205d7441aa23171523bb26c7aa",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_19fda05b8e10437f83fe08087d3fe6d3|fc_0c0b5f568a43dad0016b0f1c941a1487d1bfbc067bec2902f7",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "116fadba066537f8bce3108c75d3be41913f93663ba366c1cbcc41e61578543a"
+        ],
+        "receiptIds": [
+          "rcpt_e55513b0ac65"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=116fadba066537f8bce3108c75d3be41913f93663ba366c1cbcc41e61578543a \"Setting Up Manual (Offline) Payments\" | path=\"Setting Up Manual (Offline) Payments\"]\n[ReadReceipt: rcpt_e55513b0ac65 | doc_cite=[116fadba066537f8bce3108c75d3be41913f93663ba366c1cbcc41e61578543a#L1"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_dd1d0757734d4b6abeb6676d6b425cec|fc_0c0b5f568a43dad0016b0f1c9bd3d087d187dae5f0d5e77f25",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "4e37d1744a02eefcf2fcd1ee1c0de5d1bd674848ff9e8de2e3e94c9be69ee2b0"
+        ],
+        "receiptIds": [
+          "rcpt_cf8c65c8634f"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=4e37d1744a02eefcf2fcd1ee1c0de5d1bd674848ff9e8de2e3e94c9be69ee2b0 \"Wix Stores Troubleshooting: Customers Unable to Checkout from Your Store\" | path=\"Wix Stores Troubleshooting: Customers Unable to Checkout from Your Store\"]\n[ReadReceipt: rcpt_cf8c65c8634f | doc_c"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_5f7ffee63bd341d3a98036a111b29060|fc_0c0b5f568a43dad0016b0f1c9bd3d087d18e61f532ae9de1ac",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "3f205339485422fc43402cb1e1926010fc02c6f0310f529da3b523e4f2929bdd"
+        ],
+        "receiptIds": [
+          "rcpt_00612cf115f9"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=3f205339485422fc43402cb1e1926010fc02c6f0310f529da3b523e4f2929bdd \"Wix Restaurants: Setting Up Payment Methods for Orders\" | path=\"Wix Restaurants: Setting Up Payment Methods for Orders\"]\n[ReadReceipt: rcpt_00612cf115f9 | doc_cite=[3f205339485422fc43402cb1e192601"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_3ac69224562546e59101b890dffc5fad|fc_0c0b5f568a43dad0016b0f1c9bd3d087d19f3912981dae3b55",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "51aca93604e8d423b3a87c0126335c5864f343205d7441aa23171523bb26c7aa"
+        ],
+        "receiptIds": [
+          "rcpt_882fa56528b0"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=51aca93604e8d423b3a87c0126335c5864f343205d7441aa23171523bb26c7aa \"Accepting Payments: An Overview\" | path=\"Accepting Payments: An Overview\"]\n[ReadReceipt: rcpt_882fa56528b0 | doc_cite=[51aca93604e8d423b3a87c0126335c5864f343205d7441aa23171523bb26c7aa#L1-L84] | ra"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{\\text{Yes}}\\). To accept orders through your Wix site using manual payments—including cash on delivery—you need to upgrade the site to a **Premium or Studio plan that supports payments**, even though you collect the money offline. [116fadba066537f8bce3108c75d3be41913f93663ba366c1cbcc41e61578543a#L19-L23] [51aca93604e8d423b3a87c0126335c5864f343205d7441aa23171523bb26c7aa#L25-L27]\n\nAfter upgrading, check **Accept Payments** in your site dashboard. Connect **Manual Payments**, select **Cash on delivery**, add your payment instructions, and click **Connect**. Once you receive payment, manu"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Format Guard] Do NOT use LaTeX wrappers (`\\text{...}`, `\\$`) inside `\\boxed{...}`. Re-output your complete standalone final answer with ONLY the minimal plain-text verbatim answer inside `\\boxed{...}` (no parenthetical glosses or TeX commands) and keep citations/explanation outside `\\boxed{...}`.\n\n"
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{Yes}\\). To accept orders through your Wix site using manual payments—including cash on delivery—you need to upgrade the site to a **Premium or Studio plan that supports payments**, even though you collect the money offline. [116fadba066537f8bce3108c75d3be41913f93663ba366c1cbcc41e61578543a#L19-L23] [51aca93604e8d423b3a87c0126335c5864f343205d7441aa23171523bb26c7aa#L25-L27]\n\nAfter upgrading:\n\n1. Go to **Accept Payments** in your site dashboard.\n2. Click **Connect** next to **Manual Payments**.\n3. Select **Cash on delivery**, enter your payment instructions, and click **Connect**.\n4. Once"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nRead the COD-in-India request article to determine the scope of its stated restriction and whether it qualifies the general setup guidance; do not assume the customer is in India. Correct the Premium"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_8dca9c867bbb456391fe21a54eae6791|fc_0b64880163920626016b0f1cb90bec87d291785dc78331e255",
+          "name": "read_node",
+          "docId": "7a6e4f2cd1d83b2d52442a3c315f2f44176e88e74499f5b5b88bfc5dea8f146e",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_8dca9c867bbb456391fe21a54eae6791|fc_0b64880163920626016b0f1cb90bec87d291785dc78331e255",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "7a6e4f2cd1d83b2d52442a3c315f2f44176e88e74499f5b5b88bfc5dea8f146e"
+        ],
+        "receiptIds": [
+          "rcpt_325e5f05dcd3"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=7a6e4f2cd1d83b2d52442a3c315f2f44176e88e74499f5b5b88bfc5dea8f146e \"Request: Cash on Delivery (COD) as a Payment Method in India\" | path=\"Request: Cash on Delivery (COD) as a Payment Method in India\"]\n[ReadReceipt: rcpt_325e5f05dcd3 | doc_cite=[7a6e4f2cd1d83b2d524"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{Yes}\\). To accept orders through your Wix site using manual payments—including cash on delivery—you need to upgrade the site to a **Premium or Studio plan that supports payments**, even though you collect the money offline. [116fadba066537f8bce3108c75d3be41913f93663ba366c1cbcc41e61578543a#L19-L23] [51aca93604e8d423b3a87c0126335c5864f343205d7441aa23171523bb26c7aa#L24-L25]\n\nAfter upgrading:\n\n1. Go to **Accept Payments** in your site dashboard.\n2. Click **Connect** next to **Manual Payments**.\n3. Select **Cash on delivery**, enter your payment instructions, and click **Connect**.\n4. Once"
+    }
+  ]
+}

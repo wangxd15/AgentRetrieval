@@ -79,6 +79,8 @@ export interface ProductionAutonomousConfig {
   readonly useSlotGraphFsm: boolean;
   readonly enableJevSemanticVerifier: boolean;
   readonly enablePreDeliveryEvaluator: boolean;
+  readonly enableCleanContextFinalizer?: boolean;
+  readonly cleanSag2Expansion?: boolean;
   readonly enableProvenanceGuard: boolean;
   readonly enableLegacyWrapUpBlock: boolean;
   readonly disableLocalWindow: boolean;
@@ -106,6 +108,8 @@ export const PRODUCTION_AUTONOMOUS_CONFIG: ProductionAutonomousConfig = {
   useSlotGraphFsm: false,
   enableJevSemanticVerifier: false,
   enablePreDeliveryEvaluator: true,
+  enableCleanContextFinalizer: true,
+  cleanSag2Expansion: true,
   enableProvenanceGuard: false,
   enableLegacyWrapUpBlock: false,
   disableLocalWindow: true,

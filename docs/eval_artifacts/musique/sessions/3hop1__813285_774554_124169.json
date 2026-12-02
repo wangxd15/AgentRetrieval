@@ -1,0 +1,997 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "musique",
+  "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>_llmwiki_musique500/snapshots/musique/snap_musique_llmwiki500_0a754c410e",
+  "query_id": "3hop1__813285_774554_124169",
+  "eval_track": "ACCURACY_EXACT",
+  "question": "What year did the post end of Governor of the city where the author of Quadragesimo Anno died?",
+  "final_answer_text": "\\boxed{1952}\n\n*Quadragesimo anno* was issued by Pope Pius XI. [musique_p_f7d41fdfc27b#L1-L1] The Governor of Vatican City, Camillo Serafini, held the post until his death in 1952; no successor was appointed. [musique_p_465c6470ecf4#L1-L1] The excerpts associate Pius XI with Vatican City but do not explicitly state his place of death. [musique_p_c7e6c7c75dce#L1-L1]",
+  "wall_clock_ms": 47520,
+  "aborted_or_timed_out": false,
+  "turn_count": 7,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 91110,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 1240,
+    "max_search_calls": 8,
+    "used_search_calls": 3,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 2079,
+    "max_jev_calls": 32,
+    "used_jev_calls": 3,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 47536
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 0,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Identify the author of Quadragesimo Anno and place of death, then the relevant governor post.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "author",
+            "qi_text": "Quadragesimo Anno author died city"
+          }
+        ],
+        "hit_doc_ids": [
+          "musique_p_465c6470ecf4",
+          "musique_p_f7d41fdfc27b",
+          "musique_p_8a3308899204",
+          "musique_p_aea9f01102ff",
+          "musique_p_d2555857bf0e",
+          "musique_p_3c74b6598114",
+          "musique_p_b2085dc2f5d2",
+          "musique_p_911b7c3eca84",
+          "musique_p_d6f02553740c",
+          "musique_p_720be81603dd",
+          "musique_p_c347bbe1360e",
+          "musique_p_afb0f7243f20",
+          "musique_p_a2979cd73398",
+          "musique_p_ee8bf97d0336",
+          "musique_p_6ded4e179d23",
+          "musique_p_3d6fad103d1a",
+          "musique_p_489d7567a0c1",
+          "musique_p_fa5f9a65b35c",
+          "musique_p_58e6c26bce1f",
+          "musique_p_8aa566128370",
+          "musique_p_288ad6404702",
+          "musique_p_29eb0e4a1435",
+          "musique_p_6675ac809a49",
+          "musique_p_3cf88ead793f",
+          "musique_p_7d01c0094d8a"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_465c6470ecf4::root::c_0",
+          "musique_p_f7d41fdfc27b::root::c_0",
+          "musique_p_8a3308899204::root::c_0",
+          "musique_p_aea9f01102ff::root::c_0",
+          "musique_p_d2555857bf0e::root::c_0",
+          "musique_p_3c74b6598114::root::c_0",
+          "musique_p_b2085dc2f5d2::root::c_0",
+          "musique_p_911b7c3eca84::root::c_0",
+          "musique_p_d6f02553740c::root::c_0",
+          "musique_p_720be81603dd::root::c_0",
+          "musique_p_c347bbe1360e::root::c_0",
+          "musique_p_afb0f7243f20::root::c_0",
+          "musique_p_a2979cd73398::root::c_0",
+          "musique_p_ee8bf97d0336::root::c_0",
+          "musique_p_6ded4e179d23::root::c_0",
+          "musique_p_3d6fad103d1a::root::c_0",
+          "musique_p_489d7567a0c1::root::c_0",
+          "musique_p_fa5f9a65b35c::root::c_0",
+          "musique_p_58e6c26bce1f::root::c_0",
+          "musique_p_8aa566128370::root::c_0",
+          "musique_p_288ad6404702::root::c_0",
+          "musique_p_29eb0e4a1435::root::c_0",
+          "musique_p_6675ac809a49::root::c_0",
+          "musique_p_3cf88ead793f::root::c_0",
+          "musique_p_7d01c0094d8a::root::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 149,
+        "layer2_hits": 0,
+        "timing_ms": 1040.42
+      },
+      {
+        "turn_index": 2,
+        "reason": "Verify Pius XI death location and identify when the governorship ended.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "death",
+            "qi_text": "Pope Pius XI died Vatican City"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "end",
+            "qi_text": "Governor of Vatican City post ended abolished 1952"
+          }
+        ],
+        "hit_doc_ids": [
+          "musique_p_465c6470ecf4",
+          "musique_p_8a3308899204",
+          "musique_p_c7e6c7c75dce",
+          "musique_p_71fc5b812c35",
+          "musique_p_229b9e77e3d9",
+          "musique_p_15ef6cadea21",
+          "musique_p_f7d41fdfc27b",
+          "musique_p_f015d93ff31f",
+          "musique_p_55f90938dd93",
+          "musique_p_e4cf9bf44627",
+          "musique_p_f92e362a6ffc",
+          "musique_p_536e8dece36d",
+          "musique_p_b8b7be4d8c16",
+          "musique_p_3c6fc07a3768",
+          "musique_p_ca1da94552b3",
+          "musique_p_74eb9faabf38",
+          "musique_p_2463fbf71c3b",
+          "musique_p_abf54f30af56",
+          "musique_p_1cd14bba40b2",
+          "musique_p_a8825d58dad8",
+          "musique_p_16b08e52ddb8",
+          "musique_p_da8d7f71aec9",
+          "musique_p_c0aeac4d2277",
+          "musique_p_35bdfe5a4cba",
+          "musique_p_14f3b412b328"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_465c6470ecf4::root::c_0",
+          "musique_p_8a3308899204::root::c_0",
+          "musique_p_c7e6c7c75dce::root::c_0",
+          "musique_p_71fc5b812c35::root::c_0",
+          "musique_p_229b9e77e3d9::root::c_0",
+          "musique_p_15ef6cadea21::root::c_0",
+          "musique_p_f7d41fdfc27b::root::c_0",
+          "musique_p_f015d93ff31f::root::c_0",
+          "musique_p_55f90938dd93::root::c_0",
+          "musique_p_e4cf9bf44627::root::c_0",
+          "musique_p_f92e362a6ffc::root::c_0",
+          "musique_p_536e8dece36d::root::c_0",
+          "musique_p_b8b7be4d8c16::root::c_0",
+          "musique_p_3c6fc07a3768::root::c_0",
+          "musique_p_ca1da94552b3::root::c_0",
+          "musique_p_74eb9faabf38::root::c_0",
+          "musique_p_2463fbf71c3b::root::c_0",
+          "musique_p_abf54f30af56::root::c_0",
+          "musique_p_1cd14bba40b2::root::c_0",
+          "musique_p_a8825d58dad8::root::c_0",
+          "musique_p_16b08e52ddb8::root::c_0",
+          "musique_p_da8d7f71aec9::root::c_0",
+          "musique_p_c0aeac4d2277::root::c_0",
+          "musique_p_35bdfe5a4cba::root::c_0",
+          "musique_p_14f3b412b328::root::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 126,
+        "layer2_hits": 0,
+        "timing_ms": 2323.08
+      },
+      {
+        "turn_index": 4,
+        "reason": "Locate primary biographical passage identifying Pius XI's place of death.",
+        "sub_queries": [
+          {
+            "qi_id": "death",
+            "target_slot_id": "location",
+            "qi_text": "Pope Pius XI death died Vatican City 1939"
+          }
+        ],
+        "hit_doc_ids": [
+          "musique_p_8a3308899204",
+          "musique_p_c7e6c7c75dce",
+          "musique_p_229b9e77e3d9",
+          "musique_p_71fc5b812c35",
+          "musique_p_f7d41fdfc27b",
+          "musique_p_c8eff5855df3",
+          "musique_p_e4cf9bf44627",
+          "musique_p_f92e362a6ffc",
+          "musique_p_465c6470ecf4",
+          "musique_p_c4b95e803672",
+          "musique_p_f015d93ff31f",
+          "musique_p_15ef6cadea21",
+          "musique_p_b8b7be4d8c16",
+          "musique_p_b8dd4a30f75e",
+          "musique_p_a1baf0f9eed2",
+          "musique_p_47b670b059a9",
+          "musique_p_fb8379b3b68b",
+          "musique_p_854a078821a8",
+          "musique_p_08298af549e3",
+          "musique_p_2463fbf71c3b",
+          "musique_p_9246d1162f28",
+          "musique_p_55f90938dd93",
+          "musique_p_0e9548d89e90",
+          "musique_p_9ded21aa5664",
+          "musique_p_14f3b412b328"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_8a3308899204::root::c_0",
+          "musique_p_c7e6c7c75dce::root::c_0",
+          "musique_p_229b9e77e3d9::root::c_0",
+          "musique_p_71fc5b812c35::root::c_0",
+          "musique_p_f7d41fdfc27b::root::c_0",
+          "musique_p_c8eff5855df3::root::c_0",
+          "musique_p_e4cf9bf44627::root::c_0",
+          "musique_p_f92e362a6ffc::root::c_0",
+          "musique_p_465c6470ecf4::root::c_0",
+          "musique_p_c4b95e803672::root::c_0",
+          "musique_p_f015d93ff31f::root::c_0",
+          "musique_p_15ef6cadea21::root::c_0",
+          "musique_p_b8b7be4d8c16::root::c_0",
+          "musique_p_b8dd4a30f75e::root::c_0",
+          "musique_p_a1baf0f9eed2::root::c_0",
+          "musique_p_47b670b059a9::root::c_0",
+          "musique_p_fb8379b3b68b::root::c_0",
+          "musique_p_854a078821a8::root::c_0",
+          "musique_p_08298af549e3::root::c_0",
+          "musique_p_2463fbf71c3b::root::c_0",
+          "musique_p_9246d1162f28::root::c_0",
+          "musique_p_55f90938dd93::root::c_0",
+          "musique_p_0e9548d89e90::root::c_0",
+          "musique_p_9ded21aa5664::root::c_0",
+          "musique_p_14f3b412b328::root::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 111,
+        "layer2_hits": 5,
+        "timing_ms": 1106.57
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "musique_p_465c6470ecf4",
+        "section_id": "musique_p_465c6470ecf4::root",
+        "receipt_id": "rcpt_a4f7afdc68aa",
+        "bytes_read": 409,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "musique_p_f7d41fdfc27b",
+        "section_id": "musique_p_f7d41fdfc27b::root",
+        "receipt_id": "rcpt_58ff7c7c82b8",
+        "bytes_read": 588,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "musique_p_8a3308899204",
+        "section_id": "musique_p_8a3308899204::root",
+        "receipt_id": "rcpt_918b6f34498e",
+        "bytes_read": 674,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "musique_p_c7e6c7c75dce",
+        "section_id": "musique_p_c7e6c7c75dce::root",
+        "receipt_id": "rcpt_0fc9ff6f0534",
+        "bytes_read": 408,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Identify the author of Quadragesimo Anno and place of death, then the relevant governor post.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 149,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "encyclical",
+          "social",
+          "leo xiii",
+          "novarum",
+          "rerum",
+          "pope pius xi",
+          "40th",
+          "teaching",
+          "developing",
+          "1931",
+          "vatican city state",
+          "issued",
+          "fundamental law",
+          "citt",
+          "governatore",
+          "marchese camillo serafini",
+          "stato",
+          "latin",
+          "pope john paul ii",
+          "dello"
+        ],
+        "protected_seed_doc_ids": [
+          "musique_p_f7d41fdfc27b",
+          "musique_p_aea9f01102ff",
+          "musique_p_7d01c0094d8a",
+          "musique_p_07572bc2a121",
+          "musique_p_720be81603dd"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "musique_p_465c6470ecf4",
+          "musique_p_f7d41fdfc27b",
+          "musique_p_8a3308899204",
+          "musique_p_aea9f01102ff",
+          "musique_p_d2555857bf0e",
+          "musique_p_3c74b6598114",
+          "musique_p_b2085dc2f5d2",
+          "musique_p_911b7c3eca84",
+          "musique_p_d6f02553740c",
+          "musique_p_720be81603dd",
+          "musique_p_c347bbe1360e",
+          "musique_p_afb0f7243f20",
+          "musique_p_a2979cd73398",
+          "musique_p_ee8bf97d0336",
+          "musique_p_6ded4e179d23",
+          "musique_p_3d6fad103d1a",
+          "musique_p_489d7567a0c1",
+          "musique_p_fa5f9a65b35c",
+          "musique_p_58e6c26bce1f",
+          "musique_p_8aa566128370",
+          "musique_p_288ad6404702",
+          "musique_p_29eb0e4a1435",
+          "musique_p_6675ac809a49",
+          "musique_p_3cf88ead793f",
+          "musique_p_7d01c0094d8a"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_465c6470ecf4::root::c_0",
+          "musique_p_f7d41fdfc27b::root::c_0",
+          "musique_p_8a3308899204::root::c_0",
+          "musique_p_aea9f01102ff::root::c_0",
+          "musique_p_d2555857bf0e::root::c_0",
+          "musique_p_3c74b6598114::root::c_0",
+          "musique_p_b2085dc2f5d2::root::c_0",
+          "musique_p_911b7c3eca84::root::c_0",
+          "musique_p_d6f02553740c::root::c_0",
+          "musique_p_720be81603dd::root::c_0",
+          "musique_p_c347bbe1360e::root::c_0",
+          "musique_p_afb0f7243f20::root::c_0",
+          "musique_p_a2979cd73398::root::c_0",
+          "musique_p_ee8bf97d0336::root::c_0",
+          "musique_p_6ded4e179d23::root::c_0",
+          "musique_p_3d6fad103d1a::root::c_0",
+          "musique_p_489d7567a0c1::root::c_0",
+          "musique_p_fa5f9a65b35c::root::c_0",
+          "musique_p_58e6c26bce1f::root::c_0",
+          "musique_p_8aa566128370::root::c_0",
+          "musique_p_288ad6404702::root::c_0",
+          "musique_p_29eb0e4a1435::root::c_0",
+          "musique_p_6675ac809a49::root::c_0",
+          "musique_p_3cf88ead793f::root::c_0",
+          "musique_p_7d01c0094d8a::root::c_0"
+        ],
+        "timing_ms": 1040.42
+      },
+      {
+        "reason": "Verify Pius XI death location and identify when the governorship ended.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 126,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "holy see",
+          "citt",
+          "governatore",
+          "marchese camillo serafini",
+          "stato",
+          "1939",
+          "flag",
+          "dello",
+          "vaticano",
+          "vatican city state",
+          "della",
+          "fundamental law",
+          "pope john paul ii",
+          "roncalli",
+          "à",
+          "pacelli",
+          "1929",
+          "del",
+          "foundation",
+          "mentioned"
+        ],
+        "protected_seed_doc_ids": [
+          "musique_p_c7e6c7c75dce",
+          "musique_p_465c6470ecf4",
+          "musique_p_71fc5b812c35",
+          "musique_p_f015d93ff31f",
+          "musique_p_8a3308899204"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "musique_p_465c6470ecf4",
+          "musique_p_8a3308899204",
+          "musique_p_c7e6c7c75dce",
+          "musique_p_71fc5b812c35",
+          "musique_p_229b9e77e3d9",
+          "musique_p_15ef6cadea21",
+          "musique_p_f7d41fdfc27b",
+          "musique_p_f015d93ff31f",
+          "musique_p_55f90938dd93",
+          "musique_p_e4cf9bf44627",
+          "musique_p_f92e362a6ffc",
+          "musique_p_536e8dece36d",
+          "musique_p_b8b7be4d8c16",
+          "musique_p_3c6fc07a3768",
+          "musique_p_ca1da94552b3",
+          "musique_p_74eb9faabf38",
+          "musique_p_2463fbf71c3b",
+          "musique_p_abf54f30af56",
+          "musique_p_1cd14bba40b2",
+          "musique_p_a8825d58dad8",
+          "musique_p_16b08e52ddb8",
+          "musique_p_da8d7f71aec9",
+          "musique_p_c0aeac4d2277",
+          "musique_p_35bdfe5a4cba",
+          "musique_p_14f3b412b328"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_465c6470ecf4::root::c_0",
+          "musique_p_8a3308899204::root::c_0",
+          "musique_p_c7e6c7c75dce::root::c_0",
+          "musique_p_71fc5b812c35::root::c_0",
+          "musique_p_229b9e77e3d9::root::c_0",
+          "musique_p_15ef6cadea21::root::c_0",
+          "musique_p_f7d41fdfc27b::root::c_0",
+          "musique_p_f015d93ff31f::root::c_0",
+          "musique_p_55f90938dd93::root::c_0",
+          "musique_p_e4cf9bf44627::root::c_0",
+          "musique_p_f92e362a6ffc::root::c_0",
+          "musique_p_536e8dece36d::root::c_0",
+          "musique_p_b8b7be4d8c16::root::c_0",
+          "musique_p_3c6fc07a3768::root::c_0",
+          "musique_p_ca1da94552b3::root::c_0",
+          "musique_p_74eb9faabf38::root::c_0",
+          "musique_p_2463fbf71c3b::root::c_0",
+          "musique_p_abf54f30af56::root::c_0",
+          "musique_p_1cd14bba40b2::root::c_0",
+          "musique_p_a8825d58dad8::root::c_0",
+          "musique_p_16b08e52ddb8::root::c_0",
+          "musique_p_da8d7f71aec9::root::c_0",
+          "musique_p_c0aeac4d2277::root::c_0",
+          "musique_p_35bdfe5a4cba::root::c_0",
+          "musique_p_14f3b412b328::root::c_0"
+        ],
+        "timing_ms": 2323.08
+      },
+      {
+        "reason": "Locate primary biographical passage identifying Pius XI's place of death.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 111,
+        "layer2_hits": 5,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "roncalli",
+          "pacelli",
+          "holy see",
+          "february",
+          "flag",
+          "letter",
+          "unfortunately",
+          "cardinal eugenio pacelli",
+          "mourning",
+          "sent",
+          "pope pius xii",
+          "encyclical",
+          "election",
+          "recalled",
+          "lateran treaty",
+          "nine",
+          "probably",
+          "venice",
+          "days",
+          "funeral"
+        ],
+        "protected_seed_doc_ids": [
+          "musique_p_8a3308899204",
+          "musique_p_c7e6c7c75dce",
+          "musique_p_f7d41fdfc27b",
+          "musique_p_229b9e77e3d9",
+          "musique_p_71fc5b812c35"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "musique_p_8a3308899204",
+          "musique_p_c7e6c7c75dce",
+          "musique_p_229b9e77e3d9",
+          "musique_p_71fc5b812c35",
+          "musique_p_f7d41fdfc27b",
+          "musique_p_c8eff5855df3",
+          "musique_p_e4cf9bf44627",
+          "musique_p_f92e362a6ffc",
+          "musique_p_465c6470ecf4",
+          "musique_p_c4b95e803672",
+          "musique_p_f015d93ff31f",
+          "musique_p_15ef6cadea21",
+          "musique_p_b8b7be4d8c16",
+          "musique_p_b8dd4a30f75e",
+          "musique_p_a1baf0f9eed2",
+          "musique_p_47b670b059a9",
+          "musique_p_fb8379b3b68b",
+          "musique_p_854a078821a8",
+          "musique_p_08298af549e3",
+          "musique_p_2463fbf71c3b",
+          "musique_p_9246d1162f28",
+          "musique_p_55f90938dd93",
+          "musique_p_0e9548d89e90",
+          "musique_p_9ded21aa5664",
+          "musique_p_14f3b412b328"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_8a3308899204::root::c_0",
+          "musique_p_c7e6c7c75dce::root::c_0",
+          "musique_p_229b9e77e3d9::root::c_0",
+          "musique_p_71fc5b812c35::root::c_0",
+          "musique_p_f7d41fdfc27b::root::c_0",
+          "musique_p_c8eff5855df3::root::c_0",
+          "musique_p_e4cf9bf44627::root::c_0",
+          "musique_p_f92e362a6ffc::root::c_0",
+          "musique_p_465c6470ecf4::root::c_0",
+          "musique_p_c4b95e803672::root::c_0",
+          "musique_p_f015d93ff31f::root::c_0",
+          "musique_p_15ef6cadea21::root::c_0",
+          "musique_p_b8b7be4d8c16::root::c_0",
+          "musique_p_b8dd4a30f75e::root::c_0",
+          "musique_p_a1baf0f9eed2::root::c_0",
+          "musique_p_47b670b059a9::root::c_0",
+          "musique_p_fb8379b3b68b::root::c_0",
+          "musique_p_854a078821a8::root::c_0",
+          "musique_p_08298af549e3::root::c_0",
+          "musique_p_2463fbf71c3b::root::c_0",
+          "musique_p_9246d1162f28::root::c_0",
+          "musique_p_55f90938dd93::root::c_0",
+          "musique_p_0e9548d89e90::root::c_0",
+          "musique_p_9ded21aa5664::root::c_0",
+          "musique_p_14f3b412b328::root::c_0"
+        ],
+        "timing_ms": 1106.57
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6206,
+        "output": 99,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6305
+      },
+      {
+        "turn_index": 1,
+        "input": 4324,
+        "output": 141,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 10609
+      },
+      {
+        "turn_index": 2,
+        "input": 623,
+        "output": 159,
+        "cache_read": 10496,
+        "cache_write": 0,
+        "total_tokens": 11278
+      },
+      {
+        "turn_index": 3,
+        "input": 14983,
+        "output": 83,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 15066
+      },
+      {
+        "turn_index": 4,
+        "input": 7240,
+        "output": 203,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 7443
+      },
+      {
+        "turn_index": 0,
+        "input": 5391,
+        "output": 140,
+        "cache_read": 5888,
+        "cache_write": 0,
+        "total_tokens": 11419
+      },
+      {
+        "turn_index": 1,
+        "input": 3836,
+        "output": 161,
+        "cache_read": 11264,
+        "cache_write": 0,
+        "total_tokens": 15261
+      },
+      {
+        "turn_index": 2,
+        "input": 6075,
+        "output": 126,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 12345
+      },
+      {
+        "turn_index": 7,
+        "input": 2496,
+        "output": 128,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 2624
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_a4f7afdc68aa",
+      "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+      "doc_id": "musique_p_465c6470ecf4",
+      "doc_version": "dv_c755cc042a",
+      "section_id": "musique_p_465c6470ecf4::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          409
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "c755cc042a10"
+    },
+    {
+      "receipt_id": "rcpt_58ff7c7c82b8",
+      "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+      "doc_id": "musique_p_f7d41fdfc27b",
+      "doc_version": "dv_d1f812c6a2",
+      "section_id": "musique_p_f7d41fdfc27b::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          588
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "d1f812c6a261"
+    },
+    {
+      "receipt_id": "rcpt_918b6f34498e",
+      "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+      "doc_id": "musique_p_8a3308899204",
+      "doc_version": "dv_b80a88f1a3",
+      "section_id": "musique_p_8a3308899204::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          674
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "b80a88f1a3f0"
+    },
+    {
+      "receipt_id": "rcpt_0fc9ff6f0534",
+      "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+      "doc_id": "musique_p_c7e6c7c75dce",
+      "doc_version": "dv_02d3ca50b5",
+      "section_id": "musique_p_c7e6c7c75dce::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          408
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "02d3ca50b5a2"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_cddefaa42b864da9a286c2122eb65ec3|fc_003bdfc936c1e49b016b0f16ff23b087d0820270ab83eedae5",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_cddefaa42b864da9a286c2122eb65ec3|fc_003bdfc936c1e49b016b0f16ff23b087d0820270ab83eedae5",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_465c6470ecf4",
+          "musique_p_f7d41fdfc27b",
+          "musique_p_8a3308899204",
+          "musique_p_aea9f01102ff",
+          "musique_p_d2555857bf0e",
+          "musique_p_3c74b6598114",
+          "musique_p_b2085dc2f5d2",
+          "musique_p_911b7c3eca84",
+          "musique_p_d6f02553740c",
+          "musique_p_720be81603dd",
+          "musique_p_c347bbe1360e",
+          "musique_p_afb0f7243f20",
+          "musique_p_a2979cd73398",
+          "musique_p_ee8bf97d0336",
+          "musique_p_6ded4e179d23",
+          "musique_p_3d6fad103d1a",
+          "musique_p_489d7567a0c1",
+          "musique_p_fa5f9a65b35c",
+          "musique_p_58e6c26bce1f",
+          "musique_p_8aa566128370",
+          "musique_p_288ad6404702",
+          "musique_p_29eb0e4a1435",
+          "musique_p_6675ac809a49",
+          "musique_p_3cf88ead793f",
+          "musique_p_7d01c0094d8a"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_musique_llmwiki500_0a754c410e | profile=adaptive_hybrid | raw_hits=25 (pool=149) | mode=SORT_ONLY | jev_reranked=true | 1040.42ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=149 | Advice: Hits "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_e4f6b3b580c0462a8e3329e7013bfc8a|fc_039a9d33a81489f7016b0f17039cc487d09e4168fea56a458b",
+          "name": "read_node",
+          "docId": "musique_p_465c6470ecf4",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_85c67fc222e24e5a98482bd12db9c80b|fc_039a9d33a81489f7016b0f1705d85087d0b552003664d6cd80",
+          "name": "read_node",
+          "docId": "musique_p_f7d41fdfc27b",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_e4f6b3b580c0462a8e3329e7013bfc8a|fc_039a9d33a81489f7016b0f17039cc487d09e4168fea56a458b",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_465c6470ecf4"
+        ],
+        "receiptIds": [
+          "rcpt_a4f7afdc68aa"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_465c6470ecf4 \"Governor of Vatican City\" | path=\"Governor of Vatican City\"]\n[ReadReceipt: rcpt_a4f7afdc68aa | doc_cite=[musique_p_465c6470ecf4#L1-L1] | ranges=[[0,409]] | bytes=409 | sha256=c755cc042a10 | truncated=false | cite=[musique_p_465c6470ecf4:m"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_85c67fc222e24e5a98482bd12db9c80b|fc_039a9d33a81489f7016b0f1705d85087d0b552003664d6cd80",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_f7d41fdfc27b"
+        ],
+        "receiptIds": [
+          "rcpt_58ff7c7c82b8"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_f7d41fdfc27b \"Quadragesimo anno\" | path=\"Quadragesimo anno\"]\n[ReadReceipt: rcpt_58ff7c7c82b8 | doc_cite=[musique_p_f7d41fdfc27b#L1-L1] | ranges=[[0,588]] | bytes=588 | sha256=d1f812c6a261 | truncated=false | cite=[musique_p_f7d41fdfc27b:musique_p_f7d41"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_f80b30ae90f841498bf92598fa6a5eb1|fc_06a1376fefe9d3f5016b0f1708252887d093d0a9a0bbd303c5",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_f80b30ae90f841498bf92598fa6a5eb1|fc_06a1376fefe9d3f5016b0f1708252887d093d0a9a0bbd303c5",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_465c6470ecf4",
+          "musique_p_8a3308899204",
+          "musique_p_c7e6c7c75dce",
+          "musique_p_71fc5b812c35",
+          "musique_p_229b9e77e3d9",
+          "musique_p_15ef6cadea21",
+          "musique_p_f7d41fdfc27b",
+          "musique_p_f015d93ff31f",
+          "musique_p_55f90938dd93",
+          "musique_p_e4cf9bf44627",
+          "musique_p_f92e362a6ffc",
+          "musique_p_536e8dece36d",
+          "musique_p_b8b7be4d8c16",
+          "musique_p_3c6fc07a3768",
+          "musique_p_ca1da94552b3",
+          "musique_p_74eb9faabf38",
+          "musique_p_2463fbf71c3b",
+          "musique_p_abf54f30af56",
+          "musique_p_1cd14bba40b2",
+          "musique_p_a8825d58dad8",
+          "musique_p_16b08e52ddb8",
+          "musique_p_da8d7f71aec9",
+          "musique_p_c0aeac4d2277",
+          "musique_p_35bdfe5a4cba",
+          "musique_p_14f3b412b328"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_musique_llmwiki500_0a754c410e | profile=adaptive_hybrid | raw_hits=25 (pool=126) | mode=SORT_ONLY | jev_reranked=true | 2323.08ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=126 | Advice: Hits "
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\boxed{1952}\n\n*Quadragesimo anno* was issued by Pope Pius XI. The Governor of Vatican City held the post until his death in 1952, and no successor was appointed. [musique_p_f7d41fdfc27b#L1-L1] [musique_p_465c6470ecf4#L1-L1]"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nRun a targeted search for Pope Pius XI's place of death, read the relevant primary passage, and cite it to connect the author to Vatican City. Retain 1952 if that link is verified.\nInspect any named "
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_bab1a294aa79449eaa2179b311df2a2f|fc_013029e7a732fe08016b0f171b47fc87d0b9072986fa5bb9a7",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_bab1a294aa79449eaa2179b311df2a2f|fc_013029e7a732fe08016b0f171b47fc87d0b9072986fa5bb9a7",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_8a3308899204",
+          "musique_p_c7e6c7c75dce",
+          "musique_p_229b9e77e3d9",
+          "musique_p_71fc5b812c35",
+          "musique_p_f7d41fdfc27b",
+          "musique_p_c8eff5855df3",
+          "musique_p_e4cf9bf44627",
+          "musique_p_f92e362a6ffc",
+          "musique_p_465c6470ecf4",
+          "musique_p_c4b95e803672",
+          "musique_p_f015d93ff31f",
+          "musique_p_15ef6cadea21",
+          "musique_p_b8b7be4d8c16",
+          "musique_p_b8dd4a30f75e",
+          "musique_p_a1baf0f9eed2",
+          "musique_p_47b670b059a9",
+          "musique_p_fb8379b3b68b",
+          "musique_p_854a078821a8",
+          "musique_p_08298af549e3",
+          "musique_p_2463fbf71c3b",
+          "musique_p_9246d1162f28",
+          "musique_p_55f90938dd93",
+          "musique_p_0e9548d89e90",
+          "musique_p_9ded21aa5664",
+          "musique_p_14f3b412b328"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_musique_llmwiki500_0a754c410e | profile=adaptive_hybrid | raw_hits=25 (pool=111) | mode=SORT_ONLY | jev_reranked=true | 1106.57ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=111 | Advice: Hits "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_97f0c3c653754a0191c44a45654324f3|fc_0d5779a1f3252c04016b0f172395f087d09a99d79b2c57a07e",
+          "name": "read_node",
+          "docId": "musique_p_8a3308899204",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_bd7beb7b4ae3473099ac8b133bc09099|fc_0d5779a1f3252c04016b0f1723991487d085243db1e973cc01",
+          "name": "read_node",
+          "docId": "musique_p_c7e6c7c75dce",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_97f0c3c653754a0191c44a45654324f3|fc_0d5779a1f3252c04016b0f172395f087d09a99d79b2c57a07e",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_8a3308899204"
+        ],
+        "receiptIds": [
+          "rcpt_918b6f34498e"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_8a3308899204 \"Pope John XXIII\" | path=\"Pope John XXIII\"]\n[ReadReceipt: rcpt_918b6f34498e | doc_cite=[musique_p_8a3308899204#L1-L1] | ranges=[[0,674]] | bytes=674 | sha256=b80a88f1a3f0 | truncated=false | cite=[musique_p_8a3308899204:musique_p_8a3308899"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_bd7beb7b4ae3473099ac8b133bc09099|fc_0d5779a1f3252c04016b0f1723991487d085243db1e973cc01",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_c7e6c7c75dce"
+        ],
+        "receiptIds": [
+          "rcpt_0fc9ff6f0534"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_c7e6c7c75dce \"Flag of Vatican City\" | path=\"Flag of Vatican City\"]\n[ReadReceipt: rcpt_0fc9ff6f0534 | doc_cite=[musique_p_c7e6c7c75dce#L1-L1] | ranges=[[0,408]] | bytes=408 | sha256=02d3ca50b5a2 | truncated=false | cite=[musique_p_c7e6c7c75dce:musique_p"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\boxed{1952}\n\n*Quadragesimo anno* was issued by Pope Pius XI. [musique_p_f7d41fdfc27b#L1-L1] He was associated with Vatican City through the Lateran Treaty, though the retrieved passage does not establish his place of death. [musique_p_c7e6c7c75dce#L1-L1] The Governor of Vatican City held the post until his death in 1952; no successor was appointed. [musique_p_465c6470ecf4#L1-L1]"
+    }
+  ]
+}

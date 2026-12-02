@@ -30,9 +30,9 @@ def generate_benchmark_sota_svg(out_path: Path) -> None:
     panels = [
         {
             "title": "EnterpriseRAG",
-            "metric": "Official Overall",
+            "metric": "Official Overall (Σ Cᵢ·Pᵢ / N)",
             "bars": [
-                ("Ours", 83.28, "ours"),
+                ("Ours", 85.71, "ours"),
                 ("PipesHub", 93.24, "oss"),
                 ("Neurond", 92.74, "closed"),
                 ("HydraDB", 88.70, "closed"),
@@ -42,9 +42,9 @@ def generate_benchmark_sota_svg(out_path: Path) -> None:
         },
         {
             "title": "LoCoMo",
-            "metric": "J-Score (%)",
+            "metric": "Refined J-Score (%)",
             "bars": [
-                ("Ours", 89.11, "ours"),
+                ("Ours", 94.38, "ours"),
                 ("Linger", 95.00, "oss"),
                 ("Zep", 94.70, "closed"),
                 ("EverOS", 94.61, "oss"),
@@ -54,9 +54,9 @@ def generate_benchmark_sota_svg(out_path: Path) -> None:
         },
         {
             "title": "HERB",
-            "metric": "Content Quality",
+            "metric": "Content Quality (0–100)",
             "bars": [
-                ("Ours", 77.36, "ours"),
+                ("Ours", 77.14, "ours"),
                 ("Gemini", 76.55, "closed"),
                 ("CM Top", 69.97, "closed"),
                 ("Oracle", 66.90, "ref"),
@@ -66,33 +66,32 @@ def generate_benchmark_sota_svg(out_path: Path) -> None:
         },
         {
             "title": "WixQA",
-            "metric": "LLM-as-a-Judge (%)",
+            "metric": "CorpusMap Quality (0–100)",
             "bars": [
-                ("Ours", 89.33, "ours"),
-                ("E5 Exp", 85.00, "closed"),
-                ("BM25 Exp", 83.00, "oss"),
-                ("E5 Sim", 77.00, "closed"),
-                ("BM25 Sim", 76.00, "oss"),
+                ("Ours", 73.69, "ours"),
                 ("CM Sol", 72.78, "closed"),
+                ("CM Terra", 71.73, "closed"),
+                ("CM 5.5", 70.68, "closed"),
+                ("Raw 5.5", 67.51, "closed"),
             ],
         },
         {
-            "title": "LongMemEval-S",
-            "metric": "Accuracy (%)",
+            "title": "LongMemEval",
+            "metric": "Overall Accuracy (%)",
             "bars": [
-                ("Ours", 88.00, "ours"),
+                ("Ours", 91.00, "ours"),
                 ("Hindsight", 94.60, "oss"),
                 ("Mem0", 94.40, "oss"),
                 ("EverOS", 94.00, "oss"),
                 ("Zep", 90.20, "closed"),
-                ("Mastra", 84.23, "oss"),
+                ("Raw-RAG", 89.93, "ref"),
             ],
         },
         {
             "title": "MuSiQue",
-            "metric": "Answer F1",
+            "metric": "Answer F1 (Token-Level)",
             "bars": [
-                ("Ours", 71.40, "ours"),
+                ("Ours", 75.50, "ours"),
                 ("LLM-Wiki", 73.90, "oss"),
                 ("LightRAG", 65.90, "oss"),
                 ("Hippo2", 62.40, "oss"),
@@ -361,26 +360,26 @@ def generate_efficiency_speedup_svg(out_path: Path) -> None:
         'role="img" aria-label="AgentRetrieval v1.1.0 to v2.0.0 Token Savings and Speedup">',
         *_common_defs(),
         f'  <rect x="0" y="0" width="{width}" height="{height}" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>',
-        '  <text x="30" y="34" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#0f172a">AgentRetrieval v1.1.0 → v2.0.0: Token Efficiency &amp; Runtime Speedup</text>',
-        '  <text x="30" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13" fill="#475569">Same 630Q apples-to-apples comparison (gpt-6.1-terra): Batch Preview/Read token savings, 512K search speedup &amp; zero-Python TS N-API gains</text>',
+        '  <text x="30" y="34" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#0f172a">AgentRetrieval v1.1.0 → v2.2.0: Token Efficiency &amp; Runtime Speedup</text>',
+        '  <text x="30" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13" fill="#475569">Full production comparison (gpt-6.1-terra): Token savings, 512K tail-latency reduction &amp; zero-Python TS N-API gains</text>',
         '  <rect x="30" y="68" width="12" height="12" rx="3" fill="url(#ossGrad)"/>',
         '  <text x="48" y="78" font-family="Inter, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#475569">v1.1.0 / Python Daemon Baseline</text>',
         '  <rect x="285" y="68" width="12" height="12" rx="3" fill="url(#arOursGrad)"/>',
-        '  <text x="303" y="78" font-family="Inter, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#0369a1">v1.2.0 / v2.0.0 (TS + C++17 N-API)</text>',
-        '  <rect x="548" y="68" width="16" height="12" rx="6" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1"/>',
-        '  <text x="570" y="78" font-family="Inter, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#047857">Verified Savings / Speedup Multiplier</text>',
+        '  <text x="303" y="78" font-family="Inter, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#0369a1">v2.2.0 (TS + C++17 N-API)</text>',
+        '  <rect x="508" y="68" width="16" height="12" rx="6" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1"/>',
+        '  <text x="530" y="78" font-family="Inter, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#047857">Verified Savings / Speedup Multiplier</text>',
     ]
 
-    # Panel 1 (Top-Left): Avg Tokens per Query (Same 630Q)
+    # Panel 1 (Top-Left): Avg Tokens per Query
     p1x, p1y = start_x, start_y
     parts.append(
         f'  <rect x="{p1x}" y="{p1y}" width="{card_w}" height="{card_h}" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>'
     )
     parts.append(
-        f'  <text x="{p1x + 22}" y="{p1y + 27}" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">Avg Tokens per Query (Same 630Q, Lower is Better)</text>'
+        f'  <text x="{p1x + 22}" y="{p1y + 27}" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">Avg Tokens per Query (Lower is Better)</text>'
     )
     parts.append(
-        f'  <text x="{p1x + 22}" y="{p1y + 45}" font-family="Inter, -apple-system, sans-serif" font-size="11.2" font-weight="600" fill="#0284c7">Batch Preview/Read (K=20, M=8) cuts total LLM tokens by -19.5% to -33.3% (-36.3% on 950Q 512K)</text>'
+        f'  <text x="{p1x + 22}" y="{p1y + 45}" font-family="Inter, -apple-system, sans-serif" font-size="11.2" font-weight="600" fill="#0284c7">Stateless evaluator + 512-char batch preview lowers tokens across all 6 benchmarks (up to -31.1%)</text>'
     )
 
     plot_l, plot_r = p1x + 52, p1x + card_w - 22
@@ -399,12 +398,12 @@ def generate_efficiency_speedup_svg(out_path: Path) -> None:
         parts.append(f'  <text x="{plot_l - 8}" y="{yy + 3.5:.1f}" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="9.8" fill="#94a3b8">{tick}K</text>')
 
     tok_groups = [
-        ("512K (150Q)", 132.7, 88.4, "↓ 33.3%"),
-        ("HERB (100Q)", 159.3, 113.7, "↓ 28.6%"),
-        ("MuSiQue (80Q)", 107.1, 75.8, "↓ 29.2%"),
-        ("LongMem (100Q)", 81.2, 60.1, "↓ 26.0%"),
-        ("LoCoMo (100Q)", 83.2, 62.2, "↓ 25.2%"),
-        ("WixQA (100Q)", 95.3, 76.7, "↓ 19.5%"),
+        ("512K (200)", 132.7, 117.5, "↓ 11.4%"),
+        ("HERB (100)", 159.3, 132.6, "↓ 16.8%"),
+        ("MuSiQue (250)", 107.1, 73.9, "↓ 31.1%"),
+        ("LongMem (100)", 81.2, 68.5, "↓ 15.7%"),
+        ("LoCoMo (245)", 83.2, 72.4, "↓ 12.9%"),
+        ("WixQA (100)", 95.3, 94.9, "↓ 0.4%"),
     ]
     slot_w = (plot_r - plot_l) / len(tok_groups)
     bw = 26.0
@@ -431,46 +430,46 @@ def generate_efficiency_speedup_svg(out_path: Path) -> None:
         card_w,
         card_h,
         "EnterpriseRAG-512K (1.11M Chunks) Speedup Breakdown",
-        "Bottleneck Eliminated: SearchDaemon fell from 68.5% -> 23.0% of E2E wall clock",
+        "Bottleneck Eliminated: SearchDaemon+JEV fell to 17.4% of E2E wall clock (LLM API = 82.6%)",
         [
-            ("Sparse Index Top-50 (1.11M)", "~510 ms (Zvec)", "10.9 ms (ARSPINV1 C++17)", 10.9 / 510.0, "↑ 46.8×"),
-            ("Local 512K Search (no JEV)", "19.07 s (Seq)", "1.13 s (ARSPINV1 + Hoist)", 1.13 / 19.07, "↑ 16.9×"),
-            ("Live SearchDaemon (+JEV, n=150)", "65.30 s (v1.1.0)", "13.54 s (13.42s on n=200)", 13.54 / 65.30, "↑ 4.82×"),
-            ("E2E Query Wall Clock (n=150)", "95.3 s (v1.1.0)", "63.5 s (58.4s on n=200)", 63.5 / 95.3, "↓ 33.4%"),
+            ("Sparse Index Top-50 (1.11M)", "~510 ms (Zvec)", "10.2–13.2 ms (ARSPINV1)", 10.2 / 510.0, "↑ 50.0×"),
+            ("Local 512K Search (Warm TS)", "19.07 s (Seq)", "1.15 s (ARSPINV1 + TS)", 1.15 / 19.07, "↑ 16.6×"),
+            ("Live SearchDaemon (+JEV, n=200)", "65.30 s (v1.1.0)", "8.54 s (v2.2.0)", 8.54 / 65.30, "↑ 7.65×"),
+            ("E2E Query Wall Clock (n=200)", "95.3 s (v1.1.0)", "49.2 s (v2.2.0)", 49.2 / 95.3, "↓ 48.4%"),
         ],
     )
 
-    # Panel 3 (Bottom-Left): v2.0.0 Native TS+N-API Cold Startup
+    # Panel 3 (Bottom-Left): Native TS+N-API Cold Startup
     _draw_horizontal_before_after_card(
         parts,
         start_x,
         start_y + card_h + row_gap,
         card_w,
         card_h,
-        "v2.0.0 Native TS + C++17 N-API vs. Python: Cold Startup",
-        "Zero Python/PyTorch cold import overhead (~6–7s saved per process start)",
+        "Native TS + C++17 N-API vs. Python: Cold Startup",
+        "Zero Python/PyTorch cold import overhead",
         [
-            ("LoCoMo (4,573 chunks)", "7,561 ms (Python)", "309 ms (TS+N-API)", 309.0 / 7561.0, "↑ 24.5×"),
-            ("MuSiQue (15,141 chunks)", "7,819 ms (Python)", "1,459 ms (TS+N-API)", 1459.0 / 7819.0, "↑ 5.36×"),
-            ("EnterpriseRAG-512K (1.11M)", "27,973 ms (Python)", "23,643 ms (TS+N-API)", 23643.0 / 27973.0, "↑ 1.18×"),
+            ("LoCoMo", "171.2 ms (Python)", "132.3 ms (TS+N-API)", 132.3 / 171.2, "↑ 1.29×"),
+            ("MuSiQue", "495.1 ms (Python)", "271.4 ms (TS+N-API)", 271.4 / 495.1, "↑ 1.82×"),
+            ("EnterpriseRAG-512K (1.11M)", "23,086 ms (Python)", "19,478 ms (TS+N-API)", 19478.0 / 23086.0, "↑ 1.19×"),
         ],
-        footer="Includes open_snapshot(preload_sparse=true); 512K startup is I/O-bound scanning 9.2 GiB spatial.sqlite.",
+        footer="Includes open_snapshot(preload_sparse=true); 512K startup is I/O-bound scanning spatial.sqlite.",
     )
 
-    # Panel 4 (Bottom-Right): v2.0.0 Native TS+N-API Warm Query Latency
+    # Panel 4 (Bottom-Right): Native TS+N-API Warm Query Latency
     _draw_horizontal_before_after_card(
         parts,
         start_x + card_w + col_gap,
         start_y + card_h + row_gap,
         card_w,
         card_h,
-        "v2.0.0 Native TS + C++17 N-API vs. Python: Warm Query Latency",
+        "Native TS + C++17 N-API vs. Python: Warm Query Latency",
         "100% parity (125/125 WordPiece & SAG2, 20/20 512K Top-50, 100% Top-15 E2E)",
         [
-            ("MuSiQue Multi-Profile Mean", "447.6 ms (Python)", "78.0 ms (TS+N-API)", 78.0 / 447.6, "↑ 5.74×"),
-            ("LoCoMo Multi-Profile Mean", "154.4 ms (Python)", "75.0 ms (TS+N-API)", 75.0 / 154.4, "↑ 2.06×"),
-            ("512K Neural Sparse Search", "965.6 ms (Python)", "471.8 ms (TS+N-API)", 471.8 / 965.6, "↑ 2.05×"),
-            ("512K Statistical BM25 Search", "767.2 ms (Python)", "661.8 ms (TS+N-API)", 661.8 / 767.2, "↑ 1.16×"),
+            ("MuSiQue Neural Sparse", "1,096.0 ms (Python)", "105.3 ms (TS+N-API)", 105.3 / 1096.0, "↑ 10.4×"),
+            ("MuSiQue Adaptive Hybrid", "1,135.3 ms (Python)", "124.9 ms (TS+N-API)", 124.9 / 1135.3, "↑ 9.09×"),
+            ("512K Neural Sparse Search", "3,211.5 ms (Python)", "908.8 ms (TS+N-API)", 908.8 / 3211.5, "↑ 3.53×"),
+            ("LoCoMo Adaptive Hybrid", "764.1 ms (Python)", "292.4 ms (TS+N-API)", 292.4 / 764.1, "↑ 2.61×"),
         ],
     )
 
@@ -493,8 +492,8 @@ def generate_v21_sparse_engine_svg(out_path: Path) -> None:
         'role="img" aria-label="AgentRetrieval v2.1.0 Zero-PyTorch Learned Sparse Engine Benchmarks">',
         *_common_defs(),
         f'  <rect x="0" y="0" width="{width}" height="{height}" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>',
-        '  <text x="30" y="34" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#0f172a">AgentRetrieval v2.1.0: Zero-PyTorch Learned Sparse Engine (CUDA &amp; CPU)</text>',
-        '  <text x="30" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13" fill="#475569">opensearch-neural-sparse-encoding-multilingual-v1 · Custom Tensor Core FlashAttn + L2-Tiled MLM (RTX 4070 SUPER) &amp; AVX2/F16C CPU</text>',
+        '  <text x="30" y="34" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#0f172a">Zero-PyTorch Learned Sparse Engine (Linux CUDA/CPU &amp; macOS Metal/AMX)</text>',
+        '  <text x="30" y="55" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13" fill="#475569">opensearch-neural-sparse-encoding-multilingual-v1 · RTX 4070 SUPER CUDA, i7-8700K AVX2/INT8 &amp; Apple M4 Max Metal FP16 / AMX</text>',
         '  <rect x="30" y="68" width="12" height="12" rx="3" fill="url(#ossGrad)"/>',
         '  <text x="48" y="78" font-family="Inter, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#475569">PyTorch Baseline</text>',
         '  <rect x="180" y="68" width="12" height="12" rx="3" fill="url(#arOursGrad)"/>',
@@ -552,7 +551,7 @@ def generate_v21_sparse_engine_svg(out_path: Path) -> None:
     p2x, p2y = start_x + card_w + col_gap, start_y
     parts.append(f'  <rect x="{p2x}" y="{p2y}" width="{card_w}" height="{card_h}" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>')
     parts.append(f'  <text x="{p2x + 22}" y="{p2y + 27}" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">Batched Throughput on RTX 4070 SUPER (chunks/s E2E, Higher is Better)</text>')
-    parts.append(f'  <text x="{p2x + 22}" y="{p2y + 45}" font-family="Inter, -apple-system, sans-serif" font-size="11.2" font-weight="600" fill="#0284c7">Packed Varlen (0% PAD): ↑ 3.0×–3.8× E2E · GPU up to 763 ch/s (77.6% SOL) · FP32 cos=0.99989</text>')
+    parts.append(f'  <text x="{p2x + 22}" y="{p2y + 45}" font-family="Inter, -apple-system, sans-serif" font-size="11.2" font-weight="600" fill="#0284c7">Packed Varlen (0% PAD): ↑ 3.0×–3.8× E2E · GPU up to 763 chunks/s (77.6% SOL) · FP32 cos=0.99989</text>')
 
     p2_l, p2_r, p2_t, p2_b = p2x + 50, p2x + card_w - 22, p2y + 70, p2y + card_h - 38
     p2_h = p2_b - p2_t
@@ -650,10 +649,10 @@ def generate_v21_sparse_engine_svg(out_path: Path) -> None:
     parts.append(f'  <text x="{p4x + 22}" y="{p4y + 45}" font-family="Inter, -apple-system, sans-serif" font-size="11.2" font-weight="600" fill="#0284c7">i7-8700K (libsparse_cpu_engine.so): ↑ 6.49× throughput &amp; ↓ 87.0% (7.70×) lower RSS memory</text>')
 
     cpu_rows = [
-        ("PyTorch CPU BF16/FP32 (B=32)", 1.21, "1.21 ch/s", 3285, "3,285 MiB", "1.0x", "base"),
-        ("v2.1.0 FP16-F16C (B=32 · cos=0.99997)", 2.65, "2.65 ch/s", 504, "504 MiB (↓84.7%)", "↑ 2.19×", "ours"),
-        ("v2.1.0 A13W8 (B=32 · Top20=19.7/20)", 4.53, "4.53 ch/s", 426, "426 MiB (↓87.0%)", "↑ 3.74×", "ours"),
-        ("v2.1.0 INT8-U7 (B=8 · Max Speed)", 7.42, "7.42 ch/s", 427, "427 MiB (↓87.0%)", "↑ 6.49×", "ours"),
+        ("PyTorch CPU BF16/FP32 (B=32)", 1.21, "1.21 chunks/s", 3285, "3,285 MiB", "1.0x", "base"),
+        ("FP16-F16C (B=32 · cos=0.99997)", 2.65, "2.65 chunks/s", 504, "504 MiB (↓84.7%)", "↑ 2.19×", "ours"),
+        ("A13W8 (B=32 · Top20=19.7/20)", 4.53, "4.53 chunks/s", 426, "426 MiB (↓87.0%)", "↑ 3.74×", "ours"),
+        ("INT8-U7 (B=8 · Max Speed)", 7.42, "7.42 chunks/s", 427, "427 MiB (↓87.0%)", "↑ 6.49×", "ours"),
     ]
     c_top = p4y + 62
     c_pitch = 56.0
@@ -664,7 +663,7 @@ def generate_v21_sparse_engine_svg(out_path: Path) -> None:
     for i, (lbl, tps, tps_str, rss, rss_str, spd, kind) in enumerate(cpu_rows):
         ry = c_top + i * c_pitch
         parts.append(f'  <text x="{bx0}" y="{ry + 12:.1f}" font-family="Inter, -apple-system, sans-serif" font-size="10.8" font-weight="700" fill="#1e293b">{escape(lbl)}</text>')
-        # Throughput bar (scaled to 8.0 ch/s)
+        # Throughput bar (scaled to 8.0 chunks/s)
         tw = max(8.0, tp_bar_w * (tps / 8.0))
         tgrad = "url(#ossHorizGrad)" if kind == "base" else "url(#arHorizOurs)"
         tcol = "#475569" if kind == "base" else "#0369a1"
@@ -682,7 +681,7 @@ def generate_v21_sparse_engine_svg(out_path: Path) -> None:
             _pill(parts, p4x + card_w - 42, ry + 25.0, spd, w=54.0, h=20.0, font_size=10.2)
 
     parts.append(
-        f'  <text x="{width - 30}" y="{height - 12}" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="10" fill="#64748b">Frozen real EnterpriseRAG benchmark chunks (avg L=279–306) &amp; 20 queries; Apple Silicon MLX backend (v2.2.0) shares the identical sparse_cuda_engine.h C ABI.</text>'
+        f'  <text x="{width - 30}" y="{height - 12}" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="10" fill="#64748b">Apple M4 Max Metal FP16 reaches 6.81 / 16.02 / 34.56 ms (B=1) and 220.7 chunks/s (27.0K tok/s, B=64, ↑9.08× vs CPU); AMX CPU: 54.6 chunks/s (6.7K tok/s).</text>'
     )
     parts.append("</svg>\n")
     out_path.write_text("\n".join(parts), encoding="utf-8")
@@ -718,7 +717,7 @@ def generate_cross_system_cost_latency_svg(out_path: Path) -> None:
     p1x, p1y = start_x, start_y
     parts.append(f'  <rect x="{p1x}" y="{p1y}" width="{card_w}" height="{card_h}" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>')
     parts.append(f'  <text x="{p1x + 22}" y="{p1y + 27}" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">Token Cost vs. v1.1.0 (K Tokens / Query)</text>')
-    parts.append(f'  <text x="{p1x + 22}" y="{p1y + 45}" font-family="Inter, -apple-system, sans-serif" font-size="11.2" font-weight="600" fill="#0284c7">Same 630Q: ↓19.5% to ↓33.3% fewer tokens across all 6 benchmarks</text>')
+    parts.append(f'  <text x="{p1x + 22}" y="{p1y + 45}" font-family="Inter, -apple-system, sans-serif" font-size="11.2" font-weight="600" fill="#0284c7">v2.2.0 vs. v1.1.0: ↓0.4% to ↓31.1% fewer tokens across all 6 benchmarks</text>')
 
     s1_l, s1_r, s1_t, s1_b = p1x + 48, p1x + card_w - 22, p1y + 72, p1y + card_h - 38
     s1_h = s1_b - s1_t
@@ -733,12 +732,12 @@ def generate_cross_system_cost_latency_svg(out_path: Path) -> None:
         parts.append(f'  <text x="{s1_l - 8}" y="{yy + 3.5:.1f}" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="9.8" fill="#94a3b8">{tk}K</text>')
 
     p1_groups = [
-        ("512K", 88.4, 132.7, "↓33%"),
-        ("HERB", 113.7, 159.3, "↓29%"),
-        ("MuSiQue", 75.8, 107.1, "↓29%"),
-        ("WixQA", 76.7, 95.3, "↓20%"),
-        ("LoCoMo", 62.2, 83.2, "↓25%"),
-        ("LongMem", 60.1, 81.2, "↓26%"),
+        ("512K", 117.5, 132.7, "↓11%"),
+        ("HERB", 132.6, 159.3, "↓17%"),
+        ("MuSiQue", 73.9, 107.1, "↓31%"),
+        ("WixQA", 94.9, 95.3, "↓0.4%"),
+        ("LoCoMo", 72.4, 83.2, "↓13%"),
+        ("LongMem", 68.5, 81.2, "↓16%"),
     ]
     slot1 = (s1_r - s1_l) / len(p1_groups)
     bw1 = 26.0
@@ -781,10 +780,10 @@ def generate_cross_system_cost_latency_svg(out_path: Path) -> None:
         parts.append(f'  <text x="{s2_l - 8}" y="{yy + 3.5:.1f}" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="9.8" fill="#94a3b8">{tk}K</text>')
 
     p2_groups = [
-        ("EnterpriseRAG", [("Ours", 84.5, "ours"), ("CM", 88.1, "closed"), ("Raw", 206.5, "oss")], None),
-        ("HERB", [("Ours", 110.7, "ours"), ("CM", 494.7, "closed"), ("Raw", 598.4, "oss")], "↓78%"),
-        ("WixQA", [("Ours", 79.7, "ours"), ("CM", 74.5, "closed"), ("Raw", 337.2, "oss")], None),
-        ("MuSiQue", [("Ours", 75.1, "ours"), ("ReadA", 80.0, "closed"), ("NoRetr", 138.9, "oss")], None),
+        ("EnterpriseRAG", [("Ours", 117.5, "ours"), ("CM", 88.1, "closed"), ("Raw", 206.5, "oss")], None),
+        ("HERB", [("Ours", 132.6, "ours"), ("CM", 494.7, "closed"), ("Raw", 598.4, "oss")], "↓73%"),
+        ("WixQA", [("Ours", 94.9, "ours"), ("CM", 74.5, "closed"), ("Raw", 337.2, "oss")], None),
+        ("MuSiQue", [("Ours", 73.9, "ours"), ("ReadA", 80.0, "closed"), ("NoRetr", 138.9, "oss")], None),
     ]
     slot2 = (s2_r - s2_l) / len(p2_groups)
     bw2 = 30.0
@@ -813,7 +812,7 @@ def generate_cross_system_cost_latency_svg(out_path: Path) -> None:
     p3x, p3y = start_x, start_y + card_h + row_gap
     parts.append(f'  <rect x="{p3x}" y="{p3y}" width="{card_w}" height="{card_h}" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>')
     parts.append(f'  <text x="{p3x + 22}" y="{p3y + 27}" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">End-to-End Tail Latency: P95 vs. P99 (Seconds)</text>')
-    parts.append(f'  <text x="{p3x + 22}" y="{p3y + 45}" font-family="Inter, -apple-system, sans-serif" font-size="11.2" font-weight="600" fill="#0284c7">Two-color vertical bars: Sky Blue = P95 · Indigo = P99 (950Q)</text>')
+    parts.append(f'  <text x="{p3x + 22}" y="{p3y + 45}" font-family="Inter, -apple-system, sans-serif" font-size="11.2" font-weight="600" fill="#0284c7">Two-color vertical bars: Sky Blue = P95 · Indigo = P99 (v2.2.0)</text>')
     # Inline mini-legend in top-right corner of Panel 3
     parts.append(f'  <rect x="{p3x + card_w - 126}" y="{p3y + 18}" width="10" height="10" rx="2.5" fill="url(#arOursGrad)"/>')
     parts.append(f'  <text x="{p3x + card_w - 112}" y="{p3y + 27}" font-family="Inter, -apple-system, sans-serif" font-size="10.2" font-weight="700" fill="#0369a1">P95</text>')
@@ -833,13 +832,13 @@ def generate_cross_system_cost_latency_svg(out_path: Path) -> None:
         parts.append(f'  <text x="{s3_l - 8}" y="{yy + 3.5:.1f}" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="9.8" fill="#94a3b8">{tk}s</text>')
 
     p3_groups = [
-        ("LoCoMo", 77.7, 126.6, "ours", None),
-        ("MuSiQue", 85.4, 114.4, "ours", None),
-        ("LongMem", 85.7, 125.2, "ours", None),
-        ("WixQA", 102.4, 127.5, "ours", None),
-        ("HERB", 120.8, 144.3, "ours", None),
-        ("512K", 129.2, 218.2, "ours", "↓42% P95"),
-        ("512K v1.1", 220.7, 274.5, "base", None),
+        ("LoCoMo", 51.8, 74.4, "ours", None),
+        ("LongMem", 46.0, 56.4, "ours", None),
+        ("MuSiQue", 81.6, 115.9, "ours", None),
+        ("WixQA", 100.2, 122.9, "ours", None),
+        ("HERB", 98.6, 114.4, "ours", None),
+        ("512K", 123.1, 185.4, "ours", "↓43% P95"),
+        ("512K v1.1", 216.0, 284.0, "base", None),
     ]
     slot3 = (s3_r - s3_l) / len(p3_groups)
     bw3 = 23.0
@@ -893,7 +892,7 @@ def generate_cross_system_cost_latency_svg(out_path: Path) -> None:
         parts.append(f'  <text x="{m_l - 7}" y="{yy + 3.5:.1f}" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="9.4" fill="#94a3b8">{tk}s</text>')
 
     mh_bars = [
-        ("Ours", 40.2, "ours"),
+        ("Ours", 36.2, "ours"),
         ("PRISMA", 20.8, "oss"),
         ("LLMWiki", 27.1, "oss"),
         ("Hippo2", 38.2, "oss"),
@@ -928,7 +927,7 @@ def generate_cross_system_cost_latency_svg(out_path: Path) -> None:
         parts.append(f'  <text x="{l_l - 7}" y="{yy + 3.5:.1f}" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="9.4" fill="#94a3b8">{tk}s</text>')
 
     loco_bars = [
-        ("Ours", 77.7, "ours", "78s"),
+        ("Ours", 51.8, "ours", "52s"),
         ("LangMem", 59.82, "oss", "60s"),
         ("CtxFact*", 1.90, "closed", "1.9s"),
         ("Mem0*", 1.44, "closed", "1.4s"),

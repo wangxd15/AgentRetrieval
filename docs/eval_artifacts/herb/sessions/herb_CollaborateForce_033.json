@@ -1,0 +1,1473 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "herb",
+  "corpus_version": "snap_herb_v11_ee0843b8b4",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/herb/snap_herb_v11_ee0843b8b4",
+  "query_id": "herb_CollaborateForce_033",
+  "eval_track": "COVERAGE_NUGGETS",
+  "question": "Find all unresolved issues reported by TechCorp in the CollaborateForce product?",
+  "final_answer_text": "The records identify **two TechCorp-linked issues with no documented resolution** in CollaborateForce:\n\n1. **Cache invalidation:** Improper invalidation causes stale data to be served, affecting the Backend Server and Visualization Module. This slows response times and disrupts discussions for Steve Nelson (CUST-0097), a TechCorp consultant. Bob Davis accepted the investigation. [CollaborateForce/20270129-1-14914#L1-L10] [CollaborateForce/20270129-2-192c9#L1-L9]\n\n2. **API endpoint exposure:** Unsecured endpoints allow unauthorized access to collaborative features and sensitive data, creating a significant Security Module risk for Noah Garcia (CUST-0038), TechCorp’s CEO. David Smith agreed to secure the endpoints. [CollaborateForce/20270129-3-622b7#L1-L10] [CollaborateForce/20270129-4-00644#L1-L9]\n\nBoth were raised on January 29, 2027. The available records show assignments, not confirmed fixes, so their **current status is unconfirmed**.",
+  "wall_clock_ms": 43742,
+  "aborted_or_timed_out": false,
+  "turn_count": 7,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 144847,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 2972,
+    "max_search_calls": 8,
+    "used_search_calls": 2,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 33500,
+    "max_jev_calls": 32,
+    "used_jev_calls": 2,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 43754
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 9,
+    "queryEntityLedgerCalls": 2,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Identify TechCorp reported issues and resolution status across CollaborateForce records.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "issues",
+            "qi_text": "TechCorp CollaborateForce unresolved issues"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "reports",
+            "qi_text": "TechCorp CollaborateForce support bug open"
+          }
+        ],
+        "hit_doc_ids": [
+          "CollaborateForce/20270129-3-622b7",
+          "CollaborateForce/20270129-1-14914",
+          "metadata/customers_data",
+          "herb_map/CollaborateForce",
+          "metadata/customers_data",
+          "CollaborateForce/20270304-4-9a240",
+          "CollaborateForce/20270304-5-ad497",
+          "CollaborateForce/20270129-2-192c9",
+          "CollaborateForce/20270129-6-c1d8c",
+          "CollaborateForce/20270129-4-00644",
+          "herb_map/CollaborateForce",
+          "CollaborateForce/20270304-0-b2b15",
+          "CollaborateForce/20261217-3-5f49f",
+          "CollaborateForce/20261217-5-0577f",
+          "herb_map/TrendForce",
+          "CollaborateForce/20261229-4-22d37",
+          "herb_map/LeadForce",
+          "CollaborateForce/20261229-2-05aeb",
+          "CollaborateForce/20270304-2-dec4f",
+          "herb_map/PitchForce",
+          "CollaborateForce/20261229-9-e1a30",
+          "CollaborateForce/20270129-8-9cc92",
+          "CollaborateForce/20270129-0-566e3",
+          "herb_map/AutoTuneForce",
+          "CollaborateForce/20261229-7-a07ab"
+        ],
+        "hit_chunk_ids": [
+          "CollaborateForce/20270129-3-622b7::sec_1::c_0",
+          "CollaborateForce/20270129-1-14914::sec_1::c_0",
+          "metadata/customers_data::sec_7::c_0",
+          "herb_map/CollaborateForce::sec_4::c_0",
+          "metadata/customers_data::sec_4::c_0",
+          "CollaborateForce/20270304-4-9a240::sec_1::c_0",
+          "CollaborateForce/20270304-5-ad497::sec_1::c_0",
+          "CollaborateForce/20270129-2-192c9::sec_1::c_0",
+          "CollaborateForce/20270129-6-c1d8c::sec_1::c_0",
+          "CollaborateForce/20270129-4-00644::sec_1::c_0",
+          "herb_map/CollaborateForce::sec_5::c_0",
+          "CollaborateForce/20270304-0-b2b15::sec_1::c_0",
+          "CollaborateForce/20261217-3-5f49f::sec_1::c_0",
+          "CollaborateForce/20261217-5-0577f::sec_1::c_0",
+          "herb_map/TrendForce::sec_4::c_0",
+          "CollaborateForce/20261229-4-22d37::sec_1::c_0",
+          "herb_map/LeadForce::sec_4::c_0",
+          "CollaborateForce/20261229-2-05aeb::sec_1::c_0",
+          "CollaborateForce/20270304-2-dec4f::sec_1::c_0",
+          "herb_map/PitchForce::sec_4::c_0",
+          "CollaborateForce/20261229-9-e1a30::sec_1::c_0",
+          "CollaborateForce/20270129-8-9cc92::sec_1::c_0",
+          "CollaborateForce/20270129-0-566e3::sec_1::c_0",
+          "herb_map/AutoTuneForce::sec_4::c_0",
+          "CollaborateForce/20261229-7-a07ab::sec_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 129,
+        "layer2_hits": 0,
+        "timing_ms": 3017.66
+      },
+      {
+        "turn_index": 2,
+        "reason": "Look for later resolution updates for the two TechCorp issues, including identifiers and synonyms.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "cache",
+            "qi_text": "CollaborateForce cache invalidation CUST-0097"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "security",
+            "qi_text": "CollaborateForce API endpoint exposure CUST-0038"
+          }
+        ],
+        "hit_doc_ids": [
+          "CollaborateForce/20270129-1-14914",
+          "CollaborateForce/20270129-3-622b7",
+          "herb_map/CollaborateForce",
+          "CollaborateForce/20270129-2-192c9",
+          "CollaborateForce/20270129-4-00644",
+          "metadata/customers_data",
+          "CollaborateForce/20270304-1-ed776",
+          "CollaborateForce/20270129-0-566e3",
+          "CollaborateForce/20270129-10-426b9",
+          "CollaborateForce/20270129-11-4290f",
+          "CollaborateForce/20270129-5-d4c7d",
+          "ConnectForce/20260829-5-8680d",
+          "CollaborateForce/20270304-5-ad497",
+          "CollaborateForce/20261217-5-0577f",
+          "CollaborateForce/20261217-3-5f49f",
+          "CollaborateForce/20270129-9-fd359",
+          "CollaborateForce/20270129-6-c1d8c",
+          "metadata/customers_data",
+          "LeadForce/20261112-5-90dd1",
+          "CollaborateForce/20270129-7-8d44d",
+          "LeadForce/20261112-6-67388",
+          "ForecastForce/20261007-1-a421a",
+          "SentimentForce/20260914-1-6e533",
+          "ForecastForce/20261007-5-a5acd",
+          "FeedbackForce/20261029-3-45a46"
+        ],
+        "hit_chunk_ids": [
+          "CollaborateForce/20270129-1-14914::sec_1::c_0",
+          "CollaborateForce/20270129-3-622b7::sec_1::c_0",
+          "herb_map/CollaborateForce::sec_4::c_0",
+          "CollaborateForce/20270129-2-192c9::sec_1::c_0",
+          "CollaborateForce/20270129-4-00644::sec_1::c_0",
+          "metadata/customers_data::sec_7::c_0",
+          "CollaborateForce/20270304-1-ed776::sec_1::c_0",
+          "CollaborateForce/20270129-0-566e3::sec_1::c_0",
+          "CollaborateForce/20270129-10-426b9::sec_1::c_0",
+          "CollaborateForce/20270129-11-4290f::sec_1::c_0",
+          "CollaborateForce/20270129-5-d4c7d::sec_1::c_0",
+          "ConnectForce/20260829-5-8680d::sec_1::c_0",
+          "CollaborateForce/20270304-5-ad497::sec_1::c_0",
+          "CollaborateForce/20261217-5-0577f::sec_1::c_0",
+          "CollaborateForce/20261217-3-5f49f::sec_1::c_0",
+          "CollaborateForce/20270129-9-fd359::sec_1::c_0",
+          "CollaborateForce/20270129-6-c1d8c::sec_1::c_0",
+          "metadata/customers_data::sec_4::c_0",
+          "LeadForce/20261112-5-90dd1::sec_1::c_0",
+          "CollaborateForce/20270129-7-8d44d::sec_1::c_0",
+          "LeadForce/20261112-6-67388::sec_1::c_0",
+          "ForecastForce/20261007-1-a421a::sec_1::c_0",
+          "SentimentForce/20260914-1-6e533::sec_1::c_0",
+          "ForecastForce/20261007-5-a5acd::sec_1::c_0",
+          "FeedbackForce/20261029-3-45a46::sec_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 178,
+        "layer2_hits": 0,
+        "timing_ms": 1522.06
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "herb_map/CollaborateForce",
+        "section_id": "herb_map/CollaborateForce::sec_4",
+        "receipt_id": "rcpt_f9e94b612fb0",
+        "bytes_read": 1260,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "CollaborateForce/20270129-3-622b7",
+        "section_id": "CollaborateForce/20270129-3-622b7::sec_1",
+        "receipt_id": "rcpt_593d97aaa146",
+        "bytes_read": 783,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "CollaborateForce/20270129-1-14914",
+        "section_id": "CollaborateForce/20270129-1-14914::sec_1",
+        "receipt_id": "rcpt_6dfcf800a368",
+        "bytes_read": 790,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "CollaborateForce/20270129-2-192c9",
+        "section_id": "CollaborateForce/20270129-2-192c9::sec_1",
+        "receipt_id": "rcpt_7b0e2fdc2f61",
+        "bytes_read": 518,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "CollaborateForce/20270129-4-00644",
+        "section_id": "CollaborateForce/20270129-4-00644::sec_1",
+        "receipt_id": "rcpt_00fa04db9d98",
+        "bytes_read": 508,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "CollaborateForce/20270304-5-ad497",
+        "section_id": "CollaborateForce/20270304-5-ad497::sec_1",
+        "receipt_id": "rcpt_859f8c028148",
+        "bytes_read": 799,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "CollaborateForce/20261217-3-5f49f",
+        "section_id": "CollaborateForce/20261217-3-5f49f::sec_1",
+        "receipt_id": "rcpt_d4edf70422fc",
+        "bytes_read": 766,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "CollaborateForce/20261217-5-0577f",
+        "section_id": "CollaborateForce/20261217-5-0577f::sec_1",
+        "receipt_id": "rcpt_f1eb5788ff04",
+        "bytes_read": 928,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "CollaborateForce/20270129-9-fd359",
+        "section_id": "CollaborateForce/20270129-9-fd359::sec_1",
+        "receipt_id": "rcpt_169492cf915a",
+        "bytes_read": 437,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "CollaborateForce/20270129-8-9cc92",
+        "section_id": "CollaborateForce/20270129-8-9cc92::sec_1",
+        "receipt_id": "rcpt_7b46a42d5071",
+        "bytes_read": 466,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "CollaborateForce/20270129-11-4290f",
+        "section_id": "CollaborateForce/20270129-11-4290f::sec_1",
+        "receipt_id": "rcpt_e8ea12a1bef2",
+        "bytes_read": 455,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "herb_map/CollaborateForce",
+        "section_id": "herb_map/CollaborateForce::sec_1",
+        "receipt_id": "rcpt_d32c787445da",
+        "bytes_read": 22346,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "CollaborateForce/20270129-5-d4c7d",
+        "section_id": "CollaborateForce/20270129-5-d4c7d::sec_1",
+        "receipt_id": "rcpt_11d97c789f48",
+        "bytes_read": 784,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "CollaborateForce/20270304-1-ed776",
+        "section_id": "CollaborateForce/20270304-1-ed776::sec_1",
+        "receipt_id": "rcpt_5bd7e45ba2b2",
+        "bytes_read": 824,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "CollaborateForce/20270304-3-1775b",
+        "section_id": "CollaborateForce/20270304-3-1775b::sec_1",
+        "receipt_id": "rcpt_0ea6245e9612",
+        "bytes_read": 788,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "CollaborateForce/20270129-0-566e3",
+        "section_id": "CollaborateForce/20270129-0-566e3::sec_1",
+        "receipt_id": "rcpt_931e4a7bd2a3",
+        "bytes_read": 524,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "CollaborateForce/20270304-0-b2b15",
+        "section_id": "CollaborateForce/20270304-0-b2b15::sec_1",
+        "receipt_id": "rcpt_9f55009654fb",
+        "bytes_read": 524,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Identify TechCorp reported issues and resolution status across CollaborateForce records.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 129,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "cust-0038",
+          "cust-0097",
+          "noah garcia",
+          "steve nelson",
+          "2026-12-29t12",
+          "cust",
+          "2026-12-17t16",
+          "20270129-3-622b7",
+          "622b7",
+          "2027-03-04t17",
+          "ceo",
+          "20270129-1-14914",
+          "consultant",
+          "bug-hannahsmith-collaborateforce",
+          "hannahsmith",
+          "attention",
+          "20270129-11-4290f",
+          "4290f",
+          "reporting",
+          "20270129-4-00644"
+        ],
+        "protected_seed_doc_ids": [
+          "CollaborateForce/20270129-3-622b7",
+          "CollaborateForce/20270129-1-14914",
+          "CollaborateForce/20261229-9-e1a30",
+          "CollaborateForce/20270304-7-cce22",
+          "herb_map/CollaborateForce",
+          "CollaborateForce/20270304-9-212c9",
+          "CollaborateForce/20270129-9-fd359",
+          "CollaborateForce/20270129-8-9cc92",
+          "CollaborateForce/20270129-6-c1d8c"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "CollaborateForce/20270129-3-622b7",
+          "CollaborateForce/20270129-1-14914",
+          "metadata/customers_data",
+          "herb_map/CollaborateForce",
+          "metadata/customers_data",
+          "CollaborateForce/20270304-4-9a240",
+          "CollaborateForce/20270304-5-ad497",
+          "CollaborateForce/20270129-2-192c9",
+          "CollaborateForce/20270129-6-c1d8c",
+          "CollaborateForce/20270129-4-00644",
+          "herb_map/CollaborateForce",
+          "CollaborateForce/20270304-0-b2b15",
+          "CollaborateForce/20261217-3-5f49f",
+          "CollaborateForce/20261217-5-0577f",
+          "herb_map/TrendForce",
+          "CollaborateForce/20261229-4-22d37",
+          "herb_map/LeadForce",
+          "CollaborateForce/20261229-2-05aeb",
+          "CollaborateForce/20270304-2-dec4f",
+          "herb_map/PitchForce",
+          "CollaborateForce/20261229-9-e1a30",
+          "CollaborateForce/20270129-8-9cc92",
+          "CollaborateForce/20270129-0-566e3",
+          "herb_map/AutoTuneForce",
+          "CollaborateForce/20261229-7-a07ab"
+        ],
+        "hit_chunk_ids": [
+          "CollaborateForce/20270129-3-622b7::sec_1::c_0",
+          "CollaborateForce/20270129-1-14914::sec_1::c_0",
+          "metadata/customers_data::sec_7::c_0",
+          "herb_map/CollaborateForce::sec_4::c_0",
+          "metadata/customers_data::sec_4::c_0",
+          "CollaborateForce/20270304-4-9a240::sec_1::c_0",
+          "CollaborateForce/20270304-5-ad497::sec_1::c_0",
+          "CollaborateForce/20270129-2-192c9::sec_1::c_0",
+          "CollaborateForce/20270129-6-c1d8c::sec_1::c_0",
+          "CollaborateForce/20270129-4-00644::sec_1::c_0",
+          "herb_map/CollaborateForce::sec_5::c_0",
+          "CollaborateForce/20270304-0-b2b15::sec_1::c_0",
+          "CollaborateForce/20261217-3-5f49f::sec_1::c_0",
+          "CollaborateForce/20261217-5-0577f::sec_1::c_0",
+          "herb_map/TrendForce::sec_4::c_0",
+          "CollaborateForce/20261229-4-22d37::sec_1::c_0",
+          "herb_map/LeadForce::sec_4::c_0",
+          "CollaborateForce/20261229-2-05aeb::sec_1::c_0",
+          "CollaborateForce/20270304-2-dec4f::sec_1::c_0",
+          "herb_map/PitchForce::sec_4::c_0",
+          "CollaborateForce/20261229-9-e1a30::sec_1::c_0",
+          "CollaborateForce/20270129-8-9cc92::sec_1::c_0",
+          "CollaborateForce/20270129-0-566e3::sec_1::c_0",
+          "herb_map/AutoTuneForce::sec_4::c_0",
+          "CollaborateForce/20261229-7-a07ab::sec_1::c_0"
+        ],
+        "timing_ms": 3017.66
+      },
+      {
+        "reason": "Look for later resolution updates for the two TechCorp issues, including identifiers and synonyms.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 178,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "company",
+          "role",
+          "cache invalidation issue",
+          "backend server",
+          "visualization module",
+          "served",
+          "improper",
+          "stale",
+          "noah garcia",
+          "poses",
+          "disrupting",
+          "steve nelson",
+          "techcorp",
+          "2027-01-29t13",
+          "discussions",
+          "slow",
+          "affecting",
+          "fresh",
+          "risk",
+          "consultant"
+        ],
+        "protected_seed_doc_ids": [
+          "metadata/customers_data",
+          "herb_map/CollaborateForce",
+          "CollaborateForce/20270129-11-4290f",
+          "CollaborateForce/20270129-1-14914",
+          "CollaborateForce/20270129-3-622b7",
+          "CollaborateForce/20270129-5-d4c7d",
+          "CollaborateForce/20261229-3-2962a",
+          "CollaborateForce/20261229-4-22d37"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "CollaborateForce/20270129-1-14914",
+          "CollaborateForce/20270129-3-622b7",
+          "herb_map/CollaborateForce",
+          "CollaborateForce/20270129-2-192c9",
+          "CollaborateForce/20270129-4-00644",
+          "metadata/customers_data",
+          "CollaborateForce/20270304-1-ed776",
+          "CollaborateForce/20270129-0-566e3",
+          "CollaborateForce/20270129-10-426b9",
+          "CollaborateForce/20270129-11-4290f",
+          "CollaborateForce/20270129-5-d4c7d",
+          "ConnectForce/20260829-5-8680d",
+          "CollaborateForce/20270304-5-ad497",
+          "CollaborateForce/20261217-5-0577f",
+          "CollaborateForce/20261217-3-5f49f",
+          "CollaborateForce/20270129-9-fd359",
+          "CollaborateForce/20270129-6-c1d8c",
+          "metadata/customers_data",
+          "LeadForce/20261112-5-90dd1",
+          "CollaborateForce/20270129-7-8d44d",
+          "LeadForce/20261112-6-67388",
+          "ForecastForce/20261007-1-a421a",
+          "SentimentForce/20260914-1-6e533",
+          "ForecastForce/20261007-5-a5acd",
+          "FeedbackForce/20261029-3-45a46"
+        ],
+        "hit_chunk_ids": [
+          "CollaborateForce/20270129-1-14914::sec_1::c_0",
+          "CollaborateForce/20270129-3-622b7::sec_1::c_0",
+          "herb_map/CollaborateForce::sec_4::c_0",
+          "CollaborateForce/20270129-2-192c9::sec_1::c_0",
+          "CollaborateForce/20270129-4-00644::sec_1::c_0",
+          "metadata/customers_data::sec_7::c_0",
+          "CollaborateForce/20270304-1-ed776::sec_1::c_0",
+          "CollaborateForce/20270129-0-566e3::sec_1::c_0",
+          "CollaborateForce/20270129-10-426b9::sec_1::c_0",
+          "CollaborateForce/20270129-11-4290f::sec_1::c_0",
+          "CollaborateForce/20270129-5-d4c7d::sec_1::c_0",
+          "ConnectForce/20260829-5-8680d::sec_1::c_0",
+          "CollaborateForce/20270304-5-ad497::sec_1::c_0",
+          "CollaborateForce/20261217-5-0577f::sec_1::c_0",
+          "CollaborateForce/20261217-3-5f49f::sec_1::c_0",
+          "CollaborateForce/20270129-9-fd359::sec_1::c_0",
+          "CollaborateForce/20270129-6-c1d8c::sec_1::c_0",
+          "metadata/customers_data::sec_4::c_0",
+          "LeadForce/20261112-5-90dd1::sec_1::c_0",
+          "CollaborateForce/20270129-7-8d44d::sec_1::c_0",
+          "LeadForce/20261112-6-67388::sec_1::c_0",
+          "ForecastForce/20261007-1-a421a::sec_1::c_0",
+          "SentimentForce/20260914-1-6e533::sec_1::c_0",
+          "ForecastForce/20261007-5-a5acd::sec_1::c_0",
+          "FeedbackForce/20261029-3-45a46::sec_1::c_0"
+        ],
+        "timing_ms": 1522.06
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6236,
+        "output": 175,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6411
+      },
+      {
+        "turn_index": 1,
+        "input": 7695,
+        "output": 515,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 14354
+      },
+      {
+        "turn_index": 2,
+        "input": 6296,
+        "output": 295,
+        "cache_read": 13696,
+        "cache_write": 0,
+        "total_tokens": 20287
+      },
+      {
+        "turn_index": 3,
+        "input": 12493,
+        "output": 207,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 18844
+      },
+      {
+        "turn_index": 4,
+        "input": 2349,
+        "output": 213,
+        "cache_read": 18432,
+        "cache_write": 0,
+        "total_tokens": 20994
+      },
+      {
+        "turn_index": 5,
+        "input": 12142,
+        "output": 699,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 16041
+      },
+      {
+        "turn_index": 0,
+        "input": 15856,
+        "output": 413,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 16269
+      },
+      {
+        "turn_index": 1,
+        "input": 12025,
+        "output": 218,
+        "cache_read": 15744,
+        "cache_write": 0,
+        "total_tokens": 27987
+      },
+      {
+        "turn_index": 7,
+        "input": 6395,
+        "output": 237,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6632
+      }
+    ],
+    "preDeliverySkippedTopRankReasons": [
+      {
+        "doc_id": "CollaborateForce/20270304-4-9a240",
+        "rank": 6,
+        "verdict": "MUST_READ",
+        "reason": "[SAME_TITLE_AS_READ] This distinct, later passage concerns additional customer-impacting issues and may identify a TechCorp issue."
+      },
+      {
+        "doc_id": "CollaborateForce/20270304-1-ed776",
+        "rank": 7,
+        "verdict": "MUST_READ",
+        "reason": "[SAME_TITLE_AS_READ] This distinct March passage may identify TechCorp as the customer affected by a later issue."
+      },
+      {
+        "doc_id": "CollaborateForce/20270129-0-566e3",
+        "rank": 8,
+        "verdict": "MUST_READ",
+        "reason": "[SAME_TITLE_AS_READ] This distinct passage may provide context or customer attribution for the January issues."
+      },
+      {
+        "doc_id": "CollaborateForce/20270129-6-c1d8c",
+        "rank": 9,
+        "verdict": "MUST_READ",
+        "reason": "[SAME_TITLE_AS_READ] This distinct passage records an outstanding recommendation-algorithm review relevant to the adjacent reported issue."
+      },
+      {
+        "doc_id": "CollaborateForce/20270129-10-426b9",
+        "rank": 9,
+        "verdict": "MUST_READ",
+        "reason": "[SAME_TITLE_AS_READ] This distinct passage could provide a status update for the January thread."
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_f9e94b612fb0",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "herb_map/CollaborateForce",
+      "doc_version": "dv_be9343d9dd",
+      "section_id": "herb_map/CollaborateForce::sec_4",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          13685,
+          14945
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "1b47463cc496"
+    },
+    {
+      "receipt_id": "rcpt_593d97aaa146",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "CollaborateForce/20270129-3-622b7",
+      "doc_version": "dv_3711cd0f3e",
+      "section_id": "CollaborateForce/20270129-3-622b7::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          783
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "3711cd0f3e01"
+    },
+    {
+      "receipt_id": "rcpt_6dfcf800a368",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "CollaborateForce/20270129-1-14914",
+      "doc_version": "dv_fae3933ca8",
+      "section_id": "CollaborateForce/20270129-1-14914::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          790
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "fae3933ca87f"
+    },
+    {
+      "receipt_id": "rcpt_7b0e2fdc2f61",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "CollaborateForce/20270129-2-192c9",
+      "doc_version": "dv_699e421755",
+      "section_id": "CollaborateForce/20270129-2-192c9::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          518
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "699e42175555"
+    },
+    {
+      "receipt_id": "rcpt_00fa04db9d98",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "CollaborateForce/20270129-4-00644",
+      "doc_version": "dv_5a714d76d0",
+      "section_id": "CollaborateForce/20270129-4-00644::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          508
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "5a714d76d074"
+    },
+    {
+      "receipt_id": "rcpt_859f8c028148",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "CollaborateForce/20270304-5-ad497",
+      "doc_version": "dv_066594e4a3",
+      "section_id": "CollaborateForce/20270304-5-ad497::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          799
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "066594e4a3c2"
+    },
+    {
+      "receipt_id": "rcpt_d4edf70422fc",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "CollaborateForce/20261217-3-5f49f",
+      "doc_version": "dv_f8488b0c2e",
+      "section_id": "CollaborateForce/20261217-3-5f49f::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          766
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "f8488b0c2ece"
+    },
+    {
+      "receipt_id": "rcpt_f1eb5788ff04",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "CollaborateForce/20261217-5-0577f",
+      "doc_version": "dv_8562b6ca73",
+      "section_id": "CollaborateForce/20261217-5-0577f::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          928
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "8562b6ca73e6"
+    },
+    {
+      "receipt_id": "rcpt_169492cf915a",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "CollaborateForce/20270129-9-fd359",
+      "doc_version": "dv_8384016c4b",
+      "section_id": "CollaborateForce/20270129-9-fd359::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          437
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "8384016c4bda"
+    },
+    {
+      "receipt_id": "rcpt_7b46a42d5071",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "CollaborateForce/20270129-8-9cc92",
+      "doc_version": "dv_9b783299f6",
+      "section_id": "CollaborateForce/20270129-8-9cc92::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          466
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "9b783299f647"
+    },
+    {
+      "receipt_id": "rcpt_e8ea12a1bef2",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "CollaborateForce/20270129-11-4290f",
+      "doc_version": "dv_2aecd69d41",
+      "section_id": "CollaborateForce/20270129-11-4290f::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          455
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "2aecd69d41ef"
+    },
+    {
+      "receipt_id": "rcpt_d32c787445da",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "herb_map/CollaborateForce",
+      "doc_version": "dv_be9343d9dd",
+      "section_id": "herb_map/CollaborateForce::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          22346
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "be9343d9ddb8"
+    },
+    {
+      "receipt_id": "rcpt_11d97c789f48",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "CollaborateForce/20270129-5-d4c7d",
+      "doc_version": "dv_99822f07a3",
+      "section_id": "CollaborateForce/20270129-5-d4c7d::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          784
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "99822f07a309"
+    },
+    {
+      "receipt_id": "rcpt_5bd7e45ba2b2",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "CollaborateForce/20270304-1-ed776",
+      "doc_version": "dv_9a0958713b",
+      "section_id": "CollaborateForce/20270304-1-ed776::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          824
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "9a0958713ba6"
+    },
+    {
+      "receipt_id": "rcpt_0ea6245e9612",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "CollaborateForce/20270304-3-1775b",
+      "doc_version": "dv_8a5fd570c5",
+      "section_id": "CollaborateForce/20270304-3-1775b::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          788
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "8a5fd570c5a3"
+    },
+    {
+      "receipt_id": "rcpt_931e4a7bd2a3",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "CollaborateForce/20270129-0-566e3",
+      "doc_version": "dv_28c16de556",
+      "section_id": "CollaborateForce/20270129-0-566e3::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          524
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "28c16de55663"
+    },
+    {
+      "receipt_id": "rcpt_9f55009654fb",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "CollaborateForce/20270304-0-b2b15",
+      "doc_version": "dv_0c29eb8cb2",
+      "section_id": "CollaborateForce/20270304-0-b2b15::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          524
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "0c29eb8cb2b5"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_a9207e51ddc8437fa6b7ead58abefab4|fc_02824743382d88a4016b0f25b30fdc87d28d9c3870734edc99",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_a9207e51ddc8437fa6b7ead58abefab4|fc_02824743382d88a4016b0f25b30fdc87d28d9c3870734edc99",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "CollaborateForce/20270129-3-622b7",
+          "CollaborateForce/20270129-1-14914",
+          "metadata/customers_data",
+          "herb_map/CollaborateForce",
+          "CollaborateForce/20270304-4-9a240",
+          "CollaborateForce/20270304-5-ad497",
+          "CollaborateForce/20270129-2-192c9",
+          "CollaborateForce/20270129-6-c1d8c",
+          "CollaborateForce/20270129-4-00644",
+          "CollaborateForce/20270304-0-b2b15",
+          "CollaborateForce/20261217-3-5f49f",
+          "CollaborateForce/20261217-5-0577f",
+          "herb_map/TrendForce",
+          "CollaborateForce/20261229-4-22d37",
+          "herb_map/LeadForce",
+          "CollaborateForce/20261229-2-05aeb",
+          "CollaborateForce/20270304-2-dec4f",
+          "herb_map/PitchForce",
+          "CollaborateForce/20261229-9-e1a30",
+          "CollaborateForce/20270129-8-9cc92",
+          "CollaborateForce/20270129-0-566e3",
+          "herb_map/AutoTuneForce",
+          "CollaborateForce/20261229-7-a07ab"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/23 | snapshot=snap_herb_v11_ee0843b8b4 | profile=adaptive_hybrid | raw_hits=25 (pool=129) | mode=SORT_ONLY | jev_reranked=true | 3017.66ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=23 | candidate_pool=129 | Advice: Hits span many "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_84513893523b470cbeb363845518c1f3|fc_02824743382d88a4016b0f25b92b7c87d285cd97532fe11a6d",
+          "name": "read_node",
+          "docId": "herb_map/CollaborateForce",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_668677f9d7934f0bbb1382791a8ae7bc|fc_02824743382d88a4016b0f25bbb65487d29a93d28c9055ead8",
+          "name": "read_node",
+          "docId": "CollaborateForce/20270129-3-622b7",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_2bd9f4875a0f47b98fb80d07d174584c|fc_02824743382d88a4016b0f25bbb65487d2bb4515878c38a678",
+          "name": "read_node",
+          "docId": "CollaborateForce/20270129-1-14914",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_28a21ae055b2490d954e6304bbd426cd|fc_02824743382d88a4016b0f25bbb65487d2a68ce306cb2f5449",
+          "name": "read_node",
+          "docId": "CollaborateForce/20270129-2-192c9",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_659a299c52204e33a4a99b9015abc0fb|fc_02824743382d88a4016b0f25bbb65487d28d14e1e1524686b3",
+          "name": "read_node",
+          "docId": "CollaborateForce/20270129-4-00644",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_ae587c19015d4e10911196a048d99fc2|fc_02824743382d88a4016b0f25bbb65487d285fc75daa171fa76",
+          "name": "read_node",
+          "docId": "CollaborateForce/20270304-5-ad497",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_bf9c91f55d62437ab061acc2c5ed1ce2|fc_02824743382d88a4016b0f25bbb65487d29ef6bbbd3837ea59",
+          "name": "read_node",
+          "docId": "CollaborateForce/20261217-3-5f49f",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_418d8eab0cdf4da19f2fdc41e99ce24e|fc_02824743382d88a4016b0f25bbb65487d288b0c5e9b23e73ac",
+          "name": "read_node",
+          "docId": "CollaborateForce/20261217-5-0577f",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_84513893523b470cbeb363845518c1f3|fc_02824743382d88a4016b0f25b92b7c87d285cd97532fe11a6d",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "herb_map/CollaborateForce"
+        ],
+        "receiptIds": [
+          "rcpt_f9e94b612fb0"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=herb_map/CollaborateForce \"[HERB Entity & Artifact Map] CollaborateForce\" | path=\"[HERB Entity & Artifact Map] CollaborateForce > CollaborateForce — Entity & Artifact Navigation Map > Observed Customers (Resolved via metadata/customers_data)\"]\n[ReadReceipt: rcpt"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_668677f9d7934f0bbb1382791a8ae7bc|fc_02824743382d88a4016b0f25bbb65487d29a93d28c9055ead8",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "CollaborateForce/20270129-3-622b7"
+        ],
+        "receiptIds": [
+          "rcpt_593d97aaa146"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=CollaborateForce/20270129-3-622b7 \"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce\" | path=\"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce > [CollaborateForce | slack] bug-hannahsmith-CollaborateForce\"]\n[ReadReceipt: rcpt_593d97aaa146 | "
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_2bd9f4875a0f47b98fb80d07d174584c|fc_02824743382d88a4016b0f25bbb65487d2bb4515878c38a678",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "CollaborateForce/20270129-1-14914"
+        ],
+        "receiptIds": [
+          "rcpt_6dfcf800a368"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=CollaborateForce/20270129-1-14914 \"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce\" | path=\"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce > [CollaborateForce | slack] bug-hannahsmith-CollaborateForce\"]\n[ReadReceipt: rcpt_6dfcf800a368 | "
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_28a21ae055b2490d954e6304bbd426cd|fc_02824743382d88a4016b0f25bbb65487d2a68ce306cb2f5449",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "CollaborateForce/20270129-2-192c9"
+        ],
+        "receiptIds": [
+          "rcpt_7b0e2fdc2f61"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=CollaborateForce/20270129-2-192c9 \"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce\" | path=\"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce > [CollaborateForce | slack] bug-hannahsmith-CollaborateForce\"]\n[ReadReceipt: rcpt_7b0e2fdc2f61 | "
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_659a299c52204e33a4a99b9015abc0fb|fc_02824743382d88a4016b0f25bbb65487d28d14e1e1524686b3",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "CollaborateForce/20270129-4-00644"
+        ],
+        "receiptIds": [
+          "rcpt_00fa04db9d98"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=CollaborateForce/20270129-4-00644 \"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce\" | path=\"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce > [CollaborateForce | slack] bug-hannahsmith-CollaborateForce\"]\n[ReadReceipt: rcpt_00fa04db9d98 | "
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ae587c19015d4e10911196a048d99fc2|fc_02824743382d88a4016b0f25bbb65487d285fc75daa171fa76",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "CollaborateForce/20270304-5-ad497"
+        ],
+        "receiptIds": [
+          "rcpt_859f8c028148"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=CollaborateForce/20270304-5-ad497 \"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce\" | path=\"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce > [CollaborateForce | slack] bug-hannahsmith-CollaborateForce\"]\n[ReadReceipt: rcpt_859f8c028148 | "
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_bf9c91f55d62437ab061acc2c5ed1ce2|fc_02824743382d88a4016b0f25bbb65487d29ef6bbbd3837ea59",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "CollaborateForce/20261217-3-5f49f"
+        ],
+        "receiptIds": [
+          "rcpt_d4edf70422fc"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=CollaborateForce/20261217-3-5f49f \"[CollaborateForce | slack] bug-fionabrown-CollaborateForce\" | path=\"[CollaborateForce | slack] bug-fionabrown-CollaborateForce > [CollaborateForce | slack] bug-fionabrown-CollaborateForce\"]\n[ReadReceipt: rcpt_d4edf70422fc | doc"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_418d8eab0cdf4da19f2fdc41e99ce24e|fc_02824743382d88a4016b0f25bbb65487d288b0c5e9b23e73ac",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "CollaborateForce/20261217-5-0577f"
+        ],
+        "receiptIds": [
+          "rcpt_f1eb5788ff04"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=CollaborateForce/20261217-5-0577f \"[CollaborateForce | slack] bug-fionabrown-CollaborateForce\" | path=\"[CollaborateForce | slack] bug-fionabrown-CollaborateForce > [CollaborateForce | slack] bug-fionabrown-CollaborateForce\"]\n[ReadReceipt: rcpt_f1eb5788ff04 | doc"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_10e48d954e274df2bd2f9bc993138f5b|fc_037cecf590b370a0016b0f25be70ac87d2819b99eadc195f05",
+          "name": "query_entity_ledger"
+        },
+        {
+          "id": "call_44b6c3bfab824d638df39436e0a94e30|fc_037cecf590b370a0016b0f25c0137c87d2b6172b800491df70",
+          "name": "query_entity_ledger"
+        },
+        {
+          "id": "call_56e692e530cb41b198c3f0fce14070a6|fc_037cecf590b370a0016b0f25c0137c87d2af3fe56aa82c1b32",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_10e48d954e274df2bd2f9bc993138f5b|fc_037cecf590b370a0016b0f25be70ac87d2819b99eadc195f05",
+        "toolName": "query_entity_ledger",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[Entity Ledger Query | matches=1]\n[undated] (IN_PROGRESS) Entity=\"LeadForce\" | actor=- | source=[LeadForce/20261112-5-90dd1#L6-L10] | Bob Brown accepted and prioritized an investigation into stale lead data caused by improper cache invalidation.\nVerify decisive facts via `read_node` on the listed `s"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_44b6c3bfab824d638df39436e0a94e30|fc_037cecf590b370a0016b0f25c0137c87d2b6172b800491df70",
+        "toolName": "query_entity_ledger",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[Entity Ledger Query | matches=0]\nNo matching `kg_events` entries found; try broader terms or `bm25_search`."
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_56e692e530cb41b198c3f0fce14070a6|fc_037cecf590b370a0016b0f25c0137c87d2af3fe56aa82c1b32",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "CollaborateForce/20270129-1-14914",
+          "CollaborateForce/20270129-3-622b7",
+          "herb_map/CollaborateForce",
+          "CollaborateForce/20270129-2-192c9",
+          "CollaborateForce/20270129-4-00644",
+          "metadata/customers_data",
+          "CollaborateForce/20270304-1-ed776",
+          "CollaborateForce/20270129-0-566e3",
+          "CollaborateForce/20270129-10-426b9",
+          "CollaborateForce/20270129-11-4290f",
+          "CollaborateForce/20270129-5-d4c7d",
+          "ConnectForce/20260829-5-8680d",
+          "CollaborateForce/20270304-5-ad497",
+          "CollaborateForce/20261217-5-0577f",
+          "CollaborateForce/20261217-3-5f49f",
+          "CollaborateForce/20270129-9-fd359",
+          "CollaborateForce/20270129-6-c1d8c",
+          "LeadForce/20261112-5-90dd1",
+          "CollaborateForce/20270129-7-8d44d",
+          "LeadForce/20261112-6-67388",
+          "ForecastForce/20261007-1-a421a",
+          "SentimentForce/20260914-1-6e533",
+          "ForecastForce/20261007-5-a5acd",
+          "FeedbackForce/20261029-3-45a46"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/24 | snapshot=snap_herb_v11_ee0843b8b4 | profile=adaptive_hybrid | raw_hits=25 (pool=178) | mode=SORT_ONLY | jev_reranked=true | 1522.06ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=24 | candidate_pool=178 | Advice: Hits span many "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_f05342b544184e899b01e74fb6e5e278|fc_0da7cf5856b6e116016b0f25c39dec87d286d87337104ad5de",
+          "name": "read_node",
+          "docId": "CollaborateForce/20270129-9-fd359",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_8f897bf0a5eb4b78b4fb279aad877763|fc_0da7cf5856b6e116016b0f25c4911487d2b790b55f1ba0dfe5",
+          "name": "read_node",
+          "docId": "CollaborateForce/20270129-8-9cc92",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_b8d4e9780b764b44bedee0dd6ece2202|fc_0da7cf5856b6e116016b0f25c4911487d2b0780a4a5a3bb045",
+          "name": "read_node",
+          "docId": "CollaborateForce/20270129-11-4290f",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_f05342b544184e899b01e74fb6e5e278|fc_0da7cf5856b6e116016b0f25c39dec87d286d87337104ad5de",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "CollaborateForce/20270129-9-fd359"
+        ],
+        "receiptIds": [
+          "rcpt_169492cf915a"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=CollaborateForce/20270129-9-fd359 \"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce\" | path=\"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce > [CollaborateForce | slack] bug-hannahsmith-CollaborateForce\"]\n[ReadReceipt: rcpt_169492cf915a | "
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_8f897bf0a5eb4b78b4fb279aad877763|fc_0da7cf5856b6e116016b0f25c4911487d2b790b55f1ba0dfe5",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "CollaborateForce/20270129-8-9cc92"
+        ],
+        "receiptIds": [
+          "rcpt_7b46a42d5071"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=CollaborateForce/20270129-8-9cc92 \"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce\" | path=\"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce > [CollaborateForce | slack] bug-hannahsmith-CollaborateForce\"]\n[ReadReceipt: rcpt_7b46a42d5071 | "
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_b8d4e9780b764b44bedee0dd6ece2202|fc_0da7cf5856b6e116016b0f25c4911487d2b0780a4a5a3bb045",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "CollaborateForce/20270129-11-4290f"
+        ],
+        "receiptIds": [
+          "rcpt_e8ea12a1bef2"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=CollaborateForce/20270129-11-4290f \"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce\" | path=\"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce > [CollaborateForce | slack] bug-hannahsmith-CollaborateForce\"]\n[ReadReceipt: rcpt_e8ea12a1bef2 |"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "The records identify **two TechCorp issues with no documented resolution**:\n\n1. **Cache invalidation:** Improper invalidation serves stale data through the Backend Server and Visualization Module, causing slow responses and disrupting discussions for Steve Nelson (CUST-0097). Bob Davis accepted the investigation. [CollaborateForce/20270129-1-14914#L1-L10] [CollaborateForce/20270129-2-192c9#L1-L9]\n\n2. **API endpoint exposure:** Unsecured endpoints permit unauthorized access to collaborative features and sensitive data in the Security Module, affecting Noah Garcia (CUST-0038). David Smith agreed"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nRead the remaining customer entries in the partially read CollaborateForce map and verify all TechCorp-linked source documents. Read the listed distinct thread passages, particularly the January reco"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_3d84e0d572ac415ca7169a402a0316cc|fc_08a8d68108a5856b016b0f25d3fcf487d2827563118145471a",
+          "name": "read_node",
+          "docId": "herb_map/CollaborateForce",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_37f347e12d8d43a19571f1e1d8f8b192|fc_08a8d68108a5856b016b0f25d4047487d2aa0b8004dcb5829f",
+          "name": "read_node",
+          "docId": "CollaborateForce/20270129-5-d4c7d",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_6831dc4ce3ce444a92ed90b2267a3c8f|fc_08a8d68108a5856b016b0f25d4047487d290a8305e0482ddf0",
+          "name": "read_node",
+          "docId": "CollaborateForce/20270304-1-ed776",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_70b23e2606d2466fbb9356dd895fd1e5|fc_08a8d68108a5856b016b0f25d4047487d29c9d8ee9bddc24af",
+          "name": "read_node",
+          "docId": "CollaborateForce/20270304-3-1775b",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_2d50abdf4ed54e2d8d460e1949f80317|fc_08a8d68108a5856b016b0f25d4047487d28612bf480ca11e77",
+          "name": "read_node",
+          "docId": "CollaborateForce/20270129-0-566e3",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_77d9c4997b0d454dae72a416b28979da|fc_08a8d68108a5856b016b0f25d4047487d28ed696645c5d2636",
+          "name": "read_node",
+          "docId": "CollaborateForce/20270304-0-b2b15",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_3d84e0d572ac415ca7169a402a0316cc|fc_08a8d68108a5856b016b0f25d3fcf487d2827563118145471a",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "herb_map/CollaborateForce"
+        ],
+        "receiptIds": [
+          "rcpt_d32c787445da"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=herb_map/CollaborateForce \"[HERB Entity & Artifact Map] CollaborateForce\" | path=\"[HERB Entity & Artifact Map] CollaborateForce > CollaborateForce — Entity & Artifact Navigation Map\"]\n[ReadReceipt: rcpt_d32c787445da | doc_cite=[herb_map/CollaborateForce#L1-L95] "
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_37f347e12d8d43a19571f1e1d8f8b192|fc_08a8d68108a5856b016b0f25d4047487d2aa0b8004dcb5829f",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "CollaborateForce/20270129-5-d4c7d"
+        ],
+        "receiptIds": [
+          "rcpt_11d97c789f48"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=CollaborateForce/20270129-5-d4c7d \"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce\" | path=\"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce > [CollaborateForce | slack] bug-hannahsmith-CollaborateForce\"]\n[ReadReceipt: rcpt_11d97c789f48 | "
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_6831dc4ce3ce444a92ed90b2267a3c8f|fc_08a8d68108a5856b016b0f25d4047487d290a8305e0482ddf0",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "CollaborateForce/20270304-1-ed776"
+        ],
+        "receiptIds": [
+          "rcpt_5bd7e45ba2b2"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=CollaborateForce/20270304-1-ed776 \"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce\" | path=\"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce > [CollaborateForce | slack] bug-hannahsmith-CollaborateForce\"]\n[ReadReceipt: rcpt_5bd7e45ba2b2 | "
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_70b23e2606d2466fbb9356dd895fd1e5|fc_08a8d68108a5856b016b0f25d4047487d29c9d8ee9bddc24af",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "CollaborateForce/20270304-3-1775b"
+        ],
+        "receiptIds": [
+          "rcpt_0ea6245e9612"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=CollaborateForce/20270304-3-1775b \"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce\" | path=\"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce > [CollaborateForce | slack] bug-hannahsmith-CollaborateForce\"]\n[ReadReceipt: rcpt_0ea6245e9612 | "
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_2d50abdf4ed54e2d8d460e1949f80317|fc_08a8d68108a5856b016b0f25d4047487d28612bf480ca11e77",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "CollaborateForce/20270129-0-566e3"
+        ],
+        "receiptIds": [
+          "rcpt_931e4a7bd2a3"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=CollaborateForce/20270129-0-566e3 \"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce\" | path=\"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce > [CollaborateForce | slack] bug-hannahsmith-CollaborateForce\"]\n[ReadReceipt: rcpt_931e4a7bd2a3 | "
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_77d9c4997b0d454dae72a416b28979da|fc_08a8d68108a5856b016b0f25d4047487d28ed696645c5d2636",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "CollaborateForce/20270304-0-b2b15"
+        ],
+        "receiptIds": [
+          "rcpt_9f55009654fb"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=CollaborateForce/20270304-0-b2b15 \"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce\" | path=\"[CollaborateForce | slack] bug-hannahsmith-CollaborateForce > [CollaborateForce | slack] bug-hannahsmith-CollaborateForce\"]\n[ReadReceipt: rcpt_9f55009654fb | "
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "I found **two TechCorp-linked issues without a documented resolution** in CollaborateForce:\n\n1. **Cache invalidation:** Improper invalidation serves stale data through the Backend Server and Visualization Module, causing slow responses and disrupting discussions for Steve Nelson (CUST-0097). Bob Davis accepted the investigation. [CollaborateForce/20270129-1-14914#L1-L10] [CollaborateForce/20270129-2-192c9#L1-L9]\n\n2. **API endpoint exposure:** Unsecured endpoints allow unauthorized access to collaborative features and sensitive data in the Security Module, affecting Noah Garcia (CUST-0038). Dav"
+    }
+  ]
+}

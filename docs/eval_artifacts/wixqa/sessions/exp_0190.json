@@ -1,0 +1,481 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "wixqa",
+  "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/wixqa/snap_wixqa_w15m1_terra_full_17fd55a6cf",
+  "query_id": "exp_0190",
+  "eval_track": "COVERAGE_NUGGETS",
+  "question": "Im having trouble updating a PDF on my website using the dashboard CMS. After replacing the PDF in the collection, it doesnt update on the website. I need guidance on enabling sandbox collections and syncing them with live collections to resolve this issue.",
+  "final_answer_text": "A sandbox collection is an optional test version; visitors see the **live collection**. If the replacement PDF is only in the sandbox, syncing its item to live may resolve the issue. Sandbox is disabled by default, though, so enabling it is not necessarily the fix if you already changed the live collection. [c67fd4534311f2618de96dfa7e3ad92e69102baed03fdd3900382f006695bbfe#L16-L19] [c67fd4534311f2618de96dfa7e3ad92e69102baed03fdd3900382f006695bbfe#L30-L34]\n\n### Enable sandbox collections\n\nFrom your site’s dashboard:\n\n1. Open **CMS**.\n2. At the top right, select **More Actions → Advanced Settings**.\n3. Turn on **Sandbox**. [bf96e8499d7d40177f154c45cd2a0d6b030ce05011680f948720cac228907870#L58-L62]\n\nAlternatively, in either Wix Editor or Studio Editor, go to **CMS → Your Collections → Manage**, then choose **More Actions → Advanced Settings** and enable **Sandbox**. [bf96e8499d7d40177f154c45cd2a0d6b030ce05011680f948720cac228907870#L34-L56]\n\n### Sync the updated PDF to the live collection\n\n1. Open your site in the **Wix Editor** or **Studio Editor**.\n2. Select **CMS → Your Collections**, then open the relevant collection. Look for **Sandbox Collection** at the top.\n3. Check that the item’s PDF field contains the new file, then select that item.\n4. Click **Sync content** and choose **Sync selected items from Sandbox to Live**.\n5. Click **Sync**, then confirm. You can instead sync all items, but selecting just the PDF item limits the changes. [bf96e8499d7d40177f154c45cd2a0d6b030ce05011680f948720cac228907870#L68-L94]\n\n**Check the direction before confirming:** syncing cannot be undone. New sandbox items are added to live, and updated sandbox items overwrite their matching live items. Deleting an item from sandbox does **not** delete it from live. [bf96e8499d7d40177f154c45cd2a0d6b030ce05011680f948720cac228907870#L13-L17]\n\nIf the **live** collection already has the correct PDF and you want the editor’s sandbox to match it, choose **Live Collection → Sync content**, then select either the selected-items or all-items **Live to Sandbox** option and confirm. Avoid **Erase items in Sandbox and replace with Live items** unless you intend to replace the sandbox content. [bf96e8499d7d40177f154c45cd2a0d6b030ce05011680f948720cac228907870#L96-L112]\n\n### If the old PDF still appears\n\nCheck that the correct item in the **live collection** contains the new PDF. Then check that the site’s button or link is connected to the correct dataset and field. In the dashboard collection, **More Actions → View Connections** can help if it’s available on your account. Also check the collection’s permissions and ensure the dataset mode allows reading—**Read** or **Read & Write**, rather than **Write** only. [95117fe82ec4907897c4130bb88cab9c41e55a8c27cf092a15930f74c80966df#L20-L26] [95117fe82ec4907897c4130bb88cab9c41e55a8c27cf092a15930f74c80966df#L48-L57] [95117fe82ec4907897c4130bb88cab9c41e55a8c27cf092a15930f74c80966df#L69-L77]",
+  "wall_clock_ms": 50093,
+  "aborted_or_timed_out": false,
+  "turn_count": 3,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 64403,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 2083,
+    "max_search_calls": 8,
+    "used_search_calls": 1,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 18485,
+    "max_jev_calls": 32,
+    "used_jev_calls": 1,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 50139
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 0,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 0,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 4,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Find CMS sandbox enabling and syncing live collections instructions and PDF update behavior.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "enable",
+            "qi_text": "CMS enable sandbox collections dashboard"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "sync",
+            "qi_text": "sync sandbox live collections PDF update"
+          }
+        ],
+        "hit_doc_ids": [
+          "bf96e8499d7d40177f154c45cd2a0d6b030ce05011680f948720cac228907870",
+          "b59b43bd54ac99c7ab6426e9e19b8449ece6830f83c5a2da19e0f1f3182abd13",
+          "3f03e1556b841c02a2c51d2a8c3ff20f82e7008a04b201527bf05d2ab7365c96",
+          "c67fd4534311f2618de96dfa7e3ad92e69102baed03fdd3900382f006695bbfe",
+          "bf96e8499d7d40177f154c45cd2a0d6b030ce05011680f948720cac228907870",
+          "0585250f004dcd17b373021e5e3b007fe355250034fe47d554a98b3c448a5f06",
+          "b59b43bd54ac99c7ab6426e9e19b8449ece6830f83c5a2da19e0f1f3182abd13",
+          "c67fd4534311f2618de96dfa7e3ad92e69102baed03fdd3900382f006695bbfe",
+          "95117fe82ec4907897c4130bb88cab9c41e55a8c27cf092a15930f74c80966df",
+          "d7bb4266543946d34e4692d46816bdd58b464b43d9b46765419ce38fbd894872",
+          "c8fee1be04325395109bb487220e1821264f6f55bcff5a68fa11d29539b6c59a",
+          "2725c6291eda2795037e72531f31bd7fc4c96cd8f0881e8d59ca7a899232d07c",
+          "dc140252fede91aac29607c32017601f789c536a1934a048edc4fa3763e8b46a",
+          "b1096c775cb567b0e005fa2f9c5829f3fb8378b672773b71a1f5dbbd5d324887",
+          "ac62012ec41ab13347d041b63adb4dbc382e1df2d95566379233dd6db0c3e0ba",
+          "32b870b67f3290a2bc22e736b2e2e84c3e5837be7ee447d88bd4efb73d4e8b00",
+          "7f365d820565efdc168e39938b16e965ea0e70a394eaac7e926078ec3b562ceb",
+          "95117fe82ec4907897c4130bb88cab9c41e55a8c27cf092a15930f74c80966df",
+          "2df694686b70b35ed389ff590354cfaf19aafc07659b12b02078f2ebcf015ac8",
+          "740ca049404c1c588c7fd34a84771e7fd86a73ec7536ebc4e65d7c2a1941c8f5",
+          "163d579af227160c8072dc465c81d8edea4b507d7e8789078b680f88633aefab",
+          "13ae20110f373b7614a4594a0b47cd190eaecba13c74138551ee24f682b43f08",
+          "273d5beeea9fdf7766d2384be7e7312820f206f507ba6ac8c9c8c530950cf284",
+          "530ade1e17ca60b90db9ce80a5fc002026932dcc5927fecaa7e937e705a34ab5",
+          "bfea4b80bdf769ab6fab69e9af1957a5b56ba9e96edb45674982aca7ec2f6f9b"
+        ],
+        "hit_chunk_ids": [
+          "bf96e8499d7d40177f154c45cd2a0d6b030ce05011680f948720cac228907870::sec_1::c_0",
+          "b59b43bd54ac99c7ab6426e9e19b8449ece6830f83c5a2da19e0f1f3182abd13::sec_21::c_0",
+          "3f03e1556b841c02a2c51d2a8c3ff20f82e7008a04b201527bf05d2ab7365c96::sec_6::c_0",
+          "c67fd4534311f2618de96dfa7e3ad92e69102baed03fdd3900382f006695bbfe::root::c_0",
+          "bf96e8499d7d40177f154c45cd2a0d6b030ce05011680f948720cac228907870::sec_3::c_0",
+          "0585250f004dcd17b373021e5e3b007fe355250034fe47d554a98b3c448a5f06::sec_10::c_0",
+          "b59b43bd54ac99c7ab6426e9e19b8449ece6830f83c5a2da19e0f1f3182abd13::sec_15::c_0",
+          "c67fd4534311f2618de96dfa7e3ad92e69102baed03fdd3900382f006695bbfe::sec_2::c_0",
+          "95117fe82ec4907897c4130bb88cab9c41e55a8c27cf092a15930f74c80966df::root::c_0",
+          "d7bb4266543946d34e4692d46816bdd58b464b43d9b46765419ce38fbd894872::sec_4::c_0",
+          "c8fee1be04325395109bb487220e1821264f6f55bcff5a68fa11d29539b6c59a::sec_16::c_0",
+          "2725c6291eda2795037e72531f31bd7fc4c96cd8f0881e8d59ca7a899232d07c::sec_14::c_0",
+          "dc140252fede91aac29607c32017601f789c536a1934a048edc4fa3763e8b46a::sec_9::c_0",
+          "b1096c775cb567b0e005fa2f9c5829f3fb8378b672773b71a1f5dbbd5d324887::sec_22::c_0",
+          "ac62012ec41ab13347d041b63adb4dbc382e1df2d95566379233dd6db0c3e0ba::sec_12::c_0",
+          "32b870b67f3290a2bc22e736b2e2e84c3e5837be7ee447d88bd4efb73d4e8b00::root::c_0",
+          "7f365d820565efdc168e39938b16e965ea0e70a394eaac7e926078ec3b562ceb::root::c_0",
+          "95117fe82ec4907897c4130bb88cab9c41e55a8c27cf092a15930f74c80966df::sec_3::c_0",
+          "2df694686b70b35ed389ff590354cfaf19aafc07659b12b02078f2ebcf015ac8::sec_6::c_0",
+          "740ca049404c1c588c7fd34a84771e7fd86a73ec7536ebc4e65d7c2a1941c8f5::sec_4::c_0",
+          "163d579af227160c8072dc465c81d8edea4b507d7e8789078b680f88633aefab::root::c_0",
+          "13ae20110f373b7614a4594a0b47cd190eaecba13c74138551ee24f682b43f08::sec_11::c_0",
+          "273d5beeea9fdf7766d2384be7e7312820f206f507ba6ac8c9c8c530950cf284::root::c_0",
+          "530ade1e17ca60b90db9ce80a5fc002026932dcc5927fecaa7e937e705a34ab5::root::c_0",
+          "bfea4b80bdf769ab6fab69e9af1957a5b56ba9e96edb45674982aca7ec2f6f9b::sec_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 104,
+        "layer2_hits": 0,
+        "timing_ms": 1962.57
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "bf96e8499d7d40177f154c45cd2a0d6b030ce05011680f948720cac228907870",
+        "section_id": "bf96e8499d7d40177f154c45cd2a0d6b030ce05011680f948720cac228907870::root",
+        "receipt_id": "rcpt_d55e1990d59e",
+        "bytes_read": 6582,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "c67fd4534311f2618de96dfa7e3ad92e69102baed03fdd3900382f006695bbfe",
+        "section_id": "c67fd4534311f2618de96dfa7e3ad92e69102baed03fdd3900382f006695bbfe::root",
+        "receipt_id": "rcpt_509fc2868a29",
+        "bytes_read": 3476,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "95117fe82ec4907897c4130bb88cab9c41e55a8c27cf092a15930f74c80966df",
+        "section_id": "95117fe82ec4907897c4130bb88cab9c41e55a8c27cf092a15930f74c80966df::root",
+        "receipt_id": "rcpt_d7fa78d086a9",
+        "bytes_read": 8427,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Find CMS sandbox enabling and syncing live collections instructions and PDF update behavior.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 104,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "sync",
+          "proceeding",
+          "versions",
+          "copies",
+          "about sandbox",
+          "enabled",
+          "undone",
+          "enable",
+          "content",
+          "remember",
+          "items",
+          "discrepancies",
+          "version",
+          "differences",
+          "overwrite",
+          "testing",
+          "regularly",
+          "understand",
+          "provided",
+          "accessing"
+        ],
+        "protected_seed_doc_ids": [
+          "bf96e8499d7d40177f154c45cd2a0d6b030ce05011680f948720cac228907870",
+          "95117fe82ec4907897c4130bb88cab9c41e55a8c27cf092a15930f74c80966df",
+          "c67fd4534311f2618de96dfa7e3ad92e69102baed03fdd3900382f006695bbfe",
+          "2725c6291eda2795037e72531f31bd7fc4c96cd8f0881e8d59ca7a899232d07c",
+          "dc140252fede91aac29607c32017601f789c536a1934a048edc4fa3763e8b46a",
+          "bfea4b80bdf769ab6fab69e9af1957a5b56ba9e96edb45674982aca7ec2f6f9b",
+          "6957b0966cf6c0dada08d0c0b73fe8035ea96cf7ee45b8dd8ed5829337e7030a"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "bf96e8499d7d40177f154c45cd2a0d6b030ce05011680f948720cac228907870",
+          "b59b43bd54ac99c7ab6426e9e19b8449ece6830f83c5a2da19e0f1f3182abd13",
+          "3f03e1556b841c02a2c51d2a8c3ff20f82e7008a04b201527bf05d2ab7365c96",
+          "c67fd4534311f2618de96dfa7e3ad92e69102baed03fdd3900382f006695bbfe",
+          "bf96e8499d7d40177f154c45cd2a0d6b030ce05011680f948720cac228907870",
+          "0585250f004dcd17b373021e5e3b007fe355250034fe47d554a98b3c448a5f06",
+          "b59b43bd54ac99c7ab6426e9e19b8449ece6830f83c5a2da19e0f1f3182abd13",
+          "c67fd4534311f2618de96dfa7e3ad92e69102baed03fdd3900382f006695bbfe",
+          "95117fe82ec4907897c4130bb88cab9c41e55a8c27cf092a15930f74c80966df",
+          "d7bb4266543946d34e4692d46816bdd58b464b43d9b46765419ce38fbd894872",
+          "c8fee1be04325395109bb487220e1821264f6f55bcff5a68fa11d29539b6c59a",
+          "2725c6291eda2795037e72531f31bd7fc4c96cd8f0881e8d59ca7a899232d07c",
+          "dc140252fede91aac29607c32017601f789c536a1934a048edc4fa3763e8b46a",
+          "b1096c775cb567b0e005fa2f9c5829f3fb8378b672773b71a1f5dbbd5d324887",
+          "ac62012ec41ab13347d041b63adb4dbc382e1df2d95566379233dd6db0c3e0ba",
+          "32b870b67f3290a2bc22e736b2e2e84c3e5837be7ee447d88bd4efb73d4e8b00",
+          "7f365d820565efdc168e39938b16e965ea0e70a394eaac7e926078ec3b562ceb",
+          "95117fe82ec4907897c4130bb88cab9c41e55a8c27cf092a15930f74c80966df",
+          "2df694686b70b35ed389ff590354cfaf19aafc07659b12b02078f2ebcf015ac8",
+          "740ca049404c1c588c7fd34a84771e7fd86a73ec7536ebc4e65d7c2a1941c8f5",
+          "163d579af227160c8072dc465c81d8edea4b507d7e8789078b680f88633aefab",
+          "13ae20110f373b7614a4594a0b47cd190eaecba13c74138551ee24f682b43f08",
+          "273d5beeea9fdf7766d2384be7e7312820f206f507ba6ac8c9c8c530950cf284",
+          "530ade1e17ca60b90db9ce80a5fc002026932dcc5927fecaa7e937e705a34ab5",
+          "bfea4b80bdf769ab6fab69e9af1957a5b56ba9e96edb45674982aca7ec2f6f9b"
+        ],
+        "hit_chunk_ids": [
+          "bf96e8499d7d40177f154c45cd2a0d6b030ce05011680f948720cac228907870::sec_1::c_0",
+          "b59b43bd54ac99c7ab6426e9e19b8449ece6830f83c5a2da19e0f1f3182abd13::sec_21::c_0",
+          "3f03e1556b841c02a2c51d2a8c3ff20f82e7008a04b201527bf05d2ab7365c96::sec_6::c_0",
+          "c67fd4534311f2618de96dfa7e3ad92e69102baed03fdd3900382f006695bbfe::root::c_0",
+          "bf96e8499d7d40177f154c45cd2a0d6b030ce05011680f948720cac228907870::sec_3::c_0",
+          "0585250f004dcd17b373021e5e3b007fe355250034fe47d554a98b3c448a5f06::sec_10::c_0",
+          "b59b43bd54ac99c7ab6426e9e19b8449ece6830f83c5a2da19e0f1f3182abd13::sec_15::c_0",
+          "c67fd4534311f2618de96dfa7e3ad92e69102baed03fdd3900382f006695bbfe::sec_2::c_0",
+          "95117fe82ec4907897c4130bb88cab9c41e55a8c27cf092a15930f74c80966df::root::c_0",
+          "d7bb4266543946d34e4692d46816bdd58b464b43d9b46765419ce38fbd894872::sec_4::c_0",
+          "c8fee1be04325395109bb487220e1821264f6f55bcff5a68fa11d29539b6c59a::sec_16::c_0",
+          "2725c6291eda2795037e72531f31bd7fc4c96cd8f0881e8d59ca7a899232d07c::sec_14::c_0",
+          "dc140252fede91aac29607c32017601f789c536a1934a048edc4fa3763e8b46a::sec_9::c_0",
+          "b1096c775cb567b0e005fa2f9c5829f3fb8378b672773b71a1f5dbbd5d324887::sec_22::c_0",
+          "ac62012ec41ab13347d041b63adb4dbc382e1df2d95566379233dd6db0c3e0ba::sec_12::c_0",
+          "32b870b67f3290a2bc22e736b2e2e84c3e5837be7ee447d88bd4efb73d4e8b00::root::c_0",
+          "7f365d820565efdc168e39938b16e965ea0e70a394eaac7e926078ec3b562ceb::root::c_0",
+          "95117fe82ec4907897c4130bb88cab9c41e55a8c27cf092a15930f74c80966df::sec_3::c_0",
+          "2df694686b70b35ed389ff590354cfaf19aafc07659b12b02078f2ebcf015ac8::sec_6::c_0",
+          "740ca049404c1c588c7fd34a84771e7fd86a73ec7536ebc4e65d7c2a1941c8f5::sec_4::c_0",
+          "163d579af227160c8072dc465c81d8edea4b507d7e8789078b680f88633aefab::root::c_0",
+          "13ae20110f373b7614a4594a0b47cd190eaecba13c74138551ee24f682b43f08::sec_11::c_0",
+          "273d5beeea9fdf7766d2384be7e7312820f206f507ba6ac8c9c8c530950cf284::root::c_0",
+          "530ade1e17ca60b90db9ce80a5fc002026932dcc5927fecaa7e937e705a34ab5::root::c_0",
+          "bfea4b80bdf769ab6fab69e9af1957a5b56ba9e96edb45674982aca7ec2f6f9b::sec_1::c_0"
+        ],
+        "timing_ms": 1962.57
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6054,
+        "output": 142,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6196
+      },
+      {
+        "turn_index": 1,
+        "input": 7724,
+        "output": 346,
+        "cache_read": 6016,
+        "cache_write": 0,
+        "total_tokens": 14086
+      },
+      {
+        "turn_index": 2,
+        "input": 6361,
+        "output": 625,
+        "cache_read": 13952,
+        "cache_write": 0,
+        "total_tokens": 20938
+      },
+      {
+        "turn_index": 3,
+        "input": 13177,
+        "output": 100,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 16477
+      },
+      {
+        "turn_index": 3,
+        "input": 7919,
+        "output": 870,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 8789
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_d55e1990d59e",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "bf96e8499d7d40177f154c45cd2a0d6b030ce05011680f948720cac228907870",
+      "doc_version": "dv_e40f55f93c",
+      "section_id": "bf96e8499d7d40177f154c45cd2a0d6b030ce05011680f948720cac228907870::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          6582
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "e40f55f93c26"
+    },
+    {
+      "receipt_id": "rcpt_509fc2868a29",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "c67fd4534311f2618de96dfa7e3ad92e69102baed03fdd3900382f006695bbfe",
+      "doc_version": "dv_d809d621e0",
+      "section_id": "c67fd4534311f2618de96dfa7e3ad92e69102baed03fdd3900382f006695bbfe::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3476
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "d809d621e0b2"
+    },
+    {
+      "receipt_id": "rcpt_d7fa78d086a9",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "95117fe82ec4907897c4130bb88cab9c41e55a8c27cf092a15930f74c80966df",
+      "doc_version": "dv_3f9f2b94d6",
+      "section_id": "95117fe82ec4907897c4130bb88cab9c41e55a8c27cf092a15930f74c80966df::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8427
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "3f9f2b94d669"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_053ae87299e843b0b0aa47bd0c5a96ce|fc_046d40133e362c07016b0f1d6de37c87d0af5d4f969f2c92d6",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_053ae87299e843b0b0aa47bd0c5a96ce|fc_046d40133e362c07016b0f1d6de37c87d0af5d4f969f2c92d6",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "bf96e8499d7d40177f154c45cd2a0d6b030ce05011680f948720cac228907870",
+          "b59b43bd54ac99c7ab6426e9e19b8449ece6830f83c5a2da19e0f1f3182abd13",
+          "3f03e1556b841c02a2c51d2a8c3ff20f82e7008a04b201527bf05d2ab7365c96",
+          "c67fd4534311f2618de96dfa7e3ad92e69102baed03fdd3900382f006695bbfe",
+          "0585250f004dcd17b373021e5e3b007fe355250034fe47d554a98b3c448a5f06",
+          "95117fe82ec4907897c4130bb88cab9c41e55a8c27cf092a15930f74c80966df",
+          "d7bb4266543946d34e4692d46816bdd58b464b43d9b46765419ce38fbd894872",
+          "c8fee1be04325395109bb487220e1821264f6f55bcff5a68fa11d29539b6c59a",
+          "2725c6291eda2795037e72531f31bd7fc4c96cd8f0881e8d59ca7a899232d07c",
+          "dc140252fede91aac29607c32017601f789c536a1934a048edc4fa3763e8b46a",
+          "b1096c775cb567b0e005fa2f9c5829f3fb8378b672773b71a1f5dbbd5d324887",
+          "ac62012ec41ab13347d041b63adb4dbc382e1df2d95566379233dd6db0c3e0ba",
+          "32b870b67f3290a2bc22e736b2e2e84c3e5837be7ee447d88bd4efb73d4e8b00",
+          "7f365d820565efdc168e39938b16e965ea0e70a394eaac7e926078ec3b562ceb",
+          "2df694686b70b35ed389ff590354cfaf19aafc07659b12b02078f2ebcf015ac8",
+          "740ca049404c1c588c7fd34a84771e7fd86a73ec7536ebc4e65d7c2a1941c8f5",
+          "163d579af227160c8072dc465c81d8edea4b507d7e8789078b680f88633aefab",
+          "13ae20110f373b7614a4594a0b47cd190eaecba13c74138551ee24f682b43f08",
+          "273d5beeea9fdf7766d2384be7e7312820f206f507ba6ac8c9c8c530950cf284",
+          "530ade1e17ca60b90db9ce80a5fc002026932dcc5927fecaa7e937e705a34ab5",
+          "bfea4b80bdf769ab6fab69e9af1957a5b56ba9e96edb45674982aca7ec2f6f9b"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/21 | snapshot=snap_wixqa_w15m1_terra_full_17fd55a6cf | profile=adaptive_hybrid | raw_hits=25 (pool=104) | mode=SORT_ONLY | jev_reranked=true | 1962.57ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=21 | candidate_pool=104 | Advice: H"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_487c1acda72d43aab1d8f292a9712bd5|fc_0d72158bcd7ccff2016b0f1d746ca887d0b441e39b88f27743",
+          "name": "read_node",
+          "docId": "bf96e8499d7d40177f154c45cd2a0d6b030ce05011680f948720cac228907870",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_ce4c2cfe5d0740bdb450fe0def9018a5|fc_0d72158bcd7ccff2016b0f1d7a58d487d08bbbc3fd6774aab9",
+          "name": "read_node",
+          "docId": "c67fd4534311f2618de96dfa7e3ad92e69102baed03fdd3900382f006695bbfe",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_8893fd80d76348ada52f93d33d461c78|fc_0d72158bcd7ccff2016b0f1d7a58d487d0ba65e99e112598bd",
+          "name": "read_node",
+          "docId": "95117fe82ec4907897c4130bb88cab9c41e55a8c27cf092a15930f74c80966df",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_487c1acda72d43aab1d8f292a9712bd5|fc_0d72158bcd7ccff2016b0f1d746ca887d0b441e39b88f27743",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "bf96e8499d7d40177f154c45cd2a0d6b030ce05011680f948720cac228907870"
+        ],
+        "receiptIds": [
+          "rcpt_d55e1990d59e"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=bf96e8499d7d40177f154c45cd2a0d6b030ce05011680f948720cac228907870 \"CMS: Accessing and Syncing Your Sandbox and Live Collections\" | path=\"CMS: Accessing and Syncing Your Sandbox and Live Collections\"]\n[ReadReceipt: rcpt_d55e1990d59e | doc_cite=[bf96e8499d7d40177f1"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ce4c2cfe5d0740bdb450fe0def9018a5|fc_0d72158bcd7ccff2016b0f1d7a58d487d08bbbc3fd6774aab9",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "c67fd4534311f2618de96dfa7e3ad92e69102baed03fdd3900382f006695bbfe"
+        ],
+        "receiptIds": [
+          "rcpt_509fc2868a29"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=c67fd4534311f2618de96dfa7e3ad92e69102baed03fdd3900382f006695bbfe \"CMS: About Sandbox and Live Collections\" | path=\"CMS: About Sandbox and Live Collections\"]\n[ReadReceipt: rcpt_509fc2868a29 | doc_cite=[c67fd4534311f2618de96dfa7e3ad92e69102baed03fdd3900382f006695b"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_8893fd80d76348ada52f93d33d461c78|fc_0d72158bcd7ccff2016b0f1d7a58d487d0ba65e99e112598bd",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "95117fe82ec4907897c4130bb88cab9c41e55a8c27cf092a15930f74c80966df"
+        ],
+        "receiptIds": [
+          "rcpt_d7fa78d086a9"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=95117fe82ec4907897c4130bb88cab9c41e55a8c27cf092a15930f74c80966df \"CMS: Troubleshooting Collection Issues\" | path=\"CMS: Troubleshooting Collection Issues\"]\n[ReadReceipt: rcpt_d7fa78d086a9 | doc_cite=[95117fe82ec4907897c4130bb88cab9c41e55a8c27cf092a15930f74c80966d"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "A sandbox collection is an optional test copy; visitors see the **live collection**. If the new PDF is only in the sandbox, syncing that item to live can make it available on your site. But sandbox is disabled by default, so enabling it isn’t necessarily the fix if you already changed the live collection. [c67fd4534311f2618de96dfa7e3ad92e69102baed03fdd3900382f006695bbfe#L19-L36]\n\n### Enable sandbox collections\n\n1. Open **CMS** in your site’s dashboard.\n2. At the top right, select **More Actions → Advanced Settings**.\n3. Turn on **Sandbox**. [bf96e8499d7d40177f154c45cd2a0d6b030ce05011680f948720"
+    }
+  ]
+}

@@ -230,6 +230,7 @@ export interface LocalSpatialZvecBackendOptions {
   minRawLexicalScore?: number;
   enableSag2?: boolean;
   sag2MaxHops?: number;
+  cleanSag2Expansion?: boolean;
   originalQuery?: string;
   originalQueryResolver?: () => string | undefined;
   mockJevScores?: Record<string, number>;
@@ -267,6 +268,7 @@ export class LocalSpatialZvecBackend implements PiSearchBackend {
   private readonly minRawLexicalScore?: number;
   private readonly enableSag2?: boolean;
   private readonly sag2MaxHops?: number;
+  private readonly cleanSag2Expansion?: boolean;
   private readonly originalQuery?: string;
   private readonly originalQueryResolver?: () => string | undefined;
   private readonly mockJevScores?: Record<string, number>;
@@ -303,6 +305,7 @@ export class LocalSpatialZvecBackend implements PiSearchBackend {
     this.minRawLexicalScore = options.minRawLexicalScore;
     this.enableSag2 = options.enableSag2;
     this.sag2MaxHops = options.sag2MaxHops;
+    this.cleanSag2Expansion = options.cleanSag2Expansion;
     this.originalQuery = options.originalQuery;
     this.originalQueryResolver = options.originalQueryResolver;
     this.mockJevScores = options.mockJevScores;
@@ -517,6 +520,9 @@ export class LocalSpatialZvecBackend implements PiSearchBackend {
           : {}),
         ...(this.enableSag2 !== undefined ? { enable_sag2: this.enableSag2 } : {}),
         ...(this.sag2MaxHops !== undefined ? { sag2_max_hops: this.sag2MaxHops } : {}),
+        ...(this.cleanSag2Expansion !== undefined
+          ? { clean_sag2_expansion: this.cleanSag2Expansion }
+          : {}),
         ...(lwDisabled ? { disable_local_window: true } : {}),
         ...(effectiveOriginalQuery !== undefined ? { original_query: effectiveOriginalQuery } : {}),
         ...(extraOptions?.isFollowupSearch ? { is_followup_search: true } : {}),

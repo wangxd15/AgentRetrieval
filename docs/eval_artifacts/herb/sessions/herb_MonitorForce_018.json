@@ -1,0 +1,1293 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "herb",
+  "corpus_version": "snap_herb_v11_ee0843b8b4",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/herb/snap_herb_v11_ee0843b8b4",
+  "query_id": "herb_MonitorForce_018",
+  "eval_track": "COVERAGE_NUGGETS",
+  "question": "Find all unresolved issues reported by SmartData in the MonitorForce product?",
+  "final_answer_text": "The available MonitorForce records identify **two issues affecting SmartData for which no resolution is documented**:\n\n| Issue | Impact | Last documented status |\n|---|---|---|\n| **High Latency in Alert Generation** | Alerts are delayed after performance issues are detected, affecting the Alert Processing System and SmartData’s Kate Garcia (CUST-0070). [MonitorForce/20260706-3-808b8#L1-L10] | Ian Smith agreed to investigate the processing delays on July 7, 2026, and subsequently confirmed he was working on them. [MonitorForce/20260706-4-6a557#L1-L9] [MonitorForce/20260706-9-3a451#L1-L9] |\n| **Corrupted Log Data Due to Serialization Errors** | Serialized log data becomes corrupted during storage, affecting the Database Logging System and SmartData’s Tom Irwin (CUST-0055). [MonitorForce/20260901-3-e122b#L1-L10] | Julia Davis agreed to investigate the serialization errors on September 1, 2026, and later said she would provide progress updates. [MonitorForce/20260901-4-1d6d4#L1-L9] [MonitorForce/20260901-9-0b38a#L1-L9] |\n\nNeither thread confirms a fix or closure, so their **current status is unverified**, rather than definitively still open.",
+  "wall_clock_ms": 75692,
+  "aborted_or_timed_out": false,
+  "turn_count": 7,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 126735,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 2980,
+    "max_search_calls": 8,
+    "used_search_calls": 2,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 8490,
+    "max_jev_calls": 32,
+    "used_jev_calls": 2,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 75747
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 10,
+    "queryEntityLedgerCalls": 3,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Find SmartData reported MonitorForce issues and their resolution status across documents.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "issues",
+            "qi_text": "SmartData MonitorForce unresolved issues"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "issues",
+            "qi_text": "SmartData MonitorForce open bugs pending"
+          }
+        ],
+        "hit_doc_ids": [
+          "metadata/customers_data",
+          "MonitorForce/20260706-3-808b8",
+          "MonitorForce/20260901-3-e122b",
+          "herb_map/MonitorForce",
+          "MonitorForce/20260706-6-ecb67",
+          "MonitorForce/20260901-2-bc29b",
+          "ContextForce/20260829-4-fad69",
+          "MonitorForce/20260822-1-07c2b",
+          "herb_map/ContextForce",
+          "ContentForce/20260803-5-58a60",
+          "herb_map/SentimentForce",
+          "MonitorForce/20260706-4-6a557",
+          "herb_map/MonitorForce",
+          "MonitorForce/20260822-9-64b89",
+          "MonitorForce/20260901-9-0b38a",
+          "MonitorForce/20260822-3-4e448",
+          "MonitorForce/20260317-1-5f2c8",
+          "MonitorForce/20260822-5-d2b79",
+          "MonitorForce/20260706-0-fe436",
+          "herb_map/ContentForce",
+          "SentimentForce/20260328-4-12f33",
+          "MonitorForce/20260901-0-05328",
+          "MonitorForce/20260511-4-9319c",
+          "ContentForce/20260803-3-a0349",
+          "MonitorForce/20260822-0-b695e"
+        ],
+        "hit_chunk_ids": [
+          "metadata/customers_data::sec_5::c_0",
+          "MonitorForce/20260706-3-808b8::sec_1::c_0",
+          "MonitorForce/20260901-3-e122b::sec_1::c_0",
+          "herb_map/MonitorForce::sec_4::c_0",
+          "MonitorForce/20260706-6-ecb67::sec_1::c_0",
+          "MonitorForce/20260901-2-bc29b::sec_1::c_0",
+          "ContextForce/20260829-4-fad69::sec_1::c_0",
+          "MonitorForce/20260822-1-07c2b::sec_1::c_0",
+          "herb_map/ContextForce::sec_4::c_0",
+          "ContentForce/20260803-5-58a60::sec_1::c_0",
+          "herb_map/SentimentForce::sec_4::c_0",
+          "MonitorForce/20260706-4-6a557::sec_1::c_0",
+          "herb_map/MonitorForce::sec_5::c_0",
+          "MonitorForce/20260822-9-64b89::sec_1::c_0",
+          "MonitorForce/20260901-9-0b38a::sec_1::c_0",
+          "MonitorForce/20260822-3-4e448::sec_1::c_0",
+          "MonitorForce/20260317-1-5f2c8::sec_1::c_0",
+          "MonitorForce/20260822-5-d2b79::sec_1::c_0",
+          "MonitorForce/20260706-0-fe436::sec_1::c_0",
+          "herb_map/ContentForce::sec_4::c_0",
+          "SentimentForce/20260328-4-12f33::sec_1::c_0",
+          "MonitorForce/20260901-0-05328::sec_1::c_0",
+          "MonitorForce/20260511-4-9319c::sec_1::c_0",
+          "ContentForce/20260803-3-a0349::sec_1::c_0",
+          "MonitorForce/20260822-0-b695e::sec_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 165,
+        "layer2_hits": 0,
+        "timing_ms": 1732.06
+      },
+      {
+        "turn_index": 2,
+        "reason": "Check later updates and resolution for both specifically identified SmartData issues.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "status",
+            "qi_text": "MonitorForce high latency alert generation alert processing delays"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "status",
+            "qi_text": "MonitorForce corrupted log data serialization errors"
+          }
+        ],
+        "hit_doc_ids": [
+          "MonitorForce/20260706-3-808b8",
+          "MonitorForce/20260901-3-e122b",
+          "MonitorForce/20260706-4-6a557",
+          "MonitorForce/20260901-4-1d6d4",
+          "herb_map/MonitorForce",
+          "FeedbackForce/20261213-7-0efc2",
+          "MonitorForce/20260706-5-5b617",
+          "MonitorForce/20260706-2-347a9",
+          "SummarizeForce/20270529-1-1de1b",
+          "SentimentForce/20260914-1-6e533",
+          "MonitorForce/20260706-10-0913a",
+          "MonitorForce/20260706-6-ecb67",
+          "MonitorForce/20260706-0-fe436",
+          "MonitorForce/20260706-1-be218",
+          "MonitorForce/20260901-5-e48ec",
+          "ForecastForce/20261020-5-e787d",
+          "MonitorForce/20260706-9-3a451",
+          "MonitorForce/20260706-7-cfd48",
+          "ConnectForce/20260709-1-90bfb",
+          "MonitorForce/20260822-1-07c2b",
+          "MonitorForce/20260822-6-8dbbf",
+          "MonitorForce/20260822-3-4e448",
+          "MonitorForce/20260822-2-8bc35",
+          "MonitorForce/20260822-4-7cf58",
+          "SentimentForce/20260830-3-8cb99"
+        ],
+        "hit_chunk_ids": [
+          "MonitorForce/20260706-3-808b8::sec_1::c_0",
+          "MonitorForce/20260901-3-e122b::sec_1::c_0",
+          "MonitorForce/20260706-4-6a557::sec_1::c_0",
+          "MonitorForce/20260901-4-1d6d4::sec_1::c_0",
+          "herb_map/MonitorForce::sec_6::c_1",
+          "FeedbackForce/20261213-7-0efc2::sec_1::c_0",
+          "MonitorForce/20260706-5-5b617::sec_1::c_0",
+          "MonitorForce/20260706-2-347a9::sec_1::c_0",
+          "SummarizeForce/20270529-1-1de1b::sec_1::c_0",
+          "SentimentForce/20260914-1-6e533::sec_1::c_0",
+          "MonitorForce/20260706-10-0913a::sec_1::c_0",
+          "MonitorForce/20260706-6-ecb67::sec_1::c_0",
+          "MonitorForce/20260706-0-fe436::sec_1::c_0",
+          "MonitorForce/20260706-1-be218::sec_1::c_0",
+          "MonitorForce/20260901-5-e48ec::sec_1::c_0",
+          "ForecastForce/20261020-5-e787d::sec_1::c_0",
+          "MonitorForce/20260706-9-3a451::sec_1::c_0",
+          "MonitorForce/20260706-7-cfd48::sec_1::c_0",
+          "ConnectForce/20260709-1-90bfb::sec_1::c_0",
+          "MonitorForce/20260822-1-07c2b::sec_1::c_0",
+          "MonitorForce/20260822-6-8dbbf::sec_1::c_0",
+          "MonitorForce/20260822-3-4e448::sec_1::c_0",
+          "MonitorForce/20260822-2-8bc35::sec_1::c_0",
+          "MonitorForce/20260822-4-7cf58::sec_1::c_0",
+          "SentimentForce/20260830-3-8cb99::sec_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 167,
+        "layer2_hits": 0,
+        "timing_ms": 2679.28
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "MonitorForce/20260706-3-808b8",
+        "section_id": "MonitorForce/20260706-3-808b8::sec_1",
+        "receipt_id": "rcpt_c7cddc70aa62",
+        "bytes_read": 755,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "MonitorForce/20260901-3-e122b",
+        "section_id": "MonitorForce/20260901-3-e122b::sec_1",
+        "receipt_id": "rcpt_f484f9340b07",
+        "bytes_read": 755,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "herb_map/MonitorForce",
+        "section_id": "herb_map/MonitorForce::sec_4",
+        "receipt_id": "rcpt_41ef5d709b51",
+        "bytes_read": 881,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "MonitorForce/20260706-4-6a557",
+        "section_id": "MonitorForce/20260706-4-6a557::sec_1",
+        "receipt_id": "rcpt_2a8ded328d99",
+        "bytes_read": 494,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "MonitorForce/20260901-9-0b38a",
+        "section_id": "MonitorForce/20260901-9-0b38a::sec_1",
+        "receipt_id": "rcpt_7fc6f129dc43",
+        "bytes_read": 513,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_CHUNK",
+        "doc_id": "MonitorForce/20260901-4-1d6d4",
+        "chunk_id": "MonitorForce/20260901-4-1d6d4::sec_1::c_0",
+        "section_id": "MonitorForce/20260901-4-1d6d4::sec_1",
+        "receipt_id": "rcpt_bf4846fea300",
+        "bytes_read": 468,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "herb_map/MonitorForce",
+        "section_id": "herb_map/MonitorForce::sec_4",
+        "receipt_id": "rcpt_41ef5d709b51",
+        "bytes_read": 881,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "MonitorForce/20260822-5-d2b79",
+        "section_id": "MonitorForce/20260822-5-d2b79::sec_1",
+        "receipt_id": "rcpt_63f26fbad72c",
+        "bytes_read": 829,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "MonitorForce/20260706-7-cfd48",
+        "section_id": "MonitorForce/20260706-7-cfd48::sec_1",
+        "receipt_id": "rcpt_e110ca1d8090",
+        "bytes_read": 516,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "MonitorForce/20260706-9-3a451",
+        "section_id": "MonitorForce/20260706-9-3a451::sec_1",
+        "receipt_id": "rcpt_5832603d575b",
+        "bytes_read": 416,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "MonitorForce/20260901-8-6a8c6",
+        "section_id": "MonitorForce/20260901-8-6a8c6::sec_1",
+        "receipt_id": "rcpt_38035721f2f0",
+        "bytes_read": 422,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "MonitorForce/20260901-5-e48ec",
+        "section_id": "MonitorForce/20260901-5-e48ec::sec_1",
+        "receipt_id": "rcpt_863266c9fa90",
+        "bytes_read": 794,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "MonitorForce/20260706-5-5b617",
+        "section_id": "MonitorForce/20260706-5-5b617::sec_1",
+        "receipt_id": "rcpt_9dce4c6cd54a",
+        "bytes_read": 766,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Find SmartData reported MonitorForce issues and their resolution status across documents.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 165,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "cust-0070",
+          "cust-0055",
+          "kate garcia",
+          "cust",
+          "tom irwin",
+          "2026-08-22t07",
+          "2026-09-01t11",
+          "20260706-3-808b8",
+          "808b8",
+          "2026-07-07t03",
+          "alert processing system",
+          "bug-alicetaylor-monitorforce",
+          "attention",
+          "detecting",
+          "reporting",
+          "data scientist",
+          "delay",
+          "20260901-0-05328",
+          "20260706-7-cfd48",
+          "cfd48"
+        ],
+        "protected_seed_doc_ids": [
+          "herb_map/MonitorForce",
+          "MonitorForce/20260901-3-e122b",
+          "MonitorForce/20260706-3-808b8",
+          "MonitorForce/20260413-7-4344e",
+          "MonitorForce/20260511-4-9319c",
+          "MonitorForce/20260822-9-64b89",
+          "MonitorForce/20260822-8-bcd7b",
+          "MonitorForce/20260706-7-cfd48",
+          "MonitorForce/20260706-4-6a557"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "metadata/customers_data",
+          "MonitorForce/20260706-3-808b8",
+          "MonitorForce/20260901-3-e122b",
+          "herb_map/MonitorForce",
+          "MonitorForce/20260706-6-ecb67",
+          "MonitorForce/20260901-2-bc29b",
+          "ContextForce/20260829-4-fad69",
+          "MonitorForce/20260822-1-07c2b",
+          "herb_map/ContextForce",
+          "ContentForce/20260803-5-58a60",
+          "herb_map/SentimentForce",
+          "MonitorForce/20260706-4-6a557",
+          "herb_map/MonitorForce",
+          "MonitorForce/20260822-9-64b89",
+          "MonitorForce/20260901-9-0b38a",
+          "MonitorForce/20260822-3-4e448",
+          "MonitorForce/20260317-1-5f2c8",
+          "MonitorForce/20260822-5-d2b79",
+          "MonitorForce/20260706-0-fe436",
+          "herb_map/ContentForce",
+          "SentimentForce/20260328-4-12f33",
+          "MonitorForce/20260901-0-05328",
+          "MonitorForce/20260511-4-9319c",
+          "ContentForce/20260803-3-a0349",
+          "MonitorForce/20260822-0-b695e"
+        ],
+        "hit_chunk_ids": [
+          "metadata/customers_data::sec_5::c_0",
+          "MonitorForce/20260706-3-808b8::sec_1::c_0",
+          "MonitorForce/20260901-3-e122b::sec_1::c_0",
+          "herb_map/MonitorForce::sec_4::c_0",
+          "MonitorForce/20260706-6-ecb67::sec_1::c_0",
+          "MonitorForce/20260901-2-bc29b::sec_1::c_0",
+          "ContextForce/20260829-4-fad69::sec_1::c_0",
+          "MonitorForce/20260822-1-07c2b::sec_1::c_0",
+          "herb_map/ContextForce::sec_4::c_0",
+          "ContentForce/20260803-5-58a60::sec_1::c_0",
+          "herb_map/SentimentForce::sec_4::c_0",
+          "MonitorForce/20260706-4-6a557::sec_1::c_0",
+          "herb_map/MonitorForce::sec_5::c_0",
+          "MonitorForce/20260822-9-64b89::sec_1::c_0",
+          "MonitorForce/20260901-9-0b38a::sec_1::c_0",
+          "MonitorForce/20260822-3-4e448::sec_1::c_0",
+          "MonitorForce/20260317-1-5f2c8::sec_1::c_0",
+          "MonitorForce/20260822-5-d2b79::sec_1::c_0",
+          "MonitorForce/20260706-0-fe436::sec_1::c_0",
+          "herb_map/ContentForce::sec_4::c_0",
+          "SentimentForce/20260328-4-12f33::sec_1::c_0",
+          "MonitorForce/20260901-0-05328::sec_1::c_0",
+          "MonitorForce/20260511-4-9319c::sec_1::c_0",
+          "ContentForce/20260803-3-a0349::sec_1::c_0",
+          "MonitorForce/20260822-0-b695e::sec_1::c_0"
+        ],
+        "timing_ms": 1732.06
+      },
+      {
+        "reason": "Check later updates and resolution for both specifically identified SmartData issues.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 167,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "corrupted log data due",
+          "database logging system",
+          "serialized",
+          "affecting",
+          "storage",
+          "alert processing system",
+          "during",
+          "detecting",
+          "delay",
+          "generating",
+          "suppressing",
+          "suppression",
+          "incorrectly",
+          "logging",
+          "causing",
+          "affects",
+          "alerts",
+          "dive",
+          "cust-0055",
+          "actual"
+        ],
+        "protected_seed_doc_ids": [
+          "MonitorForce/20260822-6-8dbbf",
+          "MonitorForce/20260822-4-7cf58",
+          "MonitorForce/20260822-2-8bc35",
+          "MonitorForce/20260706-3-808b8",
+          "MonitorForce/20260706-4-6a557",
+          "MonitorForce/20260901-5-e48ec",
+          "MonitorForce/20260901-1-e98d0",
+          "MonitorForce/20260901-6-f51c9",
+          "MonitorForce/20260901-2-bc29b"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "MonitorForce/20260706-3-808b8",
+          "MonitorForce/20260901-3-e122b",
+          "MonitorForce/20260706-4-6a557",
+          "MonitorForce/20260901-4-1d6d4",
+          "herb_map/MonitorForce",
+          "FeedbackForce/20261213-7-0efc2",
+          "MonitorForce/20260706-5-5b617",
+          "MonitorForce/20260706-2-347a9",
+          "SummarizeForce/20270529-1-1de1b",
+          "SentimentForce/20260914-1-6e533",
+          "MonitorForce/20260706-10-0913a",
+          "MonitorForce/20260706-6-ecb67",
+          "MonitorForce/20260706-0-fe436",
+          "MonitorForce/20260706-1-be218",
+          "MonitorForce/20260901-5-e48ec",
+          "ForecastForce/20261020-5-e787d",
+          "MonitorForce/20260706-9-3a451",
+          "MonitorForce/20260706-7-cfd48",
+          "ConnectForce/20260709-1-90bfb",
+          "MonitorForce/20260822-1-07c2b",
+          "MonitorForce/20260822-6-8dbbf",
+          "MonitorForce/20260822-3-4e448",
+          "MonitorForce/20260822-2-8bc35",
+          "MonitorForce/20260822-4-7cf58",
+          "SentimentForce/20260830-3-8cb99"
+        ],
+        "hit_chunk_ids": [
+          "MonitorForce/20260706-3-808b8::sec_1::c_0",
+          "MonitorForce/20260901-3-e122b::sec_1::c_0",
+          "MonitorForce/20260706-4-6a557::sec_1::c_0",
+          "MonitorForce/20260901-4-1d6d4::sec_1::c_0",
+          "herb_map/MonitorForce::sec_6::c_1",
+          "FeedbackForce/20261213-7-0efc2::sec_1::c_0",
+          "MonitorForce/20260706-5-5b617::sec_1::c_0",
+          "MonitorForce/20260706-2-347a9::sec_1::c_0",
+          "SummarizeForce/20270529-1-1de1b::sec_1::c_0",
+          "SentimentForce/20260914-1-6e533::sec_1::c_0",
+          "MonitorForce/20260706-10-0913a::sec_1::c_0",
+          "MonitorForce/20260706-6-ecb67::sec_1::c_0",
+          "MonitorForce/20260706-0-fe436::sec_1::c_0",
+          "MonitorForce/20260706-1-be218::sec_1::c_0",
+          "MonitorForce/20260901-5-e48ec::sec_1::c_0",
+          "ForecastForce/20261020-5-e787d::sec_1::c_0",
+          "MonitorForce/20260706-9-3a451::sec_1::c_0",
+          "MonitorForce/20260706-7-cfd48::sec_1::c_0",
+          "ConnectForce/20260709-1-90bfb::sec_1::c_0",
+          "MonitorForce/20260822-1-07c2b::sec_1::c_0",
+          "MonitorForce/20260822-6-8dbbf::sec_1::c_0",
+          "MonitorForce/20260822-3-4e448::sec_1::c_0",
+          "MonitorForce/20260822-2-8bc35::sec_1::c_0",
+          "MonitorForce/20260822-4-7cf58::sec_1::c_0",
+          "SentimentForce/20260830-3-8cb99::sec_1::c_0"
+        ],
+        "timing_ms": 2679.28
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 89,
+        "output": 168,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 6401
+      },
+      {
+        "turn_index": 1,
+        "input": 13756,
+        "output": 339,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 14095
+      },
+      {
+        "turn_index": 2,
+        "input": 3170,
+        "output": 347,
+        "cache_read": 13952,
+        "cache_write": 0,
+        "total_tokens": 17469
+      },
+      {
+        "turn_index": 3,
+        "input": 11175,
+        "output": 254,
+        "cache_read": 6016,
+        "cache_write": 0,
+        "total_tokens": 17445
+      },
+      {
+        "turn_index": 4,
+        "input": 11214,
+        "output": 769,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 15183
+      },
+      {
+        "turn_index": 0,
+        "input": 474,
+        "output": 63,
+        "cache_read": 17280,
+        "cache_write": 0,
+        "total_tokens": 17817
+      },
+      {
+        "turn_index": 1,
+        "input": 820,
+        "output": 419,
+        "cache_read": 17664,
+        "cache_write": 0,
+        "total_tokens": 18903
+      },
+      {
+        "turn_index": 2,
+        "input": 10101,
+        "output": 309,
+        "cache_read": 6016,
+        "cache_write": 0,
+        "total_tokens": 16426
+      },
+      {
+        "turn_index": 7,
+        "input": 5664,
+        "output": 312,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 5976
+      }
+    ],
+    "preDeliverySkippedTopRankReasons": [
+      {
+        "doc_id": "metadata/customers_data",
+        "rank": 1,
+        "verdict": "EXCLUDE",
+        "reason": "This [SKIPPED_HIGHER_RANK] customer-directory entry identifies SmartData personnel but does not itself report MonitorForce issues."
+      },
+      {
+        "doc_id": "MonitorForce/20260706-6-ecb67",
+        "rank": 5,
+        "verdict": "MUST_READ",
+        "reason": "This distinct [SAME_TITLE_AS_READ] July thread passage may contain additional issue or status information relevant to the SmartData alert-delay investigation."
+      },
+      {
+        "doc_id": "MonitorForce/20260901-2-bc29b",
+        "rank": 6,
+        "verdict": "MUST_READ",
+        "reason": "This distinct [SAME_TITLE_AS_READ] September thread passage may clarify the customer or status of a reported issue."
+      },
+      {
+        "doc_id": "MonitorForce/20260706-5-5b617",
+        "rank": 7,
+        "verdict": "EXCLUDE",
+        "reason": "The verified MonitorForce customer map associates this [SAME_TITLE_AS_READ] passage with FusionTech rather than SmartData."
+      },
+      {
+        "doc_id": "MonitorForce/20260822-1-07c2b",
+        "rank": 8,
+        "verdict": "EXCLUDE",
+        "reason": "The verified MonitorForce customer map associates this [SAME_TITLE_AS_READ] passage with TechCorp rather than SmartData."
+      },
+      {
+        "doc_id": "MonitorForce/20260706-2-347a9",
+        "rank": 8,
+        "verdict": "MUST_READ",
+        "reason": "This distinct [SAME_TITLE_AS_READ] July thread passage could identify the customer or status of another reported issue."
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_c7cddc70aa62",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "MonitorForce/20260706-3-808b8",
+      "doc_version": "dv_fa0c97916d",
+      "section_id": "MonitorForce/20260706-3-808b8::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          755
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "fa0c97916dec"
+    },
+    {
+      "receipt_id": "rcpt_f484f9340b07",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "MonitorForce/20260901-3-e122b",
+      "doc_version": "dv_722ec4aafd",
+      "section_id": "MonitorForce/20260901-3-e122b::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          755
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "722ec4aafde9"
+    },
+    {
+      "receipt_id": "rcpt_41ef5d709b51",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "herb_map/MonitorForce",
+      "doc_version": "dv_e87eff6c0e",
+      "section_id": "herb_map/MonitorForce::sec_4",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          6266,
+          7147
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "124bb2ae5625"
+    },
+    {
+      "receipt_id": "rcpt_2a8ded328d99",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "MonitorForce/20260706-4-6a557",
+      "doc_version": "dv_41dd73000c",
+      "section_id": "MonitorForce/20260706-4-6a557::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          494
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "41dd73000cce"
+    },
+    {
+      "receipt_id": "rcpt_7fc6f129dc43",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "MonitorForce/20260901-9-0b38a",
+      "doc_version": "dv_d5836a5a6d",
+      "section_id": "MonitorForce/20260901-9-0b38a::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          513
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "d5836a5a6d19"
+    },
+    {
+      "receipt_id": "rcpt_bf4846fea300",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "MonitorForce/20260901-4-1d6d4",
+      "doc_version": "dv_4b4b126cb5",
+      "section_id": "MonitorForce/20260901-4-1d6d4::sec_1",
+      "read_scope": "CHUNK",
+      "actual_read_ranges": [
+        [
+          0,
+          468
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "4b4b126cb5a9"
+    },
+    {
+      "receipt_id": "rcpt_63f26fbad72c",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "MonitorForce/20260822-5-d2b79",
+      "doc_version": "dv_f0c105bddd",
+      "section_id": "MonitorForce/20260822-5-d2b79::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          829
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "f0c105bdddb6"
+    },
+    {
+      "receipt_id": "rcpt_e110ca1d8090",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "MonitorForce/20260706-7-cfd48",
+      "doc_version": "dv_b0b773bd5e",
+      "section_id": "MonitorForce/20260706-7-cfd48::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          516
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "b0b773bd5e75"
+    },
+    {
+      "receipt_id": "rcpt_5832603d575b",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "MonitorForce/20260706-9-3a451",
+      "doc_version": "dv_69a138db4e",
+      "section_id": "MonitorForce/20260706-9-3a451::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          416
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "69a138db4e9f"
+    },
+    {
+      "receipt_id": "rcpt_38035721f2f0",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "MonitorForce/20260901-8-6a8c6",
+      "doc_version": "dv_3cfe4e2f2e",
+      "section_id": "MonitorForce/20260901-8-6a8c6::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          422
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "3cfe4e2f2e39"
+    },
+    {
+      "receipt_id": "rcpt_863266c9fa90",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "MonitorForce/20260901-5-e48ec",
+      "doc_version": "dv_76bb10de8a",
+      "section_id": "MonitorForce/20260901-5-e48ec::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          794
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "76bb10de8aaa"
+    },
+    {
+      "receipt_id": "rcpt_9dce4c6cd54a",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "MonitorForce/20260706-5-5b617",
+      "doc_version": "dv_c49d693c0a",
+      "section_id": "MonitorForce/20260706-5-5b617::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          766
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "c49d693c0aa0"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_2d48948492c343fab4ba0785216be1ea|fc_0b196954c8fcdd07016b0f278ef92487d298bca4a9eff90e52",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_2d48948492c343fab4ba0785216be1ea|fc_0b196954c8fcdd07016b0f278ef92487d298bca4a9eff90e52",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "metadata/customers_data",
+          "MonitorForce/20260706-3-808b8",
+          "MonitorForce/20260901-3-e122b",
+          "herb_map/MonitorForce",
+          "MonitorForce/20260706-6-ecb67",
+          "MonitorForce/20260901-2-bc29b",
+          "ContextForce/20260829-4-fad69",
+          "MonitorForce/20260822-1-07c2b",
+          "herb_map/ContextForce",
+          "ContentForce/20260803-5-58a60",
+          "herb_map/SentimentForce",
+          "MonitorForce/20260706-4-6a557",
+          "MonitorForce/20260822-9-64b89",
+          "MonitorForce/20260901-9-0b38a",
+          "MonitorForce/20260822-3-4e448",
+          "MonitorForce/20260317-1-5f2c8",
+          "MonitorForce/20260822-5-d2b79",
+          "MonitorForce/20260706-0-fe436",
+          "herb_map/ContentForce",
+          "SentimentForce/20260328-4-12f33",
+          "MonitorForce/20260901-0-05328",
+          "MonitorForce/20260511-4-9319c",
+          "ContentForce/20260803-3-a0349",
+          "MonitorForce/20260822-0-b695e"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/24 | snapshot=snap_herb_v11_ee0843b8b4 | profile=adaptive_hybrid | raw_hits=25 (pool=165) | mode=SORT_ONLY | jev_reranked=true | 1732.06ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=24 | candidate_pool=165 | Advice: Hits span many "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_a00095d018ab4e37b56414e67e8ba8ab|fc_02cebf15658b0398016b0f27959c1087d28d2a953adc958ad1",
+          "name": "read_node",
+          "docId": "MonitorForce/20260706-3-808b8",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_239d2e2eb532466fbfd83865e96456d6|fc_02cebf15658b0398016b0f279b67c887d290b00116d1900718",
+          "name": "read_node",
+          "docId": "MonitorForce/20260901-3-e122b",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_c8ae7290c19d4c57b397e363d870a727|fc_02cebf15658b0398016b0f279b67c887d2aac8706bdb884c43",
+          "name": "read_node",
+          "docId": "herb_map/MonitorForce",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_709ad7a4c2ea4e6c93532a57d35bf307|fc_02cebf15658b0398016b0f279b67cc87d2bee295a57398ceda",
+          "name": "read_node",
+          "docId": "MonitorForce/20260706-4-6a557",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_308aae55c9ef4d0690d7242a7df3201d|fc_02cebf15658b0398016b0f279b67cc87d2892ea42efb48a436",
+          "name": "read_node",
+          "docId": "MonitorForce/20260901-9-0b38a",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_21a2d1205f114d60aae379495d4ca1a6|fc_02cebf15658b0398016b0f279b67cc87d28824976c09ed9295",
+          "name": "query_entity_ledger"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_a00095d018ab4e37b56414e67e8ba8ab|fc_02cebf15658b0398016b0f27959c1087d28d2a953adc958ad1",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "MonitorForce/20260706-3-808b8"
+        ],
+        "receiptIds": [
+          "rcpt_c7cddc70aa62"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=MonitorForce/20260706-3-808b8 \"[MonitorForce | slack] bug-alicetaylor-MonitorForce\" | path=\"[MonitorForce | slack] bug-alicetaylor-MonitorForce > [MonitorForce | slack] bug-alicetaylor-MonitorForce\"]\n[ReadReceipt: rcpt_c7cddc70aa62 | doc_cite=[MonitorForce/20260"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_239d2e2eb532466fbfd83865e96456d6|fc_02cebf15658b0398016b0f279b67c887d290b00116d1900718",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "MonitorForce/20260901-3-e122b"
+        ],
+        "receiptIds": [
+          "rcpt_f484f9340b07"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=MonitorForce/20260901-3-e122b \"[MonitorForce | slack] bug-bobmiller-MonitorForce\" | path=\"[MonitorForce | slack] bug-bobmiller-MonitorForce > [MonitorForce | slack] bug-bobmiller-MonitorForce\"]\n[ReadReceipt: rcpt_f484f9340b07 | doc_cite=[MonitorForce/20260901-3-"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c8ae7290c19d4c57b397e363d870a727|fc_02cebf15658b0398016b0f279b67c887d2aac8706bdb884c43",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "herb_map/MonitorForce"
+        ],
+        "receiptIds": [
+          "rcpt_41ef5d709b51"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=herb_map/MonitorForce \"[HERB Entity & Artifact Map] MonitorForce\" | path=\"[HERB Entity & Artifact Map] MonitorForce > MonitorForce — Entity & Artifact Navigation Map > Observed Customers (Resolved via metadata/customers_data)\"]\n[ReadReceipt: rcpt_41ef5d709b51 | "
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_709ad7a4c2ea4e6c93532a57d35bf307|fc_02cebf15658b0398016b0f279b67cc87d2bee295a57398ceda",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "MonitorForce/20260706-4-6a557"
+        ],
+        "receiptIds": [
+          "rcpt_2a8ded328d99"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=MonitorForce/20260706-4-6a557 \"[MonitorForce | slack] bug-alicetaylor-MonitorForce\" | path=\"[MonitorForce | slack] bug-alicetaylor-MonitorForce > [MonitorForce | slack] bug-alicetaylor-MonitorForce\"]\n[ReadReceipt: rcpt_2a8ded328d99 | doc_cite=[MonitorForce/20260"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_308aae55c9ef4d0690d7242a7df3201d|fc_02cebf15658b0398016b0f279b67cc87d2892ea42efb48a436",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "MonitorForce/20260901-9-0b38a"
+        ],
+        "receiptIds": [
+          "rcpt_7fc6f129dc43"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=MonitorForce/20260901-9-0b38a \"[MonitorForce | slack] bug-bobmiller-MonitorForce\" | path=\"[MonitorForce | slack] bug-bobmiller-MonitorForce > [MonitorForce | slack] bug-bobmiller-MonitorForce\"]\n[ReadReceipt: rcpt_7fc6f129dc43 | doc_cite=[MonitorForce/20260901-9-"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_21a2d1205f114d60aae379495d4ca1a6|fc_02cebf15658b0398016b0f279b67cc87d28824976c09ed9295",
+        "toolName": "query_entity_ledger",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[Entity Ledger Query | matches=0]\nNo matching `kg_events` entries found; try broader terms or `bm25_search`."
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_de3f7bfba34b423885376e5ddaa1c4f9|fc_0da782bacfbad73e016b0f279e0e2487d2b88688b524adee93",
+          "name": "query_entity_ledger"
+        },
+        {
+          "id": "call_00fef7c19b87419699cedf53b112b46e|fc_0da782bacfbad73e016b0f27a3f5b887d282a56d266deb6f95",
+          "name": "query_entity_ledger"
+        },
+        {
+          "id": "call_84fdbe799f064865898f68cff0b96d03|fc_0da782bacfbad73e016b0f27a3f5b887d2a1c59d7eded457dc",
+          "name": "read_node",
+          "docId": "MonitorForce/20260901-4-1d6d4",
+          "action": "READ_CHUNK"
+        },
+        {
+          "id": "call_f704905447a24209a41cc79d72b158b7|fc_0da782bacfbad73e016b0f27a3f5b887d2bf7e9e46ccab864a",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_de3f7bfba34b423885376e5ddaa1c4f9|fc_0da782bacfbad73e016b0f279e0e2487d2b88688b524adee93",
+        "toolName": "query_entity_ledger",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[Entity Ledger Query | matches=0]\nNo matching `kg_events` entries found; try broader terms or `bm25_search`."
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_00fef7c19b87419699cedf53b112b46e|fc_0da782bacfbad73e016b0f27a3f5b887d282a56d266deb6f95",
+        "toolName": "query_entity_ledger",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[Entity Ledger Query | matches=1]\n[2026-09-01] (IN_PROGRESS) Entity=\"Corrupted Log Data Due to Serialization Errors\" | actor=Bob Miller and Julia Davis | source=[MonitorForce/20260901-3-e122b#L7-L10] | Bob Miller reported the log corruption and asked Julia Davis to handle it; Julia agreed to investi"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_84fdbe799f064865898f68cff0b96d03|fc_0da782bacfbad73e016b0f27a3f5b887d2a1c59d7eded457dc",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "MonitorForce/20260901-4-1d6d4"
+        ],
+        "receiptIds": [
+          "rcpt_bf4846fea300"
+        ],
+        "textPreview": "[read_node READ_CHUNK | doc=MonitorForce/20260901-4-1d6d4 \"[MonitorForce | slack] bug-bobmiller-MonitorForce\" | path=\"[MonitorForce | slack] bug-bobmiller-MonitorForce > [MonitorForce | slack] bug-bobmiller-MonitorForce\"]\n[ReadReceipt: rcpt_bf4846fea300 | doc_cite=[MonitorForce/20260901-4-1d6d4#L1-L"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_f704905447a24209a41cc79d72b158b7|fc_0da782bacfbad73e016b0f27a3f5b887d2bf7e9e46ccab864a",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "MonitorForce/20260706-3-808b8",
+          "MonitorForce/20260901-3-e122b",
+          "MonitorForce/20260706-4-6a557",
+          "MonitorForce/20260901-4-1d6d4",
+          "herb_map/MonitorForce",
+          "FeedbackForce/20261213-7-0efc2",
+          "MonitorForce/20260706-5-5b617",
+          "MonitorForce/20260706-2-347a9",
+          "SummarizeForce/20270529-1-1de1b",
+          "SentimentForce/20260914-1-6e533",
+          "MonitorForce/20260706-10-0913a",
+          "MonitorForce/20260706-6-ecb67",
+          "MonitorForce/20260706-0-fe436",
+          "MonitorForce/20260706-1-be218",
+          "MonitorForce/20260901-5-e48ec",
+          "ForecastForce/20261020-5-e787d",
+          "MonitorForce/20260706-9-3a451",
+          "MonitorForce/20260706-7-cfd48",
+          "ConnectForce/20260709-1-90bfb",
+          "MonitorForce/20260822-1-07c2b",
+          "MonitorForce/20260822-6-8dbbf",
+          "MonitorForce/20260822-3-4e448",
+          "MonitorForce/20260822-2-8bc35",
+          "MonitorForce/20260822-4-7cf58",
+          "SentimentForce/20260830-3-8cb99"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_herb_v11_ee0843b8b4 | profile=adaptive_hybrid | raw_hits=25 (pool=167) | mode=SORT_ONLY | jev_reranked=true | 2679.28ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=167 | Advice: Hits span many "
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "The available MonitorForce records identify **two SmartData-impacting issues with no documented resolution**:\n\n| Issue | Impact | Last documented action |\n|---|---|---|\n| **High Latency in Alert Generation** | Alerts are delayed after performance issues are detected, affecting the Alert Processing System and SmartData’s Kate Garcia (CUST-0070). [MonitorForce/20260706-3-808b8#L7-L10] | Ian Smith agreed to investigate the delays on July 7, 2026. [MonitorForce/20260706-4-6a557#L7-L9] |\n| **Corrupted Log Data Due to Serialization Errors** | Serialized log data becomes corrupted during storage, aff"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nInspect the remainder of the partially read MonitorForce map's observed-customer list for every SmartData customer and verify any additional linked issue records. Read the three identified distinct t"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_5f9eccd35c334efd84fa9754b0f4c697|fc_02148c87eadd1a00016b0f27b97b1c87d29b0043eff0ebdfb5",
+          "name": "read_node",
+          "docId": "herb_map/MonitorForce",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_5f9eccd35c334efd84fa9754b0f4c697|fc_02148c87eadd1a00016b0f27b97b1c87d29b0043eff0ebdfb5",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "herb_map/MonitorForce"
+        ],
+        "receiptIds": [
+          "rcpt_41ef5d709b51"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=herb_map/MonitorForce \"[HERB Entity & Artifact Map] MonitorForce\" | path=\"[HERB Entity & Artifact Map] MonitorForce > MonitorForce — Entity & Artifact Navigation Map > Observed Customers (Resolved via metadata/customers_data)\"]\n[ReadReceipt: rcpt_41ef5d709b51 | "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_83870df00de94c6db8e3591b82b0c680|fc_0c47556f00db93ca016b0f27bf54cc87d294c8eab1abd37a1e",
+          "name": "read_node",
+          "docId": "MonitorForce/20260822-5-d2b79",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_f9f063c95ee24c95a670679c19232bb0|fc_0c47556f00db93ca016b0f27c4150c87d29a08774f7f90cc3b",
+          "name": "read_node",
+          "docId": "MonitorForce/20260706-7-cfd48",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_4704a55b2b6e46cda0f72c1873688f39|fc_0c47556f00db93ca016b0f27c4150c87d2a857949167f574ae",
+          "name": "read_node",
+          "docId": "MonitorForce/20260706-9-3a451",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_e950c57c8e6d47ea88bf21b2637f319d|fc_0c47556f00db93ca016b0f27c4150c87d2a4d7bed84f685213",
+          "name": "read_node",
+          "docId": "MonitorForce/20260901-8-6a8c6",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_9d8575cc69e14964b919f9119c4a4467|fc_0c47556f00db93ca016b0f27c4150c87d289a66b4ffad29f19",
+          "name": "read_node",
+          "docId": "MonitorForce/20260901-5-e48ec",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_623c937cc0f74a788cc4eaf7eae3fa04|fc_0c47556f00db93ca016b0f27c4150c87d29d0982e171629125",
+          "name": "read_node",
+          "docId": "MonitorForce/20260706-5-5b617",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_83870df00de94c6db8e3591b82b0c680|fc_0c47556f00db93ca016b0f27bf54cc87d294c8eab1abd37a1e",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "MonitorForce/20260822-5-d2b79"
+        ],
+        "receiptIds": [
+          "rcpt_63f26fbad72c"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=MonitorForce/20260822-5-d2b79 \"[MonitorForce | slack] bug-bobmiller-MonitorForce\" | path=\"[MonitorForce | slack] bug-bobmiller-MonitorForce > [MonitorForce | slack] bug-bobmiller-MonitorForce\"]\n[ReadReceipt: rcpt_63f26fbad72c | doc_cite=[MonitorForce/20260822-5-"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_f9f063c95ee24c95a670679c19232bb0|fc_0c47556f00db93ca016b0f27c4150c87d29a08774f7f90cc3b",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "MonitorForce/20260706-7-cfd48"
+        ],
+        "receiptIds": [
+          "rcpt_e110ca1d8090"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=MonitorForce/20260706-7-cfd48 \"[MonitorForce | slack] bug-alicetaylor-MonitorForce\" | path=\"[MonitorForce | slack] bug-alicetaylor-MonitorForce > [MonitorForce | slack] bug-alicetaylor-MonitorForce\"]\n[ReadReceipt: rcpt_e110ca1d8090 | doc_cite=[MonitorForce/20260"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_4704a55b2b6e46cda0f72c1873688f39|fc_0c47556f00db93ca016b0f27c4150c87d2a857949167f574ae",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "MonitorForce/20260706-9-3a451"
+        ],
+        "receiptIds": [
+          "rcpt_5832603d575b"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=MonitorForce/20260706-9-3a451 \"[MonitorForce | slack] bug-alicetaylor-MonitorForce\" | path=\"[MonitorForce | slack] bug-alicetaylor-MonitorForce > [MonitorForce | slack] bug-alicetaylor-MonitorForce\"]\n[ReadReceipt: rcpt_5832603d575b | doc_cite=[MonitorForce/20260"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_e950c57c8e6d47ea88bf21b2637f319d|fc_0c47556f00db93ca016b0f27c4150c87d2a4d7bed84f685213",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "MonitorForce/20260901-8-6a8c6"
+        ],
+        "receiptIds": [
+          "rcpt_38035721f2f0"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=MonitorForce/20260901-8-6a8c6 \"[MonitorForce | slack] bug-bobmiller-MonitorForce\" | path=\"[MonitorForce | slack] bug-bobmiller-MonitorForce > [MonitorForce | slack] bug-bobmiller-MonitorForce\"]\n[ReadReceipt: rcpt_38035721f2f0 | doc_cite=[MonitorForce/20260901-8-"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_9d8575cc69e14964b919f9119c4a4467|fc_0c47556f00db93ca016b0f27c4150c87d289a66b4ffad29f19",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "MonitorForce/20260901-5-e48ec"
+        ],
+        "receiptIds": [
+          "rcpt_863266c9fa90"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=MonitorForce/20260901-5-e48ec \"[MonitorForce | slack] bug-bobmiller-MonitorForce\" | path=\"[MonitorForce | slack] bug-bobmiller-MonitorForce > [MonitorForce | slack] bug-bobmiller-MonitorForce\"]\n[ReadReceipt: rcpt_863266c9fa90 | doc_cite=[MonitorForce/20260901-5-"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_623c937cc0f74a788cc4eaf7eae3fa04|fc_0c47556f00db93ca016b0f27c4150c87d29d0982e171629125",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "MonitorForce/20260706-5-5b617"
+        ],
+        "receiptIds": [
+          "rcpt_9dce4c6cd54a"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=MonitorForce/20260706-5-5b617 \"[MonitorForce | slack] bug-alicetaylor-MonitorForce\" | path=\"[MonitorForce | slack] bug-alicetaylor-MonitorForce > [MonitorForce | slack] bug-alicetaylor-MonitorForce\"]\n[ReadReceipt: rcpt_9dce4c6cd54a | doc_cite=[MonitorForce/20260"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "The available MonitorForce records identify **two SmartData-impacting issues without a documented resolution**:\n\n| Issue | Impact | Last documented status |\n|---|---|---|\n| **High Latency in Alert Generation** | Alerts are delayed after performance issues are detected, affecting the Alert Processing System and SmartData’s Kate Garcia (CUST-0070). [MonitorForce/20260706-3-808b8#L1-L10] | Ian Smith agreed to investigate the processing delays on July 7, 2026, and subsequently confirmed he was on it. [MonitorForce/20260706-4-6a557#L1-L9] [MonitorForce/20260706-9-3a451#L1-L9] |\n| **Corrupted Log Da"
+    }
+  ]
+}

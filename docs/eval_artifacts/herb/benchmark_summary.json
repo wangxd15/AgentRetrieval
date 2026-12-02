@@ -1,0 +1,225 @@
+{
+  "main_agent_model": "gpt-6.1-terra",
+  "main_agent_thinking_level": "medium",
+  "queries_path": "<AR_VAR_DIR>/normalized_benchmarks/herb/queries.dev.normalized.jsonl,<AR_VAR_DIR>/normalized_benchmarks/herb/queries.holdout.normalized.jsonl,<AR_VAR_DIR>/normalized_benchmarks/herb/queries.test.normalized.jsonl",
+  "sample_count": 100,
+  "run_dir": "<AR_VAR_DIR>/runs/v13_1_wave2_300q/agent_w5_adaptive_hybrid_herb",
+  "pass_rate": 0.92,
+  "pass_count": 92,
+  "total_evaluated": 100,
+  "process_compliance_rate": 1,
+  "mean_evidence_recall_at_k": 0.5264,
+  "mean_nugget_coverage_ratio": 0.9105,
+  "avg_tokens_per_query": 132559.9,
+  "avg_search_calls_per_query": 1.55,
+  "avg_read_node_calls_per_query": 12.75,
+  "avg_wall_clock_ms": 52197.7,
+  "verdict_counts": {
+    "PASS": 92,
+    "FAIL_TOOL_LOOP": 0,
+    "FAIL_TRAJECTORY": 0,
+    "FAIL_OUTCOME_GT": 8
+  },
+  "funnel_counts": {
+    "NONE": 92,
+    "F1_LEXICAL_MISS": 0,
+    "F2_BRIDGE_MISS": 8,
+    "F3_PRUNED_EARLY": 0,
+    "F4_SYNTHESIS_OMISSION": 0,
+    "F5_PREMATURE_OR_LOOP": 0
+  },
+  "diagnostics": {
+    "judge_tier_counts": {
+      "tier1_exact": 7,
+      "tier2_coverage": 57,
+      "tier3_llm_judge": 36,
+      "tier3_offline_fallback": 0
+    },
+    "unanswerable_total": 0,
+    "unanswerable_pass_rate": null,
+    "scope_violations_on_scoped_queries": 0,
+    "total_m3_search_calls": 155,
+    "sag2_activated_calls": 148,
+    "sag2_activation_rate": 0.9548,
+    "total_local_window_hits": 0,
+    "slot_graph_updates": 0,
+    "blocked_slot_attempts": 0,
+    "semantic_verifier_checks": 0,
+    "semantic_verifier_rejections": 0,
+    "settle_repair_count": 88,
+    "schema_or_pairing_errors": 0,
+    "paper_metrics": {
+      "judge_pass_rate": 0.92,
+      "process_compliance_rate": 1,
+      "mean_doc_recall": 0.5264,
+      "mean_nugget_coverage_ratio": 0.9105,
+      "avg_tokens_per_query": 132559.9,
+      "avg_search_calls_per_query": 1.55,
+      "avg_read_node_calls_per_query": 12.75,
+      "avg_total_tool_calls_per_query": 14.3,
+      "exact_match_rate": null,
+      "token_f1": null,
+      "ans_and_all_evidence_rate": 0,
+      "joint_ans_sup_f1": null,
+      "exact_eval_count": 0,
+      "sag2_activation_rate": 0.9548,
+      "sag2_avg_hops_executed": 0.99,
+      "inspect_doc_card_calls": 11,
+      "compute_helper_calls": 0,
+      "tier1_exact_rate": 0.07,
+      "tier2_coverage_rate": 0.57,
+      "tier3_llm_judge_rate": 0.36
+    },
+    "official_sota_metrics": {
+      "benchmark_id": "herb",
+      "official_metric_name": "HERB / CorpusMap Content Quality Score (0-100)",
+      "official_headline_score_0_100": 77.14,
+      "query_count": 100,
+      "metrics": {
+        "herb_content_quality_0_100": 77.14,
+        "atomic_nugget_recall_0_100": 91.05,
+        "correctness_0_100": 45.58,
+        "rouge_l_f1_0_100": 22.4,
+        "token_f1_0_100": 38.68,
+        "answer_em_0_100": 7,
+        "artifact_recall_discovered_0_100": 52.64,
+        "artifact_recall_read_0_100": 39.04,
+        "gate_a_pass_rate_0_100": 92,
+        "official_llm_judge_acc_0_100": 87,
+        "track_b_internal_gate_pass_0_100": 92,
+        "by_product_sample": {
+          "ActionGenie": {
+            "count": 2,
+            "herb_content_quality_0_100": 67.68,
+            "doc_recall_0_100": 47.9
+          },
+          "AnomalyForce": {
+            "count": 4,
+            "herb_content_quality_0_100": 82.76,
+            "doc_recall_0_100": 59.85
+          },
+          "AutoTuneForce": {
+            "count": 3,
+            "herb_content_quality_0_100": 77.85,
+            "doc_recall_0_100": 27.82
+          },
+          "CollaborateForce": {
+            "count": 8,
+            "herb_content_quality_0_100": 81.45,
+            "doc_recall_0_100": 65.34
+          },
+          "ConnectForce": {
+            "count": 2,
+            "herb_content_quality_0_100": 85.47,
+            "doc_recall_0_100": 60.42
+          },
+          "ContentForce": {
+            "count": 5,
+            "herb_content_quality_0_100": 70.76,
+            "doc_recall_0_100": 59.74
+          },
+          "ContextForce": {
+            "count": 2,
+            "herb_content_quality_0_100": 30.58,
+            "doc_recall_0_100": 37.42
+          },
+          "EdgeForce": {
+            "count": 4,
+            "herb_content_quality_0_100": 66.47,
+            "doc_recall_0_100": 27.48
+          },
+          "FeedbackForce": {
+            "count": 5,
+            "herb_content_quality_0_100": 67.97,
+            "doc_recall_0_100": 52.62
+          },
+          "FlowForce": {
+            "count": 3,
+            "herb_content_quality_0_100": 82.74,
+            "doc_recall_0_100": 29.88
+          },
+          "ForecastForce": {
+            "count": 3,
+            "herb_content_quality_0_100": 74.1,
+            "doc_recall_0_100": 24.24
+          },
+          "InsightForce": {
+            "count": 3,
+            "herb_content_quality_0_100": 65.37,
+            "doc_recall_0_100": 23.47
+          },
+          "KnowledgeForce": {
+            "count": 8,
+            "herb_content_quality_0_100": 80.2,
+            "doc_recall_0_100": 49.49
+          },
+          "LeadForce": {
+            "count": 2,
+            "herb_content_quality_0_100": 72.04,
+            "doc_recall_0_100": 44.52
+          },
+          "MonitorForce": {
+            "count": 2,
+            "herb_content_quality_0_100": 82.81,
+            "doc_recall_0_100": 61.8
+          },
+          "PersonalizeForce": {
+            "count": 5,
+            "herb_content_quality_0_100": 82.81,
+            "doc_recall_0_100": 79.05
+          },
+          "PitchForce": {
+            "count": 1,
+            "herb_content_quality_0_100": 89.04,
+            "doc_recall_0_100": 38.89
+          },
+          "ProposalForce": {
+            "count": 8,
+            "herb_content_quality_0_100": 84.53,
+            "doc_recall_0_100": 55.59
+          },
+          "SearchFlow": {
+            "count": 6,
+            "herb_content_quality_0_100": 83.35,
+            "doc_recall_0_100": 60.23
+          },
+          "SearchForce": {
+            "count": 1,
+            "herb_content_quality_0_100": 82.22,
+            "doc_recall_0_100": 41.11
+          },
+          "SecurityForce": {
+            "count": 4,
+            "herb_content_quality_0_100": 84.38,
+            "doc_recall_0_100": 66.56
+          },
+          "SentimentForce": {
+            "count": 4,
+            "herb_content_quality_0_100": 66.16,
+            "doc_recall_0_100": 40.08
+          },
+          "SummarizeForce": {
+            "count": 6,
+            "herb_content_quality_0_100": 73.27,
+            "doc_recall_0_100": 61.85
+          },
+          "SupportForce": {
+            "count": 1,
+            "herb_content_quality_0_100": 86.86,
+            "doc_recall_0_100": 33.33
+          },
+          "TrendForce": {
+            "count": 2,
+            "herb_content_quality_0_100": 79.71,
+            "doc_recall_0_100": 31.25
+          },
+          "VizForce": {
+            "count": 6,
+            "herb_content_quality_0_100": 83.78,
+            "doc_recall_0_100": 73.21
+          }
+        }
+      }
+    }
+  }
+}

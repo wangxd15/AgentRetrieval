@@ -1,0 +1,1286 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "herb",
+  "corpus_version": "snap_herb_v11_ee0843b8b4",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/herb/snap_herb_v11_ee0843b8b4",
+  "query_id": "herb_ProposalForce_018",
+  "eval_track": "COVERAGE_NUGGETS",
+  "question": "What features could not be added to ProposalForce due to security risks?",
+  "final_answer_text": "Three implementations were **merged and then reverted** because of security risks:\n\n- **\\boxed{local data storage} for offline access:** The mobile app implementation would have let users access proposals and quotes offline using SQLite on iOS and Android. The database was unencrypted, however, potentially exposing sensitive user data if a device were compromised. It was reverted pending proper encryption. [ProposalForce/github_com_salesforce_ProposalForce_pull_6#L9-L10] [ProposalForce/github_com_salesforce_ProposalForce_pull_7#L9-L10]\n- **\\boxed{CRDT for Concurrent Edits Management}:** This implementation was intended to manage simultaneous proposal edits and resolve conflicts in real-time collaboration. Its third-party library raised concerns about potential unauthorized access to sensitive data, so it was reverted until a secure solution could be developed. [ProposalForce/github_com_salesforce_ProposalForce_pull_8#L1-L10] [ProposalForce/github_com_salesforce_ProposalForce_pull_11#L9-L10]\n- **\\boxed{Scale Authentication Service with AWS Lambda}:** The refactor was intended to scale authentication automatically with demand, improving performance and reliability. It was reverted because insufficient encryption during data transfer could expose sensitive user data, pending stronger encryption. [ProposalForce/github_com_salesforce_ProposalForce_pull_19#L1-L10] [ProposalForce/github_com_salesforce_ProposalForce_pull_21#L9-L10]\n\nThese reversions concerned the **specific implementations**, not necessarily the broader capabilities permanently. A separate sprint review reported a live real-time collaboration UI and working offline-to-cloud synchronization; it does not establish that the reverted implementations were restored. [ProposalForce/product_dev_ProposalForce_6#L11-L16]",
+  "wall_clock_ms": 46590,
+  "aborted_or_timed_out": false,
+  "turn_count": 8,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 158621,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 2793,
+    "max_search_calls": 8,
+    "used_search_calls": 2,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 14409,
+    "max_jev_calls": 32,
+    "used_jev_calls": 2,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 46629
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 8,
+    "queryEntityLedgerCalls": 1,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Identify ProposalForce features ruled out because of security risks.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "features",
+            "qi_text": "ProposalForce features security risks cannot added"
+          }
+        ],
+        "hit_doc_ids": [
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_21",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_7",
+          "ProposalForce/20270307-0-b53a6",
+          "ProposalForce/20270225-2-4e1c1",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_6",
+          "ProposalForce/20270409-2-9ca86",
+          "herb_map/ProposalForce",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_8",
+          "SupportForce/github_com_salesforce_ortAIX_pull_5",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_19",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_20",
+          "ProposalForce/20270225-4-feb04",
+          "ProposalForce/20270225-0-42b38",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_22",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_7",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_18",
+          "ProposalForce/20270225-14-b7eed",
+          "ProposalForce/product_dev_ProposalForce_1",
+          "ProposalForce/20270307-0-f521c",
+          "ActionGenie/github_com_salesforce_onForceX_pull_22",
+          "ProposalForce/20270409-0-f7722",
+          "ProposalForce/20270307-13-41c10",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_16",
+          "ProposalForce/20270307-1-56ceb",
+          "ProposalForce/20270225-11-3f996"
+        ],
+        "hit_chunk_ids": [
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_21::sec_1::c_0",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_7::sec_1::c_0",
+          "ProposalForce/20270307-0-b53a6::sec_1::c_0",
+          "ProposalForce/20270225-2-4e1c1::sec_1::c_0",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_6::sec_1::c_0",
+          "ProposalForce/20270409-2-9ca86::sec_1::c_0",
+          "herb_map/ProposalForce::sec_5::c_0",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_8::sec_1::c_0",
+          "SupportForce/github_com_salesforce_ortAIX_pull_5::sec_1::c_0",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_19::sec_1::c_0",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_20::sec_1::c_0",
+          "ProposalForce/20270225-4-feb04::sec_1::c_0",
+          "ProposalForce/20270225-0-42b38::sec_1::c_0",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_22::sec_1::c_0",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_7::sec_1::c_0",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_18::sec_1::c_0",
+          "ProposalForce/20270225-14-b7eed::sec_1::c_0",
+          "ProposalForce/product_dev_ProposalForce_1::sec_1::c_1",
+          "ProposalForce/20270307-0-f521c::sec_1::c_0",
+          "ActionGenie/github_com_salesforce_onForceX_pull_22::sec_1::c_0",
+          "ProposalForce/20270409-0-f7722::sec_1::c_0",
+          "ProposalForce/20270307-13-41c10::sec_1::c_0",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_16::sec_1::c_0",
+          "ProposalForce/20270307-1-56ceb::sec_1::c_0",
+          "ProposalForce/20270225-11-3f996::sec_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 140,
+        "layer2_hits": 0,
+        "timing_ms": 2920.63
+      },
+      {
+        "turn_index": 2,
+        "reason": "Check whether CRDT security concern resulted in a revert and find other ProposalForce security reversions.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "reverts",
+            "qi_text": "ProposalForce revert security PR 11 CRDT"
+          }
+        ],
+        "hit_doc_ids": [
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_11",
+          "ProposalForce/20270307-5-a54fe",
+          "ProposalForce/20270307-8-2d2c5",
+          "ProposalForce/20270307-3-6e3ab",
+          "ProposalForce/20270307-13-41c10",
+          "ProposalForce/20270307-0-b53a6",
+          "ProposalForce/20270307-11-c4e19",
+          "ProposalForce/20270307-9-d2533",
+          "ActionGenie/github_com_salesforce_onForceX_pull_1",
+          "ProposalForce/20270307-0-f521c",
+          "ProposalForce/20270307-6-c3d21",
+          "ProposalForce/20270307-7-6686c",
+          "ProposalForce/20270409-7-ce04e",
+          "ActionGenie/20260830-0-ad494",
+          "ProposalForce/20270307-2-d38d6",
+          "ProposalForce/product_dev_ProposalForce_3",
+          "ProposalForce/20270307-4-5c5a6",
+          "ProposalForce/20270409-6-7a220",
+          "ProposalForce/20270409-3-cf7e4",
+          "ProposalForce/20270307-10-063ee",
+          "ProposalForce/20270307-1-56ceb",
+          "ProposalForce/20270307-3-42037",
+          "ProposalForce/20270409-12-f4edb",
+          "ProposalForce/20270409-8-cb64e",
+          "ProposalForce/20270307-2-8cf44"
+        ],
+        "hit_chunk_ids": [
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_11::sec_1::c_0",
+          "ProposalForce/20270307-5-a54fe::sec_1::c_0",
+          "ProposalForce/20270307-8-2d2c5::sec_1::c_0",
+          "ProposalForce/20270307-3-6e3ab::sec_1::c_0",
+          "ProposalForce/20270307-13-41c10::sec_1::c_0",
+          "ProposalForce/20270307-0-b53a6::sec_1::c_0",
+          "ProposalForce/20270307-11-c4e19::sec_1::c_0",
+          "ProposalForce/20270307-9-d2533::sec_1::c_0",
+          "ActionGenie/github_com_salesforce_onForceX_pull_1::sec_1::c_0",
+          "ProposalForce/20270307-0-f521c::sec_1::c_0",
+          "ProposalForce/20270307-6-c3d21::sec_1::c_0",
+          "ProposalForce/20270307-7-6686c::sec_1::c_0",
+          "ProposalForce/20270409-7-ce04e::sec_1::c_0",
+          "ActionGenie/20260830-0-ad494::sec_1::c_0",
+          "ProposalForce/20270307-2-d38d6::sec_1::c_0",
+          "ProposalForce/product_dev_ProposalForce_3::sec_1::c_0",
+          "ProposalForce/20270307-4-5c5a6::sec_1::c_0",
+          "ProposalForce/20270409-6-7a220::sec_1::c_0",
+          "ProposalForce/20270409-3-cf7e4::sec_1::c_0",
+          "ProposalForce/20270307-10-063ee::sec_1::c_0",
+          "ProposalForce/20270307-1-56ceb::sec_1::c_0",
+          "ProposalForce/20270307-3-42037::sec_1::c_0",
+          "ProposalForce/20270409-12-f4edb::sec_1::c_0",
+          "ProposalForce/20270409-8-cb64e::sec_1::c_0",
+          "ProposalForce/20270307-2-8cf44::sec_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 141,
+        "layer2_hits": 60,
+        "timing_ms": 2781.69
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ProposalForce/github_com_salesforce_ProposalForce_pull_21",
+        "section_id": "ProposalForce/github_com_salesforce_ProposalForce_pull_21::sec_1",
+        "receipt_id": "rcpt_a1a722ca1edc",
+        "bytes_read": 1161,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ProposalForce/github_com_salesforce_ProposalForce_pull_7",
+        "section_id": "ProposalForce/github_com_salesforce_ProposalForce_pull_7::sec_1",
+        "receipt_id": "rcpt_518fff2ea857",
+        "bytes_read": 1178,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ProposalForce/20270307-0-b53a6",
+        "section_id": "ProposalForce/20270307-0-b53a6::sec_1",
+        "receipt_id": "rcpt_24812943dcae",
+        "bytes_read": 548,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ProposalForce/20270225-2-4e1c1",
+        "section_id": "ProposalForce/20270225-2-4e1c1::sec_1",
+        "receipt_id": "rcpt_af1febb481bd",
+        "bytes_read": 510,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ProposalForce/github_com_salesforce_ProposalForce_pull_6",
+        "section_id": "ProposalForce/github_com_salesforce_ProposalForce_pull_6::sec_1",
+        "receipt_id": "rcpt_0dd34115ede7",
+        "bytes_read": 1430,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ProposalForce/github_com_salesforce_ProposalForce_pull_8",
+        "section_id": "ProposalForce/github_com_salesforce_ProposalForce_pull_8::sec_1",
+        "receipt_id": "rcpt_60a1a220d8b2",
+        "bytes_read": 1418,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ProposalForce/github_com_salesforce_ProposalForce_pull_19",
+        "section_id": "ProposalForce/github_com_salesforce_ProposalForce_pull_19::sec_1",
+        "receipt_id": "rcpt_7ca8f23c8dde",
+        "bytes_read": 1390,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ProposalForce/20270307-0-f521c",
+        "section_id": "ProposalForce/20270307-0-f521c::sec_1",
+        "receipt_id": "rcpt_e5d60414e218",
+        "bytes_read": 427,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ProposalForce/github_com_salesforce_ProposalForce_pull_11",
+        "section_id": "ProposalForce/github_com_salesforce_ProposalForce_pull_11::sec_1",
+        "receipt_id": "rcpt_f899b5b538da",
+        "bytes_read": 1237,
+        "found": true
+      },
+      {
+        "turn_index": 6,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ProposalForce/product_dev_ProposalForce_6",
+        "section_id": "ProposalForce/product_dev_ProposalForce_6::sec_1",
+        "receipt_id": "rcpt_13eeab47b2fb",
+        "bytes_read": 3668,
+        "found": true
+      },
+      {
+        "turn_index": 6,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ProposalForce/20270409-6-7a220",
+        "section_id": "ProposalForce/20270409-6-7a220::sec_1",
+        "receipt_id": "rcpt_a870a5677db9",
+        "bytes_read": 582,
+        "found": true
+      },
+      {
+        "turn_index": 6,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ProposalForce/20270307-2-8cf44",
+        "section_id": "ProposalForce/20270307-2-8cf44::sec_1",
+        "receipt_id": "rcpt_9bccd803da3e",
+        "bytes_read": 380,
+        "found": true
+      },
+      {
+        "turn_index": 6,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "ProposalForce/20270307-10-063ee",
+        "section_id": "ProposalForce/20270307-10-063ee::sec_1",
+        "receipt_id": "rcpt_34c465105023",
+        "bytes_read": 480,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Identify ProposalForce features ruled out because of security risks.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 140,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "19",
+          "6",
+          "local data storage",
+          "address security risks",
+          "identified",
+          "aws lambda",
+          "prs",
+          "revert pr",
+          "revert",
+          "necessary",
+          "pr",
+          "potential",
+          "2027-03-07t15",
+          "2027-02-26t01",
+          "encryption",
+          "edits",
+          "refactoring"
+        ],
+        "protected_seed_doc_ids": [
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_7",
+          "ProposalForce/20270307-1-56ceb",
+          "ProposalForce/20270307-0-b53a6",
+          "ProposalForce/20270409-1-cbc73",
+          "ProposalForce/20270409-0-f7722",
+          "ProposalForce/20270307-13-41c10",
+          "ProposalForce/20270405-11-0949e",
+          "ProposalForce/20270405-0-fbf51",
+          "ProposalForce/20270405-10-97783"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_21",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_7",
+          "ProposalForce/20270307-0-b53a6",
+          "ProposalForce/20270225-2-4e1c1",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_6",
+          "ProposalForce/20270409-2-9ca86",
+          "herb_map/ProposalForce",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_8",
+          "SupportForce/github_com_salesforce_ortAIX_pull_5",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_19",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_20",
+          "ProposalForce/20270225-4-feb04",
+          "ProposalForce/20270225-0-42b38",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_22",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_7",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_18",
+          "ProposalForce/20270225-14-b7eed",
+          "ProposalForce/product_dev_ProposalForce_1",
+          "ProposalForce/20270307-0-f521c",
+          "ActionGenie/github_com_salesforce_onForceX_pull_22",
+          "ProposalForce/20270409-0-f7722",
+          "ProposalForce/20270307-13-41c10",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_16",
+          "ProposalForce/20270307-1-56ceb",
+          "ProposalForce/20270225-11-3f996"
+        ],
+        "hit_chunk_ids": [
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_21::sec_1::c_0",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_7::sec_1::c_0",
+          "ProposalForce/20270307-0-b53a6::sec_1::c_0",
+          "ProposalForce/20270225-2-4e1c1::sec_1::c_0",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_6::sec_1::c_0",
+          "ProposalForce/20270409-2-9ca86::sec_1::c_0",
+          "herb_map/ProposalForce::sec_5::c_0",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_8::sec_1::c_0",
+          "SupportForce/github_com_salesforce_ortAIX_pull_5::sec_1::c_0",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_19::sec_1::c_0",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_20::sec_1::c_0",
+          "ProposalForce/20270225-4-feb04::sec_1::c_0",
+          "ProposalForce/20270225-0-42b38::sec_1::c_0",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_22::sec_1::c_0",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_7::sec_1::c_0",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_18::sec_1::c_0",
+          "ProposalForce/20270225-14-b7eed::sec_1::c_0",
+          "ProposalForce/product_dev_ProposalForce_1::sec_1::c_1",
+          "ProposalForce/20270307-0-f521c::sec_1::c_0",
+          "ActionGenie/github_com_salesforce_onForceX_pull_22::sec_1::c_0",
+          "ProposalForce/20270409-0-f7722::sec_1::c_0",
+          "ProposalForce/20270307-13-41c10::sec_1::c_0",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_16::sec_1::c_0",
+          "ProposalForce/20270307-1-56ceb::sec_1::c_0",
+          "ProposalForce/20270225-11-3f996::sec_1::c_0"
+        ],
+        "timing_ms": 2920.63
+      },
+      {
+        "reason": "Check whether CRDT security concern resulted in a revert and find other ProposalForce security reversions.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 141,
+        "layer2_hits": 60,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "8",
+          "integrate crdt",
+          "concurrent edits management",
+          "associated",
+          "library",
+          "prs",
+          "2027-03-07t03",
+          "identified",
+          "party",
+          "third-party",
+          "due",
+          "risks",
+          "necessary",
+          "prudent",
+          "implementation",
+          "2027-04-09t23",
+          "standard",
+          "2027-03-07t16",
+          "investigate",
+          "mitigate"
+        ],
+        "protected_seed_doc_ids": [
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_11",
+          "ProposalForce/20270307-0-b53a6",
+          "ProposalForce/20270307-8-2d2c5",
+          "ProposalForce/20270307-13-41c10",
+          "ProposalForce/20270307-11-c4e19",
+          "ProposalForce/20270307-2-d38d6",
+          "ProposalForce/20270409-10-0ce14",
+          "ProposalForce/20270409-0-f7722",
+          "ProposalForce/20270409-11-c1e4b"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_11",
+          "ProposalForce/20270307-5-a54fe",
+          "ProposalForce/20270307-8-2d2c5",
+          "ProposalForce/20270307-3-6e3ab",
+          "ProposalForce/20270307-13-41c10",
+          "ProposalForce/20270307-0-b53a6",
+          "ProposalForce/20270307-11-c4e19",
+          "ProposalForce/20270307-9-d2533",
+          "ActionGenie/github_com_salesforce_onForceX_pull_1",
+          "ProposalForce/20270307-0-f521c",
+          "ProposalForce/20270307-6-c3d21",
+          "ProposalForce/20270307-7-6686c",
+          "ProposalForce/20270409-7-ce04e",
+          "ActionGenie/20260830-0-ad494",
+          "ProposalForce/20270307-2-d38d6",
+          "ProposalForce/product_dev_ProposalForce_3",
+          "ProposalForce/20270307-4-5c5a6",
+          "ProposalForce/20270409-6-7a220",
+          "ProposalForce/20270409-3-cf7e4",
+          "ProposalForce/20270307-10-063ee",
+          "ProposalForce/20270307-1-56ceb",
+          "ProposalForce/20270307-3-42037",
+          "ProposalForce/20270409-12-f4edb",
+          "ProposalForce/20270409-8-cb64e",
+          "ProposalForce/20270307-2-8cf44"
+        ],
+        "hit_chunk_ids": [
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_11::sec_1::c_0",
+          "ProposalForce/20270307-5-a54fe::sec_1::c_0",
+          "ProposalForce/20270307-8-2d2c5::sec_1::c_0",
+          "ProposalForce/20270307-3-6e3ab::sec_1::c_0",
+          "ProposalForce/20270307-13-41c10::sec_1::c_0",
+          "ProposalForce/20270307-0-b53a6::sec_1::c_0",
+          "ProposalForce/20270307-11-c4e19::sec_1::c_0",
+          "ProposalForce/20270307-9-d2533::sec_1::c_0",
+          "ActionGenie/github_com_salesforce_onForceX_pull_1::sec_1::c_0",
+          "ProposalForce/20270307-0-f521c::sec_1::c_0",
+          "ProposalForce/20270307-6-c3d21::sec_1::c_0",
+          "ProposalForce/20270307-7-6686c::sec_1::c_0",
+          "ProposalForce/20270409-7-ce04e::sec_1::c_0",
+          "ActionGenie/20260830-0-ad494::sec_1::c_0",
+          "ProposalForce/20270307-2-d38d6::sec_1::c_0",
+          "ProposalForce/product_dev_ProposalForce_3::sec_1::c_0",
+          "ProposalForce/20270307-4-5c5a6::sec_1::c_0",
+          "ProposalForce/20270409-6-7a220::sec_1::c_0",
+          "ProposalForce/20270409-3-cf7e4::sec_1::c_0",
+          "ProposalForce/20270307-10-063ee::sec_1::c_0",
+          "ProposalForce/20270307-1-56ceb::sec_1::c_0",
+          "ProposalForce/20270307-3-42037::sec_1::c_0",
+          "ProposalForce/20270409-12-f4edb::sec_1::c_0",
+          "ProposalForce/20270409-8-cb64e::sec_1::c_0",
+          "ProposalForce/20270307-2-8cf44::sec_1::c_0"
+        ],
+        "timing_ms": 2781.69
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6235,
+        "output": 111,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6346
+      },
+      {
+        "turn_index": 1,
+        "input": 6980,
+        "output": 516,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 13640
+      },
+      {
+        "turn_index": 2,
+        "input": 4963,
+        "output": 154,
+        "cache_read": 12928,
+        "cache_write": 0,
+        "total_tokens": 18045
+      },
+      {
+        "turn_index": 3,
+        "input": 11757,
+        "output": 68,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 17969
+      },
+      {
+        "turn_index": 4,
+        "input": 738,
+        "output": 210,
+        "cache_read": 17792,
+        "cache_write": 0,
+        "total_tokens": 18740
+      },
+      {
+        "turn_index": 5,
+        "input": 14934,
+        "output": 760,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 18894
+      },
+      {
+        "turn_index": 0,
+        "input": 597,
+        "output": 26,
+        "cache_read": 18432,
+        "cache_write": 0,
+        "total_tokens": 19055
+      },
+      {
+        "turn_index": 1,
+        "input": 12130,
+        "output": 279,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 18553
+      },
+      {
+        "turn_index": 2,
+        "input": 2822,
+        "output": 310,
+        "cache_read": 18176,
+        "cache_write": 0,
+        "total_tokens": 21308
+      },
+      {
+        "turn_index": 8,
+        "input": 8505,
+        "output": 359,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 8864
+      }
+    ],
+    "preDeliverySkippedTopRankReasons": [
+      {
+        "doc_id": "ProposalForce/20270307-5-a54fe",
+        "rank": 2,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] passage is a distinct discussion of the CRDT library's security concerns."
+      },
+      {
+        "doc_id": "ProposalForce/20270307-8-2d2c5",
+        "rank": 3,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] passage is a distinct part of the real-time collaboration security discussion."
+      },
+      {
+        "doc_id": "ProposalForce/20270307-3-6e3ab",
+        "rank": 4,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] passage is a distinct part of the CRDT security discussion."
+      },
+      {
+        "doc_id": "ProposalForce/20270307-13-41c10",
+        "rank": 5,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] passage is a distinct part of the PR #8 risk and revert discussion."
+      },
+      {
+        "doc_id": "ProposalForce/20270409-2-9ca86",
+        "rank": 6,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] passage is a distinct discussion of the Lambda refactor's encryption risk."
+      },
+      {
+        "doc_id": "ProposalForce/20270307-11-c4e19",
+        "rank": 7,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] passage is a distinct part of the PR #8 risk and revert discussion."
+      },
+      {
+        "doc_id": "ProposalForce/20270307-9-d2533",
+        "rank": 8,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] passage is a distinct part of the real-time collaboration security discussion."
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_a1a722ca1edc",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ProposalForce/github_com_salesforce_ProposalForce_pull_21",
+      "doc_version": "dv_cb2d2209f7",
+      "section_id": "ProposalForce/github_com_salesforce_ProposalForce_pull_21::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1161
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "cb2d2209f78f"
+    },
+    {
+      "receipt_id": "rcpt_518fff2ea857",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ProposalForce/github_com_salesforce_ProposalForce_pull_7",
+      "doc_version": "dv_9fb813e179",
+      "section_id": "ProposalForce/github_com_salesforce_ProposalForce_pull_7::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1178
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "9fb813e17914"
+    },
+    {
+      "receipt_id": "rcpt_24812943dcae",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ProposalForce/20270307-0-b53a6",
+      "doc_version": "dv_4d6fa4ea39",
+      "section_id": "ProposalForce/20270307-0-b53a6::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          548
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "4d6fa4ea3912"
+    },
+    {
+      "receipt_id": "rcpt_af1febb481bd",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ProposalForce/20270225-2-4e1c1",
+      "doc_version": "dv_5b1bd197cb",
+      "section_id": "ProposalForce/20270225-2-4e1c1::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          510
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "5b1bd197cb55"
+    },
+    {
+      "receipt_id": "rcpt_0dd34115ede7",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ProposalForce/github_com_salesforce_ProposalForce_pull_6",
+      "doc_version": "dv_529ce4505f",
+      "section_id": "ProposalForce/github_com_salesforce_ProposalForce_pull_6::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1430
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "529ce4505fb9"
+    },
+    {
+      "receipt_id": "rcpt_60a1a220d8b2",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ProposalForce/github_com_salesforce_ProposalForce_pull_8",
+      "doc_version": "dv_396e6c3ae5",
+      "section_id": "ProposalForce/github_com_salesforce_ProposalForce_pull_8::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1418
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "396e6c3ae515"
+    },
+    {
+      "receipt_id": "rcpt_7ca8f23c8dde",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ProposalForce/github_com_salesforce_ProposalForce_pull_19",
+      "doc_version": "dv_215e662d75",
+      "section_id": "ProposalForce/github_com_salesforce_ProposalForce_pull_19::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1390
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "215e662d7563"
+    },
+    {
+      "receipt_id": "rcpt_e5d60414e218",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ProposalForce/20270307-0-f521c",
+      "doc_version": "dv_e2e1a69301",
+      "section_id": "ProposalForce/20270307-0-f521c::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          427
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "e2e1a6930122"
+    },
+    {
+      "receipt_id": "rcpt_f899b5b538da",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ProposalForce/github_com_salesforce_ProposalForce_pull_11",
+      "doc_version": "dv_cd1692621a",
+      "section_id": "ProposalForce/github_com_salesforce_ProposalForce_pull_11::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1237
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "cd1692621a67"
+    },
+    {
+      "receipt_id": "rcpt_13eeab47b2fb",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ProposalForce/product_dev_ProposalForce_6",
+      "doc_version": "dv_adb0204d44",
+      "section_id": "ProposalForce/product_dev_ProposalForce_6::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3668
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "adb0204d441d"
+    },
+    {
+      "receipt_id": "rcpt_a870a5677db9",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ProposalForce/20270409-6-7a220",
+      "doc_version": "dv_44309130f4",
+      "section_id": "ProposalForce/20270409-6-7a220::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          582
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "44309130f417"
+    },
+    {
+      "receipt_id": "rcpt_9bccd803da3e",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ProposalForce/20270307-2-8cf44",
+      "doc_version": "dv_5e32dbc01a",
+      "section_id": "ProposalForce/20270307-2-8cf44::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          380
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "5e32dbc01aa1"
+    },
+    {
+      "receipt_id": "rcpt_34c465105023",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "ProposalForce/20270307-10-063ee",
+      "doc_version": "dv_f0e7ab57ea",
+      "section_id": "ProposalForce/20270307-10-063ee::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          480
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "f0e7ab57eac9"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_b89d7e835f28493c86bcac1d0612e428|fc_0d79ae47eede1f18016b0f280c10f887d0b1d3e5c40b05c4c4",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_b89d7e835f28493c86bcac1d0612e428|fc_0d79ae47eede1f18016b0f280c10f887d0b1d3e5c40b05c4c4",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_21",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_7",
+          "ProposalForce/20270307-0-b53a6",
+          "ProposalForce/20270225-2-4e1c1",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_6",
+          "ProposalForce/20270409-2-9ca86",
+          "herb_map/ProposalForce",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_8",
+          "SupportForce/github_com_salesforce_ortAIX_pull_5",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_19",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_20",
+          "ProposalForce/20270225-4-feb04",
+          "ProposalForce/20270225-0-42b38",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_22",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_7",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_18",
+          "ProposalForce/20270225-14-b7eed",
+          "ProposalForce/product_dev_ProposalForce_1",
+          "ProposalForce/20270307-0-f521c",
+          "ActionGenie/github_com_salesforce_onForceX_pull_22",
+          "ProposalForce/20270409-0-f7722",
+          "ProposalForce/20270307-13-41c10",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_16",
+          "ProposalForce/20270307-1-56ceb",
+          "ProposalForce/20270225-11-3f996"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_herb_v11_ee0843b8b4 | profile=adaptive_hybrid | raw_hits=25 (pool=140) | mode=SORT_ONLY | jev_reranked=true | 2920.63ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=140 | Advice: Hits span many "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_c5cc91a89dd54dca884698a00069d5ab|fc_0d79ae47eede1f18016b0f2810e98487d0a167d8cfb214cbc4",
+          "name": "read_node",
+          "docId": "ProposalForce/github_com_salesforce_ProposalForce_pull_21",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_075dc89446e645b0a02b9db8a378ce03|fc_0d79ae47eede1f18016b0f281368cc87d0b640a63a4688e2dc",
+          "name": "read_node",
+          "docId": "ProposalForce/github_com_salesforce_ProposalForce_pull_7",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_17752505c78b44b49e8bb8cb8e082a22|fc_0d79ae47eede1f18016b0f281368cc87d0a77d1cdd8d5b2ca8",
+          "name": "read_node",
+          "docId": "ProposalForce/20270307-0-b53a6",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_6331b72a19cf4fb68e440383058d895a|fc_0d79ae47eede1f18016b0f281368cc87d083f2a436cc5b2ecf",
+          "name": "read_node",
+          "docId": "ProposalForce/20270225-2-4e1c1",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_caaa6830b6c142ce928ddde97e7c4167|fc_0d79ae47eede1f18016b0f281368cc87d0bfbf2e5c6d8b9e36",
+          "name": "read_node",
+          "docId": "ProposalForce/github_com_salesforce_ProposalForce_pull_6",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_9be3f3b9520840a4952efe62a94c7d08|fc_0d79ae47eede1f18016b0f281368cc87d0a1413a5e413c6216",
+          "name": "read_node",
+          "docId": "ProposalForce/github_com_salesforce_ProposalForce_pull_8",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_f9376d972eda46439a4fc476287023ca|fc_0d79ae47eede1f18016b0f281368cc87d0b3412cd48b9005bc",
+          "name": "read_node",
+          "docId": "ProposalForce/github_com_salesforce_ProposalForce_pull_19",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_3544d0140f1f4f8a809071426bdb6dd2|fc_0d79ae47eede1f18016b0f281368cc87d0a8c30ee75a0d2413",
+          "name": "read_node",
+          "docId": "ProposalForce/20270307-0-f521c",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c5cc91a89dd54dca884698a00069d5ab|fc_0d79ae47eede1f18016b0f2810e98487d0a167d8cfb214cbc4",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_21"
+        ],
+        "receiptIds": [
+          "rcpt_a1a722ca1edc"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ProposalForce/github_com_salesforce_ProposalForce_pull_21 \"[ProposalForce | prs] Revert PR#19: Refactor to AWS Lambda\" | path=\"[ProposalForce | prs] Revert PR#19: Refactor to AWS Lambda > [ProposalForce | prs] Revert PR#19: Refactor to AWS Lambda\"]\n[ReadReceipt:"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_075dc89446e645b0a02b9db8a378ce03|fc_0d79ae47eede1f18016b0f281368cc87d0b640a63a4688e2dc",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_7"
+        ],
+        "receiptIds": [
+          "rcpt_518fff2ea857"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ProposalForce/github_com_salesforce_ProposalForce_pull_7 \"[ProposalForce | prs] Revert PR# 6: Address Security Risks in Local Data Storage\" | path=\"[ProposalForce | prs] Revert PR# 6: Address Security Risks in Local Data Storage > [ProposalForce | prs] Revert PR"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_17752505c78b44b49e8bb8cb8e082a22|fc_0d79ae47eede1f18016b0f281368cc87d0a77d1cdd8d5b2ca8",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ProposalForce/20270307-0-b53a6"
+        ],
+        "receiptIds": [
+          "rcpt_24812943dcae"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ProposalForce/20270307-0-b53a6 \"[ProposalForce | slack] develop-juliagarcia-ProposalForce\" | path=\"[ProposalForce | slack] develop-juliagarcia-ProposalForce > [ProposalForce | slack] develop-juliagarcia-ProposalForce\"]\n[ReadReceipt: rcpt_24812943dcae | doc_cite="
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_6331b72a19cf4fb68e440383058d895a|fc_0d79ae47eede1f18016b0f281368cc87d083f2a436cc5b2ecf",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ProposalForce/20270225-2-4e1c1"
+        ],
+        "receiptIds": [
+          "rcpt_af1febb481bd"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ProposalForce/20270225-2-4e1c1 \"[ProposalForce | slack] develop-emmamartinez-ProposalForce\" | path=\"[ProposalForce | slack] develop-emmamartinez-ProposalForce > [ProposalForce | slack] develop-emmamartinez-ProposalForce\"]\n[ReadReceipt: rcpt_af1febb481bd | doc_ci"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_caaa6830b6c142ce928ddde97e7c4167|fc_0d79ae47eede1f18016b0f281368cc87d0bfbf2e5c6d8b9e36",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_6"
+        ],
+        "receiptIds": [
+          "rcpt_0dd34115ede7"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ProposalForce/github_com_salesforce_ProposalForce_pull_6 \"[ProposalForce | prs] Implement Local Data Storage for Offline Access\" | path=\"[ProposalForce | prs] Implement Local Data Storage for Offline Access > [ProposalForce | prs] Implement Local Data Storage fo"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_9be3f3b9520840a4952efe62a94c7d08|fc_0d79ae47eede1f18016b0f281368cc87d0a1413a5e413c6216",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_8"
+        ],
+        "receiptIds": [
+          "rcpt_60a1a220d8b2"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ProposalForce/github_com_salesforce_ProposalForce_pull_8 \"[ProposalForce | prs] Integrate CRDT for Concurrent Edits Management\" | path=\"[ProposalForce | prs] Integrate CRDT for Concurrent Edits Management > [ProposalForce | prs] Integrate CRDT for Concurrent Edi"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_f9376d972eda46439a4fc476287023ca|fc_0d79ae47eede1f18016b0f281368cc87d0b3412cd48b9005bc",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_19"
+        ],
+        "receiptIds": [
+          "rcpt_7ca8f23c8dde"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ProposalForce/github_com_salesforce_ProposalForce_pull_19 \"[ProposalForce | prs] Scale Authentication Service with AWS Lambda\" | path=\"[ProposalForce | prs] Scale Authentication Service with AWS Lambda > [ProposalForce | prs] Scale Authentication Service with AW"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_3544d0140f1f4f8a809071426bdb6dd2|fc_0d79ae47eede1f18016b0f281368cc87d0a8c30ee75a0d2413",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ProposalForce/20270307-0-f521c"
+        ],
+        "receiptIds": [
+          "rcpt_e5d60414e218"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ProposalForce/20270307-0-f521c \"[ProposalForce | slack] develop-juliagarcia-ProposalForce\" | path=\"[ProposalForce | slack] develop-juliagarcia-ProposalForce > [ProposalForce | slack] develop-juliagarcia-ProposalForce\"]\n[ReadReceipt: rcpt_e5d60414e218 | doc_cite="
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_9d0fff84e5b0463eb75703dd1e597585|fc_01030c4dd781edb9016b0f28164b3487d08975c8ec8f25b0fe",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_9d0fff84e5b0463eb75703dd1e597585|fc_01030c4dd781edb9016b0f28164b3487d08975c8ec8f25b0fe",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_11",
+          "ProposalForce/20270307-5-a54fe",
+          "ProposalForce/20270307-8-2d2c5",
+          "ProposalForce/20270307-3-6e3ab",
+          "ProposalForce/20270307-13-41c10",
+          "ProposalForce/20270307-0-b53a6",
+          "ProposalForce/20270307-11-c4e19",
+          "ProposalForce/20270307-9-d2533",
+          "ActionGenie/github_com_salesforce_onForceX_pull_1",
+          "ProposalForce/20270307-0-f521c",
+          "ProposalForce/20270307-6-c3d21",
+          "ProposalForce/20270307-7-6686c",
+          "ProposalForce/20270409-7-ce04e",
+          "ActionGenie/20260830-0-ad494",
+          "ProposalForce/20270307-2-d38d6",
+          "ProposalForce/product_dev_ProposalForce_3",
+          "ProposalForce/20270307-4-5c5a6",
+          "ProposalForce/20270409-6-7a220",
+          "ProposalForce/20270409-3-cf7e4",
+          "ProposalForce/20270307-10-063ee",
+          "ProposalForce/20270307-1-56ceb",
+          "ProposalForce/20270307-3-42037",
+          "ProposalForce/20270409-12-f4edb",
+          "ProposalForce/20270409-8-cb64e",
+          "ProposalForce/20270307-2-8cf44"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_herb_v11_ee0843b8b4 | profile=adaptive_hybrid | raw_hits=25 (pool=141) | mode=SORT_ONLY | jev_reranked=true | 2781.69ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=141 | Advice: Hits span many "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_8d2bfb7c8f284d7a85d3bf7bf4094105|fc_0609ea5a2671fac2016b0f281a974487d0a6a33f8bf30d5a80",
+          "name": "read_node",
+          "docId": "ProposalForce/github_com_salesforce_ProposalForce_pull_11",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_8d2bfb7c8f284d7a85d3bf7bf4094105|fc_0609ea5a2671fac2016b0f281a974487d0a6a33f8bf30d5a80",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_11"
+        ],
+        "receiptIds": [
+          "rcpt_f899b5b538da"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ProposalForce/github_com_salesforce_ProposalForce_pull_11 \"[ProposalForce | prs] Revert PR# 8: Integrate CRDT for Concurrent Edits Management\" | path=\"[ProposalForce | prs] Revert PR# 8: Integrate CRDT for Concurrent Edits Management > [ProposalForce | prs] Reve"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "Three implementations were **merged and then reverted** because of potential security risks:\n\n- **Offline access to proposals and quotes via local mobile storage:** the SQLite database was unencrypted, potentially exposing sensitive data if a device was compromised. [ProposalForce/github_com_salesforce_ProposalForce_pull_6#L1-L13] [ProposalForce/github_com_salesforce_ProposalForce_pull_7#L1-L13]\n- **CRDT-based concurrent editing for real-time collaboration:** the third-party library raised concerns about potential unauthorized access to sensitive data. [ProposalForce/github_com_salesforce_Prop"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nCall query_entity_ledger for ProposalForce's security-related blocked or reverted features, and verify any uncovered source_doc_ids using read_node. Read the listed distinct same-title passages and i"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_da56b04518a04a34b6d4e7d5598050f3|fc_0609ea5a2671fac2016b0f28267ea087d09a2dced640c48aac",
+          "name": "query_entity_ledger"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_da56b04518a04a34b6d4e7d5598050f3|fc_0609ea5a2671fac2016b0f28267ea087d09a2dced640c48aac",
+        "toolName": "query_entity_ledger",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[Entity Ledger Query | matches=81]\n[undated] (CONFIRMED_FACT) Entity=\"ProposalForce\" | actor=- | source=[ProposalForce/20270317-0-63c85#L9-L9] | PR #13 adds multi-factor authentication using email or an authenticator app and received three reported approvals. The supplied records do not establish th"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_0c16208fc3e741ca9ecc1fcc4a6e9f9b|fc_08649d337fb27c01016b0f282b2e2487d0859da4443685a256",
+          "name": "read_node",
+          "docId": "ProposalForce/product_dev_ProposalForce_6",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_bf1e83643752421396d52448c6e7540c|fc_08649d337fb27c01016b0f282b328087d0ba39b0ea7884bc81",
+          "name": "read_node",
+          "docId": "ProposalForce/20270409-6-7a220",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_13909fd188db4ed2bf967e3aad40060c|fc_08649d337fb27c01016b0f282b328087d0a41d11dd5d0f8378",
+          "name": "read_node",
+          "docId": "ProposalForce/20270307-2-8cf44",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_d52b4af901da4d37ac557d27966e67bc|fc_08649d337fb27c01016b0f282b328087d0a36321d46e4ecc42",
+          "name": "read_node",
+          "docId": "ProposalForce/20270307-10-063ee",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_0c16208fc3e741ca9ecc1fcc4a6e9f9b|fc_08649d337fb27c01016b0f282b2e2487d0859da4443685a256",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ProposalForce/product_dev_ProposalForce_6"
+        ],
+        "receiptIds": [
+          "rcpt_13eeab47b2fb"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ProposalForce/product_dev_ProposalForce_6 \"[ProposalForce | meeting_transcripts] product_dev_ProposalForce_6\" | path=\"[ProposalForce | meeting_transcripts] product_dev_ProposalForce_6 > [ProposalForce | meeting_transcripts] product_dev_ProposalForce_6\"]\n[ReadRec"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_bf1e83643752421396d52448c6e7540c|fc_08649d337fb27c01016b0f282b328087d0ba39b0ea7884bc81",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ProposalForce/20270409-6-7a220"
+        ],
+        "receiptIds": [
+          "rcpt_a870a5677db9"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ProposalForce/20270409-6-7a220 \"[ProposalForce | slack] develop-emmamartinez-ProposalForce\" | path=\"[ProposalForce | slack] develop-emmamartinez-ProposalForce > [ProposalForce | slack] develop-emmamartinez-ProposalForce\"]\n[ReadReceipt: rcpt_a870a5677db9 | doc_ci"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_13909fd188db4ed2bf967e3aad40060c|fc_08649d337fb27c01016b0f282b328087d0a41d11dd5d0f8378",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ProposalForce/20270307-2-8cf44"
+        ],
+        "receiptIds": [
+          "rcpt_9bccd803da3e"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ProposalForce/20270307-2-8cf44 \"[ProposalForce | slack] develop-juliagarcia-ProposalForce\" | path=\"[ProposalForce | slack] develop-juliagarcia-ProposalForce > [ProposalForce | slack] develop-juliagarcia-ProposalForce\"]\n[ReadReceipt: rcpt_9bccd803da3e | doc_cite="
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_d52b4af901da4d37ac557d27966e67bc|fc_08649d337fb27c01016b0f282b328087d0a36321d46e4ecc42",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "ProposalForce/20270307-10-063ee"
+        ],
+        "receiptIds": [
+          "rcpt_34c465105023"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=ProposalForce/20270307-10-063ee \"[ProposalForce | slack] develop-juliagarcia-ProposalForce\" | path=\"[ProposalForce | slack] develop-juliagarcia-ProposalForce > [ProposalForce | slack] develop-juliagarcia-ProposalForce\"]\n[ReadReceipt: rcpt_34c465105023 | doc_cite"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "Three ProposalForce implementations were **merged and then reverted** because of security concerns:\n\n- **Offline access to proposals and quotes using local mobile storage:** the SQLite database was not encrypted, so sensitive user data could be exposed if a device were compromised. The change was reverted pending proper encryption. [ProposalForce/github_com_salesforce_ProposalForce_pull_6#L1-L13] [ProposalForce/github_com_salesforce_ProposalForce_pull_7#L1-L13]\n- **CRDT-based management of concurrent edits:** the third-party library used for real-time collaboration raised concerns about potent"
+    }
+  ]
+}

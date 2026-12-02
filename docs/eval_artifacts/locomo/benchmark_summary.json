@@ -1,0 +1,135 @@
+{
+  "main_agent_model": "gpt-6.1-terra",
+  "main_agent_thinking_level": "medium",
+  "queries_path": "<AR_VAR_DIR>/normalized_benchmarks/locomo/queries.dev.normalized.jsonl,<AR_VAR_DIR>/normalized_benchmarks/locomo/queries.holdout.normalized.jsonl,<AR_VAR_DIR>/normalized_benchmarks/locomo/queries.test.normalized.jsonl",
+  "sample_count": 245,
+  "run_dir": "<AR_VAR_DIR>/runs/v13_1_locomo_full245/agent_w5_adaptive_hybrid_locomo",
+  "pass_rate": 0.9388,
+  "pass_count": 230,
+  "total_evaluated": 245,
+  "process_compliance_rate": 1,
+  "mean_evidence_recall_at_k": 0.9939,
+  "mean_nugget_coverage_ratio": 0.9388,
+  "avg_tokens_per_query": 72414.7,
+  "avg_search_calls_per_query": 1.2,
+  "avg_read_node_calls_per_query": 3.8,
+  "avg_wall_clock_ms": 26297.2,
+  "verdict_counts": {
+    "PASS": 230,
+    "FAIL_TOOL_LOOP": 0,
+    "FAIL_TRAJECTORY": 0,
+    "FAIL_OUTCOME_GT": 15
+  },
+  "funnel_counts": {
+    "NONE": 230,
+    "F1_LEXICAL_MISS": 0,
+    "F2_BRIDGE_MISS": 2,
+    "F3_PRUNED_EARLY": 2,
+    "F4_SYNTHESIS_OMISSION": 11,
+    "F5_PREMATURE_OR_LOOP": 0
+  },
+  "diagnostics": {
+    "judge_tier_counts": {
+      "tier1_exact": 87,
+      "tier2_coverage": 53,
+      "tier3_llm_judge": 105,
+      "tier3_offline_fallback": 0
+    },
+    "unanswerable_total": 67,
+    "unanswerable_pass_rate": 0.9552,
+    "scope_violations_on_scoped_queries": 0,
+    "total_m3_search_calls": 295,
+    "sag2_activated_calls": 294,
+    "sag2_activation_rate": 0.9966,
+    "total_local_window_hits": 0,
+    "slot_graph_updates": 0,
+    "blocked_slot_attempts": 0,
+    "semantic_verifier_checks": 0,
+    "semantic_verifier_rejections": 0,
+    "settle_repair_count": 91,
+    "schema_or_pairing_errors": 0,
+    "paper_metrics": {
+      "judge_pass_rate": 0.9388,
+      "process_compliance_rate": 1,
+      "mean_doc_recall": 0.9939,
+      "mean_nugget_coverage_ratio": 0.9388,
+      "avg_tokens_per_query": 72414.7,
+      "avg_search_calls_per_query": 1.2,
+      "avg_read_node_calls_per_query": 3.8,
+      "avg_total_tool_calls_per_query": 5,
+      "exact_match_rate": 0.4226,
+      "token_f1": 0.7337,
+      "ans_and_all_evidence_rate": 0.904,
+      "joint_ans_sup_f1": 0.6405,
+      "exact_eval_count": 168,
+      "sag2_activation_rate": 0.9966,
+      "sag2_avg_hops_executed": 1,
+      "inspect_doc_card_calls": 36,
+      "compute_helper_calls": 28,
+      "tier1_exact_rate": 0.3551,
+      "tier2_coverage_rate": 0.2163,
+      "tier3_llm_judge_rate": 0.4286
+    },
+    "official_sota_metrics": {
+      "benchmark_id": "locomo",
+      "official_metric_name": "LoCoMo J-Score Categories 1-4 (0-100, Mem0/Zep SOTA aligned)",
+      "official_headline_score_0_100": 93.26,
+      "query_count": 245,
+      "metrics": {
+        "locomo_j_score_cat1_4": 93.26,
+        "track_b_cat1_4_pass_0_100": 93.26,
+        "token_f1_cat1_4": 71.95,
+        "cat5_adversarial_abstention_acc": 95.52,
+        "all5_overall_acc": 93.88,
+        "official_llm_j_score_cat1_4_0_100": 92.7,
+        "official_llm_cat5_abstention_acc_0_100": 95.52,
+        "official_llm_all5_overall_acc_0_100": 93.47,
+        "track_b_internal_gate_pass_0_100": 93.88,
+        "cat1_4_count": 178,
+        "cat5_count": 67,
+        "by_category": {
+          "cat_1_single_hop": {
+            "count": 24,
+            "pass_count": 20,
+            "judge_acc_0_100": 83.33,
+            "token_f1_0_100": 62.28,
+            "doc_recall_0_100": 97.57,
+            "official_llm_judge_acc_0_100": 75
+          },
+          "cat_2_multi_hop": {
+            "count": 40,
+            "pass_count": 40,
+            "judge_acc_0_100": 100,
+            "token_f1_0_100": 78.45,
+            "doc_recall_0_100": 100,
+            "official_llm_judge_acc_0_100": 100
+          },
+          "cat_3_temporal_reasoning": {
+            "count": 10,
+            "pass_count": 8,
+            "judge_acc_0_100": 80,
+            "token_f1_0_100": 48.04,
+            "doc_recall_0_100": 94.44,
+            "official_llm_judge_acc_0_100": 80
+          },
+          "cat_4_open_domain": {
+            "count": 104,
+            "pass_count": 98,
+            "judge_acc_0_100": 94.23,
+            "token_f1_0_100": 73.97,
+            "doc_recall_0_100": 100,
+            "official_llm_judge_acc_0_100": 95.19
+          },
+          "cat_5_adversarial": {
+            "count": 67,
+            "pass_count": 64,
+            "judge_acc_0_100": 95.52,
+            "token_f1_0_100": 95.52,
+            "doc_recall_0_100": null,
+            "official_llm_judge_acc_0_100": 95.52
+          }
+        }
+      }
+    }
+  }
+}

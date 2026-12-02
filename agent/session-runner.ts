@@ -11,7 +11,7 @@
  * Also writes `castorini/piika@0.3.0`-compatible `benchmark_manifest_snapshot.json` when `benchmarkSnapshotDir` is provided.
  */
 
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -33,6 +33,7 @@ import type {
   Model,
 } from "./node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/index.js";
 import {
+  createCleanContextFinalizer,
   createConfiguredModelRuntime,
   createPreDeliveryEvaluator,
   createProviderAdapterExtension,
@@ -68,6 +69,44 @@ import type { M3BridgeClient } from "./src/search/search-daemon-client.ts";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
+export interface HarnessCandidateOverrides {
+  system_prompt?: string;
+  pre_delivery_evaluator?: string;
+  clean_context_finalizer?: string;
+}
+
+/**
+ * Load read-only candidate prompt overrides from `AR_HARNESS_CANDIDATE_FILE`
+ * (used by automated dual-loop evolution runs without mutating repository files).
+ */
+export function loadHarnessCandidateOverrides(
+  filePath: string | undefined = process.env.AR_HARNESS_CANDIDATE_FILE,
+): HarnessCandidateOverrides {
+  const trimmed = filePath?.trim();
+  if (!trimmed || !existsSync(trimmed)) {
+    return {};
+  }
+  try {
+    const raw = JSON.parse(readFileSync(trimmed, "utf-8")) as {
+      components?: Record<string, unknown>;
+    };
+    const comps = raw?.components ?? {};
+    return {
+      ...(typeof comps.system_prompt === "string" && comps.system_prompt.trim()
+        ? { system_prompt: comps.system_prompt.trim() }
+        : {}),
+      ...(typeof comps.pre_delivery_evaluator === "string" && comps.pre_delivery_evaluator.trim()
+        ? { pre_delivery_evaluator: comps.pre_delivery_evaluator.trim() }
+        : {}),
+      ...(typeof comps.clean_context_finalizer === "string" && comps.clean_context_finalizer.trim()
+        ? { clean_context_finalizer: comps.clean_context_finalizer.trim() }
+        : {}),
+    };
+  } catch {
+    return {};
+  }
+}
+
 export interface CreateRetrievalSessionOptions {
   stage?: HarnessStagePreset;
   flagOverrides?: Partial<Omit<HarnessFeatureFlags, "stage_preset">>;
@@ -78,9 +117,12 @@ export interface CreateRetrievalSessionOptions {
   enableLlmVerifier?: boolean;
   enablePreDeliveryEvaluator?: boolean;
   preDeliveryEvaluatorFn?: RetrievalHarnessExtensionOptions["preDeliveryEvaluatorFn"];
+  enableCleanContextFinalizer?: boolean;
+  cleanContextFinalizerFn?: RetrievalHarnessExtensionOptions["cleanContextFinalizerFn"];
   enableProvenanceGuard?: boolean;
   enableLegacyWrapUpBlock?: boolean;
   disableLocalWindow?: boolean;
+  answerableOnly?: boolean;
   inlineSearchPreviewHits?: number;
   readBatchSize?: number;
   jevRuntime?: ModelRuntime;
@@ -215,6 +257,9 @@ export async function createRetrievalAgentSession(
     ? {
         m3ChannelMode: activePreset.m3ChannelMode,
         ...hybridBackendDefaults,
+        ...(autonomous?.cleanSag2Expansion !== undefined
+          ? { cleanSag2Expansion: autonomous.cleanSag2Expansion }
+          : {}),
         ...options.backendOptions,
         ...(effectiveDisableLocalWindow ? { disableLocalWindow: true } : {}),
       }
@@ -259,8 +304,12 @@ export async function createRetrievalAgentSession(
       : cwd;
 
   try {
+    const candidateOverrides = loadHarnessCandidateOverrides();
     if (options.blindSandboxMode) {
       stageBlindSandboxFiles(cwd, effectiveSessionCwd, allowedSkillNames, flags.enable_retrieval_skill);
+      if (flags.enable_retrieval_skill && candidateOverrides.system_prompt) {
+        writeFileSync(join(effectiveSessionCwd, "AGENTS.md"), candidateOverrides.system_prompt, "utf-8");
+      }
     }
     const resourceLoaderCwd = options.blindSandboxMode ? effectiveSessionCwd : cwd;
     const resourceLoaderAgentDir = options.blindSandboxMode
@@ -339,6 +388,25 @@ export async function createRetrievalAgentSession(
           glmModelId: options.agentModelId ?? options.glmModelId,
           thinkingLevel:
             options.thinkingLevel === "high" ? "medium" : (options.thinkingLevel ?? "medium"),
+          systemPromptOverride: candidateOverrides.pre_delivery_evaluator,
+        })
+      : undefined);
+
+  const shouldEnableCleanContextFinalizer =
+    Boolean(options.cleanContextFinalizerFn) ||
+    Boolean(
+      process.env.AR_ENABLE_CLEAN_FINALIZER !== "0" &&
+        (options.enableCleanContextFinalizer ?? autonomous?.enableCleanContextFinalizer) &&
+        options.useLiveGlm53,
+    );
+  const resolvedCleanContextFinalizerFn =
+    options.cleanContextFinalizerFn ??
+    (shouldEnableCleanContextFinalizer
+      ? createCleanContextFinalizer({
+          glmModelId: options.agentModelId ?? options.glmModelId,
+          thinkingLevel:
+            options.thinkingLevel === "high" ? "medium" : (options.thinkingLevel ?? "medium"),
+          systemPromptOverride: candidateOverrides.clean_context_finalizer,
         })
       : undefined);
 
@@ -361,11 +429,14 @@ export async function createRetrievalAgentSession(
         enableLlmVerifier: shouldEnableLlmVerifier,
         enablePreDeliveryEvaluator: shouldEnablePreDeliveryEvaluator,
         preDeliveryEvaluatorFn: resolvedPreDeliveryEvaluatorFn,
+        enableCleanContextFinalizer: shouldEnableCleanContextFinalizer,
+        cleanContextFinalizerFn: resolvedCleanContextFinalizerFn,
         enableProvenanceGuard:
           options.enableProvenanceGuard ?? Boolean(flagship && !autonomous),
         enableLegacyWrapUpBlock:
           options.enableLegacyWrapUpBlock ?? Boolean(flagship && !autonomous),
         disableLocalWindow: effectiveDisableLocalWindow,
+        ...(options.answerableOnly ? { answerableOnly: true } : {}),
         inlineSearchPreviewHits: effectiveInlineSearchPreviewHits,
         ...(effectiveReadBatchSize !== undefined ? { readBatchSize: effectiveReadBatchSize } : {}),
         jevRuntime: effectiveJevRuntime,
@@ -410,6 +481,7 @@ export async function createRetrievalAgentSession(
     "read",
     "bm25_search",
     "read_node",
+    "query_entity_ledger",
     ...(flags.enable_revocable_controller ? ["submit_reflection"] : []),
     ...(effectiveSlotGraphFsm ? ["update_slot_graph"] : []),
     ...(enableComputeHelper ? ["compute_helper"] : []),

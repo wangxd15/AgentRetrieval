@@ -1,0 +1,720 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "musique",
+  "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>_llmwiki_musique500/snapshots/musique/snap_musique_llmwiki500_0a754c410e",
+  "query_id": "3hop1__46571_87694_124169",
+  "eval_track": "ACCURACY_EXACT",
+  "question": "When did the Governor of the city where the Basilica named after the saint holding the knife in the Last Supper is located in end?",
+  "final_answer_text": "\\boxed{1952}\n\nPeter holds the knife in *The Last Supper*, and St. Peter’s Basilica is in Vatican City. [musique_p_1103e7a2c64d#L1-L1] [musique_p_f92e362a6ffc#L1-L1] Vatican City’s governor, Camillo Serafini, held the post until his death in 1952. [musique_p_465c6470ecf4#L1-L1]",
+  "wall_clock_ms": 32209,
+  "aborted_or_timed_out": false,
+  "turn_count": 5,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 66257,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 848,
+    "max_search_calls": 8,
+    "used_search_calls": 2,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 810,
+    "max_jev_calls": 32,
+    "used_jev_calls": 2,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 32225
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 0,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 0,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 0,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Identify knife-holding Last Supper saint and associated basilica city.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "saint",
+            "qi_text": "Last Supper saint holding knife"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "basilica",
+            "qi_text": "basilica saint Bartholomew city"
+          }
+        ],
+        "hit_doc_ids": [
+          "musique_p_1103e7a2c64d",
+          "musique_p_f92e362a6ffc",
+          "musique_p_47b670b059a9",
+          "musique_p_c0aeac4d2277",
+          "musique_p_3c74b6598114",
+          "musique_p_911b7c3eca84",
+          "musique_p_e8cd8241b786",
+          "musique_p_6a28bd91fbf0",
+          "musique_p_aea9f01102ff",
+          "musique_p_2732537ffb72",
+          "musique_p_c347bbe1360e",
+          "musique_p_71fc5b812c35",
+          "musique_p_c2104d62c51b",
+          "musique_p_4feea2430390",
+          "musique_p_b2085dc2f5d2",
+          "musique_p_1b3638dcf4ba",
+          "musique_p_1c1900ab2a77",
+          "musique_p_51d92ae60b69",
+          "musique_p_58e6c26bce1f",
+          "musique_p_5c457e1d166a",
+          "musique_p_6ded4e179d23",
+          "musique_p_4e02f7136ea3",
+          "musique_p_f2fd604fc9be",
+          "musique_p_3d6fad103d1a",
+          "musique_p_43ba42daf358"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_1103e7a2c64d::root::c_0",
+          "musique_p_f92e362a6ffc::root::c_0",
+          "musique_p_47b670b059a9::root::c_0",
+          "musique_p_c0aeac4d2277::root::c_0",
+          "musique_p_3c74b6598114::root::c_0",
+          "musique_p_911b7c3eca84::root::c_0",
+          "musique_p_e8cd8241b786::root::c_0",
+          "musique_p_6a28bd91fbf0::root::c_0",
+          "musique_p_aea9f01102ff::root::c_0",
+          "musique_p_2732537ffb72::root::c_0",
+          "musique_p_c347bbe1360e::root::c_0",
+          "musique_p_71fc5b812c35::root::c_0",
+          "musique_p_c2104d62c51b::root::c_0",
+          "musique_p_4feea2430390::root::c_0",
+          "musique_p_b2085dc2f5d2::root::c_0",
+          "musique_p_1b3638dcf4ba::root::c_0",
+          "musique_p_1c1900ab2a77::root::c_0",
+          "musique_p_51d92ae60b69::root::c_0",
+          "musique_p_58e6c26bce1f::root::c_0",
+          "musique_p_5c457e1d166a::root::c_0",
+          "musique_p_6ded4e179d23::root::c_0",
+          "musique_p_4e02f7136ea3::root::c_0",
+          "musique_p_f2fd604fc9be::root::c_0",
+          "musique_p_3d6fad103d1a::root::c_0",
+          "musique_p_43ba42daf358::root::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 129,
+        "layer2_hits": 0,
+        "timing_ms": 1062.21
+      },
+      {
+        "turn_index": 2,
+        "reason": "Find the historical governor of Vatican City and the end of the governorship.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "governor",
+            "qi_text": "Vatican City Governor office ended governor"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "governor",
+            "qi_text": "governor Rome Vatican city governorship ended"
+          }
+        ],
+        "hit_doc_ids": [
+          "musique_p_465c6470ecf4",
+          "musique_p_e4cf9bf44627",
+          "musique_p_71fc5b812c35",
+          "musique_p_c7e6c7c75dce",
+          "musique_p_5bb5a30ea56c",
+          "musique_p_f92e362a6ffc",
+          "musique_p_a8895074f899",
+          "musique_p_04a176b982d1",
+          "musique_p_f015d93ff31f",
+          "musique_p_74eb9faabf38",
+          "musique_p_24972622819f",
+          "musique_p_16b08e52ddb8",
+          "musique_p_15ef6cadea21",
+          "musique_p_b8b7be4d8c16",
+          "musique_p_51d92ae60b69",
+          "musique_p_0eed46209e85",
+          "musique_p_36a31490fb0d",
+          "musique_p_aa494b94fe8f",
+          "musique_p_71e617b90e27",
+          "musique_p_47b670b059a9",
+          "musique_p_047cc71c168a",
+          "musique_p_2463fbf71c3b",
+          "musique_p_010ca1bc2c98",
+          "musique_p_55f90938dd93",
+          "musique_p_cc0f18e87863"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_465c6470ecf4::root::c_0",
+          "musique_p_e4cf9bf44627::root::c_0",
+          "musique_p_71fc5b812c35::root::c_0",
+          "musique_p_c7e6c7c75dce::root::c_0",
+          "musique_p_5bb5a30ea56c::root::c_0",
+          "musique_p_f92e362a6ffc::root::c_0",
+          "musique_p_a8895074f899::root::c_0",
+          "musique_p_04a176b982d1::root::c_0",
+          "musique_p_f015d93ff31f::root::c_0",
+          "musique_p_74eb9faabf38::root::c_0",
+          "musique_p_24972622819f::root::c_0",
+          "musique_p_16b08e52ddb8::root::c_0",
+          "musique_p_15ef6cadea21::root::c_0",
+          "musique_p_b8b7be4d8c16::root::c_0",
+          "musique_p_51d92ae60b69::root::c_0",
+          "musique_p_0eed46209e85::root::c_0",
+          "musique_p_36a31490fb0d::root::c_0",
+          "musique_p_aa494b94fe8f::root::c_0",
+          "musique_p_71e617b90e27::root::c_0",
+          "musique_p_47b670b059a9::root::c_0",
+          "musique_p_047cc71c168a::root::c_0",
+          "musique_p_2463fbf71c3b::root::c_0",
+          "musique_p_010ca1bc2c98::root::c_0",
+          "musique_p_55f90938dd93::root::c_0",
+          "musique_p_cc0f18e87863::root::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 125,
+        "layer2_hits": 0,
+        "timing_ms": 1030.69
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "musique_p_1103e7a2c64d",
+        "section_id": "musique_p_1103e7a2c64d::root",
+        "receipt_id": "rcpt_e61a5cf49083",
+        "bytes_read": 145,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "musique_p_f92e362a6ffc",
+        "section_id": "musique_p_f92e362a6ffc::root",
+        "receipt_id": "rcpt_a71986bd1dfb",
+        "bytes_read": 256,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "musique_p_465c6470ecf4",
+        "section_id": "musique_p_465c6470ecf4::root",
+        "receipt_id": "rcpt_a4f7afdc68aa",
+        "bytes_read": 409,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Identify knife-holding Last Supper saint and associated basilica city.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 129,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "apollonia",
+          "sant",
+          "foligno",
+          "foreshadowing",
+          "gethsemane",
+          "alatri",
+          "apostles",
+          "di",
+          "friary",
+          "santi giovanni",
+          "veronese",
+          "angry",
+          "albi",
+          "refectory",
+          "looks",
+          "castagno",
+          "cenacolo",
+          "santa reparata",
+          "via ventisette aprile",
+          "1571"
+        ],
+        "protected_seed_doc_ids": [
+          "musique_p_c2104d62c51b",
+          "musique_p_2732537ffb72",
+          "musique_p_e8cd8241b786",
+          "musique_p_1103e7a2c64d",
+          "musique_p_c0aeac4d2277"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "musique_p_1103e7a2c64d",
+          "musique_p_f92e362a6ffc",
+          "musique_p_47b670b059a9",
+          "musique_p_c0aeac4d2277",
+          "musique_p_3c74b6598114",
+          "musique_p_911b7c3eca84",
+          "musique_p_e8cd8241b786",
+          "musique_p_6a28bd91fbf0",
+          "musique_p_aea9f01102ff",
+          "musique_p_2732537ffb72",
+          "musique_p_c347bbe1360e",
+          "musique_p_71fc5b812c35",
+          "musique_p_c2104d62c51b",
+          "musique_p_4feea2430390",
+          "musique_p_b2085dc2f5d2",
+          "musique_p_1b3638dcf4ba",
+          "musique_p_1c1900ab2a77",
+          "musique_p_51d92ae60b69",
+          "musique_p_58e6c26bce1f",
+          "musique_p_5c457e1d166a",
+          "musique_p_6ded4e179d23",
+          "musique_p_4e02f7136ea3",
+          "musique_p_f2fd604fc9be",
+          "musique_p_3d6fad103d1a",
+          "musique_p_43ba42daf358"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_1103e7a2c64d::root::c_0",
+          "musique_p_f92e362a6ffc::root::c_0",
+          "musique_p_47b670b059a9::root::c_0",
+          "musique_p_c0aeac4d2277::root::c_0",
+          "musique_p_3c74b6598114::root::c_0",
+          "musique_p_911b7c3eca84::root::c_0",
+          "musique_p_e8cd8241b786::root::c_0",
+          "musique_p_6a28bd91fbf0::root::c_0",
+          "musique_p_aea9f01102ff::root::c_0",
+          "musique_p_2732537ffb72::root::c_0",
+          "musique_p_c347bbe1360e::root::c_0",
+          "musique_p_71fc5b812c35::root::c_0",
+          "musique_p_c2104d62c51b::root::c_0",
+          "musique_p_4feea2430390::root::c_0",
+          "musique_p_b2085dc2f5d2::root::c_0",
+          "musique_p_1b3638dcf4ba::root::c_0",
+          "musique_p_1c1900ab2a77::root::c_0",
+          "musique_p_51d92ae60b69::root::c_0",
+          "musique_p_58e6c26bce1f::root::c_0",
+          "musique_p_5c457e1d166a::root::c_0",
+          "musique_p_6ded4e179d23::root::c_0",
+          "musique_p_4e02f7136ea3::root::c_0",
+          "musique_p_f2fd604fc9be::root::c_0",
+          "musique_p_3d6fad103d1a::root::c_0",
+          "musique_p_43ba42daf358::root::c_0"
+        ],
+        "timing_ms": 1062.21
+      },
+      {
+        "reason": "Find the historical governor of Vatican City and the end of the governorship.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 125,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "citt",
+          "governatore",
+          "marchese camillo serafini",
+          "stato",
+          "dello",
+          "vaticano",
+          "post",
+          "della",
+          "roncalli",
+          "holy see",
+          "vatican city state",
+          "à",
+          "fundamental law",
+          "venice",
+          "1929",
+          "del",
+          "foundation",
+          "pope john paul ii",
+          "1952",
+          "flag"
+        ],
+        "protected_seed_doc_ids": [
+          "musique_p_465c6470ecf4",
+          "musique_p_71fc5b812c35",
+          "musique_p_c7e6c7c75dce",
+          "musique_p_f92e362a6ffc",
+          "musique_p_f015d93ff31f"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "musique_p_465c6470ecf4",
+          "musique_p_e4cf9bf44627",
+          "musique_p_71fc5b812c35",
+          "musique_p_c7e6c7c75dce",
+          "musique_p_5bb5a30ea56c",
+          "musique_p_f92e362a6ffc",
+          "musique_p_a8895074f899",
+          "musique_p_04a176b982d1",
+          "musique_p_f015d93ff31f",
+          "musique_p_74eb9faabf38",
+          "musique_p_24972622819f",
+          "musique_p_16b08e52ddb8",
+          "musique_p_15ef6cadea21",
+          "musique_p_b8b7be4d8c16",
+          "musique_p_51d92ae60b69",
+          "musique_p_0eed46209e85",
+          "musique_p_36a31490fb0d",
+          "musique_p_aa494b94fe8f",
+          "musique_p_71e617b90e27",
+          "musique_p_47b670b059a9",
+          "musique_p_047cc71c168a",
+          "musique_p_2463fbf71c3b",
+          "musique_p_010ca1bc2c98",
+          "musique_p_55f90938dd93",
+          "musique_p_cc0f18e87863"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_465c6470ecf4::root::c_0",
+          "musique_p_e4cf9bf44627::root::c_0",
+          "musique_p_71fc5b812c35::root::c_0",
+          "musique_p_c7e6c7c75dce::root::c_0",
+          "musique_p_5bb5a30ea56c::root::c_0",
+          "musique_p_f92e362a6ffc::root::c_0",
+          "musique_p_a8895074f899::root::c_0",
+          "musique_p_04a176b982d1::root::c_0",
+          "musique_p_f015d93ff31f::root::c_0",
+          "musique_p_74eb9faabf38::root::c_0",
+          "musique_p_24972622819f::root::c_0",
+          "musique_p_16b08e52ddb8::root::c_0",
+          "musique_p_15ef6cadea21::root::c_0",
+          "musique_p_b8b7be4d8c16::root::c_0",
+          "musique_p_51d92ae60b69::root::c_0",
+          "musique_p_0eed46209e85::root::c_0",
+          "musique_p_36a31490fb0d::root::c_0",
+          "musique_p_aa494b94fe8f::root::c_0",
+          "musique_p_71e617b90e27::root::c_0",
+          "musique_p_47b670b059a9::root::c_0",
+          "musique_p_047cc71c168a::root::c_0",
+          "musique_p_2463fbf71c3b::root::c_0",
+          "musique_p_010ca1bc2c98::root::c_0",
+          "musique_p_55f90938dd93::root::c_0",
+          "musique_p_cc0f18e87863::root::c_0"
+        ],
+        "timing_ms": 1030.69
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6213,
+        "output": 153,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6366
+      },
+      {
+        "turn_index": 1,
+        "input": 4172,
+        "output": 137,
+        "cache_read": 6272,
+        "cache_write": 0,
+        "total_tokens": 10581
+      },
+      {
+        "turn_index": 2,
+        "input": 471,
+        "output": 185,
+        "cache_read": 10496,
+        "cache_write": 0,
+        "total_tokens": 11152
+      },
+      {
+        "turn_index": 3,
+        "input": 3927,
+        "output": 63,
+        "cache_read": 11008,
+        "cache_write": 0,
+        "total_tokens": 14998
+      },
+      {
+        "turn_index": 4,
+        "input": 4987,
+        "output": 112,
+        "cache_read": 6272,
+        "cache_write": 0,
+        "total_tokens": 11371
+      },
+      {
+        "turn_index": 5,
+        "input": 7237,
+        "output": 89,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 10526
+      },
+      {
+        "turn_index": 5,
+        "input": 2002,
+        "output": 109,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 2111
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_e61a5cf49083",
+      "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+      "doc_id": "musique_p_1103e7a2c64d",
+      "doc_version": "dv_ff6e34e123",
+      "section_id": "musique_p_1103e7a2c64d::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          145
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "ff6e34e123e6"
+    },
+    {
+      "receipt_id": "rcpt_a71986bd1dfb",
+      "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+      "doc_id": "musique_p_f92e362a6ffc",
+      "doc_version": "dv_0ca28e9aa2",
+      "section_id": "musique_p_f92e362a6ffc::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          256
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "0ca28e9aa2cb"
+    },
+    {
+      "receipt_id": "rcpt_a4f7afdc68aa",
+      "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+      "doc_id": "musique_p_465c6470ecf4",
+      "doc_version": "dv_c755cc042a",
+      "section_id": "musique_p_465c6470ecf4::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          409
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "c755cc042a10"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_f28649e5dee84e93a677f60f37221003|fc_018387e4e73ceeb0016b0f16d296e487d08620f5074a27caba",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_f28649e5dee84e93a677f60f37221003|fc_018387e4e73ceeb0016b0f16d296e487d08620f5074a27caba",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_1103e7a2c64d",
+          "musique_p_f92e362a6ffc",
+          "musique_p_47b670b059a9",
+          "musique_p_c0aeac4d2277",
+          "musique_p_3c74b6598114",
+          "musique_p_911b7c3eca84",
+          "musique_p_e8cd8241b786",
+          "musique_p_6a28bd91fbf0",
+          "musique_p_aea9f01102ff",
+          "musique_p_2732537ffb72",
+          "musique_p_c347bbe1360e",
+          "musique_p_71fc5b812c35",
+          "musique_p_c2104d62c51b",
+          "musique_p_4feea2430390",
+          "musique_p_b2085dc2f5d2",
+          "musique_p_1b3638dcf4ba",
+          "musique_p_1c1900ab2a77",
+          "musique_p_51d92ae60b69",
+          "musique_p_58e6c26bce1f",
+          "musique_p_5c457e1d166a",
+          "musique_p_6ded4e179d23",
+          "musique_p_4e02f7136ea3",
+          "musique_p_f2fd604fc9be",
+          "musique_p_3d6fad103d1a",
+          "musique_p_43ba42daf358"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_musique_llmwiki500_0a754c410e | profile=adaptive_hybrid | raw_hits=25 (pool=129) | mode=SORT_ONLY | jev_reranked=true | 1062.21ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=129 | Advice: Hits "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_81e26db93fab4071a38edc02bacc0813|fc_08b2844ed819e944016b0f16d806e487d08c9c5c27e9a143cf",
+          "name": "read_node",
+          "docId": "musique_p_1103e7a2c64d",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_8470e8a71cb84e78ae4f6167b62de9a8|fc_08b2844ed819e944016b0f16da2fe487d0aed0466af9b76df3",
+          "name": "read_node",
+          "docId": "musique_p_f92e362a6ffc",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_81e26db93fab4071a38edc02bacc0813|fc_08b2844ed819e944016b0f16d806e487d08c9c5c27e9a143cf",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_1103e7a2c64d"
+        ],
+        "receiptIds": [
+          "rcpt_e61a5cf49083"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_1103e7a2c64d \"The Last Supper (Leonardo)\" | path=\"The Last Supper (Leonardo)\"]\n[ReadReceipt: rcpt_e61a5cf49083 | doc_cite=[musique_p_1103e7a2c64d#L1-L1] | ranges=[[0,145]] | bytes=145 | sha256=ff6e34e123e6 | truncated=false | cite=[musique_p_1103e7a2c6"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_8470e8a71cb84e78ae4f6167b62de9a8|fc_08b2844ed819e944016b0f16da2fe487d0aed0466af9b76df3",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_f92e362a6ffc"
+        ],
+        "receiptIds": [
+          "rcpt_a71986bd1dfb"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_f92e362a6ffc \"St. Peter's Basilica\" | path=\"St. Peter's Basilica\"]\n[ReadReceipt: rcpt_a71986bd1dfb | doc_cite=[musique_p_f92e362a6ffc#L1-L1] | ranges=[[0,256]] | bytes=256 | sha256=0ca28e9aa2cb | truncated=false | cite=[musique_p_f92e362a6ffc:musique_p"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_034f23dfef1c4072bdbc458bb6f17fd6|fc_0cbb638c111d40c2016b0f16dcabb887d0bf9a090bf01e15df",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_034f23dfef1c4072bdbc458bb6f17fd6|fc_0cbb638c111d40c2016b0f16dcabb887d0bf9a090bf01e15df",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_465c6470ecf4",
+          "musique_p_e4cf9bf44627",
+          "musique_p_71fc5b812c35",
+          "musique_p_c7e6c7c75dce",
+          "musique_p_5bb5a30ea56c",
+          "musique_p_f92e362a6ffc",
+          "musique_p_a8895074f899",
+          "musique_p_04a176b982d1",
+          "musique_p_f015d93ff31f",
+          "musique_p_74eb9faabf38",
+          "musique_p_24972622819f",
+          "musique_p_16b08e52ddb8",
+          "musique_p_15ef6cadea21",
+          "musique_p_b8b7be4d8c16",
+          "musique_p_51d92ae60b69",
+          "musique_p_0eed46209e85",
+          "musique_p_36a31490fb0d",
+          "musique_p_aa494b94fe8f",
+          "musique_p_71e617b90e27",
+          "musique_p_47b670b059a9",
+          "musique_p_047cc71c168a",
+          "musique_p_2463fbf71c3b",
+          "musique_p_010ca1bc2c98",
+          "musique_p_55f90938dd93",
+          "musique_p_cc0f18e87863"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_musique_llmwiki500_0a754c410e | profile=adaptive_hybrid | raw_hits=25 (pool=125) | mode=SORT_ONLY | jev_reranked=true | 1030.69ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=125 | Advice: Hits "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_2c29fcb7e10a4108bc8a4f5a805a94fe|fc_0e3679f255535541016b0f16e4021887d0bbd71f489ee3ece4",
+          "name": "read_node",
+          "docId": "musique_p_465c6470ecf4",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_2c29fcb7e10a4108bc8a4f5a805a94fe|fc_0e3679f255535541016b0f16e4021887d0bbd71f489ee3ece4",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_465c6470ecf4"
+        ],
+        "receiptIds": [
+          "rcpt_a4f7afdc68aa"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_465c6470ecf4 \"Governor of Vatican City\" | path=\"Governor of Vatican City\"]\n[ReadReceipt: rcpt_a4f7afdc68aa | doc_cite=[musique_p_465c6470ecf4#L1-L1] | ranges=[[0,409]] | bytes=409 | sha256=c755cc042a10 | truncated=false | cite=[musique_p_465c6470ecf4:m"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\boxed{1952}\n\nPeter is the figure holding the knife in *The Last Supper*, and St. Peter’s Basilica is in Vatican City. [musique_p_1103e7a2c64d#L1-L1] [musique_p_f92e362a6ffc#L1-L1] Vatican City’s governor, Camillo Serafini, held the post until his death in 1952. [musique_p_465c6470ecf4#L1-L1]"
+    }
+  ]
+}

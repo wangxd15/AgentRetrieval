@@ -1,0 +1,879 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "locomo",
+  "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/locomo/snap_locomo_v11_r2_08345fe54d",
+  "query_id": "locomo_conv-30_0092",
+  "eval_track": "ACCURACY_EXACT",
+  "question": "What does Jon's tattoo symbolize?",
+  "final_answer_text": "\\(\\boxed{Insufficient evidence}\\)\n\nThe tattoo described belongs to Gina, not Jon. She says it symbolizes freedom to dance without worrying what others think and reminds her to follow her passions and express herself. [conv-30__session_5#L29-L35]",
+  "wall_clock_ms": 23062,
+  "aborted_or_timed_out": false,
+  "turn_count": 5,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 76374,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 822,
+    "max_search_calls": 8,
+    "used_search_calls": 2,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 7779,
+    "max_jev_calls": 32,
+    "used_jev_calls": 2,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 23114
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 0,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 0,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 6,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Locate Jon's own description of his tattoo and its symbolism.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "tattoo",
+            "qi_text": "Jon tattoo symbolize meaning"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-30__session_2",
+          "conv-30__session_14",
+          "conv-30__session_17",
+          "conv-30__session_4",
+          "conv-30__session_3",
+          "conv-30__session_13",
+          "conv-30__session_6",
+          "conv-30__session_5",
+          "conv-30__session_11",
+          "conv-30__session_1",
+          "conv-30__session_2",
+          "conv-30__session_12",
+          "conv-30__session_8",
+          "conv-30__session_4",
+          "conv-30__session_9",
+          "conv-30__session_17",
+          "conv-30__session_18",
+          "conv-30__session_14",
+          "conv-30__session_7",
+          "conv-30__session_5",
+          "conv-30__session_10",
+          "conv-30__session_11",
+          "conv-30__session_3",
+          "conv-30__session_8",
+          "conv-30__session_1"
+        ],
+        "hit_chunk_ids": [
+          "conv-30__session_2::qa_1::c_0",
+          "conv-30__session_14::qa_8::c_0",
+          "conv-30__session_17::qa_4::c_0",
+          "conv-30__session_4::qa_3::c_0",
+          "conv-30__session_3::qa_1::c_0",
+          "conv-30__session_13::qa_3::c_0",
+          "conv-30__session_6::qa_9::c_0",
+          "conv-30__session_5::qa_7::c_0",
+          "conv-30__session_11::qa_2::c_0",
+          "conv-30__session_1::qa_3::c_0",
+          "conv-30__session_2::qa_8::c_0",
+          "conv-30__session_12::qa_6::c_0",
+          "conv-30__session_8::qa_2::c_0",
+          "conv-30__session_4::qa_5::c_0",
+          "conv-30__session_9::qa_3::c_0",
+          "conv-30__session_17::qa_1::c_0",
+          "conv-30__session_18::qa_4::c_0",
+          "conv-30__session_14::qa_7::c_0",
+          "conv-30__session_7::qa_5::c_0",
+          "conv-30__session_5::qa_5::c_0",
+          "conv-30__session_10::qa_5::c_0",
+          "conv-30__session_11::qa_4::c_0",
+          "conv-30__session_3::qa_7::c_0",
+          "conv-30__session_8::qa_6::c_0",
+          "conv-30__session_1::qa_10::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 119,
+        "layer2_hits": 2,
+        "timing_ms": 827.68
+      },
+      {
+        "turn_index": 2,
+        "reason": "Determine whether any tattoo belongs to Jon rather than Gina, including all exact tattoo mentions.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "ownership",
+            "qi_text": "tattoo ink tattooed"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-30__session_5",
+          "conv-30__session_5",
+          "conv-30__session_14",
+          "conv-30__session_17",
+          "conv-30__session_4",
+          "conv-30__session_11",
+          "conv-30__session_2",
+          "conv-30__session_9",
+          "conv-30__session_1",
+          "conv-30__session_8",
+          "conv-30__session_4",
+          "conv-30__session_11",
+          "conv-30__session_3",
+          "conv-30__session_7",
+          "conv-30__session_14",
+          "conv-30__session_13",
+          "conv-30__session_2",
+          "conv-30__session_1",
+          "conv-30__session_8",
+          "conv-30__session_15",
+          "conv-30__session_10",
+          "conv-30__session_17",
+          "conv-30__session_16",
+          "conv-30__session_3",
+          "conv-30__session_10"
+        ],
+        "hit_chunk_ids": [
+          "conv-30__session_5::qa_7::c_0",
+          "conv-30__session_5::qa_8::c_0",
+          "conv-30__session_14::qa_8::c_0",
+          "conv-30__session_17::qa_4::c_0",
+          "conv-30__session_4::qa_5::c_0",
+          "conv-30__session_11::qa_5::c_0",
+          "conv-30__session_2::qa_4::c_0",
+          "conv-30__session_9::qa_3::c_0",
+          "conv-30__session_1::qa_4::c_0",
+          "conv-30__session_8::qa_5::c_0",
+          "conv-30__session_4::qa_8::c_0",
+          "conv-30__session_11::qa_4::c_0",
+          "conv-30__session_3::qa_7::c_0",
+          "conv-30__session_7::qa_3::c_0",
+          "conv-30__session_14::qa_7::c_0",
+          "conv-30__session_13::qa_4::c_0",
+          "conv-30__session_2::qa_5::c_0",
+          "conv-30__session_1::qa_9::c_0",
+          "conv-30__session_8::qa_8::c_0",
+          "conv-30__session_15::qa_8::c_0",
+          "conv-30__session_10::qa_5::c_0",
+          "conv-30__session_17::root::c_0",
+          "conv-30__session_16::qa_8::c_0",
+          "conv-30__session_3::qa_4::c_0",
+          "conv-30__session_10::qa_2::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 81,
+        "layer2_hits": 2,
+        "timing_ms": 1208.43
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-30__session_5",
+        "section_id": "conv-30__session_5::qa_7",
+        "receipt_id": "rcpt_b5d13baf5d4d",
+        "bytes_read": 336,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-30__session_2",
+        "section_id": "conv-30__session_2::qa_8",
+        "receipt_id": "rcpt_2363c01da873",
+        "bytes_read": 252,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-30__session_14",
+        "section_id": "conv-30__session_14::qa_7",
+        "receipt_id": "rcpt_06cbf9f9a87b",
+        "bytes_read": 406,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-30__session_17",
+        "section_id": "conv-30__session_17::qa_1",
+        "receipt_id": "rcpt_281ebd303c41",
+        "bytes_read": 557,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-30__session_4",
+        "section_id": "conv-30__session_4::qa_5",
+        "receipt_id": "rcpt_26c5f03337fd",
+        "bytes_read": 331,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-30__session_3",
+        "section_id": "conv-30__session_3::qa_7",
+        "receipt_id": "rcpt_f558d05734b5",
+        "bytes_read": 324,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-30__session_5",
+        "section_id": "conv-30__session_5::root",
+        "receipt_id": "rcpt_af3552b180ee",
+        "bytes_read": 5573,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Locate Jon's own description of his tattoo and its symbolism.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 119,
+        "layer2_hits": 2,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "risks",
+          "freedom",
+          "d5",
+          "32",
+          "february",
+          "conv-30",
+          "grow",
+          "worrying",
+          "stands",
+          "scary",
+          "dancing",
+          "8",
+          "years",
+          "remind",
+          "ago",
+          "success",
+          "reminder",
+          "conv",
+          "9",
+          "session"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-30__session_5",
+          "conv-30__session_7",
+          "conv-30__session_9",
+          "conv-30__session_18",
+          "conv-30__session_12",
+          "conv-30__session_2"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-30__session_2",
+          "conv-30__session_14",
+          "conv-30__session_17",
+          "conv-30__session_4",
+          "conv-30__session_3",
+          "conv-30__session_13",
+          "conv-30__session_6",
+          "conv-30__session_5",
+          "conv-30__session_11",
+          "conv-30__session_1",
+          "conv-30__session_2",
+          "conv-30__session_12",
+          "conv-30__session_8",
+          "conv-30__session_4",
+          "conv-30__session_9",
+          "conv-30__session_17",
+          "conv-30__session_18",
+          "conv-30__session_14",
+          "conv-30__session_7",
+          "conv-30__session_5",
+          "conv-30__session_10",
+          "conv-30__session_11",
+          "conv-30__session_3",
+          "conv-30__session_8",
+          "conv-30__session_1"
+        ],
+        "hit_chunk_ids": [
+          "conv-30__session_2::qa_1::c_0",
+          "conv-30__session_14::qa_8::c_0",
+          "conv-30__session_17::qa_4::c_0",
+          "conv-30__session_4::qa_3::c_0",
+          "conv-30__session_3::qa_1::c_0",
+          "conv-30__session_13::qa_3::c_0",
+          "conv-30__session_6::qa_9::c_0",
+          "conv-30__session_5::qa_7::c_0",
+          "conv-30__session_11::qa_2::c_0",
+          "conv-30__session_1::qa_3::c_0",
+          "conv-30__session_2::qa_8::c_0",
+          "conv-30__session_12::qa_6::c_0",
+          "conv-30__session_8::qa_2::c_0",
+          "conv-30__session_4::qa_5::c_0",
+          "conv-30__session_9::qa_3::c_0",
+          "conv-30__session_17::qa_1::c_0",
+          "conv-30__session_18::qa_4::c_0",
+          "conv-30__session_14::qa_7::c_0",
+          "conv-30__session_7::qa_5::c_0",
+          "conv-30__session_5::qa_5::c_0",
+          "conv-30__session_10::qa_5::c_0",
+          "conv-30__session_11::qa_4::c_0",
+          "conv-30__session_3::qa_7::c_0",
+          "conv-30__session_8::qa_6::c_0",
+          "conv-30__session_1::qa_10::c_0"
+        ],
+        "timing_ms": 827.68
+      },
+      {
+        "reason": "Determine whether any tattoo belongs to Jon rather than Gina, including all exact tattoo mentions.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 81,
+        "layer2_hits": 2,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "freedom",
+          "d5",
+          "32",
+          "worrying",
+          "february",
+          "remind",
+          "stands",
+          "dancing",
+          "years",
+          "ago",
+          "8",
+          "jon",
+          "9",
+          "14",
+          "love",
+          "people",
+          "2023",
+          "balcony",
+          "conv-30"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-30__session_5",
+          "conv-30__session_16",
+          "conv-30__session_2",
+          "conv-30__session_3",
+          "conv-30__session_10"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-30__session_5",
+          "conv-30__session_5",
+          "conv-30__session_14",
+          "conv-30__session_17",
+          "conv-30__session_4",
+          "conv-30__session_11",
+          "conv-30__session_2",
+          "conv-30__session_9",
+          "conv-30__session_1",
+          "conv-30__session_8",
+          "conv-30__session_4",
+          "conv-30__session_11",
+          "conv-30__session_3",
+          "conv-30__session_7",
+          "conv-30__session_14",
+          "conv-30__session_13",
+          "conv-30__session_2",
+          "conv-30__session_1",
+          "conv-30__session_8",
+          "conv-30__session_15",
+          "conv-30__session_10",
+          "conv-30__session_17",
+          "conv-30__session_16",
+          "conv-30__session_3",
+          "conv-30__session_10"
+        ],
+        "hit_chunk_ids": [
+          "conv-30__session_5::qa_7::c_0",
+          "conv-30__session_5::qa_8::c_0",
+          "conv-30__session_14::qa_8::c_0",
+          "conv-30__session_17::qa_4::c_0",
+          "conv-30__session_4::qa_5::c_0",
+          "conv-30__session_11::qa_5::c_0",
+          "conv-30__session_2::qa_4::c_0",
+          "conv-30__session_9::qa_3::c_0",
+          "conv-30__session_1::qa_4::c_0",
+          "conv-30__session_8::qa_5::c_0",
+          "conv-30__session_4::qa_8::c_0",
+          "conv-30__session_11::qa_4::c_0",
+          "conv-30__session_3::qa_7::c_0",
+          "conv-30__session_7::qa_3::c_0",
+          "conv-30__session_14::qa_7::c_0",
+          "conv-30__session_13::qa_4::c_0",
+          "conv-30__session_2::qa_5::c_0",
+          "conv-30__session_1::qa_9::c_0",
+          "conv-30__session_8::qa_8::c_0",
+          "conv-30__session_15::qa_8::c_0",
+          "conv-30__session_10::qa_5::c_0",
+          "conv-30__session_17::root::c_0",
+          "conv-30__session_16::qa_8::c_0",
+          "conv-30__session_3::qa_4::c_0",
+          "conv-30__session_10::qa_2::c_0"
+        ],
+        "timing_ms": 1208.43
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6296,
+        "output": 115,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6411
+      },
+      {
+        "turn_index": 1,
+        "input": 6420,
+        "output": 331,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 12895
+      },
+      {
+        "turn_index": 2,
+        "input": 3004,
+        "output": 110,
+        "cache_read": 12416,
+        "cache_write": 0,
+        "total_tokens": 15530
+      },
+      {
+        "turn_index": 3,
+        "input": 7390,
+        "output": 59,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 13593
+      },
+      {
+        "turn_index": 4,
+        "input": 1995,
+        "output": 37,
+        "cache_read": 13440,
+        "cache_write": 0,
+        "total_tokens": 15472
+      },
+      {
+        "turn_index": 5,
+        "input": 9003,
+        "output": 110,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 9113
+      },
+      {
+        "turn_index": 5,
+        "input": 4122,
+        "output": 60,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 4182
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_b5d13baf5d4d",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-30__session_5",
+      "doc_version": "dv_a79fda6ce9",
+      "section_id": "conv-30__session_5::qa_7",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          3229,
+          3565
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "a3f8e7bd4350"
+    },
+    {
+      "receipt_id": "rcpt_2363c01da873",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-30__session_2",
+      "doc_version": "dv_372787bfa8",
+      "section_id": "conv-30__session_2::qa_8",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          3164,
+          3416
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "8ae5faa1ffad"
+    },
+    {
+      "receipt_id": "rcpt_06cbf9f9a87b",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-30__session_14",
+      "doc_version": "dv_cbb0e4f258",
+      "section_id": "conv-30__session_14::qa_7",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          2186,
+          2592
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "e3ba5343d1d2"
+    },
+    {
+      "receipt_id": "rcpt_281ebd303c41",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-30__session_17",
+      "doc_version": "dv_3248291e97",
+      "section_id": "conv-30__session_17::qa_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          160,
+          717
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "78c5d24089fc"
+    },
+    {
+      "receipt_id": "rcpt_26c5f03337fd",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-30__session_4",
+      "doc_version": "dv_077c870e31",
+      "section_id": "conv-30__session_4::qa_5",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          1352,
+          1683
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "605bbf00c601"
+    },
+    {
+      "receipt_id": "rcpt_f558d05734b5",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-30__session_3",
+      "doc_version": "dv_ae1a0928ca",
+      "section_id": "conv-30__session_3::qa_7",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          2799,
+          3123
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "e1c4bbd4a66d"
+    },
+    {
+      "receipt_id": "rcpt_af3552b180ee",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-30__session_5",
+      "doc_version": "dv_a79fda6ce9",
+      "section_id": "conv-30__session_5::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          5573
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "a79fda6ce9da"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_34b8c698e44044638fcd2123c7e769d2|fc_018c299a53789afc016b0edbd8f71487d0802ac7bc823abd75",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_34b8c698e44044638fcd2123c7e769d2|fc_018c299a53789afc016b0edbd8f71487d0802ac7bc823abd75",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-30__session_2",
+          "conv-30__session_14",
+          "conv-30__session_17",
+          "conv-30__session_4",
+          "conv-30__session_3",
+          "conv-30__session_13",
+          "conv-30__session_6",
+          "conv-30__session_5",
+          "conv-30__session_11",
+          "conv-30__session_1",
+          "conv-30__session_12",
+          "conv-30__session_8",
+          "conv-30__session_9",
+          "conv-30__session_18",
+          "conv-30__session_7",
+          "conv-30__session_10"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-16/16 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=119) | mode=SORT_ONLY | jev_reranked=true | 827.68ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=16 | candidate_pool=119 | Advice: Hits span m"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_3f8d23fce80242c2bb1d5a29cda08aa3|fc_018c299a53789afc016b0edbdb8b1c87d0b2963c6c6b040663",
+          "name": "read_node",
+          "docId": "conv-30__session_5",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_48f053e9347f4eb68e9cf51571150af6|fc_018c299a53789afc016b0edbdd1d7487d08e0898b25db118aa",
+          "name": "read_node",
+          "docId": "conv-30__session_2",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_de880c2f8fa54011869bdbd790c21e89|fc_018c299a53789afc016b0edbdd1d7487d08b72c937e7848fd9",
+          "name": "read_node",
+          "docId": "conv-30__session_14",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_dd240dd660a04e4f9840cd28184e6e80|fc_018c299a53789afc016b0edbdd1d7487d095ae268bdaff3066",
+          "name": "read_node",
+          "docId": "conv-30__session_17",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_a7bef8ed4cf7493caab2374b3cc6717a|fc_018c299a53789afc016b0edbdd1d7487d0925656af96cbd4cb",
+          "name": "read_node",
+          "docId": "conv-30__session_4",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_d20ea765cd4047a1b5135876f921c35b|fc_018c299a53789afc016b0edbdd1d7487d0b9d5e5fb45a1fa61",
+          "name": "read_node",
+          "docId": "conv-30__session_3",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_3f8d23fce80242c2bb1d5a29cda08aa3|fc_018c299a53789afc016b0edbdb8b1c87d0b2963c6c6b040663",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-30__session_5"
+        ],
+        "receiptIds": [
+          "rcpt_b5d13baf5d4d"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-30__session_5 \"conv-30 Session 5 (9:32 am on 8 February, 2023)\" | path=\"conv-30 Session 5 (9:32 am on 8 February, 2023) > Turn 7: [D5:13] [Gina | 9:32 am on 8 February, 2023] This quote kept me \"]\n[ReadReceipt: rcpt_b5d13baf5d4d | doc_cite=[conv-30__session"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_48f053e9347f4eb68e9cf51571150af6|fc_018c299a53789afc016b0edbdd1d7487d08e0898b25db118aa",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-30__session_2"
+        ],
+        "receiptIds": [
+          "rcpt_2363c01da873"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-30__session_2 \"conv-30 Session 2 (2:32 pm on 29 January, 2023)\" | path=\"conv-30 Session 2 (2:32 pm on 29 January, 2023) > Turn 8: [D2:15] [Gina | 2:32 pm on 29 January, 2023] Yeah! We've done so\"]\n[ReadReceipt: rcpt_2363c01da873 | doc_cite=[conv-30__session"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_de880c2f8fa54011869bdbd790c21e89|fc_018c299a53789afc016b0edbdd1d7487d08b72c937e7848fd9",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-30__session_14"
+        ],
+        "receiptIds": [
+          "rcpt_06cbf9f9a87b"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-30__session_14 \"conv-30 Session 14 (9:38 pm on 16 June, 2023)\" | path=\"conv-30 Session 14 (9:38 pm on 16 June, 2023) > Turn 7: [D14:13] [Jon | 9:38 pm on 16 June, 2023] Thanks! I won't quit, \"]\n[ReadReceipt: rcpt_06cbf9f9a87b | doc_cite=[conv-30__session_14"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_dd240dd660a04e4f9840cd28184e6e80|fc_018c299a53789afc016b0edbdd1d7487d095ae268bdaff3066",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-30__session_17"
+        ],
+        "receiptIds": [
+          "rcpt_281ebd303c41"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-30__session_17 \"conv-30 Session 17 (1:25 pm on 9 July, 2023)\" | path=\"conv-30 Session 17 (1:25 pm on 9 July, 2023) > Turn 1: [D17:1] [Gina | 1:25 pm on 9 July, 2023] Hey Jon! Long time no c\"]\n[ReadReceipt: rcpt_281ebd303c41 | doc_cite=[conv-30__session_17#L"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_a7bef8ed4cf7493caab2374b3cc6717a|fc_018c299a53789afc016b0edbdd1d7487d0925656af96cbd4cb",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-30__session_4"
+        ],
+        "receiptIds": [
+          "rcpt_26c5f03337fd"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-30__session_4 \"conv-30 Session 4 (10:43 am on 4 February, 2023)\" | path=\"conv-30 Session 4 (10:43 am on 4 February, 2023) > Turn 5: [D4:9] [Jon | 10:43 am on 4 February, 2023] Searching for a danc\"]\n[ReadReceipt: rcpt_26c5f03337fd | doc_cite=[conv-30__sessi"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_d20ea765cd4047a1b5135876f921c35b|fc_018c299a53789afc016b0edbdd1d7487d0b9d5e5fb45a1fa61",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-30__session_3"
+        ],
+        "receiptIds": [
+          "rcpt_f558d05734b5"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-30__session_3 \"conv-30 Session 3 (12:48 am on 1 February, 2023)\" | path=\"conv-30 Session 3 (12:48 am on 1 February, 2023) > Turn 7: [D3:13] [Jon | 12:48 am on 1 February, 2023] Thanks! Your words \"]\n[ReadReceipt: rcpt_f558d05734b5 | doc_cite=[conv-30__sessi"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_ae25dfe270674fcda572214c7ae084d2|fc_0b17b241052e790f016b0edbe0608087d08f02586b036e95e3",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ae25dfe270674fcda572214c7ae084d2|fc_0b17b241052e790f016b0edbe0608087d08f02586b036e95e3",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-30__session_5",
+          "conv-30__session_14",
+          "conv-30__session_17",
+          "conv-30__session_4",
+          "conv-30__session_11",
+          "conv-30__session_2",
+          "conv-30__session_9",
+          "conv-30__session_1",
+          "conv-30__session_8",
+          "conv-30__session_3",
+          "conv-30__session_7",
+          "conv-30__session_13",
+          "conv-30__session_15",
+          "conv-30__session_10",
+          "conv-30__session_16"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-15/15 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=81) | mode=SORT_ONLY | jev_reranked=true | 1208.43ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=15 | candidate_pool=81 | Advice: Hits span ma"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_f2b19c02bccd4d13acd9af76c90b2f61|fc_0e48716ea6ffd807016b0edbe2d68c87d0835a860163fd03c6",
+          "name": "read_node",
+          "docId": "conv-30__session_5",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_f2b19c02bccd4d13acd9af76c90b2f61|fc_0e48716ea6ffd807016b0edbe2d68c87d0835a860163fd03c6",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-30__session_5"
+        ],
+        "receiptIds": [
+          "rcpt_af3552b180ee"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-30__session_5 \"conv-30 Session 5 (9:32 am on 8 February, 2023)\" | path=\"conv-30 Session 5 (9:32 am on 8 February, 2023)\"]\n[ReadReceipt: rcpt_af3552b180ee | doc_cite=[conv-30__session_5#L1-L49] | ranges=[[0,5573]] | bytes=5573 | sha256=a79fda6ce9da | truncat"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{Insufficient evidence}\\)\n\nThe tattoo described belongs to Gina, not Jon. [conv-30__session_5#L29-L35]"
+    }
+  ]
+}

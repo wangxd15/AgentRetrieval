@@ -1,0 +1,915 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "locomo",
+  "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/locomo/snap_locomo_v11_r2_08345fe54d",
+  "query_id": "locomo_conv-42_0054",
+  "eval_track": "ACCURACY_EXACT",
+  "question": "When was Joanna's second movie script shown on the big screens?",
+  "final_answer_text": "\\(\\boxed{October 23, 2022}\\)\n\nOn October 25, Joanna said another movie script she had contributed to was first shown on the big screen “last Sunday.” [conv-42__session_25#L5-L7]",
+  "wall_clock_ms": 45182,
+  "aborted_or_timed_out": false,
+  "turn_count": 6,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 103835,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 1081,
+    "max_search_calls": 8,
+    "used_search_calls": 2,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 9760,
+    "max_jev_calls": 32,
+    "used_jev_calls": 2,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 45213
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 10,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Find Joanna's account of her second movie script and when it was screened.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "date",
+            "qi_text": "Joanna second movie script big screens shown"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-42__session_5",
+          "conv-42__session_25",
+          "conv-42__session_9",
+          "conv-42__session_6",
+          "conv-42__session_1",
+          "conv-42__session_27",
+          "conv-42__session_25",
+          "conv-42__session_15",
+          "conv-42__session_22",
+          "conv-42__session_28",
+          "conv-42__session_10",
+          "conv-42__session_17",
+          "conv-42__session_3",
+          "conv-42__session_20",
+          "conv-42__session_4",
+          "conv-42__session_26",
+          "conv-42__session_29",
+          "conv-42__session_8",
+          "conv-42__session_27",
+          "conv-42__session_5",
+          "conv-42__session_9",
+          "conv-42__session_23",
+          "conv-42__session_1",
+          "conv-42__session_2",
+          "conv-42__session_16"
+        ],
+        "hit_chunk_ids": [
+          "conv-42__session_5::qa_1::c_0",
+          "conv-42__session_25::qa_1::c_0",
+          "conv-42__session_9::qa_1::c_0",
+          "conv-42__session_6::qa_1::c_0",
+          "conv-42__session_1::qa_2::c_0",
+          "conv-42__session_27::qa_7::c_0",
+          "conv-42__session_25::qa_2::c_0",
+          "conv-42__session_15::qa_2::c_0",
+          "conv-42__session_22::qa_5::c_0",
+          "conv-42__session_28::qa_5::c_0",
+          "conv-42__session_10::qa_1::c_0",
+          "conv-42__session_17::qa_1::c_0",
+          "conv-42__session_3::qa_1::c_0",
+          "conv-42__session_20::qa_1::c_0",
+          "conv-42__session_4::qa_9::c_0",
+          "conv-42__session_26::qa_2::c_0",
+          "conv-42__session_29::qa_1::c_0",
+          "conv-42__session_8::qa_1::c_0",
+          "conv-42__session_27::qa_3::c_0",
+          "conv-42__session_5::qa_2::c_0",
+          "conv-42__session_9::root::c_0",
+          "conv-42__session_23::qa_1::c_0",
+          "conv-42__session_1::qa_1::c_0",
+          "conv-42__session_2::qa_4::c_0",
+          "conv-42__session_16::qa_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 146,
+        "layer2_hits": 0,
+        "timing_ms": 1071.05
+      },
+      {
+        "turn_index": 4,
+        "reason": "Find earlier second big-screen showing; October was explicitly third.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "second",
+            "qi_text": "Joanna second time movie script big screen premiered"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-42__session_15",
+          "conv-42__session_25",
+          "conv-42__session_5",
+          "conv-42__session_25",
+          "conv-42__session_3",
+          "conv-42__session_4",
+          "conv-42__session_28",
+          "conv-42__session_27",
+          "conv-42__session_29",
+          "conv-42__session_6",
+          "conv-42__session_10",
+          "conv-42__session_9",
+          "conv-42__session_2",
+          "conv-42__session_26",
+          "conv-42__session_15",
+          "conv-42__session_4",
+          "conv-42__session_29",
+          "conv-42__session_16",
+          "conv-42__session_27",
+          "conv-42__session_18",
+          "conv-42__session_22",
+          "conv-42__session_5",
+          "conv-42__session_2",
+          "conv-42__session_9",
+          "conv-42__session_28"
+        ],
+        "hit_chunk_ids": [
+          "conv-42__session_15::qa_1::c_0",
+          "conv-42__session_25::qa_1::c_0",
+          "conv-42__session_5::qa_1::c_0",
+          "conv-42__session_25::qa_2::c_0",
+          "conv-42__session_3::qa_1::c_0",
+          "conv-42__session_4::qa_5::c_0",
+          "conv-42__session_28::qa_4::c_0",
+          "conv-42__session_27::qa_1::c_0",
+          "conv-42__session_29::qa_1::c_0",
+          "conv-42__session_6::qa_1::c_0",
+          "conv-42__session_10::qa_4::c_0",
+          "conv-42__session_9::qa_1::c_0",
+          "conv-42__session_2::qa_1::c_0",
+          "conv-42__session_26::qa_7::c_0",
+          "conv-42__session_15::root::c_0",
+          "conv-42__session_4::qa_9::c_0",
+          "conv-42__session_29::qa_6::c_0",
+          "conv-42__session_16::qa_1::c_0",
+          "conv-42__session_27::qa_3::c_0",
+          "conv-42__session_18::qa_3::c_0",
+          "conv-42__session_22::qa_1::c_0",
+          "conv-42__session_5::qa_2::c_0",
+          "conv-42__session_2::qa_5::c_0",
+          "conv-42__session_9::qa_3::c_0",
+          "conv-42__session_28::qa_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 121,
+        "layer2_hits": 0,
+        "timing_ms": 1134.16
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-42__session_25",
+        "section_id": "conv-42__session_25::qa_1",
+        "receipt_id": "rcpt_dd56c93a8bbe",
+        "bytes_read": 511,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-42__session_15",
+        "section_id": "conv-42__session_15::qa_1",
+        "receipt_id": "rcpt_470f824d4c0d",
+        "bytes_read": 623,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-42__session_5",
+        "section_id": "conv-42__session_5::qa_1",
+        "receipt_id": "rcpt_f16ca25645ae",
+        "bytes_read": 603,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-42__session_27",
+        "section_id": "conv-42__session_27::qa_7",
+        "receipt_id": "rcpt_d4e73a465f73",
+        "bytes_read": 297,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-42__session_4",
+        "section_id": "conv-42__session_4::qa_8",
+        "receipt_id": "rcpt_66e9e202f839",
+        "bytes_read": 298,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "wiki_entity::locomo_conv_42_joanna_s_second_screenplay_00b82a",
+        "section_id": "wiki_entity::locomo_conv_42_joanna_s_second_screenplay_00b82a::root",
+        "receipt_id": "rcpt_251f45baefa2",
+        "bytes_read": 2147,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-42__session_25",
+        "section_id": "conv-42__session_25::root",
+        "receipt_id": "rcpt_00eee1eb33b8",
+        "bytes_read": 5281,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Find Joanna's account of her second movie script and when it was screened.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 146,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "contributed",
+          "sunday",
+          "screen",
+          "last",
+          "time",
+          "controller",
+          "videogame",
+          "shares",
+          "box",
+          "conv-42",
+          "holding",
+          "pay",
+          "determination",
+          "d25",
+          "congrats joanna",
+          "chatted",
+          "writing",
+          "finally",
+          "cute",
+          "hey joanna"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-42__session_25",
+          "conv-42__session_5",
+          "conv-42__session_27",
+          "conv-42__session_3",
+          "conv-42__session_4"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-42__session_5",
+          "conv-42__session_25",
+          "conv-42__session_9",
+          "conv-42__session_6",
+          "conv-42__session_1",
+          "conv-42__session_27",
+          "conv-42__session_25",
+          "conv-42__session_15",
+          "conv-42__session_22",
+          "conv-42__session_28",
+          "conv-42__session_10",
+          "conv-42__session_17",
+          "conv-42__session_3",
+          "conv-42__session_20",
+          "conv-42__session_4",
+          "conv-42__session_26",
+          "conv-42__session_29",
+          "conv-42__session_8",
+          "conv-42__session_27",
+          "conv-42__session_5",
+          "conv-42__session_9",
+          "conv-42__session_23",
+          "conv-42__session_1",
+          "conv-42__session_2",
+          "conv-42__session_16"
+        ],
+        "hit_chunk_ids": [
+          "conv-42__session_5::qa_1::c_0",
+          "conv-42__session_25::qa_1::c_0",
+          "conv-42__session_9::qa_1::c_0",
+          "conv-42__session_6::qa_1::c_0",
+          "conv-42__session_1::qa_2::c_0",
+          "conv-42__session_27::qa_7::c_0",
+          "conv-42__session_25::qa_2::c_0",
+          "conv-42__session_15::qa_2::c_0",
+          "conv-42__session_22::qa_5::c_0",
+          "conv-42__session_28::qa_5::c_0",
+          "conv-42__session_10::qa_1::c_0",
+          "conv-42__session_17::qa_1::c_0",
+          "conv-42__session_3::qa_1::c_0",
+          "conv-42__session_20::qa_1::c_0",
+          "conv-42__session_4::qa_9::c_0",
+          "conv-42__session_26::qa_2::c_0",
+          "conv-42__session_29::qa_1::c_0",
+          "conv-42__session_8::qa_1::c_0",
+          "conv-42__session_27::qa_3::c_0",
+          "conv-42__session_5::qa_2::c_0",
+          "conv-42__session_9::root::c_0",
+          "conv-42__session_23::qa_1::c_0",
+          "conv-42__session_1::qa_1::c_0",
+          "conv-42__session_2::qa_4::c_0",
+          "conv-42__session_16::qa_1::c_0"
+        ],
+        "timing_ms": 1071.05
+      },
+      {
+        "reason": "Find earlier second big-screen showing; October was explicitly third.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 121,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "contributed",
+          "sunday",
+          "last",
+          "wrapped",
+          "appeared",
+          "noticed",
+          "bits",
+          "yesterday",
+          "terror",
+          "wrote",
+          "screenplay",
+          "excitement",
+          "hitting",
+          "wild",
+          "crazy",
+          "feels",
+          "mix",
+          "wrapping",
+          "finally",
+          "conv-42"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-42__session_25",
+          "conv-42__session_5",
+          "conv-42__session_3",
+          "conv-42__session_27",
+          "conv-42__session_4"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-42__session_15",
+          "conv-42__session_25",
+          "conv-42__session_5",
+          "conv-42__session_25",
+          "conv-42__session_3",
+          "conv-42__session_4",
+          "conv-42__session_28",
+          "conv-42__session_27",
+          "conv-42__session_29",
+          "conv-42__session_6",
+          "conv-42__session_10",
+          "conv-42__session_9",
+          "conv-42__session_2",
+          "conv-42__session_26",
+          "conv-42__session_15",
+          "conv-42__session_4",
+          "conv-42__session_29",
+          "conv-42__session_16",
+          "conv-42__session_27",
+          "conv-42__session_18",
+          "conv-42__session_22",
+          "conv-42__session_5",
+          "conv-42__session_2",
+          "conv-42__session_9",
+          "conv-42__session_28"
+        ],
+        "hit_chunk_ids": [
+          "conv-42__session_15::qa_1::c_0",
+          "conv-42__session_25::qa_1::c_0",
+          "conv-42__session_5::qa_1::c_0",
+          "conv-42__session_25::qa_2::c_0",
+          "conv-42__session_3::qa_1::c_0",
+          "conv-42__session_4::qa_5::c_0",
+          "conv-42__session_28::qa_4::c_0",
+          "conv-42__session_27::qa_1::c_0",
+          "conv-42__session_29::qa_1::c_0",
+          "conv-42__session_6::qa_1::c_0",
+          "conv-42__session_10::qa_4::c_0",
+          "conv-42__session_9::qa_1::c_0",
+          "conv-42__session_2::qa_1::c_0",
+          "conv-42__session_26::qa_7::c_0",
+          "conv-42__session_15::root::c_0",
+          "conv-42__session_4::qa_9::c_0",
+          "conv-42__session_29::qa_6::c_0",
+          "conv-42__session_16::qa_1::c_0",
+          "conv-42__session_27::qa_3::c_0",
+          "conv-42__session_18::qa_3::c_0",
+          "conv-42__session_22::qa_1::c_0",
+          "conv-42__session_5::qa_2::c_0",
+          "conv-42__session_2::qa_5::c_0",
+          "conv-42__session_9::qa_3::c_0",
+          "conv-42__session_28::qa_1::c_0"
+        ],
+        "timing_ms": 1134.16
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6304,
+        "output": 122,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6426
+      },
+      {
+        "turn_index": 1,
+        "input": 7303,
+        "output": 263,
+        "cache_read": 6272,
+        "cache_write": 0,
+        "total_tokens": 13838
+      },
+      {
+        "turn_index": 2,
+        "input": 2059,
+        "output": 33,
+        "cache_read": 13696,
+        "cache_write": 0,
+        "total_tokens": 15788
+      },
+      {
+        "turn_index": 3,
+        "input": 7489,
+        "output": 180,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 10869
+      },
+      {
+        "turn_index": 0,
+        "input": 452,
+        "output": 203,
+        "cache_read": 15616,
+        "cache_write": 0,
+        "total_tokens": 16271
+      },
+      {
+        "turn_index": 1,
+        "input": 3277,
+        "output": 135,
+        "cache_read": 16128,
+        "cache_write": 0,
+        "total_tokens": 19540
+      },
+      {
+        "turn_index": 2,
+        "input": 11494,
+        "output": 89,
+        "cache_read": 6272,
+        "cache_write": 0,
+        "total_tokens": 17855
+      },
+      {
+        "turn_index": 6,
+        "input": 4273,
+        "output": 56,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 4329
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_dd56c93a8bbe",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-42__session_25",
+      "doc_version": "dv_b28ed45acb",
+      "section_id": "conv-42__session_25::qa_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          167,
+          678
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "aeae89bf8c52"
+    },
+    {
+      "receipt_id": "rcpt_470f824d4c0d",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-42__session_15",
+      "doc_version": "dv_51f1751c66",
+      "section_id": "conv-42__session_15::qa_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          163,
+          786
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "b33800a833d9"
+    },
+    {
+      "receipt_id": "rcpt_f16ca25645ae",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-42__session_5",
+      "doc_version": "dv_9b41eadd0c",
+      "section_id": "conv-42__session_5::qa_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          162,
+          765
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "9be9868f6509"
+    },
+    {
+      "receipt_id": "rcpt_d4e73a465f73",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-42__session_27",
+      "doc_version": "dv_e0bcc2c38a",
+      "section_id": "conv-42__session_27::qa_7",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          2996,
+          3293
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "394a379fe7aa"
+    },
+    {
+      "receipt_id": "rcpt_66e9e202f839",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-42__session_4",
+      "doc_version": "dv_33ffacf8eb",
+      "section_id": "conv-42__session_4::qa_8",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          2295,
+          2593
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "efb9d5cd5fd1"
+    },
+    {
+      "receipt_id": "rcpt_251f45baefa2",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "wiki_entity::locomo_conv_42_joanna_s_second_screenplay_00b82a",
+      "doc_version": "dv_861d8d1dfd",
+      "section_id": "wiki_entity::locomo_conv_42_joanna_s_second_screenplay_00b82a::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          2147
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "861d8d1dfd62"
+    },
+    {
+      "receipt_id": "rcpt_00eee1eb33b8",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-42__session_25",
+      "doc_version": "dv_b28ed45acb",
+      "section_id": "conv-42__session_25::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          5281
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "b28ed45acbf1"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_818994a7a68f40cc9be6b31bbcd72333|fc_02539855e06aa66d016b0ee8e7135c87d0a68d9edf51c037b8",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_818994a7a68f40cc9be6b31bbcd72333|fc_02539855e06aa66d016b0ee8e7135c87d0a68d9edf51c037b8",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-42__session_5",
+          "conv-42__session_25",
+          "conv-42__session_9",
+          "conv-42__session_6",
+          "conv-42__session_1",
+          "conv-42__session_27",
+          "conv-42__session_15",
+          "conv-42__session_22",
+          "conv-42__session_28",
+          "conv-42__session_10",
+          "conv-42__session_17",
+          "conv-42__session_3",
+          "conv-42__session_20",
+          "conv-42__session_4",
+          "conv-42__session_26",
+          "conv-42__session_29",
+          "conv-42__session_8",
+          "conv-42__session_23",
+          "conv-42__session_2",
+          "conv-42__session_16"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/20 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=146) | mode=SORT_ONLY | jev_reranked=true | 1071.05ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=20 | candidate_pool=146 | Advice: Hits span "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_82d46fd9356b452db2417211510e9d09|fc_03b1b4f385fdf2dc016b0ee8ec456487d0830e83c823c03306",
+          "name": "read_node",
+          "docId": "conv-42__session_25",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_9772c7de71014eaa96bb90bb74a26277|fc_03b1b4f385fdf2dc016b0ee8f0b30087d0ae4998771bc9ce68",
+          "name": "read_node",
+          "docId": "conv-42__session_15",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_11475621d2214330b4efaf017c2eab88|fc_03b1b4f385fdf2dc016b0ee8f0b30087d098623ca10ffb8d48",
+          "name": "read_node",
+          "docId": "conv-42__session_5",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_3c50dff918c347178dbb456781892eac|fc_03b1b4f385fdf2dc016b0ee8f0b30087d09636862c750580f2",
+          "name": "read_node",
+          "docId": "conv-42__session_27",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_f04dfd91743b4f02aa7e54fc931e28e3|fc_03b1b4f385fdf2dc016b0ee8f0b30087d087342a8743bab865",
+          "name": "compute_helper"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_82d46fd9356b452db2417211510e9d09|fc_03b1b4f385fdf2dc016b0ee8ec456487d0830e83c823c03306",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-42__session_25"
+        ],
+        "receiptIds": [
+          "rcpt_dd56c93a8bbe"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-42__session_25 \"conv-42 Session 25 (8:16 pm on 25 October, 2022)\" | path=\"conv-42 Session 25 (8:16 pm on 25 October, 2022) > Turn 1: [D25:1] [Nate | 8:16 pm on 25 October, 2022] Hey Joanna, what's \"]\n[ReadReceipt: rcpt_dd56c93a8bbe | doc_cite=[conv-42__sess"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_9772c7de71014eaa96bb90bb74a26277|fc_03b1b4f385fdf2dc016b0ee8f0b30087d0ae4998771bc9ce68",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-42__session_15"
+        ],
+        "receiptIds": [
+          "rcpt_470f824d4c0d"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-42__session_15 \"conv-42 Session 15 (2:12 pm on 5 June, 2022)\" | path=\"conv-42 Session 15 (2:12 pm on 5 June, 2022) > Turn 1: [D15:1] [Joanna | 2:12 pm on 5 June, 2022] Hey Nate! Yesterday w\"]\n[ReadReceipt: rcpt_470f824d4c0d | doc_cite=[conv-42__session_15#L"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_11475621d2214330b4efaf017c2eab88|fc_03b1b4f385fdf2dc016b0ee8f0b30087d098623ca10ffb8d48",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-42__session_5"
+        ],
+        "receiptIds": [
+          "rcpt_f16ca25645ae"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-42__session_5 \"conv-42 Session 5 (6:59 pm on 18 March, 2022)\" | path=\"conv-42 Session 5 (6:59 pm on 18 March, 2022) > Turn 1: [D5:1] [Joanna | 6:59 pm on 18 March, 2022] Hey Nate, it's been \"]\n[ReadReceipt: rcpt_f16ca25645ae | doc_cite=[conv-42__session_5#L"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_3c50dff918c347178dbb456781892eac|fc_03b1b4f385fdf2dc016b0ee8f0b30087d09636862c750580f2",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-42__session_27"
+        ],
+        "receiptIds": [
+          "rcpt_d4e73a465f73"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-42__session_27 \"conv-42 Session 27 (8:10 pm on 7 November, 2022)\" | path=\"conv-42 Session 27 (8:10 pm on 7 November, 2022) > Turn 7: [D27:13] [Nate | 8:10 pm on 7 November, 2022] Even if it happens\"]\n[ReadReceipt: rcpt_d4e73a465f73 | doc_cite=[conv-42__sess"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_f04dfd91743b4f02aa7e54fc931e28e3|fc_03b1b4f385fdf2dc016b0ee8f0b30087d087342a8743bab865",
+        "toolName": "compute_helper",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[compute_helper date_offset] 2022-10-25 + (-2 days) = 2022-10-23 (Sunday)"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{\\text{October 23, 2022}}\\) [conv-42__session_25#L5-L8]"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nRead the exact-match second-screenplay entity timeline and verify any relevant linked source excerpts, particularly conv-42__session_4, for its identity and relationship to the October showing. Retai"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_a3323a24562f44eda47edc396f141536|fc_0fdb591c02208d3a016b0ee8fcee1087d0ba4f10e64d4d4f73",
+          "name": "read_node",
+          "docId": "conv-42__session_4",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_4b847f1732454eb78fa27eaa49b302ff|fc_0fdb591c02208d3a016b0ee900471887d09ecf9c7844761d42",
+          "name": "read_node",
+          "docId": "wiki_entity::locomo_conv_42_joanna_s_second_screenplay_00b82a",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_d1235681b68a47d18ffdc75165a31bd2|fc_0fdb591c02208d3a016b0ee900471887d0b12a65c81a112df6",
+          "name": "read_node",
+          "docId": "conv-42__session_25",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_a3323a24562f44eda47edc396f141536|fc_0fdb591c02208d3a016b0ee8fcee1087d0ba4f10e64d4d4f73",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-42__session_4"
+        ],
+        "receiptIds": [
+          "rcpt_66e9e202f839"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-42__session_4 \"conv-42 Session 4 (1:07 pm on 25 February, 2022)\" | path=\"conv-42 Session 4 (1:07 pm on 25 February, 2022) > Turn 8: [D4:15] [Nate | 1:07 pm on 25 February, 2022] Wow, Joanna, that \"]\n[ReadReceipt: rcpt_66e9e202f839 | doc_cite=[conv-42__sessi"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_4b847f1732454eb78fa27eaa49b302ff|fc_0fdb591c02208d3a016b0ee900471887d09ecf9c7844761d42",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "wiki_entity::locomo_conv_42_joanna_s_second_screenplay_00b82a"
+        ],
+        "receiptIds": [
+          "rcpt_251f45baefa2"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=wiki_entity::locomo_conv_42_joanna_s_second_screenplay_00b82a \"[Entity Wiki] Joanna's second screenplay\" | path=\"[Entity Wiki] Joanna's second screenplay\"]\n[ReadReceipt: rcpt_251f45baefa2 | doc_cite=[wiki_entity::locomo_conv_42_joanna_s_second_screenplay_00b82a#"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_d1235681b68a47d18ffdc75165a31bd2|fc_0fdb591c02208d3a016b0ee900471887d0b12a65c81a112df6",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-42__session_25"
+        ],
+        "receiptIds": [
+          "rcpt_00eee1eb33b8"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-42__session_25 \"conv-42 Session 25 (8:16 pm on 25 October, 2022)\" | path=\"conv-42 Session 25 (8:16 pm on 25 October, 2022)\"]\n[ReadReceipt: rcpt_00eee1eb33b8 | doc_cite=[conv-42__session_25#L1-L63] | ranges=[[0,5281]] | bytes=5281 | sha256=b28ed45acbf1 | tru"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_216eb8c1657540ceafa7c90a10a4c442|fc_0887ea26476239e6016b0ee905d1bc87d0861b485468f1d293",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_216eb8c1657540ceafa7c90a10a4c442|fc_0887ea26476239e6016b0ee905d1bc87d0861b485468f1d293",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-42__session_15",
+          "conv-42__session_25",
+          "conv-42__session_5",
+          "conv-42__session_3",
+          "conv-42__session_4",
+          "conv-42__session_28",
+          "conv-42__session_27",
+          "conv-42__session_29",
+          "conv-42__session_6",
+          "conv-42__session_10",
+          "conv-42__session_9",
+          "conv-42__session_2",
+          "conv-42__session_26",
+          "conv-42__session_16",
+          "conv-42__session_18",
+          "conv-42__session_22"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-16/16 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=121) | mode=SORT_ONLY | jev_reranked=true | 1134.16ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=16 | candidate_pool=121 | Advice: Hits span "
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{\\text{October 23, 2022}}\\) [conv-42__session_25#L5-L8]"
+    }
+  ]
+}

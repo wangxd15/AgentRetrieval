@@ -1,0 +1,690 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import test from "node:test";
+import type { EvaluatedQueryRecord, RecordedQuerySession, RunCheckReport } from "../eval/gates/types.ts";
+import {
+  loadHarnessCandidateOverrides,
+} from "../session-runner.ts";
+import {
+  createCleanContextFinalizer,
+  createPreDeliveryEvaluator,
+} from "../src/llm/provider-setup.ts";
+import {
+  DualLoopHarnessEvolver,
+  ParetoFrontierPool,
+  buildAttributionReport,
+  evaluateThreeTierGates,
+  lintMutationProposal,
+  renderAttributionMarkdown,
+  type BenchmarkEvaluatorAdapter,
+  type HarnessCandidate,
+  type ParetoEntry,
+  type ReflectiveProposer,
+  type StageEvalMetrics,
+} from "../src/evolution/index.ts";
+
+function makeTempDir(prefix: string): string {
+  return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+}
+
+function makeRecord(params: {
+  queryId: string;
+  benchmarkId: string;
+  verdict: "PASS" | "FAIL_TOOL_LOOP" | "FAIL_TRAJECTORY" | "FAIL_OUTCOME_GT";
+  funnel: "NONE" | "F1_LEXICAL_MISS" | "F2_BRIDGE_MISS" | "F3_PRUNED_EARLY" | "F4_SYNTHESIS_OMISSION" | "F5_PREMATURE_OR_LOOP";
+  recall?: number;
+  violations?: string[];
+}): EvaluatedQueryRecord {
+  const passed = params.verdict === "PASS";
+  return {
+    benchmark_id: params.benchmarkId,
+    stage_preset: "V4_SELECTIVE_ENHANCEMENTS",
+    corpus_version: "snap_test",
+    excluded_from_doc_recall_denominator: false,
+    total_llm_tokens: 50_000,
+    wall_clock_ms: 25_000,
+    verdict: {
+      query_id: params.queryId,
+      eval_track: params.benchmarkId === "musique" ? "ACCURACY_EXACT" : "COVERAGE_NUGGETS",
+      tool_and_loop_telemetry: {
+        passed: params.verdict !== "FAIL_TOOL_LOOP",
+        turn_count: 5,
+        bm25_search_calls: 2,
+        read_node_calls: 3,
+        total_read_bytes: 2048,
+        duplicate_query_blocks: 0,
+        schema_or_pairing_errors: 0,
+        max_no_progress_streak: 0,
+        violation_reasons: params.violations ?? [],
+      },
+      trajectory_health: {
+        passed: params.verdict !== "FAIL_TRAJECTORY" && params.verdict !== "FAIL_TOOL_LOOP",
+        all_cited_receipts_verified: true,
+        bridge_evidence_dropped_in_compaction: false,
+        expected_reopen_triggered: true,
+        funnel_failure_bucket: params.funnel,
+      },
+      outcome_quality: {
+        passed,
+        evidence_recall_at_k: params.recall ?? (passed ? 1 : 0.5),
+        all_evidence_hit: (params.recall ?? (passed ? 1 : 0.5)) >= 1,
+        nugget_coverage_ratio: passed ? 1 : 0.3,
+        boolean_checklist_results: [
+          {
+            check_id: params.benchmarkId === "musique" ? "exact_answer_equivalence" : "nugget_1",
+            question: "Check",
+            passed,
+            evidence_quote: "quote",
+          },
+        ],
+      },
+      overall_verdict: params.verdict,
+    },
+  };
+}
+
+function makeSession(params: {
+  queryId: string;
+  benchmarkId: string;
+  finalAnswer: string;
+  errorMessage?: string;
+}): RecordedQuerySession {
+  return {
+    schema_version: "1.5.0",
+    benchmark_id: params.benchmarkId,
+    corpus_version: "snap_test",
+    stage_preset: "V4_SELECTIVE_ENHANCEMENTS",
+    lexical_profile: "adaptive_hybrid",
+    snapshot_dir: "/tmp/snap",
+    query_id: params.queryId,
+    eval_track: params.benchmarkId === "musique" ? "ACCURACY_EXACT" : "COVERAGE_NUGGETS",
+    question: `Sample question for ${params.queryId}?`,
+    final_answer_text: params.finalAnswer,
+    wall_clock_ms: 25_000,
+    aborted_or_timed_out: false,
+    ...(params.errorMessage ? { error_message: params.errorMessage } : {}),
+    turn_count: 5,
+    budget_ledger: {
+      max_llm_input_tokens: 650000,
+      used_llm_input_tokens: 45000,
+      max_llm_output_tokens: 24000,
+      used_llm_output_tokens: 1500,
+      max_search_calls: 8,
+      used_search_calls: 2,
+      max_read_bytes: 262144,
+      used_read_bytes: 2048,
+      max_jev_calls: 32,
+      used_jev_calls: 2,
+      max_subagent_spawns: 0,
+      used_subagent_spawns: 0,
+      max_wall_clock_ms: 300000,
+      elapsed_wall_clock_ms: 25000,
+    },
+    telemetry: {
+      duplicateQueryBlocks: 0,
+      budgetBlocks: 0,
+      controllerBlocks: 0,
+      sandboxReadJailBlocks: 0,
+      scopeBlocks: 0,
+      schemaOrPairingErrors: 0,
+      settleRepairCount: 0,
+      compactionEvents: 0,
+      toolExecutionErrors: [],
+      searchTraces: [
+        {
+          turn_index: 0,
+          reason: "search",
+          sub_queries: [{ qi_id: "q1", target_slot_id: "s1", qi_text: "bridge entity query" }],
+          hit_doc_ids: ["d1"],
+          hit_chunk_ids: ["c1"],
+          retrieved_count: 1,
+          jev_reranked: true,
+          total_candidates: 10,
+          layer2_hits: 1,
+          timing_ms: 15,
+        },
+      ],
+      readTraces: [],
+      m3SearchTraces: [],
+      llmTokenTurns: [],
+    },
+    issued_receipts: [],
+    messages_summary: [],
+  };
+}
+
+function writeSyntheticRun(
+  rootDir: string,
+  benchmarkId: string,
+  items: Array<{ rec: EvaluatedQueryRecord; sess: RecordedQuerySession }>,
+): void {
+  const runDir = path.join(rootDir, `agent_w5_adaptive_hybrid_${benchmarkId}`);
+  const sessDir = path.join(runDir, "sessions");
+  fs.mkdirSync(sessDir, { recursive: true });
+  const passCount = items.filter((i) => i.rec.verdict.overall_verdict === "PASS").length;
+  const report: RunCheckReport = {
+    ok: true,
+    command: "run-check",
+    schema_version: "1.5.0",
+    run_dir: runDir,
+    benchmark_id: benchmarkId,
+    stage_preset: "V4_SELECTIVE_ENHANCEMENTS",
+    corpus_version: "snap_test",
+    judge_mode: "jev-1.14.0",
+    total_evaluated: items.length,
+    pass_count: passCount,
+    pass_rate: passCount / Math.max(1, items.length),
+    process_compliance_rate: 1,
+    doc_recall_denominator_count: items.length,
+    mean_evidence_recall_at_k: 0.9,
+    mean_nugget_coverage_ratio: 0.8,
+    avg_tokens_per_query: 50_000,
+    avg_search_calls_per_query: 2,
+    avg_read_node_calls_per_query: 3,
+    avg_wall_clock_ms: 25_000,
+    verdict_counts: {
+      PASS: passCount,
+      FAIL_TOOL_LOOP: items.filter((i) => i.rec.verdict.overall_verdict === "FAIL_TOOL_LOOP").length,
+      FAIL_TRAJECTORY: items.filter((i) => i.rec.verdict.overall_verdict === "FAIL_TRAJECTORY").length,
+      FAIL_OUTCOME_GT: items.filter((i) => i.rec.verdict.overall_verdict === "FAIL_OUTCOME_GT").length,
+    },
+    funnel_counts: {},
+    records: items.map((i) => i.rec),
+  };
+  fs.writeFileSync(path.join(runDir, "run_check_report.json"), JSON.stringify(report, null, 2));
+  for (const item of items) {
+    fs.writeFileSync(
+      path.join(sessDir, `${item.rec.verdict.query_id}.json`),
+      JSON.stringify(item.sess, null, 2),
+    );
+  }
+}
+
+test("[Evolution-1] Outer-loop attribution classifies F1..F5, sub-clusters & prioritizes actionable failures ahead of upstream blips", () => {
+  const tmp = makeTempDir("evo-attr-");
+  try {
+    writeSyntheticRun(tmp, "musique", [
+      {
+        rec: makeRecord({ queryId: "q_pass_1", benchmarkId: "musique", verdict: "PASS", funnel: "NONE" }),
+        sess: makeSession({ queryId: "q_pass_1", benchmarkId: "musique", finalAnswer: "\\boxed{Paris}" }),
+      },
+      {
+        rec: makeRecord({ queryId: "q_abstain", benchmarkId: "musique", verdict: "FAIL_OUTCOME_GT", funnel: "F4_SYNTHESIS_OMISSION", recall: 1 }),
+        sess: makeSession({ queryId: "q_abstain", benchmarkId: "musique", finalAnswer: "\\boxed{Insufficient evidence}" }),
+      },
+      {
+        rec: makeRecord({ queryId: "q_tex", benchmarkId: "musique", verdict: "FAIL_OUTCOME_GT", funnel: "F4_SYNTHESIS_OMISSION", recall: 1 }),
+        sess: makeSession({ queryId: "q_tex", benchmarkId: "musique", finalAnswer: "\\boxed{5 \\text{ games}}" }),
+      },
+      {
+        rec: makeRecord({
+          queryId: "q_upstream",
+          benchmarkId: "musique",
+          verdict: "FAIL_TOOL_LOOP",
+          funnel: "F5_PREMATURE_OR_LOOP",
+          violations: ["ABORTED_OR_TRANSPORT_ERROR(timeout)"],
+        }),
+        sess: makeSession({
+          queryId: "q_upstream",
+          benchmarkId: "musique",
+          finalAnswer: "",
+          errorMessage: "upstream stream timeout",
+        }),
+      },
+    ]);
+    writeSyntheticRun(tmp, "herb", [
+      {
+        rec: makeRecord({ queryId: "herb_ok", benchmarkId: "herb", verdict: "PASS", funnel: "NONE" }),
+        sess: makeSession({ queryId: "herb_ok", benchmarkId: "herb", finalAnswer: "Complete answer." }),
+      },
+      {
+        rec: makeRecord({ queryId: "herb_miss", benchmarkId: "herb", verdict: "FAIL_OUTCOME_GT", funnel: "F2_BRIDGE_MISS", recall: 0.4 }),
+        sess: makeSession({ queryId: "herb_miss", benchmarkId: "herb", finalAnswer: "Partial answer." }),
+      },
+    ]);
+
+    const attr = buildAttributionReport([tmp], { errorBatchSize: 10, guardBatchSize: 10 });
+    assert.equal(attr.total_evaluated, 6);
+    assert.equal(attr.total_pass, 2);
+    assert.equal(attr.total_fail, 4);
+    assert.equal(attr.sub_cluster_histogram.false_abstention, 1);
+    assert.equal(attr.sub_cluster_histogram.tex_wrapper_in_box, 1);
+    assert.equal(attr.sub_cluster_histogram.upstream_transport_error, 1);
+    assert.equal(attr.sub_cluster_histogram.multi_hop_bridge_break, 1);
+
+    // Upstream blip must be ranked below actionable harness failures
+    const lastCluster = attr.prioritized_clusters[attr.prioritized_clusters.length - 1]!;
+    assert.equal(lastCluster.sub_cluster, "upstream_transport_error");
+    assert.equal(lastCluster.actionable_for_harness, false);
+    assert.ok(attr.error_focus_query_ids_by_benchmark.musique!.includes("q_abstain"));
+    assert.deepEqual(attr.guard_pass_query_ids_by_benchmark.herb, ["herb_ok"]);
+
+    const md = renderAttributionMarkdown(attr);
+    assert.match(md, /Prioritized Failure Clusters/);
+    assert.match(md, /F2_BRIDGE_MISS::multi_hop_bridge_break/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("[Evolution-2] Anti-overfit linter blocks leaked QIDs, benchmark names, no-ops & bloat while accepting clean general rules", () => {
+  const baseText = "Always read top-ranked unread primary documents before concluding.";
+
+  const leakedQid = lintMutationProposal(
+    {
+      target_component: "system_prompt",
+      diagnosis: "fix",
+      change_summary: "leaked",
+      proposed_text: `${baseText} Handle query 2hop__1234_5678 specially.`,
+    },
+    { currentText: baseText, diagnosticQueryIds: ["2hop__1234_5678"] },
+  );
+  assert.equal(leakedQid.ok, false);
+  assert.ok(leakedQid.reasons.some((r) => r.startsWith("LEAKED_QUERY_ID")));
+
+  const benchName = lintMutationProposal(
+    {
+      target_component: "system_prompt",
+      diagnosis: "fix",
+      change_summary: "hardcoded bench",
+      proposed_text: `${baseText} On MuSiQue always output boxed entities.`,
+    },
+    { currentText: baseText },
+  );
+  assert.equal(benchName.ok, false);
+  assert.ok(benchName.reasons.some((r) => r.startsWith("HARDCODED_BENCHMARK_NAME:musique")));
+
+  const bloat = lintMutationProposal(
+    {
+      target_component: "system_prompt",
+      diagnosis: "fix",
+      change_summary: "bloat",
+      proposed_text: `${baseText}\n${"extra rule ".repeat(300)}`,
+    },
+    { currentText: baseText },
+  );
+  assert.equal(bloat.ok, false);
+  assert.ok(bloat.reasons.some((r) => r.startsWith("PROMPT_BLOAT")));
+
+  const clean = lintMutationProposal(
+    {
+      target_component: "system_prompt",
+      diagnosis: "close bridge hops cleanly",
+      change_summary: "require second-hop entity search when bridge gap remains",
+      proposed_text: `${baseText} When a multi-hop entity bridge remains unresolved, issue a targeted follow-up search using the newly discovered bridge entity.`,
+    },
+    { currentText: baseText },
+  );
+  assert.equal(clean.ok, true, clean.reasons.join(","));
+});
+
+test("[Evolution-3] 3-tier verification gates reject Stage-1 non-fixes, rollback Stage-2 regressions & promote valid Stage-3 wins", async () => {
+  const tmp = makeTempDir("evo-gates-");
+  try {
+    const parentCandidate: HarnessCandidate = {
+      candidate_id: "cand_0",
+      parent_id: null,
+      generation: 0,
+      created_at: new Date().toISOString(),
+      components: { system_prompt: "base" },
+    };
+    const parentEntry: ParetoEntry = {
+      candidate: parentCandidate,
+      admitted_at_round: 0,
+      scores: {
+        macro_pass_rate: 0.85,
+        macro_recall: 0.92,
+        compliance_rate: 1,
+        neg_avg_tokens: -70_000,
+        neg_avg_wall_ms: -35_000,
+        per_benchmark_pass_rate: { b1: 0.85 },
+        per_query_pass: { g1: true },
+      },
+    };
+    const mutated: HarnessCandidate = {
+      candidate_id: "cand_1",
+      parent_id: "cand_0",
+      generation: 1,
+      created_at: new Date().toISOString(),
+      components: { system_prompt: "base + rule" },
+    };
+
+    const failStage1Adapter: BenchmarkEvaluatorAdapter = {
+      async evaluateSubset({ stage }): Promise<StageEvalMetrics> {
+        return {
+          stage,
+          total_evaluated: 5,
+          pass_count: 0,
+          pass_rate: 0,
+          compliance_rate: 1,
+          mean_recall: 0.9,
+          avg_tokens: 60_000,
+          avg_wall_ms: 30_000,
+          per_benchmark_pass_rate: { b1: 0 },
+          per_query_pass: {},
+        };
+      },
+    };
+    const g1 = await evaluateThreeTierGates({
+      candidate: mutated,
+      parentEntry,
+      adapter: failStage1Adapter,
+      errorFocusQueryIds: { b1: ["e1"] },
+      guardPassQueryIds: { b1: ["g1"] },
+      generalizationValQueryIds: { b1: ["v1"] },
+      outDir: path.join(tmp, "r1"),
+    });
+    assert.equal(g1.passed, false);
+    assert.equal(g1.failed_stage, "error_focus");
+
+    const failStage2Adapter: BenchmarkEvaluatorAdapter = {
+      async evaluateSubset({ stage }): Promise<StageEvalMetrics> {
+        if (stage === "error_focus") {
+          return {
+            stage,
+            total_evaluated: 4,
+            pass_count: 3,
+            pass_rate: 0.75,
+            compliance_rate: 1,
+            mean_recall: 0.95,
+            avg_tokens: 60_000,
+            avg_wall_ms: 30_000,
+            per_benchmark_pass_rate: { b1: 0.75 },
+            per_query_pass: { e1: true },
+          };
+        }
+        return {
+          stage,
+          total_evaluated: 4,
+          pass_count: 3, // 1 regression
+          pass_rate: 0.75,
+          compliance_rate: 1,
+          mean_recall: 0.95,
+          avg_tokens: 60_000,
+          avg_wall_ms: 30_000,
+          per_benchmark_pass_rate: { b1: 0.75 },
+          per_query_pass: { g1: false },
+        };
+      },
+    };
+    const g2 = await evaluateThreeTierGates({
+      candidate: mutated,
+      parentEntry,
+      adapter: failStage2Adapter,
+      errorFocusQueryIds: { b1: ["e1"] },
+      guardPassQueryIds: { b1: ["g1"] },
+      generalizationValQueryIds: { b1: ["v1"] },
+      outDir: path.join(tmp, "r2"),
+    });
+    assert.equal(g2.passed, false);
+    assert.equal(g2.failed_stage, "guard_pass");
+    assert.equal(g2.regressions_on_guard, 1);
+
+    const passAllAdapter: BenchmarkEvaluatorAdapter = {
+      async evaluateSubset({ stage }): Promise<StageEvalMetrics> {
+        return {
+          stage,
+          total_evaluated: 4,
+          pass_count: 4,
+          pass_rate: 1,
+          compliance_rate: 1,
+          mean_recall: 0.96,
+          avg_tokens: 62_000,
+          avg_wall_ms: 28_000,
+          per_benchmark_pass_rate: { b1: stage === "generalization_val" ? 0.9 : 1 },
+          per_query_pass: { [stage]: true },
+        };
+      },
+    };
+    const g3 = await evaluateThreeTierGates({
+      candidate: mutated,
+      parentEntry,
+      adapter: passAllAdapter,
+      errorFocusQueryIds: { b1: ["e1"] },
+      guardPassQueryIds: { b1: ["g1"] },
+      generalizationValQueryIds: { b1: ["v1"] },
+      outDir: path.join(tmp, "r3"),
+    });
+    assert.equal(g3.passed, true);
+    assert.equal(g3.regressions_on_guard, 0);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("[Evolution-4] ParetoFrontierPool preserves non-dominated complementary specialists & prunes strictly dominated entries", () => {
+  const mkCand = (id: string): HarnessCandidate => ({
+    candidate_id: id,
+    parent_id: null,
+    generation: 0,
+    created_at: new Date().toISOString(),
+    components: { system_prompt: id },
+  });
+  const pool = new ParetoFrontierPool([
+    {
+      candidate: mkCand("c_base"),
+      admitted_at_round: 0,
+      scores: {
+        macro_pass_rate: 0.8,
+        macro_recall: 0.9,
+        compliance_rate: 1,
+        neg_avg_tokens: -80_000,
+        neg_avg_wall_ms: -40_000,
+        per_benchmark_pass_rate: { b1: 0.8 },
+        per_query_pass: { q1: true, q2: false },
+      },
+    },
+  ]);
+
+  // Fast/cheap non-dominated specialist on q2 (keeps both c_base and c_fast)
+  const keptFast = pool.addEntry({
+    candidate: mkCand("c_fast"),
+    admitted_at_round: 1,
+    scores: {
+      macro_pass_rate: 0.88,
+      macro_recall: 0.92,
+      compliance_rate: 1,
+      neg_avg_tokens: -55_000,
+      neg_avg_wall_ms: -25_000,
+      per_benchmark_pass_rate: { b1: 0.88 },
+      per_query_pass: { q1: false, q2: true },
+    },
+  });
+  assert.equal(keptFast, true);
+  assert.equal(pool.getFrontier().length, 2);
+
+  // Strictly dominates both globally AND covers all queries -> prunes both predecessors
+  const prunedAll = pool.addEntry({
+    candidate: mkCand("c_dominant"),
+    admitted_at_round: 2,
+    scores: {
+      macro_pass_rate: 0.95,
+      macro_recall: 0.98,
+      compliance_rate: 1,
+      neg_avg_tokens: -40_000,
+      neg_avg_wall_ms: -20_000,
+      per_benchmark_pass_rate: { b1: 0.95 },
+      per_query_pass: { q1: true, q2: true },
+    },
+  });
+  assert.equal(prunedAll, true);
+  assert.equal(pool.getFrontier().length, 1);
+  assert.equal(pool.selectParent().candidate.candidate_id, "c_dominant");
+});
+
+test("[Evolution-5] DualLoopHarnessEvolver runs 2 resumable rounds with lint rejection -> clean admission -> state persistence", async () => {
+  const runsDir = makeTempDir("evo-runs-");
+  const outDir = makeTempDir("evo-out-");
+  try {
+    writeSyntheticRun(runsDir, "musique", [
+      {
+        rec: makeRecord({ queryId: "mq_ok", benchmarkId: "musique", verdict: "PASS", funnel: "NONE" }),
+        sess: makeSession({ queryId: "mq_ok", benchmarkId: "musique", finalAnswer: "\\boxed{Rome}" }),
+      },
+      {
+        rec: makeRecord({ queryId: "mq_fail", benchmarkId: "musique", verdict: "FAIL_OUTCOME_GT", funnel: "F3_PRUNED_EARLY", recall: 0.5 }),
+        sess: makeSession({ queryId: "mq_fail", benchmarkId: "musique", finalAnswer: "\\boxed{Insufficient evidence}" }),
+      },
+    ]);
+
+    let callCount = 0;
+    const proposer: ReflectiveProposer = {
+      async proposeMutation(packet) {
+        callCount += 1;
+        if (callCount === 1) {
+          // Round 1 intentionally trips anti-overfit linter
+          return {
+            target_component: packet.target_component,
+            diagnosis: "bad",
+            change_summary: "leaks query id",
+            proposed_text: `${packet.current_component_text} Always check mq_fail specially.`,
+          };
+        }
+        // Round 2 produces clean general improvement
+        return {
+          target_component: packet.target_component,
+          diagnosis: "unread top-rank candidate skipped before concluding",
+          change_summary: "enforce reading top unread candidate before settling",
+          proposed_text: `${packet.current_component_text} Before concluding, read unread top-ranked primary documents.`,
+        };
+      },
+    };
+
+    const adapter: BenchmarkEvaluatorAdapter = {
+      async evaluateSubset({ stage }): Promise<StageEvalMetrics> {
+        return {
+          stage,
+          total_evaluated: 2,
+          pass_count: 2,
+          pass_rate: 1,
+          compliance_rate: 1,
+          mean_recall: 1,
+          avg_tokens: 45_000,
+          avg_wall_ms: 20_000,
+          per_benchmark_pass_rate: { musique: 1 },
+          per_query_pass: { mq_ok: true, mq_fail: true },
+        };
+      },
+    };
+
+    const seed: HarnessCandidate = {
+      candidate_id: "seed_0",
+      parent_id: null,
+      generation: 0,
+      created_at: new Date().toISOString(),
+      components: {
+        system_prompt: "Base universal prompt.",
+        retrieval_skill: "Base retrieval skill.",
+      },
+    };
+
+    const evolver = new DualLoopHarnessEvolver({
+      mode: "evolve",
+      runRoots: [runsDir],
+      outDir,
+      maxRounds: 2,
+      errorBatchSize: 4,
+      guardBatchSize: 4,
+      seedCandidate: seed,
+      proposer,
+      adapter,
+      rng: () => 0.2,
+    });
+
+    const res = await evolver.run();
+    assert.equal(res.state.current_round, 2);
+    assert.equal(res.state.rounds.length, 2);
+    assert.equal(res.state.rounds[0]!.lint_result.ok, false);
+    assert.equal(res.state.rounds[0]!.admitted_to_pareto, false);
+    assert.equal(res.state.rounds[1]!.lint_result.ok, true);
+    assert.equal(res.state.rounds[1]!.gate_result?.passed, true);
+    assert.equal(res.state.rounds[1]!.admitted_to_pareto, true);
+    assert.equal(fs.existsSync(path.join(outDir, "evolution_state.json")), true);
+    assert.equal(fs.existsSync(path.join(outDir, "evolution_ledger.jsonl")), true);
+    assert.equal(fs.existsSync(res.attribution_markdown_path), true);
+
+    // Resuming at maxRounds=2 is a clean idempotent no-op
+    const resumed = await evolver.run();
+    assert.equal(resumed.state.rounds.length, 2);
+    assert.equal(callCount, 2);
+  } finally {
+    fs.rmSync(runsDir, { recursive: true, force: true });
+    fs.rmSync(outDir, { recursive: true, force: true });
+  }
+});
+
+test("[Evolution-6] Candidate override hook safely loads AR_HARNESS_CANDIDATE_FILE & overrides auxiliary system prompts", async () => {
+  assert.deepEqual(loadHarnessCandidateOverrides(undefined), {});
+  const tmpDir = makeTempDir("evo-hook-");
+  try {
+    const candPath = path.join(tmpDir, "cand.json");
+    fs.writeFileSync(
+      candPath,
+      JSON.stringify({
+        candidate_id: "cand_override_test",
+        parent_id: null,
+        generation: 1,
+        created_at: new Date().toISOString(),
+        components: {
+          system_prompt: "SANDBOX_AGENTS_OVERRIDE",
+          pre_delivery_evaluator: "PDE_SYSTEM_OVERRIDE",
+          clean_context_finalizer: "CF_SYSTEM_OVERRIDE",
+        },
+      }),
+    );
+    const loaded = loadHarnessCandidateOverrides(candPath);
+    assert.equal(loaded.system_prompt, "SANDBOX_AGENTS_OVERRIDE");
+    assert.equal(loaded.pre_delivery_evaluator, "PDE_SYSTEM_OVERRIDE");
+    assert.equal(loaded.clean_context_finalizer, "CF_SYSTEM_OVERRIDE");
+
+    let pdeSystemSeen = "";
+    const pde = createPreDeliveryEvaluator({
+      apiKey: "test-key",
+      baseUrl: "https://example.invalid/v1",
+      systemPromptOverride: loaded.pre_delivery_evaluator,
+      fetchFn: (async (_url: string | URL | Request, init?: RequestInit) => {
+        const body = JSON.parse(String(init?.body ?? "{}")) as {
+          messages?: Array<{ role: string; content: string }>;
+        };
+        pdeSystemSeen = body.messages?.find((m) => m.role === "system")?.content ?? "";
+        const sse = `data: ${JSON.stringify({ choices: [{ delta: { content: '{"verdict":"PASS"}' } }] })}\n\ndata: [DONE]\n`;
+        return new Response(sse, { status: 200, headers: { "content-type": "text/event-stream" } });
+      }) as typeof fetch,
+    });
+    const pdeOut = await pde({
+      question: "Test?",
+      draftText: "Draft",
+      surfacedWikiLeads: [],
+      surfacedCandidates: [],
+      verifiedReadExcerpts: [],
+      remainingWallMs: 60_000,
+    });
+    assert.equal(pdeOut.verdict, "PASS");
+    assert.equal(pdeSystemSeen, "PDE_SYSTEM_OVERRIDE");
+
+    let cfSystemSeen = "";
+    const cf = createCleanContextFinalizer({
+      apiKey: "test-key",
+      baseUrl: "https://example.invalid/v1",
+      systemPromptOverride: loaded.clean_context_finalizer,
+      fetchFn: (async (_url: string | URL | Request, init?: RequestInit) => {
+        const body = JSON.parse(String(init?.body ?? "{}")) as {
+          messages?: Array<{ role: string; content: string }>;
+        };
+        cfSystemSeen = body.messages?.find((m) => m.role === "system")?.content ?? "";
+        const sse = `data: ${JSON.stringify({ choices: [{ delta: { content: "\\boxed{42} Answer is 42 [d1#L1-L1]." } }] })}\n\ndata: [DONE]\n`;
+        return new Response(sse, { status: 200, headers: { "content-type": "text/event-stream" } });
+      }) as typeof fetch,
+    });
+    const cfOut = await cf({
+      question: "Test?",
+      verifiedReadExcerpts: [{ doc_id: "d1", title: "T", excerpt: "42" }],
+    });
+    assert.match(cfOut.text, /42/);
+    assert.equal(cfSystemSeen, "CF_SYSTEM_OVERRIDE");
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});

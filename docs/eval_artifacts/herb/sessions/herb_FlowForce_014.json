@@ -1,0 +1,909 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "herb",
+  "corpus_version": "snap_herb_v11_ee0843b8b4",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/herb/snap_herb_v11_ee0843b8b4",
+  "query_id": "herb_FlowForce_014",
+  "eval_track": "COVERAGE_NUGGETS",
+  "question": "What features could not be added to FlowForce due to security risks?",
+  "final_answer_text": "The feature was \\boxed{JWT-based Authentication Mechanism} for user authentication in API flows, including token generation, validation, expiration handling and renewal. It was initially merged, but the implementation was then reverted because token expiration and validation might not be handled securely, potentially exposing user data. [FlowForce/github_com_salesforce_FForceAIX_pull_6#L9-L12] [FlowForce/github_com_salesforce_FForceAIX_pull_7#L9-L10]\n\nThe tokens were configured to expire after 30 minutes, and the team raised concerns about the secret key’s strength and the validation process. A later security-audit PR addressed vulnerabilities in existing API flows, but it does not say that JWT authentication was restored. [FlowForce/20260616-4-e4f49#L9-L9] [FlowForce/github_com_salesforce_FForceAIX_pull_10#L9-L12]",
+  "wall_clock_ms": 51814,
+  "aborted_or_timed_out": false,
+  "turn_count": 7,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 135284,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 1649,
+    "max_search_calls": 8,
+    "used_search_calls": 1,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 10340,
+    "max_jev_calls": 32,
+    "used_jev_calls": 1,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 51856
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 5,
+    "queryEntityLedgerCalls": 2,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Identify FlowForce features excluded because of security risks and verify primary sources.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "features",
+            "qi_text": "FlowForce features security risks could not added"
+          }
+        ],
+        "hit_doc_ids": [
+          "FlowForce/github_com_salesforce_FForceAIX_pull_7",
+          "FlowForce/20260616-2-bd414",
+          "herb_map/FlowForce",
+          "FlowForce/20260616-4-e4f49",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_6",
+          "SentimentForce/github_com_salesforce_imentAIX_pull_20",
+          "FlowForce/20260616-0-63f3e",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_20",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_4",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_10",
+          "herb_map/InsightForce",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_7",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_16",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_7",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_10",
+          "FlowForce/20260630-0-bdc5c",
+          "ContentForce/github_com_salesforce_ContentForce_pull_4",
+          "herb_map/SupportForce",
+          "FlowForce/20260616-10-40fec",
+          "herb_map/KnowledgeForce",
+          "SupportForce/github_com_salesforce_ortAIX_pull_5",
+          "SupportForce/github_com_salesforce_ortAIX_pull_8",
+          "herb_map/FlowForce",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_11",
+          "FlowForce/20260630-3-e9fd3"
+        ],
+        "hit_chunk_ids": [
+          "FlowForce/github_com_salesforce_FForceAIX_pull_7::sec_1::c_0",
+          "FlowForce/20260616-2-bd414::sec_1::c_0",
+          "herb_map/FlowForce::sec_5::c_0",
+          "FlowForce/20260616-4-e4f49::sec_1::c_0",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_6::sec_1::c_0",
+          "SentimentForce/github_com_salesforce_imentAIX_pull_20::sec_1::c_0",
+          "FlowForce/20260616-0-63f3e::sec_1::c_0",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_20::sec_1::c_0",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_4::sec_1::c_0",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_10::sec_1::c_0",
+          "herb_map/InsightForce::sec_5::c_1",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_7::sec_1::c_0",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_16::sec_1::c_0",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_7::sec_1::c_0",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_10::sec_1::c_0",
+          "FlowForce/20260630-0-bdc5c::sec_1::c_0",
+          "ContentForce/github_com_salesforce_ContentForce_pull_4::sec_1::c_0",
+          "herb_map/SupportForce::sec_5::c_0",
+          "FlowForce/20260616-10-40fec::sec_1::c_0",
+          "herb_map/KnowledgeForce::sec_5::c_0",
+          "SupportForce/github_com_salesforce_ortAIX_pull_5::sec_1::c_0",
+          "SupportForce/github_com_salesforce_ortAIX_pull_8::sec_1::c_0",
+          "herb_map/FlowForce::sec_6::c_1",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_11::sec_1::c_0",
+          "FlowForce/20260630-3-e9fd3::sec_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 132,
+        "layer2_hits": 0,
+        "timing_ms": 1420.65
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "FlowForce/github_com_salesforce_FForceAIX_pull_7",
+        "section_id": "FlowForce/github_com_salesforce_FForceAIX_pull_7::sec_1",
+        "receipt_id": "rcpt_6452f4c6fa76",
+        "bytes_read": 1150,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "FlowForce/github_com_salesforce_FForceAIX_pull_6",
+        "section_id": "FlowForce/github_com_salesforce_FForceAIX_pull_6::sec_1",
+        "receipt_id": "rcpt_a6d78b945e37",
+        "bytes_read": 1433,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "FlowForce/20260616-2-bd414",
+        "section_id": "FlowForce/20260616-2-bd414::sec_1",
+        "receipt_id": "rcpt_05d5592a9470",
+        "bytes_read": 513,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "FlowForce/github_com_salesforce_FForceAIX_pull_11",
+        "section_id": "FlowForce/github_com_salesforce_FForceAIX_pull_11::sec_1",
+        "receipt_id": "rcpt_db00d8669241",
+        "bytes_read": 1142,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "herb_map/FlowForce",
+        "section_id": "herb_map/FlowForce::sec_5",
+        "receipt_id": "rcpt_fd3c4134adff",
+        "bytes_read": 2351,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "FlowForce/20260616-4-e4f49",
+        "section_id": "FlowForce/20260616-4-e4f49::sec_1",
+        "receipt_id": "rcpt_2fa3520d598f",
+        "bytes_read": 548,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "FlowForce/20260616-5-4cb51",
+        "section_id": "FlowForce/20260616-5-4cb51::sec_1",
+        "receipt_id": "rcpt_fc0f3a436002",
+        "bytes_read": 716,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "FlowForce/20260630-0-bdc5c",
+        "section_id": "FlowForce/20260630-0-bdc5c::sec_1",
+        "receipt_id": "rcpt_f134ea60fdcb",
+        "bytes_read": 707,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "FlowForce/20260616-0-63f3e",
+        "section_id": "FlowForce/20260616-0-63f3e::sec_1",
+        "receipt_id": "rcpt_e9c949b5a239",
+        "bytes_read": 507,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "FlowForce/github_com_salesforce_FForceAIX_pull_10",
+        "section_id": "FlowForce/github_com_salesforce_FForceAIX_pull_10::sec_1",
+        "receipt_id": "rcpt_384afc8ac17b",
+        "bytes_read": 1273,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Identify FlowForce features excluded because of security risks and verify primary sources.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 132,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "6",
+          "implementation",
+          "identified",
+          "jwt",
+          "jwt implementation",
+          "revert",
+          "necessary",
+          "address security concerns",
+          "pr",
+          "2026-06-17t05",
+          "concerned",
+          "prs",
+          "github_com_salesforce_fforceaix_pull_7",
+          "fforceaix",
+          "revert pr",
+          "implement findings",
+          "conduct initial security audit",
+          "recent",
+          "exposing",
+          "20260616-10-40fec"
+        ],
+        "protected_seed_doc_ids": [
+          "FlowForce/github_com_salesforce_FForceAIX_pull_7",
+          "FlowForce/20260630-4-ab55b",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_10",
+          "FlowForce/20260630-0-bdc5c",
+          "FlowForce/20260630-3-e9fd3",
+          "FlowForce/20260630-6-9d4ce",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_6",
+          "FlowForce/20260416-8-42e8a",
+          "FlowForce/20260416-6-a0d1c"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "FlowForce/github_com_salesforce_FForceAIX_pull_7",
+          "FlowForce/20260616-2-bd414",
+          "herb_map/FlowForce",
+          "FlowForce/20260616-4-e4f49",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_6",
+          "SentimentForce/github_com_salesforce_imentAIX_pull_20",
+          "FlowForce/20260616-0-63f3e",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_20",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_4",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_10",
+          "herb_map/InsightForce",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_7",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_16",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_7",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_10",
+          "FlowForce/20260630-0-bdc5c",
+          "ContentForce/github_com_salesforce_ContentForce_pull_4",
+          "herb_map/SupportForce",
+          "FlowForce/20260616-10-40fec",
+          "herb_map/KnowledgeForce",
+          "SupportForce/github_com_salesforce_ortAIX_pull_5",
+          "SupportForce/github_com_salesforce_ortAIX_pull_8",
+          "herb_map/FlowForce",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_11",
+          "FlowForce/20260630-3-e9fd3"
+        ],
+        "hit_chunk_ids": [
+          "FlowForce/github_com_salesforce_FForceAIX_pull_7::sec_1::c_0",
+          "FlowForce/20260616-2-bd414::sec_1::c_0",
+          "herb_map/FlowForce::sec_5::c_0",
+          "FlowForce/20260616-4-e4f49::sec_1::c_0",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_6::sec_1::c_0",
+          "SentimentForce/github_com_salesforce_imentAIX_pull_20::sec_1::c_0",
+          "FlowForce/20260616-0-63f3e::sec_1::c_0",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_20::sec_1::c_0",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_4::sec_1::c_0",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_10::sec_1::c_0",
+          "herb_map/InsightForce::sec_5::c_1",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_7::sec_1::c_0",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_16::sec_1::c_0",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_7::sec_1::c_0",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_10::sec_1::c_0",
+          "FlowForce/20260630-0-bdc5c::sec_1::c_0",
+          "ContentForce/github_com_salesforce_ContentForce_pull_4::sec_1::c_0",
+          "herb_map/SupportForce::sec_5::c_0",
+          "FlowForce/20260616-10-40fec::sec_1::c_0",
+          "herb_map/KnowledgeForce::sec_5::c_0",
+          "SupportForce/github_com_salesforce_ortAIX_pull_5::sec_1::c_0",
+          "SupportForce/github_com_salesforce_ortAIX_pull_8::sec_1::c_0",
+          "herb_map/FlowForce::sec_6::c_1",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_11::sec_1::c_0",
+          "FlowForce/20260630-3-e9fd3::sec_1::c_0"
+        ],
+        "timing_ms": 1420.65
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6231,
+        "output": 116,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6347
+      },
+      {
+        "turn_index": 1,
+        "input": 7144,
+        "output": 319,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 13607
+      },
+      {
+        "turn_index": 2,
+        "input": 3625,
+        "output": 85,
+        "cache_read": 13184,
+        "cache_write": 0,
+        "total_tokens": 16894
+      },
+      {
+        "turn_index": 3,
+        "input": 9023,
+        "output": 363,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 9386
+      },
+      {
+        "turn_index": 0,
+        "input": 541,
+        "output": 34,
+        "cache_read": 16640,
+        "cache_write": 0,
+        "total_tokens": 17215
+      },
+      {
+        "turn_index": 1,
+        "input": 393,
+        "output": 29,
+        "cache_read": 17024,
+        "cache_write": 0,
+        "total_tokens": 17446
+      },
+      {
+        "turn_index": 2,
+        "input": 6225,
+        "output": 342,
+        "cache_read": 17280,
+        "cache_write": 0,
+        "total_tokens": 23847
+      },
+      {
+        "turn_index": 3,
+        "input": 3076,
+        "output": 170,
+        "cache_read": 23424,
+        "cache_write": 0,
+        "total_tokens": 26670
+      },
+      {
+        "turn_index": 7,
+        "input": 5330,
+        "output": 191,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 5521
+      }
+    ],
+    "preDeliverySkippedTopRankReasons": [
+      {
+        "doc_id": "FlowForce/20260616-4-e4f49",
+        "rank": 4,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] passage is a distinct discussion of the reviewed change and token expiration, potentially qualifying the JWT feature's history."
+      },
+      {
+        "doc_id": "FlowForce/20260616-0-63f3e",
+        "rank": 7,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] passage is a distinct discussion of the JWT implementation and its review."
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_6452f4c6fa76",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "FlowForce/github_com_salesforce_FForceAIX_pull_7",
+      "doc_version": "dv_c6c21d2388",
+      "section_id": "FlowForce/github_com_salesforce_FForceAIX_pull_7::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1150
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "c6c21d2388e7"
+    },
+    {
+      "receipt_id": "rcpt_a6d78b945e37",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "FlowForce/github_com_salesforce_FForceAIX_pull_6",
+      "doc_version": "dv_fa3285ea23",
+      "section_id": "FlowForce/github_com_salesforce_FForceAIX_pull_6::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1433
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "fa3285ea2339"
+    },
+    {
+      "receipt_id": "rcpt_05d5592a9470",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "FlowForce/20260616-2-bd414",
+      "doc_version": "dv_4f641e6a7c",
+      "section_id": "FlowForce/20260616-2-bd414::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          513
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "4f641e6a7ca1"
+    },
+    {
+      "receipt_id": "rcpt_db00d8669241",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "FlowForce/github_com_salesforce_FForceAIX_pull_11",
+      "doc_version": "dv_f01a77b2b4",
+      "section_id": "FlowForce/github_com_salesforce_FForceAIX_pull_11::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1142
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "f01a77b2b427"
+    },
+    {
+      "receipt_id": "rcpt_fd3c4134adff",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "herb_map/FlowForce",
+      "doc_version": "dv_93df1d01c6",
+      "section_id": "herb_map/FlowForce::sec_5",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          9636,
+          11987
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "0e8c4a15b16e"
+    },
+    {
+      "receipt_id": "rcpt_2fa3520d598f",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "FlowForce/20260616-4-e4f49",
+      "doc_version": "dv_e38e59483c",
+      "section_id": "FlowForce/20260616-4-e4f49::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          548
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "e38e59483c11"
+    },
+    {
+      "receipt_id": "rcpt_fc0f3a436002",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "FlowForce/20260616-5-4cb51",
+      "doc_version": "dv_727c267084",
+      "section_id": "FlowForce/20260616-5-4cb51::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          716
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "727c26708432"
+    },
+    {
+      "receipt_id": "rcpt_f134ea60fdcb",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "FlowForce/20260630-0-bdc5c",
+      "doc_version": "dv_88e0728fde",
+      "section_id": "FlowForce/20260630-0-bdc5c::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          707
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "88e0728fde07"
+    },
+    {
+      "receipt_id": "rcpt_e9c949b5a239",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "FlowForce/20260616-0-63f3e",
+      "doc_version": "dv_348cd9c51b",
+      "section_id": "FlowForce/20260616-0-63f3e::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          507
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "348cd9c51bc7"
+    },
+    {
+      "receipt_id": "rcpt_384afc8ac17b",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "FlowForce/github_com_salesforce_FForceAIX_pull_10",
+      "doc_version": "dv_368d213d6d",
+      "section_id": "FlowForce/github_com_salesforce_FForceAIX_pull_10::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1273
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "368d213d6d73"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_7c2c942eb20b45aea5545c70d560fccc|fc_0ec7c809b4059b68016b0f26b0c78087d09290b4f77df7dfda",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_7c2c942eb20b45aea5545c70d560fccc|fc_0ec7c809b4059b68016b0f26b0c78087d09290b4f77df7dfda",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "FlowForce/github_com_salesforce_FForceAIX_pull_7",
+          "FlowForce/20260616-2-bd414",
+          "herb_map/FlowForce",
+          "FlowForce/20260616-4-e4f49",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_6",
+          "SentimentForce/github_com_salesforce_imentAIX_pull_20",
+          "FlowForce/20260616-0-63f3e",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_20",
+          "KnowledgeForce/github_com_salesforce_KnowledgeForce_pull_4",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_10",
+          "herb_map/InsightForce",
+          "ProposalForce/github_com_salesforce_ProposalForce_pull_7",
+          "AutoTuneForce/github_com_salesforce_ATF_AIX_pull_16",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_7",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_10",
+          "FlowForce/20260630-0-bdc5c",
+          "ContentForce/github_com_salesforce_ContentForce_pull_4",
+          "herb_map/SupportForce",
+          "FlowForce/20260616-10-40fec",
+          "herb_map/KnowledgeForce",
+          "SupportForce/github_com_salesforce_ortAIX_pull_5",
+          "SupportForce/github_com_salesforce_ortAIX_pull_8",
+          "FlowForce/github_com_salesforce_FForceAIX_pull_11",
+          "FlowForce/20260630-3-e9fd3"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/24 | snapshot=snap_herb_v11_ee0843b8b4 | profile=adaptive_hybrid | raw_hits=25 (pool=132) | mode=SORT_ONLY | jev_reranked=true | 1420.65ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=24 | candidate_pool=132 | Advice: Hits span many "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_2cfa2cce6e8243e3a4914b3a561a6b00|fc_0ec7c809b4059b68016b0f26b5e06887d0936aeb5854860c7b",
+          "name": "read_node",
+          "docId": "FlowForce/github_com_salesforce_FForceAIX_pull_7",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_892f8b7d61b14d01b89103dd31f2e0a8|fc_0ec7c809b4059b68016b0f26b7718087d090d5330f1617e523",
+          "name": "read_node",
+          "docId": "FlowForce/github_com_salesforce_FForceAIX_pull_6",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_03a4751b23ab4273a333cb37e19f6818|fc_0ec7c809b4059b68016b0f26b7718087d0859309cfa9d4bb9a",
+          "name": "read_node",
+          "docId": "FlowForce/20260616-2-bd414",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_1d635c36642f44fc8f181643ce16f1e9|fc_0ec7c809b4059b68016b0f26b7718087d0a95113684b08894d",
+          "name": "read_node",
+          "docId": "FlowForce/github_com_salesforce_FForceAIX_pull_11",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_46c6d589ab554d4aab11f184eb1e6acb|fc_0ec7c809b4059b68016b0f26b7718087d0b604d415a8dca274",
+          "name": "read_node",
+          "docId": "herb_map/FlowForce",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_2cfa2cce6e8243e3a4914b3a561a6b00|fc_0ec7c809b4059b68016b0f26b5e06887d0936aeb5854860c7b",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "FlowForce/github_com_salesforce_FForceAIX_pull_7"
+        ],
+        "receiptIds": [
+          "rcpt_6452f4c6fa76"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=FlowForce/github_com_salesforce_FForceAIX_pull_7 \"[FlowForce | prs] Revert PR# 6: Address Security Concerns in JWT Implementation\" | path=\"[FlowForce | prs] Revert PR# 6: Address Security Concerns in JWT Implementation > [FlowForce | prs] Revert PR# 6: Address S"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_892f8b7d61b14d01b89103dd31f2e0a8|fc_0ec7c809b4059b68016b0f26b7718087d090d5330f1617e523",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "FlowForce/github_com_salesforce_FForceAIX_pull_6"
+        ],
+        "receiptIds": [
+          "rcpt_a6d78b945e37"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=FlowForce/github_com_salesforce_FForceAIX_pull_6 \"[FlowForce | prs] Implement JWT-based Authentication Mechanism\" | path=\"[FlowForce | prs] Implement JWT-based Authentication Mechanism > [FlowForce | prs] Implement JWT-based Authentication Mechanism\"]\n[ReadRecei"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_03a4751b23ab4273a333cb37e19f6818|fc_0ec7c809b4059b68016b0f26b7718087d0859309cfa9d4bb9a",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "FlowForce/20260616-2-bd414"
+        ],
+        "receiptIds": [
+          "rcpt_05d5592a9470"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=FlowForce/20260616-2-bd414 \"[FlowForce | slack] develop-alicedavis-FlowForce\" | path=\"[FlowForce | slack] develop-alicedavis-FlowForce > [FlowForce | slack] develop-alicedavis-FlowForce\"]\n[ReadReceipt: rcpt_05d5592a9470 | doc_cite=[FlowForce/20260616-2-bd414#L1-"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_1d635c36642f44fc8f181643ce16f1e9|fc_0ec7c809b4059b68016b0f26b7718087d0a95113684b08894d",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "FlowForce/github_com_salesforce_FForceAIX_pull_11"
+        ],
+        "receiptIds": [
+          "rcpt_db00d8669241"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=FlowForce/github_com_salesforce_FForceAIX_pull_11 \"[FlowForce | prs] Revert PR# 9: Add React Components for Analytics Dashboard\" | path=\"[FlowForce | prs] Revert PR# 9: Add React Components for Analytics Dashboard > [FlowForce | prs] Revert PR# 9: Add React Comp"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_46c6d589ab554d4aab11f184eb1e6acb|fc_0ec7c809b4059b68016b0f26b7718087d0b604d415a8dca274",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "herb_map/FlowForce"
+        ],
+        "receiptIds": [
+          "rcpt_fd3c4134adff"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=herb_map/FlowForce \"[HERB Entity & Artifact Map] FlowForce\" | path=\"[HERB Entity & Artifact Map] FlowForce > FlowForce — Entity & Artifact Navigation Map > Key Documents, PRs, URLs, Meeting Transcripts & Active Slack Channels\"]\n[ReadReceipt: rcpt_fd3c4134adff | "
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "The identified feature was **JWT-based user authentication for API flows**, including token generation, validation, and expiration handling. It was initially merged but then reverted because its expiration and validation handling might expose user data. [FlowForce/github_com_salesforce_FForceAIX_pull_6#L9-L10] [FlowForce/github_com_salesforce_FForceAIX_pull_7#L9-L10]"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nCall query_entity_ledger for FlowForce's security-related features and reversions, then verify any uncovered relevant source_doc_ids with read_node. Read the two distinct same-title Slack passages, a"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_aed058ef95eb406cbbdd455b21736f37|fc_0ea1d7ac7c89d982016b0f26c4099487d0a288a75b52746645",
+          "name": "query_entity_ledger"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_aed058ef95eb406cbbdd455b21736f37|fc_0ea1d7ac7c89d982016b0f26c4099487d0a288a75b52746645",
+        "toolName": "query_entity_ledger",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[Entity Ledger Query | matches=2]\n[2026-06-17] (CONFIRMED_FACT) Entity=\"FlowForce reviewed PR\" | actor=`eid_9a7b2132` | source=[FlowForce/20260616-4-e4f49#L9-L9] | `eid_9a7b2132` explained the token expiration and secret-key validation setup and acknowledged potential security concerns.\n[2026-07-01]"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_772ac79ca5c248e19360adcae53483f0|fc_0ea1d7ac7c89d982016b0f26c5faac87d0b4221f203ec83cf1",
+          "name": "query_entity_ledger"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_772ac79ca5c248e19360adcae53483f0|fc_0ea1d7ac7c89d982016b0f26c5faac87d0b4221f203ec83cf1",
+        "toolName": "query_entity_ledger",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[Entity Ledger Query | matches=81]\n[0000-00-00] (CONFIRMED_FACT) Entity=\"FForceAIX\" | actor=Alice Davis | source=[FlowForce/product_dev_FForceAIX_2#L11-L11] | Alice Davis reported that no pull requests had been completed.\n[0000-00-00] (IN_PROGRESS) Entity=\"FForceAIX\" | actor=George Brown, Julia Garc"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_23a882a91f0348c5b97a3de66beabd34|fc_0ea1d7ac7c89d982016b0f26c7c32487d087d3b83e4ecb520d",
+          "name": "read_node",
+          "docId": "FlowForce/20260616-4-e4f49",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_693b219dfa064d13ba73503189bac502|fc_0ea1d7ac7c89d982016b0f26c9a8bc87d0acecfdb2fa0f91c4",
+          "name": "read_node",
+          "docId": "FlowForce/20260616-5-4cb51",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_15e06e61c0114786b7764f3d3b62a5a5|fc_0ea1d7ac7c89d982016b0f26c9a8bc87d094b7c1f931b3d9a1",
+          "name": "read_node",
+          "docId": "FlowForce/20260630-0-bdc5c",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_c8091954b9a3421699e234ab54d8626c|fc_0ea1d7ac7c89d982016b0f26c9a8bc87d095b65ce1997fb83e",
+          "name": "read_node",
+          "docId": "FlowForce/20260616-0-63f3e",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_e52d7bf6afd0484a9e49e47d059c102b|fc_0ea1d7ac7c89d982016b0f26c9a8bc87d0b4e88af63e594b9f",
+          "name": "read_node",
+          "docId": "FlowForce/github_com_salesforce_FForceAIX_pull_10",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_23a882a91f0348c5b97a3de66beabd34|fc_0ea1d7ac7c89d982016b0f26c7c32487d087d3b83e4ecb520d",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "FlowForce/20260616-4-e4f49"
+        ],
+        "receiptIds": [
+          "rcpt_2fa3520d598f"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=FlowForce/20260616-4-e4f49 \"[FlowForce | slack] develop-alicedavis-FlowForce\" | path=\"[FlowForce | slack] develop-alicedavis-FlowForce > [FlowForce | slack] develop-alicedavis-FlowForce\"]\n[ReadReceipt: rcpt_2fa3520d598f | doc_cite=[FlowForce/20260616-4-e4f49#L1-"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_693b219dfa064d13ba73503189bac502|fc_0ea1d7ac7c89d982016b0f26c9a8bc87d0acecfdb2fa0f91c4",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "FlowForce/20260616-5-4cb51"
+        ],
+        "receiptIds": [
+          "rcpt_fc0f3a436002"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=FlowForce/20260616-5-4cb51 \"[FlowForce | slack] develop-alicedavis-FlowForce\" | path=\"[FlowForce | slack] develop-alicedavis-FlowForce > [FlowForce | slack] develop-alicedavis-FlowForce\"]\n[ReadReceipt: rcpt_fc0f3a436002 | doc_cite=[FlowForce/20260616-5-4cb51#L1-"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_15e06e61c0114786b7764f3d3b62a5a5|fc_0ea1d7ac7c89d982016b0f26c9a8bc87d094b7c1f931b3d9a1",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "FlowForce/20260630-0-bdc5c"
+        ],
+        "receiptIds": [
+          "rcpt_f134ea60fdcb"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=FlowForce/20260630-0-bdc5c \"[FlowForce | slack] develop-alicedavis-FlowForce\" | path=\"[FlowForce | slack] develop-alicedavis-FlowForce > [FlowForce | slack] develop-alicedavis-FlowForce\"]\n[ReadReceipt: rcpt_f134ea60fdcb | doc_cite=[FlowForce/20260630-0-bdc5c#L1-"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c8091954b9a3421699e234ab54d8626c|fc_0ea1d7ac7c89d982016b0f26c9a8bc87d095b65ce1997fb83e",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "FlowForce/20260616-0-63f3e"
+        ],
+        "receiptIds": [
+          "rcpt_e9c949b5a239"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=FlowForce/20260616-0-63f3e \"[FlowForce | slack] develop-alicedavis-FlowForce\" | path=\"[FlowForce | slack] develop-alicedavis-FlowForce > [FlowForce | slack] develop-alicedavis-FlowForce\"]\n[ReadReceipt: rcpt_e9c949b5a239 | doc_cite=[FlowForce/20260616-0-63f3e#L1-"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_e52d7bf6afd0484a9e49e47d059c102b|fc_0ea1d7ac7c89d982016b0f26c9a8bc87d0b4e88af63e594b9f",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "FlowForce/github_com_salesforce_FForceAIX_pull_10"
+        ],
+        "receiptIds": [
+          "rcpt_384afc8ac17b"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=FlowForce/github_com_salesforce_FForceAIX_pull_10 \"[FlowForce | prs] Conduct Initial Security Audit and Implement Findings\" | path=\"[FlowForce | prs] Conduct Initial Security Audit and Implement Findings > [FlowForce | prs] Conduct Initial Security Audit and Imp"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "The security-blocked feature was **JWT-based user authentication for API flows**, including token generation, validation and expiration handling. It was initially merged, but the implementation was then reverted because insecure expiration or validation handling could expose user data. [FlowForce/github_com_salesforce_FForceAIX_pull_6#L9-L10] [FlowForce/github_com_salesforce_FForceAIX_pull_7#L9-L10]\n\nThe team specifically raised concerns about the secret key’s strength and the validation process. A later security-audit PR addressed vulnerabilities in the existing API flows, but it does not say"
+    }
+  ]
+}

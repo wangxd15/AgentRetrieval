@@ -1,0 +1,858 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "locomo",
+  "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/locomo/snap_locomo_v11_r2_08345fe54d",
+  "query_id": "locomo_conv-43_0217",
+  "eval_track": "ACCURACY_EXACT",
+  "question": "What is one of Tim's favorite crime TV shows, as mentioned on November 11, 2023?",
+  "final_answer_text": "\\(\\boxed{Insufficient evidence}\\)\n\nOn November 11, Tim mentioned a favorite fantasy show, not a crime show. [conv-43__session_17#L19-L25]",
+  "wall_clock_ms": 38177,
+  "aborted_or_timed_out": false,
+  "turn_count": 6,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 118328,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 935,
+    "max_search_calls": 8,
+    "used_search_calls": 2,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 32035,
+    "max_jev_calls": 32,
+    "used_jev_calls": 2,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 38209
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 0,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 10,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Locate Tim's November 11 conversation mentioning favorite crime television shows.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "show",
+            "qi_text": "Tim favorite crime TV shows November 11 2023"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-43__session_17",
+          "conv-43__session_16",
+          "conv-43__session_29",
+          "conv-43__session_17",
+          "conv-43__session_3",
+          "conv-43__session_16",
+          "conv-43__session_20",
+          "conv-43__session_19",
+          "conv-43__session_26",
+          "conv-43__session_11",
+          "conv-43__session_15",
+          "conv-43__session_5",
+          "conv-43__session_22",
+          "conv-43__session_8",
+          "conv-43__session_27",
+          "conv-43__session_14",
+          "conv-43__session_18",
+          "conv-43__session_29",
+          "conv-43__session_7",
+          "conv-43__session_21",
+          "conv-43__session_6",
+          "conv-43__session_20",
+          "conv-43__session_5",
+          "conv-43__session_15",
+          "conv-43__session_22"
+        ],
+        "hit_chunk_ids": [
+          "conv-43__session_17::qa_2::c_0",
+          "conv-43__session_16::root::c_0",
+          "conv-43__session_29::qa_2::c_0",
+          "conv-43__session_17::qa_10::c_0",
+          "conv-43__session_3::qa_1::c_0",
+          "conv-43__session_16::qa_2::c_0",
+          "conv-43__session_20::qa_21::c_0",
+          "conv-43__session_19::qa_10::c_0",
+          "conv-43__session_26::root::c_0",
+          "conv-43__session_11::qa_1::c_0",
+          "conv-43__session_15::qa_16::c_0",
+          "conv-43__session_5::qa_9::c_0",
+          "conv-43__session_22::qa_8::c_0",
+          "conv-43__session_8::qa_6::c_0",
+          "conv-43__session_27::qa_9::c_0",
+          "conv-43__session_14::qa_9::c_0",
+          "conv-43__session_18::qa_1::c_0",
+          "conv-43__session_29::root::c_0",
+          "conv-43__session_7::qa_3::c_0",
+          "conv-43__session_21::qa_8::c_0",
+          "conv-43__session_6::qa_4::c_0",
+          "conv-43__session_20::qa_11::c_0",
+          "conv-43__session_5::qa_7::c_0",
+          "conv-43__session_15::qa_2::c_0",
+          "conv-43__session_22::qa_4::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 156,
+        "layer2_hits": 5,
+        "timing_ms": 2436.09
+      },
+      {
+        "turn_index": 2,
+        "reason": "Find alternate Tim conversations explicitly naming favorite crime television shows on the date.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "show",
+            "qi_text": "crime shows favorites"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-43__session_27",
+          "conv-43__session_17",
+          "conv-43__session_20",
+          "conv-43__session_12",
+          "conv-43__session_15",
+          "conv-43__session_26",
+          "conv-43__session_5",
+          "conv-43__session_8",
+          "conv-43__session_11",
+          "conv-43__session_16",
+          "conv-43__session_1",
+          "conv-43__session_2",
+          "conv-43__session_4",
+          "conv-43__session_27",
+          "conv-43__session_3",
+          "conv-43__session_20",
+          "conv-43__session_12",
+          "conv-43__session_13",
+          "conv-43__session_19",
+          "conv-43__session_15",
+          "conv-43__session_17",
+          "conv-43__session_23",
+          "conv-43__session_26",
+          "conv-43__session_22",
+          "conv-43__session_7"
+        ],
+        "hit_chunk_ids": [
+          "conv-43__session_27::qa_11::c_0",
+          "conv-43__session_17::qa_5::c_0",
+          "conv-43__session_20::qa_8::c_0",
+          "conv-43__session_12::qa_1::c_0",
+          "conv-43__session_15::qa_5::c_0",
+          "conv-43__session_26::qa_16::c_0",
+          "conv-43__session_5::qa_8::c_0",
+          "conv-43__session_8::qa_7::c_0",
+          "conv-43__session_11::qa_13::c_0",
+          "conv-43__session_16::qa_4::c_0",
+          "conv-43__session_1::qa_9::c_0",
+          "conv-43__session_2::qa_4::c_0",
+          "conv-43__session_4::qa_3::c_0",
+          "conv-43__session_27::qa_12::c_0",
+          "conv-43__session_3::qa_10::c_0",
+          "conv-43__session_20::qa_5::c_0",
+          "conv-43__session_12::qa_9::c_0",
+          "conv-43__session_13::qa_6::c_0",
+          "conv-43__session_19::qa_8::c_0",
+          "conv-43__session_15::qa_14::c_0",
+          "conv-43__session_17::qa_6::c_0",
+          "conv-43__session_23::qa_4::c_0",
+          "conv-43__session_26::qa_4::c_0",
+          "conv-43__session_22::qa_1::c_0",
+          "conv-43__session_7::qa_2::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 124,
+        "layer2_hits": 0,
+        "timing_ms": 2504.4
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-43__session_17",
+        "section_id": "conv-43__session_17::root",
+        "receipt_id": "rcpt_6b67002ec596",
+        "bytes_read": 3697,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-43__session_27",
+        "section_id": "conv-43__session_27::root",
+        "receipt_id": "rcpt_665ce8284b0b",
+        "bytes_read": 8255,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-43__session_16",
+        "section_id": "conv-43__session_16::root",
+        "receipt_id": "rcpt_4ecbcb1afe68",
+        "bytes_read": 4115,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-43__session_29",
+        "section_id": "conv-43__session_29::root",
+        "receipt_id": "rcpt_f75e919908ca",
+        "bytes_read": 2916,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-43__session_20",
+        "section_id": "conv-43__session_20::root",
+        "receipt_id": "rcpt_bd16c63ea02e",
+        "bytes_read": 7398,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-43__session_12",
+        "section_id": "conv-43__session_12::root",
+        "receipt_id": "rcpt_fa1b88b6ff72",
+        "bytes_read": 5654,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Locate Tim's November 11 conversation mentioning favorite crime television shows.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 156,
+        "layer2_hits": 5,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "conv-43",
+          "fantasy",
+          "conv",
+          "session",
+          "popular",
+          "36",
+          "d17",
+          "41",
+          "series",
+          "d16",
+          "amazing",
+          "anyways",
+          "29",
+          "movies",
+          "hey tim",
+          "away",
+          "player",
+          "speakers",
+          "signed",
+          "date"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-43__session_17",
+          "conv-43__session_15",
+          "conv-43__session_16",
+          "conv-43__session_27",
+          "conv-43__session_20",
+          "conv-43__session_19",
+          "conv-43__session_7"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-43__session_17",
+          "conv-43__session_16",
+          "conv-43__session_29",
+          "conv-43__session_17",
+          "conv-43__session_3",
+          "conv-43__session_16",
+          "conv-43__session_20",
+          "conv-43__session_19",
+          "conv-43__session_26",
+          "conv-43__session_11",
+          "conv-43__session_15",
+          "conv-43__session_5",
+          "conv-43__session_22",
+          "conv-43__session_8",
+          "conv-43__session_27",
+          "conv-43__session_14",
+          "conv-43__session_18",
+          "conv-43__session_29",
+          "conv-43__session_7",
+          "conv-43__session_21",
+          "conv-43__session_6",
+          "conv-43__session_20",
+          "conv-43__session_5",
+          "conv-43__session_15",
+          "conv-43__session_22"
+        ],
+        "hit_chunk_ids": [
+          "conv-43__session_17::qa_2::c_0",
+          "conv-43__session_16::root::c_0",
+          "conv-43__session_29::qa_2::c_0",
+          "conv-43__session_17::qa_10::c_0",
+          "conv-43__session_3::qa_1::c_0",
+          "conv-43__session_16::qa_2::c_0",
+          "conv-43__session_20::qa_21::c_0",
+          "conv-43__session_19::qa_10::c_0",
+          "conv-43__session_26::root::c_0",
+          "conv-43__session_11::qa_1::c_0",
+          "conv-43__session_15::qa_16::c_0",
+          "conv-43__session_5::qa_9::c_0",
+          "conv-43__session_22::qa_8::c_0",
+          "conv-43__session_8::qa_6::c_0",
+          "conv-43__session_27::qa_9::c_0",
+          "conv-43__session_14::qa_9::c_0",
+          "conv-43__session_18::qa_1::c_0",
+          "conv-43__session_29::root::c_0",
+          "conv-43__session_7::qa_3::c_0",
+          "conv-43__session_21::qa_8::c_0",
+          "conv-43__session_6::qa_4::c_0",
+          "conv-43__session_20::qa_11::c_0",
+          "conv-43__session_5::qa_7::c_0",
+          "conv-43__session_15::qa_2::c_0",
+          "conv-43__session_22::qa_4::c_0"
+        ],
+        "timing_ms": 2436.09
+      },
+      {
+        "reason": "Find alternate Tim conversations explicitly naming favorite crime television shows on the date.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 124,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "fantasy",
+          "favorite",
+          "one",
+          "genre",
+          "songs",
+          "movies",
+          "lost",
+          "collection",
+          "watched",
+          "realm",
+          "storylines",
+          "twists",
+          "filled",
+          "author",
+          "down-to-earth",
+          "goldmines",
+          "heaps",
+          "justice",
+          "selfless",
+          "whose"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-43__session_27",
+          "conv-43__session_15",
+          "conv-43__session_20",
+          "conv-43__session_8",
+          "conv-43__session_17",
+          "conv-43__session_26",
+          "conv-43__session_22"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-43__session_27",
+          "conv-43__session_17",
+          "conv-43__session_20",
+          "conv-43__session_12",
+          "conv-43__session_15",
+          "conv-43__session_26",
+          "conv-43__session_5",
+          "conv-43__session_8",
+          "conv-43__session_11",
+          "conv-43__session_16",
+          "conv-43__session_1",
+          "conv-43__session_2",
+          "conv-43__session_4",
+          "conv-43__session_27",
+          "conv-43__session_3",
+          "conv-43__session_20",
+          "conv-43__session_12",
+          "conv-43__session_13",
+          "conv-43__session_19",
+          "conv-43__session_15",
+          "conv-43__session_17",
+          "conv-43__session_23",
+          "conv-43__session_26",
+          "conv-43__session_22",
+          "conv-43__session_7"
+        ],
+        "hit_chunk_ids": [
+          "conv-43__session_27::qa_11::c_0",
+          "conv-43__session_17::qa_5::c_0",
+          "conv-43__session_20::qa_8::c_0",
+          "conv-43__session_12::qa_1::c_0",
+          "conv-43__session_15::qa_5::c_0",
+          "conv-43__session_26::qa_16::c_0",
+          "conv-43__session_5::qa_8::c_0",
+          "conv-43__session_8::qa_7::c_0",
+          "conv-43__session_11::qa_13::c_0",
+          "conv-43__session_16::qa_4::c_0",
+          "conv-43__session_1::qa_9::c_0",
+          "conv-43__session_2::qa_4::c_0",
+          "conv-43__session_4::qa_3::c_0",
+          "conv-43__session_27::qa_12::c_0",
+          "conv-43__session_3::qa_10::c_0",
+          "conv-43__session_20::qa_5::c_0",
+          "conv-43__session_12::qa_9::c_0",
+          "conv-43__session_13::qa_6::c_0",
+          "conv-43__session_19::qa_8::c_0",
+          "conv-43__session_15::qa_14::c_0",
+          "conv-43__session_17::qa_6::c_0",
+          "conv-43__session_23::qa_4::c_0",
+          "conv-43__session_26::qa_4::c_0",
+          "conv-43__session_22::qa_1::c_0",
+          "conv-43__session_7::qa_2::c_0"
+        ],
+        "timing_ms": 2504.4
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6317,
+        "output": 153,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6470
+      },
+      {
+        "turn_index": 1,
+        "input": 6254,
+        "output": 64,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 12462
+      },
+      {
+        "turn_index": 2,
+        "input": 1512,
+        "output": 164,
+        "cache_read": 12288,
+        "cache_write": 0,
+        "total_tokens": 13964
+      },
+      {
+        "turn_index": 3,
+        "input": 20295,
+        "output": 49,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 20344
+      },
+      {
+        "turn_index": 0,
+        "input": 8642,
+        "output": 301,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 15087
+      },
+      {
+        "turn_index": 1,
+        "input": 12221,
+        "output": 46,
+        "cache_read": 6016,
+        "cache_write": 0,
+        "total_tokens": 18283
+      },
+      {
+        "turn_index": 6,
+        "input": 16546,
+        "output": 114,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 19860
+      },
+      {
+        "turn_index": 6,
+        "input": 12749,
+        "output": 44,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 12793
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_6b67002ec596",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-43__session_17",
+      "doc_version": "dv_5d404c7cde",
+      "section_id": "conv-43__session_17::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3697
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "5d404c7cde85"
+    },
+    {
+      "receipt_id": "rcpt_665ce8284b0b",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-43__session_27",
+      "doc_version": "dv_f2f184fbd9",
+      "section_id": "conv-43__session_27::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8255
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "f2f184fbd97c"
+    },
+    {
+      "receipt_id": "rcpt_4ecbcb1afe68",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-43__session_16",
+      "doc_version": "dv_5d88528944",
+      "section_id": "conv-43__session_16::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4115
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "5d88528944bc"
+    },
+    {
+      "receipt_id": "rcpt_f75e919908ca",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-43__session_29",
+      "doc_version": "dv_efbc9c65cb",
+      "section_id": "conv-43__session_29::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          2916
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "efbc9c65cb02"
+    },
+    {
+      "receipt_id": "rcpt_bd16c63ea02e",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-43__session_20",
+      "doc_version": "dv_c8660f65f1",
+      "section_id": "conv-43__session_20::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          7398
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "c8660f65f1d9"
+    },
+    {
+      "receipt_id": "rcpt_fa1b88b6ff72",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-43__session_12",
+      "doc_version": "dv_74868f3702",
+      "section_id": "conv-43__session_12::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          5654
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "74868f3702db"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_47fd1dfa848a48b7bcdb0f3509aab121|fc_0d45481f9e1f254a016b0ee993227887d0aa4974e7ef051d37",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_47fd1dfa848a48b7bcdb0f3509aab121|fc_0d45481f9e1f254a016b0ee993227887d0aa4974e7ef051d37",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-43__session_17",
+          "conv-43__session_16",
+          "conv-43__session_29",
+          "conv-43__session_3",
+          "conv-43__session_20",
+          "conv-43__session_19",
+          "conv-43__session_26",
+          "conv-43__session_11",
+          "conv-43__session_15",
+          "conv-43__session_5",
+          "conv-43__session_22",
+          "conv-43__session_8",
+          "conv-43__session_27",
+          "conv-43__session_14",
+          "conv-43__session_18",
+          "conv-43__session_7",
+          "conv-43__session_21",
+          "conv-43__session_6"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-18/18 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=156) | mode=SORT_ONLY | jev_reranked=true | 2436.09ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=18 | candidate_pool=156 | Advice: Hits span "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_eff1f17fe03d49a8951d96867d9d0291|fc_0d45481f9e1f254a016b0ee997c19087d0936cde8033b046b5",
+          "name": "read_node",
+          "docId": "conv-43__session_17",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_eff1f17fe03d49a8951d96867d9d0291|fc_0d45481f9e1f254a016b0ee997c19087d0936cde8033b046b5",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-43__session_17"
+        ],
+        "receiptIds": [
+          "rcpt_6b67002ec596"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-43__session_17 \"conv-43 Session 17 (3:36 pm on 11 November, 2023)\" | path=\"conv-43 Session 17 (3:36 pm on 11 November, 2023)\"]\n[ReadReceipt: rcpt_6b67002ec596 | doc_cite=[conv-43__session_17#L1-L41] | ranges=[[0,3697]] | bytes=3697 | sha256=5d404c7cde85 | t"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_3982b1df5e814b8d866e134533c4894f|fc_0d45481f9e1f254a016b0ee99fc26c87d0b5b4ac9f03852149",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_3982b1df5e814b8d866e134533c4894f|fc_0d45481f9e1f254a016b0ee99fc26c87d0b5b4ac9f03852149",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-43__session_27",
+          "conv-43__session_17",
+          "conv-43__session_20",
+          "conv-43__session_12",
+          "conv-43__session_15",
+          "conv-43__session_26",
+          "conv-43__session_5",
+          "conv-43__session_8",
+          "conv-43__session_11",
+          "conv-43__session_16",
+          "conv-43__session_1",
+          "conv-43__session_2",
+          "conv-43__session_4",
+          "conv-43__session_3",
+          "conv-43__session_13",
+          "conv-43__session_19",
+          "conv-43__session_23",
+          "conv-43__session_22",
+          "conv-43__session_7"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-19/19 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=124) | mode=SORT_ONLY | jev_reranked=true | 2504.4ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=19 | candidate_pool=124 | Advice: Hits span m"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{Insufficient evidence}\\)\n\nIn the November 11 conversation, Tim mentions a favorite **fantasy** show, but no crime show. [conv-43__session_17#L1-L41]"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Abstention Unread Guard] Before concluding Insufficient evidence, high-ranked surfaced candidate document(s) remain unread via `read_node`:\n  - #1 doc=conv-43__session_27 \"conv-43 Session 27 (5:26 pm on 2 January, 2024)\"\n  - #2 doc=conv-43__session_16 \"conv-43 Session 16 (11:41 am on 6 November"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_9ef7e0b2dd504a80ac3233ac06e6b13e|fc_0a7f5ce0198788f0016b0ee9a6469087d08ca22b80a49cd2aa",
+          "name": "read_node",
+          "docId": "conv-43__session_27",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_e210182c063d4e7995bd0c4f81f087d4|fc_0a7f5ce0198788f0016b0ee9a7acfc87d098151a8ea519b3aa",
+          "name": "read_node",
+          "docId": "conv-43__session_16",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_eaf835975b0a46e38823698847607929|fc_0a7f5ce0198788f0016b0ee9a7acfc87d09c576fafff75c439",
+          "name": "read_node",
+          "docId": "conv-43__session_29",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_9c362f3b8d16429d9f84f83cdf89e2d4|fc_0a7f5ce0198788f0016b0ee9a7acfc87d0b90a137869c9b7a0",
+          "name": "read_node",
+          "docId": "conv-43__session_20",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_251fa252e23b42009e0557927da8b9ab|fc_0a7f5ce0198788f0016b0ee9a7acfc87d08bd9e8a06754a75f",
+          "name": "read_node",
+          "docId": "conv-43__session_12",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_9ef7e0b2dd504a80ac3233ac06e6b13e|fc_0a7f5ce0198788f0016b0ee9a6469087d08ca22b80a49cd2aa",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-43__session_27"
+        ],
+        "receiptIds": [
+          "rcpt_665ce8284b0b"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-43__session_27 \"conv-43 Session 27 (5:26 pm on 2 January, 2024)\" | path=\"conv-43 Session 27 (5:26 pm on 2 January, 2024)\"]\n[ReadReceipt: rcpt_665ce8284b0b | doc_cite=[conv-43__session_27#L1-L83] | ranges=[[0,8255]] | bytes=8255 | sha256=f2f184fbd97c | trunc"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_e210182c063d4e7995bd0c4f81f087d4|fc_0a7f5ce0198788f0016b0ee9a7acfc87d098151a8ea519b3aa",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-43__session_16"
+        ],
+        "receiptIds": [
+          "rcpt_4ecbcb1afe68"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-43__session_16 \"conv-43 Session 16 (11:41 am on 6 November, 2023)\" | path=\"conv-43 Session 16 (11:41 am on 6 November, 2023)\"]\n[ReadReceipt: rcpt_4ecbcb1afe68 | doc_cite=[conv-43__session_16#L1-L37] | ranges=[[0,4115]] | bytes=4115 | sha256=5d88528944bc | t"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_eaf835975b0a46e38823698847607929|fc_0a7f5ce0198788f0016b0ee9a7acfc87d09c576fafff75c439",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-43__session_29"
+        ],
+        "receiptIds": [
+          "rcpt_f75e919908ca"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-43__session_29 \"conv-43 Session 29 (1:41 pm on 12 January, 2024)\" | path=\"conv-43 Session 29 (1:41 pm on 12 January, 2024)\"]\n[ReadReceipt: rcpt_f75e919908ca | doc_cite=[conv-43__session_29#L1-L33] | ranges=[[0,2916]] | bytes=2916 | sha256=efbc9c65cb02 | tru"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_9c362f3b8d16429d9f84f83cdf89e2d4|fc_0a7f5ce0198788f0016b0ee9a7acfc87d0b90a137869c9b7a0",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-43__session_20"
+        ],
+        "receiptIds": [
+          "rcpt_bd16c63ea02e"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-43__session_20 \"conv-43 Session 20 (9:52 am on 1 December, 2023)\" | path=\"conv-43 Session 20 (9:52 am on 1 December, 2023)\"]\n[ReadReceipt: rcpt_bd16c63ea02e | doc_cite=[conv-43__session_20#L1-L89] | ranges=[[0,7398]] | bytes=7398 | sha256=c8660f65f1d9 | tru"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_251fa252e23b42009e0557927da8b9ab|fc_0a7f5ce0198788f0016b0ee9a7acfc87d08bd9e8a06754a75f",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-43__session_12"
+        ],
+        "receiptIds": [
+          "rcpt_fa1b88b6ff72"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-43__session_12 \"conv-43 Session 12 (3:00 pm on 2 October, 2023)\" | path=\"conv-43 Session 12 (3:00 pm on 2 October, 2023)\"]\n[ReadReceipt: rcpt_fa1b88b6ff72 | doc_cite=[conv-43__session_12#L1-L61] | ranges=[[0,5654]] | bytes=5654 | sha256=74868f3702db | trunc"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{Insufficient evidence}\\)\n\nIn the November 11 conversation, Tim mentions a favorite fantasy show, not a crime show. [conv-43__session_17#L1-L41]"
+    }
+  ]
+}

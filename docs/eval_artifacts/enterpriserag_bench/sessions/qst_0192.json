@@ -1,0 +1,1089 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "enterpriserag_bench",
+  "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/enterpriserag_bench/snap_enterpriserag_bench_full512k_83317781ec",
+  "query_id": "qst_0192",
+  "eval_track": "HYBRID",
+  "question": "In our GPU inference runtime, what change was introduced to cut the worst-case temporary device-memory spike when short and long requests are interleaved, especially for attention-heavy ops that used to grab per-op temp buffers?",
+  "final_answer_text": "The runtime introduced **dynamic scratch-buffer reuse**, paired with **fanout-aware attention-kernel selection**, to cut transient GPU workspace peaks when short and long requests are interleaved. [dsid_a193f9b7483248ad86c52e684d98a760#L1-L4]\n\n- A runtime scratch manager tracks short-lived temporary regions by lifetime and size class, using a lock-free free-list to reuse buffers across operators in the same execution frame. Attention, rotary and layernorm kernels request scratch through the manager instead of repeatedly allocating per-op buffers. This reduces allocation churn and fragmentation. [dsid_a193f9b7483248ad86c52e684d98a760#L2-L4]\n- The kernel selector considers observed query–key fanout and KV-cache reshaping costs, allowing it to choose lower-memory fused attention kernels over tiled or packed variants when appropriate. Models pinned to older kernel profiles retain the legacy selector. [dsid_a193f9b7483248ad86c52e684d98a760#L2-L4]\n\nIn an A100-40GB test with a 1B-parameter GPT-2-style model and a 50/50 mix of sequence lengths 32 and 1024, peak workspace fell from **16.8 GB to 12.1 GB**, about **28%**. A high-fanout `Q=16` test saw a roughly **34%** lower transient peak when the fanout-aware kernel was selected. The tradeoff was about **2.3%** higher median long-request latency in the reported worst-case low-memory configuration; a policy flag allows latency versus memory preference. [dsid_a193f9b7483248ad86c52e684d98a760#L6-L6]\n\nScratch reuse was **disabled by default** in the PR and planned for phased rollout; the fanout heuristic can also be disabled independently. [dsid_a193f9b7483248ad86c52e684d98a760#L8-L8]",
+  "wall_clock_ms": 61801,
+  "aborted_or_timed_out": false,
+  "turn_count": 5,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 115631,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 2411,
+    "max_search_calls": 8,
+    "used_search_calls": 1,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 46894,
+    "max_jev_calls": 32,
+    "used_jev_calls": 1,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 61848
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 0,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Identify runtime change addressing interleaved request lengths and attention temporary GPU memory spikes.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "change",
+            "qi_text": "GPU inference runtime short long requests interleaved attention per-op temp buffers temporary device memory spike"
+          }
+        ],
+        "hit_doc_ids": [
+          "dsid_a193f9b7483248ad86c52e684d98a760",
+          "dsid_87c207a2190c459193771ee5289ed4c1",
+          "dsid_bff8de49492b4ad6a7e7b189d22df5c9",
+          "dsid_470eac1bd43448c28eec6e6cd670f6f1",
+          "dsid_caf02469a41c46cf8387713b83c628f3",
+          "dsid_a1e0919303df4f5db4e04e7d6fdd346c",
+          "dsid_6ac9e571bc1a49e5a147ff2dc74f3838",
+          "dsid_71fef812819746c580799ddd2acd5c58",
+          "dsid_39c0634c6fc2497b9266d4d08163f695",
+          "dsid_01262212c0424a1797765c343f407393",
+          "dsid_efcd6f5c831c4cdd94ccf737bfc0c434",
+          "dsid_cff49e67845d490099578a41c0fbede4",
+          "dsid_3aa88950db89488f986d48c12bd29a37",
+          "dsid_d36a05d3618c46b6a461609022934f3a",
+          "dsid_1bf020e4ff244b418f6dd9eb1679890d",
+          "dsid_1da5c8409fef41ceb9ee8422485207b0",
+          "dsid_2204de48c3c04ef09c0c2cff1d7e1c97",
+          "dsid_c46b1c2eb4d04178aebe5d682451b9b3",
+          "dsid_190e2182ccc54cd1b4e780977c6a9494",
+          "dsid_cc0735fdae6f483faf00fdd95ce83261",
+          "dsid_ded6e9ee59f340c8867851914396dd36",
+          "dsid_5af531b0f520424095c9008caa459254",
+          "dsid_62347d357de545d2927b1dbc3e32d9a2",
+          "dsid_0d081fa757e344c4b7c149f4a175d6f2",
+          "dsid_ce03c78cca5945899c067ad5fbfc6ef6",
+          "dsid_0667e03867df466d8f2022c325f014a8",
+          "dsid_1e51d140e00e44b795f2ce80f2f184b3",
+          "dsid_482fb7bbd3f140bb9b54dce7f9d5372d",
+          "dsid_4dc9af77d7414ad2bcfb0f4376008f17",
+          "dsid_8f0422c8c74840a6ac2d281b51911c57",
+          "dsid_117252da79224513adf3cc4d82aa70d1",
+          "dsid_55c740f9caba45b8bf53fdfe81162f1e",
+          "dsid_16e5876f15ca4d12872581b51bdec39a",
+          "dsid_d4cbad64b8ea4732a56edc47c30bb2a5",
+          "dsid_60ed975999314073b5b657d805001dd3",
+          "dsid_1d161bc0e02544b18acc1f37cd955883",
+          "dsid_9fd2fa387e4e49058f588b2bf5443761",
+          "dsid_a36e09b308d6470e901484c2b67b5ec2",
+          "dsid_4e8e46aceb1d414da43277cf37063e7c",
+          "dsid_fcd4a3f0b23e4ac39273190db61e54c2",
+          "dsid_664be588784944fe8ad8097aee726840",
+          "dsid_347adee4fa4c4d6daca1691d8dfc55dd",
+          "dsid_b70bc7034b4a404dba2ad6e646d70761",
+          "dsid_05e788f218c042c89aace6bb4645ef62",
+          "dsid_3c01130b8ce64e48ad8099c7acdd1238",
+          "dsid_49d64735870b48b79f1e6f2724f1e7e2",
+          "dsid_f1a21fa2f70b4974a4435fd30e59f4fe",
+          "dsid_9f1a620b33cd404bb428073949e30dc2",
+          "dsid_d6a83090cb764e4e90f5ad17bdb77ea2",
+          "dsid_453873d620ef45aea1636f0250f176cc",
+          "dsid_29488f9008544d59864196dd60964459",
+          "dsid_95080f353c4b46109c7064597002c4a2",
+          "dsid_00b794c0c8ae491c86f6bc9272c327d1",
+          "dsid_b86795bedc94474e8f3cdc52b9382ec0",
+          "dsid_8e684a587fad48218342b57ecc4eb3a9",
+          "dsid_d7a614036c124d79a60208e8e86e15df",
+          "dsid_0f5c0772da7542f7a2cf460762c5d453",
+          "dsid_ac5c5527f00f4d53b02ef0830ae3e92c",
+          "dsid_6ac9e571bc1a49e5a147ff2dc74f3838",
+          "dsid_eb94680d96e84530863fbf235a806527",
+          "dsid_bd5028e7a9e540a8850b087b4dea8fdb",
+          "dsid_d450c49440bd4382bd4921c49cd7549f",
+          "dsid_4958d0f439d541e191942f05ad580dd5",
+          "dsid_0bf2d27e3db848ef9354142dc18993d8",
+          "dsid_2577937c9ac740aeae8dbcfcb8c45108",
+          "dsid_61696d0a417e4ae9a8c293479f3d8086",
+          "dsid_014e34c98f494c088527ec10d833789f",
+          "dsid_c39098dc81bd47d7ae4af337d88f75e4",
+          "dsid_2500866fe48f4c3189e1a799dceb92fe",
+          "dsid_ded6e9ee59f340c8867851914396dd36",
+          "dsid_884b9bd8a0344e7695abb76e777129eb",
+          "dsid_49911a1b45704e8387d9e7e5141de44b"
+        ],
+        "hit_chunk_ids": [
+          "dsid_a193f9b7483248ad86c52e684d98a760::root::c_0",
+          "dsid_87c207a2190c459193771ee5289ed4c1::root::c_0",
+          "dsid_bff8de49492b4ad6a7e7b189d22df5c9::root::c_0",
+          "dsid_470eac1bd43448c28eec6e6cd670f6f1::root::c_0",
+          "dsid_caf02469a41c46cf8387713b83c628f3::root::c_0",
+          "dsid_a1e0919303df4f5db4e04e7d6fdd346c::root::c_0",
+          "dsid_6ac9e571bc1a49e5a147ff2dc74f3838::root::c_0",
+          "dsid_71fef812819746c580799ddd2acd5c58::root::c_0",
+          "dsid_39c0634c6fc2497b9266d4d08163f695::root::c_0",
+          "dsid_01262212c0424a1797765c343f407393::root::c_2",
+          "dsid_efcd6f5c831c4cdd94ccf737bfc0c434::root::c_0",
+          "dsid_cff49e67845d490099578a41c0fbede4::root::c_1",
+          "dsid_3aa88950db89488f986d48c12bd29a37::root::c_0",
+          "dsid_d36a05d3618c46b6a461609022934f3a::root::c_0",
+          "dsid_1bf020e4ff244b418f6dd9eb1679890d::root::c_0",
+          "dsid_1da5c8409fef41ceb9ee8422485207b0::root::c_0",
+          "dsid_2204de48c3c04ef09c0c2cff1d7e1c97::root::c_0",
+          "dsid_c46b1c2eb4d04178aebe5d682451b9b3::root::c_0",
+          "dsid_190e2182ccc54cd1b4e780977c6a9494::root::c_0",
+          "dsid_cc0735fdae6f483faf00fdd95ce83261::root::c_0",
+          "dsid_ded6e9ee59f340c8867851914396dd36::root::c_1",
+          "dsid_5af531b0f520424095c9008caa459254::root::c_0",
+          "dsid_62347d357de545d2927b1dbc3e32d9a2::root::c_0",
+          "dsid_0d081fa757e344c4b7c149f4a175d6f2::root::c_0",
+          "dsid_ce03c78cca5945899c067ad5fbfc6ef6::root::c_0",
+          "dsid_0667e03867df466d8f2022c325f014a8::root::c_0",
+          "dsid_1e51d140e00e44b795f2ce80f2f184b3::sec_1::c_0",
+          "dsid_482fb7bbd3f140bb9b54dce7f9d5372d::root::c_1",
+          "dsid_4dc9af77d7414ad2bcfb0f4376008f17::root::c_0",
+          "dsid_8f0422c8c74840a6ac2d281b51911c57::root::c_0",
+          "dsid_117252da79224513adf3cc4d82aa70d1::root::c_0",
+          "dsid_55c740f9caba45b8bf53fdfe81162f1e::root::c_0",
+          "dsid_16e5876f15ca4d12872581b51bdec39a::root::c_0",
+          "dsid_d4cbad64b8ea4732a56edc47c30bb2a5::root::c_0",
+          "dsid_60ed975999314073b5b657d805001dd3::root::c_0",
+          "dsid_1d161bc0e02544b18acc1f37cd955883::root::c_0",
+          "dsid_9fd2fa387e4e49058f588b2bf5443761::root::c_0",
+          "dsid_a36e09b308d6470e901484c2b67b5ec2::root::c_0",
+          "dsid_4e8e46aceb1d414da43277cf37063e7c::root::c_0",
+          "dsid_fcd4a3f0b23e4ac39273190db61e54c2::root::c_0",
+          "dsid_664be588784944fe8ad8097aee726840::root::c_0",
+          "dsid_347adee4fa4c4d6daca1691d8dfc55dd::root::c_0",
+          "dsid_b70bc7034b4a404dba2ad6e646d70761::root::c_1",
+          "dsid_05e788f218c042c89aace6bb4645ef62::root::c_0",
+          "dsid_3c01130b8ce64e48ad8099c7acdd1238::root::c_0",
+          "dsid_49d64735870b48b79f1e6f2724f1e7e2::root::c_0",
+          "dsid_f1a21fa2f70b4974a4435fd30e59f4fe::root::c_0",
+          "dsid_9f1a620b33cd404bb428073949e30dc2::root::c_0",
+          "dsid_d6a83090cb764e4e90f5ad17bdb77ea2::root::c_1",
+          "dsid_453873d620ef45aea1636f0250f176cc::root::c_0",
+          "dsid_29488f9008544d59864196dd60964459::root::c_0",
+          "dsid_95080f353c4b46109c7064597002c4a2::root::c_0",
+          "dsid_00b794c0c8ae491c86f6bc9272c327d1::root::c_0",
+          "dsid_b86795bedc94474e8f3cdc52b9382ec0::root::c_0",
+          "dsid_8e684a587fad48218342b57ecc4eb3a9::root::c_1",
+          "dsid_d7a614036c124d79a60208e8e86e15df::root::c_0",
+          "dsid_0f5c0772da7542f7a2cf460762c5d453::root::c_1",
+          "dsid_ac5c5527f00f4d53b02ef0830ae3e92c::root::c_0",
+          "dsid_6ac9e571bc1a49e5a147ff2dc74f3838::root::c_1",
+          "dsid_eb94680d96e84530863fbf235a806527::root::c_0",
+          "dsid_bd5028e7a9e540a8850b087b4dea8fdb::root::c_2",
+          "dsid_d450c49440bd4382bd4921c49cd7549f::root::c_0",
+          "dsid_4958d0f439d541e191942f05ad580dd5::root::c_0",
+          "dsid_0bf2d27e3db848ef9354142dc18993d8::root::c_0",
+          "dsid_2577937c9ac740aeae8dbcfcb8c45108::root::c_0",
+          "dsid_61696d0a417e4ae9a8c293479f3d8086::root::c_0",
+          "dsid_014e34c98f494c088527ec10d833789f::root::c_3",
+          "dsid_c39098dc81bd47d7ae4af337d88f75e4::root::c_1",
+          "dsid_2500866fe48f4c3189e1a799dceb92fe::root::c_1",
+          "dsid_ded6e9ee59f340c8867851914396dd36::root::c_0",
+          "dsid_884b9bd8a0344e7695abb76e777129eb::root::c_0",
+          "dsid_49911a1b45704e8387d9e7e5141de44b::root::c_0"
+        ],
+        "retrieved_count": 72,
+        "jev_reranked": true,
+        "total_candidates": 566,
+        "layer2_hits": 0,
+        "timing_ms": 4105.49
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_a193f9b7483248ad86c52e684d98a760",
+        "section_id": "dsid_a193f9b7483248ad86c52e684d98a760::root",
+        "receipt_id": "rcpt_f61e4ca1ea28",
+        "bytes_read": 4959,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_87c207a2190c459193771ee5289ed4c1",
+        "section_id": "dsid_87c207a2190c459193771ee5289ed4c1::root",
+        "receipt_id": "rcpt_7f04ac26efd9",
+        "bytes_read": 5775,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_bff8de49492b4ad6a7e7b189d22df5c9",
+        "section_id": "dsid_bff8de49492b4ad6a7e7b189d22df5c9::root",
+        "receipt_id": "rcpt_33643b4e6c64",
+        "bytes_read": 4461,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_470eac1bd43448c28eec6e6cd670f6f1",
+        "section_id": "dsid_470eac1bd43448c28eec6e6cd670f6f1::root",
+        "receipt_id": "rcpt_a58c98c1c161",
+        "bytes_read": 4733,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_caf02469a41c46cf8387713b83c628f3",
+        "section_id": "dsid_caf02469a41c46cf8387713b83c628f3::root",
+        "receipt_id": "rcpt_8ac3f3d522be",
+        "bytes_read": 4608,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_3aa88950db89488f986d48c12bd29a37",
+        "section_id": "dsid_3aa88950db89488f986d48c12bd29a37::root",
+        "receipt_id": "rcpt_132293f7ba7c",
+        "bytes_read": 3518,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_d36a05d3618c46b6a461609022934f3a",
+        "section_id": "dsid_d36a05d3618c46b6a461609022934f3a::root",
+        "receipt_id": "rcpt_be34d94271c3",
+        "bytes_read": 4566,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_a1e0919303df4f5db4e04e7d6fdd346c",
+        "section_id": "dsid_a1e0919303df4f5db4e04e7d6fdd346c::root",
+        "receipt_id": "rcpt_9cfcd9ecd7d1",
+        "bytes_read": 3762,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_6ac9e571bc1a49e5a147ff2dc74f3838",
+        "section_id": "dsid_6ac9e571bc1a49e5a147ff2dc74f3838::root",
+        "receipt_id": "rcpt_07a18396500e",
+        "bytes_read": 4856,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_39c0634c6fc2497b9266d4d08163f695",
+        "section_id": "dsid_39c0634c6fc2497b9266d4d08163f695::root",
+        "receipt_id": "rcpt_a51483486fe9",
+        "bytes_read": 5656,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Identify runtime change addressing interleaved request lengths and attention temporary GPU memory spikes.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 566,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "scratch",
+          "sub-arena",
+          "fanout",
+          "bufs",
+          "fanout-aware",
+          "arena",
+          "upcast",
+          "workspace",
+          "knob-on",
+          "gen-time",
+          "14-18%",
+          "low-memory",
+          "per-device",
+          "nccl",
+          "20-28%",
+          "2gib",
+          "kernels",
+          "temp-pool",
+          "3.6gib",
+          "kernel"
+        ],
+        "protected_seed_doc_ids": [
+          "dsid_a193f9b7483248ad86c52e684d98a760",
+          "dsid_01262212c0424a1797765c343f407393",
+          "dsid_55c740f9caba45b8bf53fdfe81162f1e",
+          "dsid_1d161bc0e02544b18acc1f37cd955883",
+          "dsid_190e2182ccc54cd1b4e780977c6a9494"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "dsid_a193f9b7483248ad86c52e684d98a760",
+          "dsid_87c207a2190c459193771ee5289ed4c1",
+          "dsid_bff8de49492b4ad6a7e7b189d22df5c9",
+          "dsid_470eac1bd43448c28eec6e6cd670f6f1",
+          "dsid_caf02469a41c46cf8387713b83c628f3",
+          "dsid_a1e0919303df4f5db4e04e7d6fdd346c",
+          "dsid_6ac9e571bc1a49e5a147ff2dc74f3838",
+          "dsid_71fef812819746c580799ddd2acd5c58",
+          "dsid_39c0634c6fc2497b9266d4d08163f695",
+          "dsid_01262212c0424a1797765c343f407393",
+          "dsid_efcd6f5c831c4cdd94ccf737bfc0c434",
+          "dsid_cff49e67845d490099578a41c0fbede4",
+          "dsid_3aa88950db89488f986d48c12bd29a37",
+          "dsid_d36a05d3618c46b6a461609022934f3a",
+          "dsid_1bf020e4ff244b418f6dd9eb1679890d",
+          "dsid_1da5c8409fef41ceb9ee8422485207b0",
+          "dsid_2204de48c3c04ef09c0c2cff1d7e1c97",
+          "dsid_c46b1c2eb4d04178aebe5d682451b9b3",
+          "dsid_190e2182ccc54cd1b4e780977c6a9494",
+          "dsid_cc0735fdae6f483faf00fdd95ce83261",
+          "dsid_ded6e9ee59f340c8867851914396dd36",
+          "dsid_5af531b0f520424095c9008caa459254",
+          "dsid_62347d357de545d2927b1dbc3e32d9a2",
+          "dsid_0d081fa757e344c4b7c149f4a175d6f2",
+          "dsid_ce03c78cca5945899c067ad5fbfc6ef6",
+          "dsid_0667e03867df466d8f2022c325f014a8",
+          "dsid_1e51d140e00e44b795f2ce80f2f184b3",
+          "dsid_482fb7bbd3f140bb9b54dce7f9d5372d",
+          "dsid_4dc9af77d7414ad2bcfb0f4376008f17",
+          "dsid_8f0422c8c74840a6ac2d281b51911c57",
+          "dsid_117252da79224513adf3cc4d82aa70d1",
+          "dsid_55c740f9caba45b8bf53fdfe81162f1e",
+          "dsid_16e5876f15ca4d12872581b51bdec39a",
+          "dsid_d4cbad64b8ea4732a56edc47c30bb2a5",
+          "dsid_60ed975999314073b5b657d805001dd3",
+          "dsid_1d161bc0e02544b18acc1f37cd955883",
+          "dsid_9fd2fa387e4e49058f588b2bf5443761",
+          "dsid_a36e09b308d6470e901484c2b67b5ec2",
+          "dsid_4e8e46aceb1d414da43277cf37063e7c",
+          "dsid_fcd4a3f0b23e4ac39273190db61e54c2",
+          "dsid_664be588784944fe8ad8097aee726840",
+          "dsid_347adee4fa4c4d6daca1691d8dfc55dd",
+          "dsid_b70bc7034b4a404dba2ad6e646d70761",
+          "dsid_05e788f218c042c89aace6bb4645ef62",
+          "dsid_3c01130b8ce64e48ad8099c7acdd1238",
+          "dsid_49d64735870b48b79f1e6f2724f1e7e2",
+          "dsid_f1a21fa2f70b4974a4435fd30e59f4fe",
+          "dsid_9f1a620b33cd404bb428073949e30dc2",
+          "dsid_d6a83090cb764e4e90f5ad17bdb77ea2",
+          "dsid_453873d620ef45aea1636f0250f176cc",
+          "dsid_29488f9008544d59864196dd60964459",
+          "dsid_95080f353c4b46109c7064597002c4a2",
+          "dsid_00b794c0c8ae491c86f6bc9272c327d1",
+          "dsid_b86795bedc94474e8f3cdc52b9382ec0",
+          "dsid_8e684a587fad48218342b57ecc4eb3a9",
+          "dsid_d7a614036c124d79a60208e8e86e15df",
+          "dsid_0f5c0772da7542f7a2cf460762c5d453",
+          "dsid_ac5c5527f00f4d53b02ef0830ae3e92c",
+          "dsid_6ac9e571bc1a49e5a147ff2dc74f3838",
+          "dsid_eb94680d96e84530863fbf235a806527",
+          "dsid_bd5028e7a9e540a8850b087b4dea8fdb",
+          "dsid_d450c49440bd4382bd4921c49cd7549f",
+          "dsid_4958d0f439d541e191942f05ad580dd5",
+          "dsid_0bf2d27e3db848ef9354142dc18993d8",
+          "dsid_2577937c9ac740aeae8dbcfcb8c45108",
+          "dsid_61696d0a417e4ae9a8c293479f3d8086",
+          "dsid_014e34c98f494c088527ec10d833789f",
+          "dsid_c39098dc81bd47d7ae4af337d88f75e4",
+          "dsid_2500866fe48f4c3189e1a799dceb92fe",
+          "dsid_ded6e9ee59f340c8867851914396dd36",
+          "dsid_884b9bd8a0344e7695abb76e777129eb",
+          "dsid_49911a1b45704e8387d9e7e5141de44b"
+        ],
+        "hit_chunk_ids": [
+          "dsid_a193f9b7483248ad86c52e684d98a760::root::c_0",
+          "dsid_87c207a2190c459193771ee5289ed4c1::root::c_0",
+          "dsid_bff8de49492b4ad6a7e7b189d22df5c9::root::c_0",
+          "dsid_470eac1bd43448c28eec6e6cd670f6f1::root::c_0",
+          "dsid_caf02469a41c46cf8387713b83c628f3::root::c_0",
+          "dsid_a1e0919303df4f5db4e04e7d6fdd346c::root::c_0",
+          "dsid_6ac9e571bc1a49e5a147ff2dc74f3838::root::c_0",
+          "dsid_71fef812819746c580799ddd2acd5c58::root::c_0",
+          "dsid_39c0634c6fc2497b9266d4d08163f695::root::c_0",
+          "dsid_01262212c0424a1797765c343f407393::root::c_2",
+          "dsid_efcd6f5c831c4cdd94ccf737bfc0c434::root::c_0",
+          "dsid_cff49e67845d490099578a41c0fbede4::root::c_1",
+          "dsid_3aa88950db89488f986d48c12bd29a37::root::c_0",
+          "dsid_d36a05d3618c46b6a461609022934f3a::root::c_0",
+          "dsid_1bf020e4ff244b418f6dd9eb1679890d::root::c_0",
+          "dsid_1da5c8409fef41ceb9ee8422485207b0::root::c_0",
+          "dsid_2204de48c3c04ef09c0c2cff1d7e1c97::root::c_0",
+          "dsid_c46b1c2eb4d04178aebe5d682451b9b3::root::c_0",
+          "dsid_190e2182ccc54cd1b4e780977c6a9494::root::c_0",
+          "dsid_cc0735fdae6f483faf00fdd95ce83261::root::c_0",
+          "dsid_ded6e9ee59f340c8867851914396dd36::root::c_1",
+          "dsid_5af531b0f520424095c9008caa459254::root::c_0",
+          "dsid_62347d357de545d2927b1dbc3e32d9a2::root::c_0",
+          "dsid_0d081fa757e344c4b7c149f4a175d6f2::root::c_0",
+          "dsid_ce03c78cca5945899c067ad5fbfc6ef6::root::c_0",
+          "dsid_0667e03867df466d8f2022c325f014a8::root::c_0",
+          "dsid_1e51d140e00e44b795f2ce80f2f184b3::sec_1::c_0",
+          "dsid_482fb7bbd3f140bb9b54dce7f9d5372d::root::c_1",
+          "dsid_4dc9af77d7414ad2bcfb0f4376008f17::root::c_0",
+          "dsid_8f0422c8c74840a6ac2d281b51911c57::root::c_0",
+          "dsid_117252da79224513adf3cc4d82aa70d1::root::c_0",
+          "dsid_55c740f9caba45b8bf53fdfe81162f1e::root::c_0",
+          "dsid_16e5876f15ca4d12872581b51bdec39a::root::c_0",
+          "dsid_d4cbad64b8ea4732a56edc47c30bb2a5::root::c_0",
+          "dsid_60ed975999314073b5b657d805001dd3::root::c_0",
+          "dsid_1d161bc0e02544b18acc1f37cd955883::root::c_0",
+          "dsid_9fd2fa387e4e49058f588b2bf5443761::root::c_0",
+          "dsid_a36e09b308d6470e901484c2b67b5ec2::root::c_0",
+          "dsid_4e8e46aceb1d414da43277cf37063e7c::root::c_0",
+          "dsid_fcd4a3f0b23e4ac39273190db61e54c2::root::c_0",
+          "dsid_664be588784944fe8ad8097aee726840::root::c_0",
+          "dsid_347adee4fa4c4d6daca1691d8dfc55dd::root::c_0",
+          "dsid_b70bc7034b4a404dba2ad6e646d70761::root::c_1",
+          "dsid_05e788f218c042c89aace6bb4645ef62::root::c_0",
+          "dsid_3c01130b8ce64e48ad8099c7acdd1238::root::c_0",
+          "dsid_49d64735870b48b79f1e6f2724f1e7e2::root::c_0",
+          "dsid_f1a21fa2f70b4974a4435fd30e59f4fe::root::c_0",
+          "dsid_9f1a620b33cd404bb428073949e30dc2::root::c_0",
+          "dsid_d6a83090cb764e4e90f5ad17bdb77ea2::root::c_1",
+          "dsid_453873d620ef45aea1636f0250f176cc::root::c_0",
+          "dsid_29488f9008544d59864196dd60964459::root::c_0",
+          "dsid_95080f353c4b46109c7064597002c4a2::root::c_0",
+          "dsid_00b794c0c8ae491c86f6bc9272c327d1::root::c_0",
+          "dsid_b86795bedc94474e8f3cdc52b9382ec0::root::c_0",
+          "dsid_8e684a587fad48218342b57ecc4eb3a9::root::c_1",
+          "dsid_d7a614036c124d79a60208e8e86e15df::root::c_0",
+          "dsid_0f5c0772da7542f7a2cf460762c5d453::root::c_1",
+          "dsid_ac5c5527f00f4d53b02ef0830ae3e92c::root::c_0",
+          "dsid_6ac9e571bc1a49e5a147ff2dc74f3838::root::c_1",
+          "dsid_eb94680d96e84530863fbf235a806527::root::c_0",
+          "dsid_bd5028e7a9e540a8850b087b4dea8fdb::root::c_2",
+          "dsid_d450c49440bd4382bd4921c49cd7549f::root::c_0",
+          "dsid_4958d0f439d541e191942f05ad580dd5::root::c_0",
+          "dsid_0bf2d27e3db848ef9354142dc18993d8::root::c_0",
+          "dsid_2577937c9ac740aeae8dbcfcb8c45108::root::c_0",
+          "dsid_61696d0a417e4ae9a8c293479f3d8086::root::c_0",
+          "dsid_014e34c98f494c088527ec10d833789f::root::c_3",
+          "dsid_c39098dc81bd47d7ae4af337d88f75e4::root::c_1",
+          "dsid_2500866fe48f4c3189e1a799dceb92fe::root::c_1",
+          "dsid_ded6e9ee59f340c8867851914396dd36::root::c_0",
+          "dsid_884b9bd8a0344e7695abb76e777129eb::root::c_0",
+          "dsid_49911a1b45704e8387d9e7e5141de44b::root::c_0"
+        ],
+        "timing_ms": 4105.49
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6039,
+        "output": 138,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6177
+      },
+      {
+        "turn_index": 1,
+        "input": 6522,
+        "output": 581,
+        "cache_read": 6016,
+        "cache_write": 0,
+        "total_tokens": 13119
+      },
+      {
+        "turn_index": 2,
+        "input": 8670,
+        "output": 245,
+        "cache_read": 12928,
+        "cache_write": 0,
+        "total_tokens": 21843
+      },
+      {
+        "turn_index": 3,
+        "input": 14408,
+        "output": 468,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 14876
+      },
+      {
+        "turn_index": 0,
+        "input": 345,
+        "output": 295,
+        "cache_read": 21760,
+        "cache_write": 0,
+        "total_tokens": 22400
+      },
+      {
+        "turn_index": 1,
+        "input": 4142,
+        "output": 253,
+        "cache_read": 22272,
+        "cache_write": 0,
+        "total_tokens": 26667
+      },
+      {
+        "turn_index": 5,
+        "input": 12529,
+        "output": 431,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 12960
+      }
+    ],
+    "preDeliverySkippedTopRankReasons": [
+      {
+        "doc_id": "dsid_a1e0919303df4f5db4e04e7d6fdd346c",
+        "rank": 6,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] sibling is a distinct unread passage concerning GPU workspace fragmentation."
+      },
+      {
+        "doc_id": "dsid_6ac9e571bc1a49e5a147ff2dc74f3838",
+        "rank": 7,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] sibling is a distinct unread passage discussing attention-kernel temporary buffers and fragmentation."
+      },
+      {
+        "doc_id": "dsid_39c0634c6fc2497b9266d4d08163f695",
+        "rank": 9,
+        "verdict": "MUST_READ",
+        "reason": "This [SAME_TITLE_AS_READ] sibling is a distinct unread passage mentioning single-use attention-kernel temporary allocations."
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_f61e4ca1ea28",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_a193f9b7483248ad86c52e684d98a760",
+      "doc_version": "dv_cbae174f9b",
+      "section_id": "dsid_a193f9b7483248ad86c52e684d98a760::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4959
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "cbae174f9b13"
+    },
+    {
+      "receipt_id": "rcpt_7f04ac26efd9",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_87c207a2190c459193771ee5289ed4c1",
+      "doc_version": "dv_8e510d6819",
+      "section_id": "dsid_87c207a2190c459193771ee5289ed4c1::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          5775
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "8e510d6819e6"
+    },
+    {
+      "receipt_id": "rcpt_33643b4e6c64",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_bff8de49492b4ad6a7e7b189d22df5c9",
+      "doc_version": "dv_83ae2c458e",
+      "section_id": "dsid_bff8de49492b4ad6a7e7b189d22df5c9::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4461
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "83ae2c458ec4"
+    },
+    {
+      "receipt_id": "rcpt_a58c98c1c161",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_470eac1bd43448c28eec6e6cd670f6f1",
+      "doc_version": "dv_5dbbfe170d",
+      "section_id": "dsid_470eac1bd43448c28eec6e6cd670f6f1::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4733
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "5dbbfe170d52"
+    },
+    {
+      "receipt_id": "rcpt_8ac3f3d522be",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_caf02469a41c46cf8387713b83c628f3",
+      "doc_version": "dv_1203989e35",
+      "section_id": "dsid_caf02469a41c46cf8387713b83c628f3::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4608
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "1203989e35d5"
+    },
+    {
+      "receipt_id": "rcpt_132293f7ba7c",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_3aa88950db89488f986d48c12bd29a37",
+      "doc_version": "dv_1c5c3feca7",
+      "section_id": "dsid_3aa88950db89488f986d48c12bd29a37::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3518
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "1c5c3feca7c6"
+    },
+    {
+      "receipt_id": "rcpt_be34d94271c3",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_d36a05d3618c46b6a461609022934f3a",
+      "doc_version": "dv_cfe2b7bc46",
+      "section_id": "dsid_d36a05d3618c46b6a461609022934f3a::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4566
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "cfe2b7bc4607"
+    },
+    {
+      "receipt_id": "rcpt_9cfcd9ecd7d1",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_a1e0919303df4f5db4e04e7d6fdd346c",
+      "doc_version": "dv_3babe0a1ed",
+      "section_id": "dsid_a1e0919303df4f5db4e04e7d6fdd346c::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3762
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "3babe0a1ed4f"
+    },
+    {
+      "receipt_id": "rcpt_07a18396500e",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_6ac9e571bc1a49e5a147ff2dc74f3838",
+      "doc_version": "dv_b36f171966",
+      "section_id": "dsid_6ac9e571bc1a49e5a147ff2dc74f3838::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4856
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "b36f17196615"
+    },
+    {
+      "receipt_id": "rcpt_a51483486fe9",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_39c0634c6fc2497b9266d4d08163f695",
+      "doc_version": "dv_f772eb7ab7",
+      "section_id": "dsid_39c0634c6fc2497b9266d4d08163f695::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          5656
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "f772eb7ab7b7"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_296507aef72e49eaa7a50cbf19c0201a|fc_09a271a4dea7e195016b0edf3da5d087d18e5413818ea6cd0f",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_296507aef72e49eaa7a50cbf19c0201a|fc_09a271a4dea7e195016b0edf3da5d087d18e5413818ea6cd0f",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_a193f9b7483248ad86c52e684d98a760",
+          "dsid_87c207a2190c459193771ee5289ed4c1",
+          "dsid_bff8de49492b4ad6a7e7b189d22df5c9",
+          "dsid_470eac1bd43448c28eec6e6cd670f6f1",
+          "dsid_caf02469a41c46cf8387713b83c628f3",
+          "dsid_a1e0919303df4f5db4e04e7d6fdd346c",
+          "dsid_6ac9e571bc1a49e5a147ff2dc74f3838",
+          "dsid_71fef812819746c580799ddd2acd5c58",
+          "dsid_39c0634c6fc2497b9266d4d08163f695",
+          "dsid_01262212c0424a1797765c343f407393",
+          "dsid_efcd6f5c831c4cdd94ccf737bfc0c434",
+          "dsid_cff49e67845d490099578a41c0fbede4",
+          "dsid_3aa88950db89488f986d48c12bd29a37",
+          "dsid_d36a05d3618c46b6a461609022934f3a",
+          "dsid_1bf020e4ff244b418f6dd9eb1679890d",
+          "dsid_1da5c8409fef41ceb9ee8422485207b0",
+          "dsid_2204de48c3c04ef09c0c2cff1d7e1c97",
+          "dsid_c46b1c2eb4d04178aebe5d682451b9b3",
+          "dsid_190e2182ccc54cd1b4e780977c6a9494",
+          "dsid_cc0735fdae6f483faf00fdd95ce83261",
+          "dsid_ded6e9ee59f340c8867851914396dd36",
+          "dsid_5af531b0f520424095c9008caa459254",
+          "dsid_62347d357de545d2927b1dbc3e32d9a2",
+          "dsid_0d081fa757e344c4b7c149f4a175d6f2",
+          "dsid_ce03c78cca5945899c067ad5fbfc6ef6",
+          "dsid_0667e03867df466d8f2022c325f014a8",
+          "dsid_1e51d140e00e44b795f2ce80f2f184b3",
+          "dsid_482fb7bbd3f140bb9b54dce7f9d5372d",
+          "dsid_4dc9af77d7414ad2bcfb0f4376008f17",
+          "dsid_8f0422c8c74840a6ac2d281b51911c57",
+          "dsid_117252da79224513adf3cc4d82aa70d1",
+          "dsid_55c740f9caba45b8bf53fdfe81162f1e",
+          "dsid_16e5876f15ca4d12872581b51bdec39a",
+          "dsid_d4cbad64b8ea4732a56edc47c30bb2a5",
+          "dsid_60ed975999314073b5b657d805001dd3",
+          "dsid_1d161bc0e02544b18acc1f37cd955883",
+          "dsid_9fd2fa387e4e49058f588b2bf5443761",
+          "dsid_a36e09b308d6470e901484c2b67b5ec2",
+          "dsid_4e8e46aceb1d414da43277cf37063e7c",
+          "dsid_fcd4a3f0b23e4ac39273190db61e54c2",
+          "dsid_664be588784944fe8ad8097aee726840",
+          "dsid_347adee4fa4c4d6daca1691d8dfc55dd",
+          "dsid_b70bc7034b4a404dba2ad6e646d70761",
+          "dsid_05e788f218c042c89aace6bb4645ef62",
+          "dsid_3c01130b8ce64e48ad8099c7acdd1238",
+          "dsid_49d64735870b48b79f1e6f2724f1e7e2",
+          "dsid_f1a21fa2f70b4974a4435fd30e59f4fe",
+          "dsid_9f1a620b33cd404bb428073949e30dc2",
+          "dsid_d6a83090cb764e4e90f5ad17bdb77ea2",
+          "dsid_453873d620ef45aea1636f0250f176cc",
+          "dsid_29488f9008544d59864196dd60964459",
+          "dsid_95080f353c4b46109c7064597002c4a2",
+          "dsid_00b794c0c8ae491c86f6bc9272c327d1",
+          "dsid_b86795bedc94474e8f3cdc52b9382ec0",
+          "dsid_8e684a587fad48218342b57ecc4eb3a9",
+          "dsid_d7a614036c124d79a60208e8e86e15df",
+          "dsid_0f5c0772da7542f7a2cf460762c5d453",
+          "dsid_ac5c5527f00f4d53b02ef0830ae3e92c",
+          "dsid_eb94680d96e84530863fbf235a806527",
+          "dsid_bd5028e7a9e540a8850b087b4dea8fdb",
+          "dsid_d450c49440bd4382bd4921c49cd7549f",
+          "dsid_4958d0f439d541e191942f05ad580dd5",
+          "dsid_0bf2d27e3db848ef9354142dc18993d8",
+          "dsid_2577937c9ac740aeae8dbcfcb8c45108",
+          "dsid_61696d0a417e4ae9a8c293479f3d8086",
+          "dsid_014e34c98f494c088527ec10d833789f",
+          "dsid_c39098dc81bd47d7ae4af337d88f75e4",
+          "dsid_2500866fe48f4c3189e1a799dceb92fe",
+          "dsid_884b9bd8a0344e7695abb76e777129eb",
+          "dsid_49911a1b45704e8387d9e7e5141de44b"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/70 | snapshot=snap_enterpriserag_bench_full512k_83317781ec | profile=adaptive_hybrid | raw_hits=72 (pool=566) | mode=SORT_ONLY | jev_reranked=true | 4105.49ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=72 | distinct_docs=70 | candidate_pool=566 | Adv"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_5d54c286abca4068a6fa670109edad9a|fc_03b3685b828a49d2016b0edf4720e487d189812125f76dcf3e",
+          "name": "read_node",
+          "docId": "dsid_a193f9b7483248ad86c52e684d98a760",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_1bd1128e3a8244feb4887da3542d8676|fc_03b3685b828a49d2016b0edf51480087d1ae41592444505b09",
+          "name": "read_node",
+          "docId": "dsid_87c207a2190c459193771ee5289ed4c1",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_dead78a97e034b12a84a12e2ae3aff42|fc_03b3685b828a49d2016b0edf51480087d197610e1687b8cbd4",
+          "name": "read_node",
+          "docId": "dsid_bff8de49492b4ad6a7e7b189d22df5c9",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_18aebd45b3ae4f739824062bd197ecd1|fc_03b3685b828a49d2016b0edf51480087d19e7b3f87de5e4194",
+          "name": "read_node",
+          "docId": "dsid_470eac1bd43448c28eec6e6cd670f6f1",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_269619cabe2a48f088dd5a0cdcab4e2e|fc_03b3685b828a49d2016b0edf51480087d1b12dc1bf8a9bbd05",
+          "name": "read_node",
+          "docId": "dsid_caf02469a41c46cf8387713b83c628f3",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_eeee934adb114356a7c66742746403de|fc_03b3685b828a49d2016b0edf51480087d18f3ad4d3b07c57cc",
+          "name": "read_node",
+          "docId": "dsid_3aa88950db89488f986d48c12bd29a37",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_3c38a990b5a24ce6b89dfc00c89442a7|fc_03b3685b828a49d2016b0edf51480087d199db017751f16e4d",
+          "name": "read_node",
+          "docId": "dsid_d36a05d3618c46b6a461609022934f3a",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_5d54c286abca4068a6fa670109edad9a|fc_03b3685b828a49d2016b0edf4720e487d189812125f76dcf3e",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_a193f9b7483248ad86c52e684d98a760"
+        ],
+        "receiptIds": [
+          "rcpt_f61e4ca1ea28"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_a193f9b7483248ad86c52e684d98a760 \"dynamic-scratch-reuse-and-fanout-aware-kernel-selection-to-reduce-peak-gpu-workspace\" | path=\"dynamic-scratch-reuse-and-fanout-aware-kernel-selection-to-reduce-peak-gpu-workspace\"]\n[ReadReceipt: rcpt_f61e4ca1ea28 | doc_cite"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_1bd1128e3a8244feb4887da3542d8676|fc_03b3685b828a49d2016b0edf51480087d1ae41592444505b09",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_87c207a2190c459193771ee5289ed4c1"
+        ],
+        "receiptIds": [
+          "rcpt_7f04ac26efd9"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_87c207a2190c459193771ee5289ed4c1 \"eng-runtime\" | path=\"eng-runtime\"]\n[ReadReceipt: rcpt_7f04ac26efd9 | doc_cite=[dsid_87c207a2190c459193771ee5289ed4c1#L1-L39] | ranges=[[0,5775]] | bytes=5775 | sha256=8e510d6819e6 | truncated=false | cite=[dsid_87c207a2190c"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_dead78a97e034b12a84a12e2ae3aff42|fc_03b3685b828a49d2016b0edf51480087d197610e1687b8cbd4",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_bff8de49492b4ad6a7e7b189d22df5c9"
+        ],
+        "receiptIds": [
+          "rcpt_33643b4e6c64"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_bff8de49492b4ad6a7e7b189d22df5c9 \"eng-runtime\" | path=\"eng-runtime\"]\n[ReadReceipt: rcpt_33643b4e6c64 | doc_cite=[dsid_bff8de49492b4ad6a7e7b189d22df5c9#L1-L75] | ranges=[[0,4461]] | bytes=4461 | sha256=83ae2c458ec4 | truncated=false | cite=[dsid_bff8de49492b"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_18aebd45b3ae4f739824062bd197ecd1|fc_03b3685b828a49d2016b0edf51480087d19e7b3f87de5e4194",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_470eac1bd43448c28eec6e6cd670f6f1"
+        ],
+        "receiptIds": [
+          "rcpt_a58c98c1c161"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_470eac1bd43448c28eec6e6cd670f6f1 \"Segmented activation stitching and buffer deflation to reduce GPU peak workspace\" | path=\"Segmented activation stitching and buffer deflation to reduce GPU peak workspace\"]\n[ReadReceipt: rcpt_a58c98c1c161 | doc_cite=[dsid_4"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_269619cabe2a48f088dd5a0cdcab4e2e|fc_03b3685b828a49d2016b0edf51480087d1b12dc1bf8a9bbd05",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_caf02469a41c46cf8387713b83c628f3"
+        ],
+        "receiptIds": [
+          "rcpt_8ac3f3d522be"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_caf02469a41c46cf8387713b83c628f3 \"adaptive-scratch-capacity-and-deferred-ckpt-scheduler-for-gpu-workspace-reduction\" | path=\"adaptive-scratch-capacity-and-deferred-ckpt-scheduler-for-gpu-workspace-reduction\"]\n[ReadReceipt: rcpt_8ac3f3d522be | doc_cite=[dsid"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_eeee934adb114356a7c66742746403de|fc_03b3685b828a49d2016b0edf51480087d18f3ad4d3b07c57cc",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_3aa88950db89488f986d48c12bd29a37"
+        ],
+        "receiptIds": [
+          "rcpt_132293f7ba7c"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_3aa88950db89488f986d48c12bd29a37 \"compact-activation-slices-on-demand-scratch-and-kv-shadow-snapshots\" | path=\"compact-activation-slices-on-demand-scratch-and-kv-shadow-snapshots\"]\n[ReadReceipt: rcpt_132293f7ba7c | doc_cite=[dsid_3aa88950db89488f986d48c12bd"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_3c38a990b5a24ce6b89dfc00c89442a7|fc_03b3685b828a49d2016b0edf51480087d199db017751f16e4d",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_d36a05d3618c46b6a461609022934f3a"
+        ],
+        "receiptIds": [
+          "rcpt_be34d94271c3"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_d36a05d3618c46b6a461609022934f3a \"Late-binding scratch scheduler and KV-window coalescing to reduce GPU workspace\" | path=\"Late-binding scratch scheduler and KV-window coalescing to reduce GPU workspace\"]\n[ReadReceipt: rcpt_be34d94271c3 | doc_cite=[dsid_d36"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "The runtime introduced **dynamic scratch-buffer reuse**, paired with **fanout-aware attention-kernel selection**. [dsid_a193f9b7483248ad86c52e684d98a760#L1-L8]\n\n- A scratch manager tracks short-lived temporary regions by lifetime and size class, then reuses buffers across operators in the same execution frame. Attention, rotary, and layernorm kernels request scratch through it instead of repeatedly allocating per-op buffers.\n- The kernel selector considers query/key fanout and KV reshaping costs, allowing it to choose lower-memory fused attention when appropriate.\n\nIn an A100-40GB mixed worklo"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nRead the three distinct same-title sibling passages and check for material qualifications or updates. Retain the grounded Rank #1 answer unless those passages add relevant evidence.\nInspect any named"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_499fef092d3c409d9831f1977e2bfe0a|fc_0d9f4684e74bb318016b0edf6c1a4887d2ada673022da87c51",
+          "name": "read_node",
+          "docId": "dsid_a1e0919303df4f5db4e04e7d6fdd346c",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_c86b6fbb4c264465b0eb9d31fcb1da88|fc_0d9f4684e74bb318016b0edf6d0c0c87d2b1471cf92d2a4395",
+          "name": "read_node",
+          "docId": "dsid_6ac9e571bc1a49e5a147ff2dc74f3838",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_50e75f8d28c24e7c8e8f34fe9126931e|fc_0d9f4684e74bb318016b0edf6d0c0c87d2ba05bcd4db709f41",
+          "name": "read_node",
+          "docId": "dsid_39c0634c6fc2497b9266d4d08163f695",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_499fef092d3c409d9831f1977e2bfe0a|fc_0d9f4684e74bb318016b0edf6c1a4887d2ada673022da87c51",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_a1e0919303df4f5db4e04e7d6fdd346c"
+        ],
+        "receiptIds": [
+          "rcpt_9cfcd9ecd7d1"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_a1e0919303df4f5db4e04e7d6fdd346c \"eng-runtime\" | path=\"eng-runtime\"]\n[ReadReceipt: rcpt_9cfcd9ecd7d1 | doc_cite=[dsid_a1e0919303df4f5db4e04e7d6fdd346c#L1-L29] | ranges=[[0,3762]] | bytes=3762 | sha256=3babe0a1ed4f | truncated=false | cite=[dsid_a1e0919303df"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c86b6fbb4c264465b0eb9d31fcb1da88|fc_0d9f4684e74bb318016b0edf6d0c0c87d2b1471cf92d2a4395",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_6ac9e571bc1a49e5a147ff2dc74f3838"
+        ],
+        "receiptIds": [
+          "rcpt_07a18396500e"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_6ac9e571bc1a49e5a147ff2dc74f3838 \"eng-runtime\" | path=\"eng-runtime\"]\n[ReadReceipt: rcpt_07a18396500e | doc_cite=[dsid_6ac9e571bc1a49e5a147ff2dc74f3838#L1-L59] | ranges=[[0,4856]] | bytes=4856 | sha256=b36f17196615 | truncated=false | cite=[dsid_6ac9e571bc1a"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_50e75f8d28c24e7c8e8f34fe9126931e|fc_0d9f4684e74bb318016b0edf6d0c0c87d2ba05bcd4db709f41",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_39c0634c6fc2497b9266d4d08163f695"
+        ],
+        "receiptIds": [
+          "rcpt_a51483486fe9"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_39c0634c6fc2497b9266d4d08163f695 \"eng-runtime\" | path=\"eng-runtime\"]\n[ReadReceipt: rcpt_a51483486fe9 | doc_cite=[dsid_39c0634c6fc2497b9266d4d08163f695#L1-L1] | ranges=[[0,5656]] | bytes=5656 | sha256=f772eb7ab7b7 | truncated=false | cite=[dsid_39c0634c6fc24"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "The runtime introduced **dynamic scratch-buffer reuse**, paired with **fanout-aware attention-kernel selection**, to reduce transient GPU workspace peaks. [dsid_a193f9b7483248ad86c52e684d98a760#L1-L8]\n\n- A scratch manager tracks short-lived temporary regions by lifetime and size class, then reuses buffers across operators in the same execution frame. Attention, rotary, and layernorm kernels request scratch through it instead of repeatedly allocating per-op buffers.\n- The kernel selector considers query/key fanout and KV reshaping costs, so it can choose a lower-memory fused attention kernel wh"
+    }
+  ]
+}

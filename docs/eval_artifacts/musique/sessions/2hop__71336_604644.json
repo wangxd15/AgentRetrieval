@@ -1,0 +1,655 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "musique",
+  "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>_llmwiki_musique500/snapshots/musique/snap_musique_llmwiki500_0a754c410e",
+  "query_id": "2hop__71336_604644",
+  "eval_track": "ACCURACY_EXACT",
+  "question": "Which record label does the band who sang hey now you're an allstar belong to?",
+  "final_answer_text": "\\boxed{429 Records}\n\n“All Star” is by Smash Mouth, which released its album *Magic* through 429 Records. [musique_p_9e8dcbc1f9c7#L1-L1] [musique_p_be66b656f7d8#L1-L1]",
+  "wall_clock_ms": 23644,
+  "aborted_or_timed_out": false,
+  "turn_count": 4,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 51447,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 708,
+    "max_search_calls": 8,
+    "used_search_calls": 2,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 557,
+    "max_jev_calls": 32,
+    "used_jev_calls": 2,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 23660
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 0,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 0,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 0,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Identify song and band, then label.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "band",
+            "qi_text": "hey now you're an allstar song band"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "label",
+            "qi_text": "Smash Mouth band record label All Star"
+          }
+        ],
+        "hit_doc_ids": [
+          "musique_p_9e8dcbc1f9c7",
+          "musique_p_be66b656f7d8",
+          "musique_p_bcdca897f812",
+          "musique_p_c347bbe1360e",
+          "musique_p_911b7c3eca84",
+          "musique_p_a3a318470c2f",
+          "musique_p_1c90fa7c2949",
+          "musique_p_744258169970",
+          "musique_p_2dbd01bb3740",
+          "musique_p_3c74b6598114",
+          "musique_p_2309c311ff0d",
+          "musique_p_814d4a858922",
+          "musique_p_99be3896e290",
+          "musique_p_585dfefbfaa1",
+          "musique_p_7aaef8c7a8b1",
+          "musique_p_c243165551fe",
+          "musique_p_3fea36f7bdb5",
+          "musique_p_81e7a389565f",
+          "musique_p_60ea8ead9f93",
+          "musique_p_a29d0a1de0c1",
+          "musique_p_5a4c58fe7fd7",
+          "musique_p_4ddb2bb793bd",
+          "musique_p_720b1eff6e0a",
+          "musique_p_2afb0323a171",
+          "musique_p_e94ed66d26b2"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_9e8dcbc1f9c7::root::c_0",
+          "musique_p_be66b656f7d8::root::c_0",
+          "musique_p_bcdca897f812::root::c_0",
+          "musique_p_c347bbe1360e::root::c_0",
+          "musique_p_911b7c3eca84::root::c_0",
+          "musique_p_a3a318470c2f::root::c_0",
+          "musique_p_1c90fa7c2949::root::c_0",
+          "musique_p_744258169970::root::c_0",
+          "musique_p_2dbd01bb3740::root::c_0",
+          "musique_p_3c74b6598114::root::c_0",
+          "musique_p_2309c311ff0d::root::c_0",
+          "musique_p_814d4a858922::root::c_0",
+          "musique_p_99be3896e290::root::c_0",
+          "musique_p_585dfefbfaa1::root::c_0",
+          "musique_p_7aaef8c7a8b1::root::c_0",
+          "musique_p_c243165551fe::root::c_0",
+          "musique_p_3fea36f7bdb5::root::c_0",
+          "musique_p_81e7a389565f::root::c_0",
+          "musique_p_60ea8ead9f93::root::c_0",
+          "musique_p_a29d0a1de0c1::root::c_0",
+          "musique_p_5a4c58fe7fd7::root::c_0",
+          "musique_p_4ddb2bb793bd::root::c_0",
+          "musique_p_720b1eff6e0a::root::c_0",
+          "musique_p_2afb0323a171::root::c_0",
+          "musique_p_e94ed66d26b2::root::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 164,
+        "layer2_hits": 0,
+        "timing_ms": 1115.29
+      },
+      {
+        "turn_index": 2,
+        "reason": "Identify the record label associated with Smash Mouth, rather than assume album label.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "label",
+            "qi_text": "Smash Mouth signed record label Interscope"
+          }
+        ],
+        "hit_doc_ids": [
+          "musique_p_be66b656f7d8",
+          "musique_p_9735e6ff7fd6",
+          "musique_p_5a4c58fe7fd7",
+          "musique_p_dd92ba569452",
+          "musique_p_9e8dcbc1f9c7",
+          "musique_p_2cd8477e5ee8",
+          "musique_p_128b55a6d80c",
+          "musique_p_26bd6dd6d90e",
+          "musique_p_1289cdeb7e8c",
+          "musique_p_7aaef8c7a8b1",
+          "musique_p_78259ec326c2",
+          "musique_p_1e48b9d2d645",
+          "musique_p_99be3896e290",
+          "musique_p_0e5bc70a819a",
+          "musique_p_443f20382db6",
+          "musique_p_fce5ca432207",
+          "musique_p_fe4597ab512b",
+          "musique_p_d9d553265258",
+          "musique_p_7194c32f0601",
+          "musique_p_dd0d44834d6a",
+          "musique_p_10acb69ca21d",
+          "musique_p_fea00ddd8581",
+          "musique_p_ea35e105f97a",
+          "musique_p_e046c7405716",
+          "musique_p_744258169970"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_be66b656f7d8::root::c_0",
+          "musique_p_9735e6ff7fd6::root::c_0",
+          "musique_p_5a4c58fe7fd7::root::c_0",
+          "musique_p_dd92ba569452::root::c_0",
+          "musique_p_9e8dcbc1f9c7::root::c_0",
+          "musique_p_2cd8477e5ee8::root::c_0",
+          "musique_p_128b55a6d80c::root::c_0",
+          "musique_p_26bd6dd6d90e::root::c_0",
+          "musique_p_1289cdeb7e8c::root::c_0",
+          "musique_p_7aaef8c7a8b1::root::c_0",
+          "musique_p_78259ec326c2::root::c_0",
+          "musique_p_1e48b9d2d645::root::c_0",
+          "musique_p_99be3896e290::root::c_0",
+          "musique_p_0e5bc70a819a::root::c_0",
+          "musique_p_443f20382db6::root::c_0",
+          "musique_p_fce5ca432207::root::c_0",
+          "musique_p_fe4597ab512b::root::c_0",
+          "musique_p_d9d553265258::root::c_0",
+          "musique_p_7194c32f0601::root::c_0",
+          "musique_p_dd0d44834d6a::root::c_0",
+          "musique_p_10acb69ca21d::root::c_0",
+          "musique_p_fea00ddd8581::root::c_0",
+          "musique_p_ea35e105f97a::root::c_0",
+          "musique_p_e046c7405716::root::c_0",
+          "musique_p_744258169970::root::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 120,
+        "layer2_hits": 0,
+        "timing_ms": 1609.89
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "musique_p_9e8dcbc1f9c7",
+        "section_id": "musique_p_9e8dcbc1f9c7::root",
+        "receipt_id": "rcpt_fe7301cfb647",
+        "bytes_read": 235,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "musique_p_be66b656f7d8",
+        "section_id": "musique_p_be66b656f7d8::root",
+        "receipt_id": "rcpt_116617077f62",
+        "bytes_read": 322,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Identify song and band, then label.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 164,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "mca inc",
+          "mca music entertainment group",
+          "distributes",
+          "smash mouth",
+          "columbia",
+          "mca records",
+          "universal music group",
+          "arc",
+          "greg camp",
+          "dissolution",
+          "ask anybody",
+          "swirl",
+          "emi",
+          "mca nashville",
+          "universal music group nashville",
+          "wallerstein",
+          "teen",
+          "astro lounge",
+          "zomba records",
+          "successes"
+        ],
+        "protected_seed_doc_ids": [
+          "musique_p_9e8dcbc1f9c7",
+          "musique_p_e94ed66d26b2",
+          "musique_p_a29d0a1de0c1",
+          "musique_p_be66b656f7d8",
+          "musique_p_0e5bc70a819a"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "musique_p_9e8dcbc1f9c7",
+          "musique_p_be66b656f7d8",
+          "musique_p_bcdca897f812",
+          "musique_p_c347bbe1360e",
+          "musique_p_911b7c3eca84",
+          "musique_p_a3a318470c2f",
+          "musique_p_1c90fa7c2949",
+          "musique_p_744258169970",
+          "musique_p_2dbd01bb3740",
+          "musique_p_3c74b6598114",
+          "musique_p_2309c311ff0d",
+          "musique_p_814d4a858922",
+          "musique_p_99be3896e290",
+          "musique_p_585dfefbfaa1",
+          "musique_p_7aaef8c7a8b1",
+          "musique_p_c243165551fe",
+          "musique_p_3fea36f7bdb5",
+          "musique_p_81e7a389565f",
+          "musique_p_60ea8ead9f93",
+          "musique_p_a29d0a1de0c1",
+          "musique_p_5a4c58fe7fd7",
+          "musique_p_4ddb2bb793bd",
+          "musique_p_720b1eff6e0a",
+          "musique_p_2afb0323a171",
+          "musique_p_e94ed66d26b2"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_9e8dcbc1f9c7::root::c_0",
+          "musique_p_be66b656f7d8::root::c_0",
+          "musique_p_bcdca897f812::root::c_0",
+          "musique_p_c347bbe1360e::root::c_0",
+          "musique_p_911b7c3eca84::root::c_0",
+          "musique_p_a3a318470c2f::root::c_0",
+          "musique_p_1c90fa7c2949::root::c_0",
+          "musique_p_744258169970::root::c_0",
+          "musique_p_2dbd01bb3740::root::c_0",
+          "musique_p_3c74b6598114::root::c_0",
+          "musique_p_2309c311ff0d::root::c_0",
+          "musique_p_814d4a858922::root::c_0",
+          "musique_p_99be3896e290::root::c_0",
+          "musique_p_585dfefbfaa1::root::c_0",
+          "musique_p_7aaef8c7a8b1::root::c_0",
+          "musique_p_c243165551fe::root::c_0",
+          "musique_p_3fea36f7bdb5::root::c_0",
+          "musique_p_81e7a389565f::root::c_0",
+          "musique_p_60ea8ead9f93::root::c_0",
+          "musique_p_a29d0a1de0c1::root::c_0",
+          "musique_p_5a4c58fe7fd7::root::c_0",
+          "musique_p_4ddb2bb793bd::root::c_0",
+          "musique_p_720b1eff6e0a::root::c_0",
+          "musique_p_2afb0323a171::root::c_0",
+          "musique_p_e94ed66d26b2::root::c_0"
+        ],
+        "timing_ms": 1115.29
+      },
+      {
+        "reason": "Identify the record label associated with Smash Mouth, rather than assume album label.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 120,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "partnered",
+          "distribute",
+          "geffen",
+          "sony music",
+          "american idol",
+          "interscope records",
+          "vanity",
+          "interscope-geffen-a",
+          "umg",
+          "ace fu records",
+          "eric speck",
+          "flip records",
+          "jordan schur",
+          "mca inc",
+          "mca music entertainment group",
+          "429",
+          "schur",
+          "californian",
+          "band",
+          "elektra"
+        ],
+        "protected_seed_doc_ids": [
+          "musique_p_be66b656f7d8",
+          "musique_p_9e8dcbc1f9c7",
+          "musique_p_d9d553265258",
+          "musique_p_dd92ba569452",
+          "musique_p_0e5bc70a819a"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "musique_p_be66b656f7d8",
+          "musique_p_9735e6ff7fd6",
+          "musique_p_5a4c58fe7fd7",
+          "musique_p_dd92ba569452",
+          "musique_p_9e8dcbc1f9c7",
+          "musique_p_2cd8477e5ee8",
+          "musique_p_128b55a6d80c",
+          "musique_p_26bd6dd6d90e",
+          "musique_p_1289cdeb7e8c",
+          "musique_p_7aaef8c7a8b1",
+          "musique_p_78259ec326c2",
+          "musique_p_1e48b9d2d645",
+          "musique_p_99be3896e290",
+          "musique_p_0e5bc70a819a",
+          "musique_p_443f20382db6",
+          "musique_p_fce5ca432207",
+          "musique_p_fe4597ab512b",
+          "musique_p_d9d553265258",
+          "musique_p_7194c32f0601",
+          "musique_p_dd0d44834d6a",
+          "musique_p_10acb69ca21d",
+          "musique_p_fea00ddd8581",
+          "musique_p_ea35e105f97a",
+          "musique_p_e046c7405716",
+          "musique_p_744258169970"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_be66b656f7d8::root::c_0",
+          "musique_p_9735e6ff7fd6::root::c_0",
+          "musique_p_5a4c58fe7fd7::root::c_0",
+          "musique_p_dd92ba569452::root::c_0",
+          "musique_p_9e8dcbc1f9c7::root::c_0",
+          "musique_p_2cd8477e5ee8::root::c_0",
+          "musique_p_128b55a6d80c::root::c_0",
+          "musique_p_26bd6dd6d90e::root::c_0",
+          "musique_p_1289cdeb7e8c::root::c_0",
+          "musique_p_7aaef8c7a8b1::root::c_0",
+          "musique_p_78259ec326c2::root::c_0",
+          "musique_p_1e48b9d2d645::root::c_0",
+          "musique_p_99be3896e290::root::c_0",
+          "musique_p_0e5bc70a819a::root::c_0",
+          "musique_p_443f20382db6::root::c_0",
+          "musique_p_fce5ca432207::root::c_0",
+          "musique_p_fe4597ab512b::root::c_0",
+          "musique_p_d9d553265258::root::c_0",
+          "musique_p_7194c32f0601::root::c_0",
+          "musique_p_dd0d44834d6a::root::c_0",
+          "musique_p_10acb69ca21d::root::c_0",
+          "musique_p_fea00ddd8581::root::c_0",
+          "musique_p_ea35e105f97a::root::c_0",
+          "musique_p_e046c7405716::root::c_0",
+          "musique_p_744258169970::root::c_0"
+        ],
+        "timing_ms": 1609.89
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6201,
+        "output": 171,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6372
+      },
+      {
+        "turn_index": 1,
+        "input": 4549,
+        "output": 139,
+        "cache_read": 6016,
+        "cache_write": 0,
+        "total_tokens": 10704
+      },
+      {
+        "turn_index": 2,
+        "input": 762,
+        "output": 170,
+        "cache_read": 10368,
+        "cache_write": 0,
+        "total_tokens": 11300
+      },
+      {
+        "turn_index": 3,
+        "input": 3786,
+        "output": 73,
+        "cache_read": 11008,
+        "cache_write": 0,
+        "total_tokens": 14867
+      },
+      {
+        "turn_index": 4,
+        "input": 6966,
+        "output": 86,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 7052
+      },
+      {
+        "turn_index": 4,
+        "input": 1791,
+        "output": 69,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 1860
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_fe7301cfb647",
+      "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+      "doc_id": "musique_p_9e8dcbc1f9c7",
+      "doc_version": "dv_a422f96ed0",
+      "section_id": "musique_p_9e8dcbc1f9c7::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          235
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "a422f96ed070"
+    },
+    {
+      "receipt_id": "rcpt_116617077f62",
+      "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+      "doc_id": "musique_p_be66b656f7d8",
+      "doc_version": "dv_8f81dd2eef",
+      "section_id": "musique_p_be66b656f7d8::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          322
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "8f81dd2eef9a"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_6b583f3535e744c482134e866906637e|fc_0a92a0d7dbb00715016b0f167ced5887d29865489848dd2768",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_6b583f3535e744c482134e866906637e|fc_0a92a0d7dbb00715016b0f167ced5887d29865489848dd2768",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_9e8dcbc1f9c7",
+          "musique_p_be66b656f7d8",
+          "musique_p_bcdca897f812",
+          "musique_p_c347bbe1360e",
+          "musique_p_911b7c3eca84",
+          "musique_p_a3a318470c2f",
+          "musique_p_1c90fa7c2949",
+          "musique_p_744258169970",
+          "musique_p_2dbd01bb3740",
+          "musique_p_3c74b6598114",
+          "musique_p_2309c311ff0d",
+          "musique_p_814d4a858922",
+          "musique_p_99be3896e290",
+          "musique_p_585dfefbfaa1",
+          "musique_p_7aaef8c7a8b1",
+          "musique_p_c243165551fe",
+          "musique_p_3fea36f7bdb5",
+          "musique_p_81e7a389565f",
+          "musique_p_60ea8ead9f93",
+          "musique_p_a29d0a1de0c1",
+          "musique_p_5a4c58fe7fd7",
+          "musique_p_4ddb2bb793bd",
+          "musique_p_720b1eff6e0a",
+          "musique_p_2afb0323a171",
+          "musique_p_e94ed66d26b2"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_musique_llmwiki500_0a754c410e | profile=adaptive_hybrid | raw_hits=25 (pool=164) | mode=SORT_ONLY | jev_reranked=true | 1115.29ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=164 | Advice: Hits "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_46b23d844123425ba06692346914d389|fc_0a92a0d7dbb00715016b0f1680cb7c87d28b87f7dda897daf2",
+          "name": "read_node",
+          "docId": "musique_p_9e8dcbc1f9c7",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_8edd00656452423197b56592e5bd7452|fc_0a92a0d7dbb00715016b0f1681662887d28a687b3404f17faa",
+          "name": "read_node",
+          "docId": "musique_p_be66b656f7d8",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_46b23d844123425ba06692346914d389|fc_0a92a0d7dbb00715016b0f1680cb7c87d28b87f7dda897daf2",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_9e8dcbc1f9c7"
+        ],
+        "receiptIds": [
+          "rcpt_fe7301cfb647"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_9e8dcbc1f9c7 \"All Star (song)\" | path=\"All Star (song)\"]\n[ReadReceipt: rcpt_fe7301cfb647 | doc_cite=[musique_p_9e8dcbc1f9c7#L1-L1] | ranges=[[0,235]] | bytes=235 | sha256=a422f96ed070 | truncated=false | cite=[musique_p_9e8dcbc1f9c7:musique_p_9e8dcbc1f"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_8edd00656452423197b56592e5bd7452|fc_0a92a0d7dbb00715016b0f1681662887d28a687b3404f17faa",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_be66b656f7d8"
+        ],
+        "receiptIds": [
+          "rcpt_116617077f62"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_be66b656f7d8 \"Magic (Smash Mouth album)\" | path=\"Magic (Smash Mouth album)\"]\n[ReadReceipt: rcpt_116617077f62 | doc_cite=[musique_p_be66b656f7d8#L1-L1] | ranges=[[0,322]] | bytes=322 | sha256=8f81dd2eef9a | truncated=false | cite=[musique_p_be66b656f7d8"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_1728cda2cdbb4b3b959664d8c7c5d85f|fc_050df45306ecf2f4016b0f16874f8087d2b7c804eea4d2f303",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_1728cda2cdbb4b3b959664d8c7c5d85f|fc_050df45306ecf2f4016b0f16874f8087d2b7c804eea4d2f303",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_be66b656f7d8",
+          "musique_p_9735e6ff7fd6",
+          "musique_p_5a4c58fe7fd7",
+          "musique_p_dd92ba569452",
+          "musique_p_9e8dcbc1f9c7",
+          "musique_p_2cd8477e5ee8",
+          "musique_p_128b55a6d80c",
+          "musique_p_26bd6dd6d90e",
+          "musique_p_1289cdeb7e8c",
+          "musique_p_7aaef8c7a8b1",
+          "musique_p_78259ec326c2",
+          "musique_p_1e48b9d2d645",
+          "musique_p_99be3896e290",
+          "musique_p_0e5bc70a819a",
+          "musique_p_443f20382db6",
+          "musique_p_fce5ca432207",
+          "musique_p_fe4597ab512b",
+          "musique_p_d9d553265258",
+          "musique_p_7194c32f0601",
+          "musique_p_dd0d44834d6a",
+          "musique_p_10acb69ca21d",
+          "musique_p_fea00ddd8581",
+          "musique_p_ea35e105f97a",
+          "musique_p_e046c7405716",
+          "musique_p_744258169970"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_musique_llmwiki500_0a754c410e | profile=adaptive_hybrid | raw_hits=25 (pool=120) | mode=SORT_ONLY | jev_reranked=true | 1609.89ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=120 | Advice: Hits "
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\boxed{429 Records}\n\nThe song is “All Star” by Smash Mouth. The band released its album *Magic* through 429 Records. [musique_p_9e8dcbc1f9c7#L1-L1] [musique_p_be66b656f7d8#L1-L1]"
+    }
+  ]
+}

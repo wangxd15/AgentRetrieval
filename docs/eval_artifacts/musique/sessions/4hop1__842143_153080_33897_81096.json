@@ -1,0 +1,744 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "musique",
+  "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>_llmwiki_musique500/snapshots/musique/snap_musique_llmwiki500_0a754c410e",
+  "query_id": "4hop1__842143_153080_33897_81096",
+  "eval_track": "ACCURACY_EXACT",
+  "question": "Who won the Indy Car Race in the largest populated city of the state where the performer of Mingus Three is from?",
+  "final_answer_text": "\\boxed{Mario Andretti}\n\n*Mingus Three* is an album by Charles Mingus, who was born in Arizona. [musique_p_e101d2428739#L1-L1] [musique_p_37cd227b47e4#L1-L1] Arizona’s largest city is Phoenix, where Andretti took his final career victory at the Indy car track in 1993. [musique_p_a290c66b797a#L1-L1] [musique_p_e65ae60b5c09#L1-L1]",
+  "wall_clock_ms": 28155,
+  "aborted_or_timed_out": false,
+  "turn_count": 4,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 53470,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 796,
+    "max_search_calls": 8,
+    "used_search_calls": 2,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 1731,
+    "max_jev_calls": 32,
+    "used_jev_calls": 2,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 28181
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 0,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 0,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 0,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Identify Mingus Three performer and origin, then the city and race.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "performer",
+            "qi_text": "Mingus Three performer from"
+          }
+        ],
+        "hit_doc_ids": [
+          "musique_p_37cd227b47e4",
+          "musique_p_a290c66b797a",
+          "musique_p_e101d2428739",
+          "musique_p_e65ae60b5c09",
+          "musique_p_720be81603dd",
+          "musique_p_d2555857bf0e",
+          "musique_p_fa5f9a65b35c",
+          "musique_p_b2085dc2f5d2",
+          "musique_p_3c74b6598114",
+          "musique_p_2c2e977c8619",
+          "musique_p_07fb7101206d",
+          "musique_p_911b7c3eca84",
+          "musique_p_36251517260d",
+          "musique_p_8d86fd433d18",
+          "musique_p_3277ab67cc3f",
+          "musique_p_a2979cd73398",
+          "musique_p_6ded4e179d23",
+          "musique_p_6b9991d75db4",
+          "musique_p_c347bbe1360e",
+          "musique_p_3d6fad103d1a",
+          "musique_p_292cc811a17f",
+          "musique_p_489d7567a0c1",
+          "musique_p_5773e4e930b2",
+          "musique_p_ad7f4a006e9d",
+          "musique_p_288ad6404702"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_37cd227b47e4::root::c_0",
+          "musique_p_a290c66b797a::root::c_0",
+          "musique_p_e101d2428739::root::c_0",
+          "musique_p_e65ae60b5c09::root::c_0",
+          "musique_p_720be81603dd::root::c_0",
+          "musique_p_d2555857bf0e::root::c_0",
+          "musique_p_fa5f9a65b35c::root::c_0",
+          "musique_p_b2085dc2f5d2::root::c_0",
+          "musique_p_3c74b6598114::root::c_0",
+          "musique_p_2c2e977c8619::root::c_0",
+          "musique_p_07fb7101206d::root::c_0",
+          "musique_p_911b7c3eca84::root::c_0",
+          "musique_p_36251517260d::root::c_0",
+          "musique_p_8d86fd433d18::root::c_0",
+          "musique_p_3277ab67cc3f::root::c_0",
+          "musique_p_a2979cd73398::root::c_0",
+          "musique_p_6ded4e179d23::root::c_0",
+          "musique_p_6b9991d75db4::root::c_0",
+          "musique_p_c347bbe1360e::root::c_0",
+          "musique_p_3d6fad103d1a::root::c_0",
+          "musique_p_292cc811a17f::root::c_0",
+          "musique_p_489d7567a0c1::root::c_0",
+          "musique_p_5773e4e930b2::root::c_0",
+          "musique_p_ad7f4a006e9d::root::c_0",
+          "musique_p_288ad6404702::root::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 155,
+        "layer2_hits": 0,
+        "timing_ms": 1373.57
+      },
+      {
+        "turn_index": 2,
+        "reason": "Find specific Indy Car race in Phoenix and its winning driver.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "winner",
+            "qi_text": "Phoenix Indy Car Race won winner"
+          }
+        ],
+        "hit_doc_ids": [
+          "musique_p_e65ae60b5c09",
+          "musique_p_07fb7101206d",
+          "musique_p_75ee3a8acec6",
+          "musique_p_0e5907a37ea0",
+          "musique_p_e89503d0f928",
+          "musique_p_ec5b2d5f94bb",
+          "musique_p_96fcbf325523",
+          "musique_p_f08ba32f64fd",
+          "musique_p_4a200dd39a27",
+          "musique_p_9f42361cb2b4",
+          "musique_p_8869801bc0f0",
+          "musique_p_8ec210e24a2d",
+          "musique_p_5d48d4f40bb7",
+          "musique_p_e94b8d05e564",
+          "musique_p_96b9f9d94f0d",
+          "musique_p_eed7040cb172",
+          "musique_p_279bf95c2545",
+          "musique_p_32f29ca71493",
+          "musique_p_ceec4737df68",
+          "musique_p_d9844b765a29",
+          "musique_p_dda14b190168",
+          "musique_p_7efa23f623d2",
+          "musique_p_55d068e80582",
+          "musique_p_7686e050f8c1",
+          "musique_p_67f7028d4de7"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_e65ae60b5c09::root::c_0",
+          "musique_p_07fb7101206d::root::c_0",
+          "musique_p_75ee3a8acec6::root::c_0",
+          "musique_p_0e5907a37ea0::root::c_0",
+          "musique_p_e89503d0f928::root::c_0",
+          "musique_p_ec5b2d5f94bb::root::c_0",
+          "musique_p_96fcbf325523::root::c_0",
+          "musique_p_f08ba32f64fd::root::c_0",
+          "musique_p_4a200dd39a27::root::c_0",
+          "musique_p_9f42361cb2b4::root::c_0",
+          "musique_p_8869801bc0f0::root::c_0",
+          "musique_p_8ec210e24a2d::root::c_0",
+          "musique_p_5d48d4f40bb7::root::c_0",
+          "musique_p_e94b8d05e564::root::c_0",
+          "musique_p_96b9f9d94f0d::root::c_0",
+          "musique_p_eed7040cb172::root::c_0",
+          "musique_p_279bf95c2545::root::c_0",
+          "musique_p_32f29ca71493::root::c_0",
+          "musique_p_ceec4737df68::root::c_0",
+          "musique_p_d9844b765a29::root::c_0",
+          "musique_p_dda14b190168::root::c_0",
+          "musique_p_7efa23f623d2::root::c_0",
+          "musique_p_55d068e80582::root::c_0",
+          "musique_p_7686e050f8c1::root::c_0",
+          "musique_p_67f7028d4de7::root::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 108,
+        "layer2_hits": 0,
+        "timing_ms": 964.92
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "musique_p_37cd227b47e4",
+        "section_id": "musique_p_37cd227b47e4::root",
+        "receipt_id": "rcpt_4edd1c6ea952",
+        "bytes_read": 523,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "musique_p_a290c66b797a",
+        "section_id": "musique_p_a290c66b797a::root",
+        "receipt_id": "rcpt_e2465ac8768d",
+        "bytes_read": 611,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "musique_p_e101d2428739",
+        "section_id": "musique_p_e101d2428739::root",
+        "receipt_id": "rcpt_5e516dbf249e",
+        "bytes_read": 234,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "musique_p_e65ae60b5c09",
+        "section_id": "musique_p_e65ae60b5c09::root",
+        "receipt_id": "rcpt_cbb3e1065e90",
+        "bytes_read": 363,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Identify Mingus Three performer and origin, then the city and race.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 155,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "portion",
+          "lake hefner",
+          "lake overholser",
+          "lake stanley draper",
+          "ciudad ju á rez",
+          "johnny rutherford",
+          "mario andretti",
+          "chihuahua",
+          "dannie richmond",
+          "hampton hawes",
+          "spectacular",
+          "sparsely",
+          "bandleader",
+          "jubilee",
+          "populous",
+          "wheel",
+          "charles mingus",
+          "crash",
+          "involving",
+          "bassist"
+        ],
+        "protected_seed_doc_ids": [
+          "musique_p_2c2e977c8619",
+          "musique_p_e101d2428739",
+          "musique_p_0e6dab1256fc",
+          "musique_p_7caf48e03c48",
+          "musique_p_720be81603dd"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "musique_p_37cd227b47e4",
+          "musique_p_a290c66b797a",
+          "musique_p_e101d2428739",
+          "musique_p_e65ae60b5c09",
+          "musique_p_720be81603dd",
+          "musique_p_d2555857bf0e",
+          "musique_p_fa5f9a65b35c",
+          "musique_p_b2085dc2f5d2",
+          "musique_p_3c74b6598114",
+          "musique_p_2c2e977c8619",
+          "musique_p_07fb7101206d",
+          "musique_p_911b7c3eca84",
+          "musique_p_36251517260d",
+          "musique_p_8d86fd433d18",
+          "musique_p_3277ab67cc3f",
+          "musique_p_a2979cd73398",
+          "musique_p_6ded4e179d23",
+          "musique_p_6b9991d75db4",
+          "musique_p_c347bbe1360e",
+          "musique_p_3d6fad103d1a",
+          "musique_p_292cc811a17f",
+          "musique_p_489d7567a0c1",
+          "musique_p_5773e4e930b2",
+          "musique_p_ad7f4a006e9d",
+          "musique_p_288ad6404702"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_37cd227b47e4::root::c_0",
+          "musique_p_a290c66b797a::root::c_0",
+          "musique_p_e101d2428739::root::c_0",
+          "musique_p_e65ae60b5c09::root::c_0",
+          "musique_p_720be81603dd::root::c_0",
+          "musique_p_d2555857bf0e::root::c_0",
+          "musique_p_fa5f9a65b35c::root::c_0",
+          "musique_p_b2085dc2f5d2::root::c_0",
+          "musique_p_3c74b6598114::root::c_0",
+          "musique_p_2c2e977c8619::root::c_0",
+          "musique_p_07fb7101206d::root::c_0",
+          "musique_p_911b7c3eca84::root::c_0",
+          "musique_p_36251517260d::root::c_0",
+          "musique_p_8d86fd433d18::root::c_0",
+          "musique_p_3277ab67cc3f::root::c_0",
+          "musique_p_a2979cd73398::root::c_0",
+          "musique_p_6ded4e179d23::root::c_0",
+          "musique_p_6b9991d75db4::root::c_0",
+          "musique_p_c347bbe1360e::root::c_0",
+          "musique_p_3d6fad103d1a::root::c_0",
+          "musique_p_292cc811a17f::root::c_0",
+          "musique_p_489d7567a0c1::root::c_0",
+          "musique_p_5773e4e930b2::root::c_0",
+          "musique_p_ad7f4a006e9d::root::c_0",
+          "musique_p_288ad6404702::root::c_0"
+        ],
+        "timing_ms": 1373.57
+      },
+      {
+        "reason": "Find specific Indy Car race in Phoenix and its winning driver.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 108,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "johnny rutherford",
+          "mario andretti",
+          "spectacular",
+          "wheel",
+          "crash",
+          "involving",
+          "races",
+          "legend",
+          "rich",
+          "track",
+          "open",
+          "victory",
+          "1980",
+          "crown point",
+          "firestone indy lights series",
+          "indy pro series",
+          "logan gomez",
+          "1993",
+          "tucson",
+          "popular"
+        ],
+        "protected_seed_doc_ids": [
+          "musique_p_e65ae60b5c09",
+          "musique_p_9f42361cb2b4",
+          "musique_p_4a200dd39a27",
+          "musique_p_07fb7101206d",
+          "musique_p_5d48d4f40bb7"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "musique_p_e65ae60b5c09",
+          "musique_p_07fb7101206d",
+          "musique_p_75ee3a8acec6",
+          "musique_p_0e5907a37ea0",
+          "musique_p_e89503d0f928",
+          "musique_p_ec5b2d5f94bb",
+          "musique_p_96fcbf325523",
+          "musique_p_f08ba32f64fd",
+          "musique_p_4a200dd39a27",
+          "musique_p_9f42361cb2b4",
+          "musique_p_8869801bc0f0",
+          "musique_p_8ec210e24a2d",
+          "musique_p_5d48d4f40bb7",
+          "musique_p_e94b8d05e564",
+          "musique_p_96b9f9d94f0d",
+          "musique_p_eed7040cb172",
+          "musique_p_279bf95c2545",
+          "musique_p_32f29ca71493",
+          "musique_p_ceec4737df68",
+          "musique_p_d9844b765a29",
+          "musique_p_dda14b190168",
+          "musique_p_7efa23f623d2",
+          "musique_p_55d068e80582",
+          "musique_p_7686e050f8c1",
+          "musique_p_67f7028d4de7"
+        ],
+        "hit_chunk_ids": [
+          "musique_p_e65ae60b5c09::root::c_0",
+          "musique_p_07fb7101206d::root::c_0",
+          "musique_p_75ee3a8acec6::root::c_0",
+          "musique_p_0e5907a37ea0::root::c_0",
+          "musique_p_e89503d0f928::root::c_0",
+          "musique_p_ec5b2d5f94bb::root::c_0",
+          "musique_p_96fcbf325523::root::c_0",
+          "musique_p_f08ba32f64fd::root::c_0",
+          "musique_p_4a200dd39a27::root::c_0",
+          "musique_p_9f42361cb2b4::root::c_0",
+          "musique_p_8869801bc0f0::root::c_0",
+          "musique_p_8ec210e24a2d::root::c_0",
+          "musique_p_5d48d4f40bb7::root::c_0",
+          "musique_p_e94b8d05e564::root::c_0",
+          "musique_p_96b9f9d94f0d::root::c_0",
+          "musique_p_eed7040cb172::root::c_0",
+          "musique_p_279bf95c2545::root::c_0",
+          "musique_p_32f29ca71493::root::c_0",
+          "musique_p_ceec4737df68::root::c_0",
+          "musique_p_d9844b765a29::root::c_0",
+          "musique_p_dda14b190168::root::c_0",
+          "musique_p_7efa23f623d2::root::c_0",
+          "musique_p_55d068e80582::root::c_0",
+          "musique_p_7686e050f8c1::root::c_0",
+          "musique_p_67f7028d4de7::root::c_0"
+        ],
+        "timing_ms": 964.92
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6208,
+        "output": 91,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6299
+      },
+      {
+        "turn_index": 1,
+        "input": 4296,
+        "output": 236,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 10676
+      },
+      {
+        "turn_index": 2,
+        "input": 1129,
+        "output": 127,
+        "cache_read": 10496,
+        "cache_write": 0,
+        "total_tokens": 11752
+      },
+      {
+        "turn_index": 3,
+        "input": 5486,
+        "output": 124,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 11754
+      },
+      {
+        "turn_index": 4,
+        "input": 7896,
+        "output": 94,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 11190
+      },
+      {
+        "turn_index": 4,
+        "input": 2471,
+        "output": 124,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 2595
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_4edd1c6ea952",
+      "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+      "doc_id": "musique_p_37cd227b47e4",
+      "doc_version": "dv_0122f3e5f8",
+      "section_id": "musique_p_37cd227b47e4::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          523
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "0122f3e5f822"
+    },
+    {
+      "receipt_id": "rcpt_e2465ac8768d",
+      "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+      "doc_id": "musique_p_a290c66b797a",
+      "doc_version": "dv_813e8fdafd",
+      "section_id": "musique_p_a290c66b797a::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          611
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "813e8fdafd5a"
+    },
+    {
+      "receipt_id": "rcpt_5e516dbf249e",
+      "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+      "doc_id": "musique_p_e101d2428739",
+      "doc_version": "dv_266e746adc",
+      "section_id": "musique_p_e101d2428739::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          234
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "266e746adc4b"
+    },
+    {
+      "receipt_id": "rcpt_cbb3e1065e90",
+      "corpus_version": "snap_musique_llmwiki500_0a754c410e",
+      "doc_id": "musique_p_e65ae60b5c09",
+      "doc_version": "dv_79d46c85c8",
+      "section_id": "musique_p_e65ae60b5c09::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          363
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "79d46c85c8c2"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_d95c674460de43a592f45299f38abb22|fc_0faf36fc2ae85396016b0f1500276c87d29908f5d664217951",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_d95c674460de43a592f45299f38abb22|fc_0faf36fc2ae85396016b0f1500276c87d29908f5d664217951",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_37cd227b47e4",
+          "musique_p_a290c66b797a",
+          "musique_p_e101d2428739",
+          "musique_p_e65ae60b5c09",
+          "musique_p_720be81603dd",
+          "musique_p_d2555857bf0e",
+          "musique_p_fa5f9a65b35c",
+          "musique_p_b2085dc2f5d2",
+          "musique_p_3c74b6598114",
+          "musique_p_2c2e977c8619",
+          "musique_p_07fb7101206d",
+          "musique_p_911b7c3eca84",
+          "musique_p_36251517260d",
+          "musique_p_8d86fd433d18",
+          "musique_p_3277ab67cc3f",
+          "musique_p_a2979cd73398",
+          "musique_p_6ded4e179d23",
+          "musique_p_6b9991d75db4",
+          "musique_p_c347bbe1360e",
+          "musique_p_3d6fad103d1a",
+          "musique_p_292cc811a17f",
+          "musique_p_489d7567a0c1",
+          "musique_p_5773e4e930b2",
+          "musique_p_ad7f4a006e9d",
+          "musique_p_288ad6404702"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_musique_llmwiki500_0a754c410e | profile=adaptive_hybrid | raw_hits=25 (pool=155) | mode=SORT_ONLY | jev_reranked=true | 1373.57ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=155 | Advice: Hits "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_053d503183e24cd5a3ba821c4352395c|fc_0c1c31e1b09ec813016b0f1505073887d19906728cc8f9cda9",
+          "name": "read_node",
+          "docId": "musique_p_37cd227b47e4",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_e7f24b08bcd54d33b9de8086bed40c2e|fc_0c1c31e1b09ec813016b0f1508f87c87d1811b411af8d5c6b0",
+          "name": "read_node",
+          "docId": "musique_p_a290c66b797a",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_0761df0b0c4243d6b2863b7aeb9cfa3a|fc_0c1c31e1b09ec813016b0f1508f87c87d1a36bf5a32402ba47",
+          "name": "read_node",
+          "docId": "musique_p_e101d2428739",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_db24423b40614de4a31f94dd13ffb6b4|fc_0c1c31e1b09ec813016b0f1508f87c87d183294991621f86d1",
+          "name": "read_node",
+          "docId": "musique_p_e65ae60b5c09",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_053d503183e24cd5a3ba821c4352395c|fc_0c1c31e1b09ec813016b0f1505073887d19906728cc8f9cda9",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_37cd227b47e4"
+        ],
+        "receiptIds": [
+          "rcpt_4edd1c6ea952"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_37cd227b47e4 \"Charles Mingus\" | path=\"Charles Mingus\"]\n[ReadReceipt: rcpt_4edd1c6ea952 | doc_cite=[musique_p_37cd227b47e4#L1-L1] | ranges=[[0,523]] | bytes=523 | sha256=0122f3e5f822 | truncated=false | cite=[musique_p_37cd227b47e4:musique_p_37cd227b47e"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_e7f24b08bcd54d33b9de8086bed40c2e|fc_0c1c31e1b09ec813016b0f1508f87c87d1811b411af8d5c6b0",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_a290c66b797a"
+        ],
+        "receiptIds": [
+          "rcpt_e2465ac8768d"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_a290c66b797a \"Arizona\" | path=\"Arizona\"]\n[ReadReceipt: rcpt_e2465ac8768d | doc_cite=[musique_p_a290c66b797a#L1-L1] | ranges=[[0,611]] | bytes=611 | sha256=813e8fdafd5a | truncated=false | cite=[musique_p_a290c66b797a:musique_p_a290c66b797a::root:sectio"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_0761df0b0c4243d6b2863b7aeb9cfa3a|fc_0c1c31e1b09ec813016b0f1508f87c87d1a36bf5a32402ba47",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_e101d2428739"
+        ],
+        "receiptIds": [
+          "rcpt_5e516dbf249e"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_e101d2428739 \"Mingus Three\" | path=\"Mingus Three\"]\n[ReadReceipt: rcpt_5e516dbf249e | doc_cite=[musique_p_e101d2428739#L1-L1] | ranges=[[0,234]] | bytes=234 | sha256=266e746adc4b | truncated=false | cite=[musique_p_e101d2428739:musique_p_e101d2428739::r"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_db24423b40614de4a31f94dd13ffb6b4|fc_0c1c31e1b09ec813016b0f1508f87c87d183294991621f86d1",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_e65ae60b5c09"
+        ],
+        "receiptIds": [
+          "rcpt_cbb3e1065e90"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=musique_p_e65ae60b5c09 \"Desert Diamond West Valley Phoenix Grand Prix\" | path=\"Desert Diamond West Valley Phoenix Grand Prix\"]\n[ReadReceipt: rcpt_cbb3e1065e90 | doc_cite=[musique_p_e65ae60b5c09#L1-L1] | ranges=[[0,363]] | bytes=363 | sha256=79d46c85c8c2 | trunca"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_064012849bc04765a4e54c9d201adafc|fc_0aca0ecfebb918cf016b0f150d32e087d1b8c7d8619b88f77b",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_064012849bc04765a4e54c9d201adafc|fc_0aca0ecfebb918cf016b0f150d32e087d1b8c7d8619b88f77b",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "musique_p_e65ae60b5c09",
+          "musique_p_07fb7101206d",
+          "musique_p_75ee3a8acec6",
+          "musique_p_0e5907a37ea0",
+          "musique_p_e89503d0f928",
+          "musique_p_ec5b2d5f94bb",
+          "musique_p_96fcbf325523",
+          "musique_p_f08ba32f64fd",
+          "musique_p_4a200dd39a27",
+          "musique_p_9f42361cb2b4",
+          "musique_p_8869801bc0f0",
+          "musique_p_8ec210e24a2d",
+          "musique_p_5d48d4f40bb7",
+          "musique_p_e94b8d05e564",
+          "musique_p_96b9f9d94f0d",
+          "musique_p_eed7040cb172",
+          "musique_p_279bf95c2545",
+          "musique_p_32f29ca71493",
+          "musique_p_ceec4737df68",
+          "musique_p_d9844b765a29",
+          "musique_p_dda14b190168",
+          "musique_p_7efa23f623d2",
+          "musique_p_55d068e80582",
+          "musique_p_7686e050f8c1",
+          "musique_p_67f7028d4de7"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_musique_llmwiki500_0a754c410e | profile=adaptive_hybrid | raw_hits=25 (pool=108) | mode=SORT_ONLY | jev_reranked=true | 964.92ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=108 | Advice: Hits s"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\boxed{Mario Andretti}\n\n*Mingus Three* is an album by Charles Mingus, who was born in Arizona. [musique_p_e101d2428739#L1-L1] [musique_p_37cd227b47e4#L1-L1] Arizona’s largest city is Phoenix, where Andretti took his final career victory at the Indy car track in 1993. [musique_p_a290c66b797a#L1-L1] [musique_p_e65ae60b5c09#L1-L1]"
+    }
+  ]
+}

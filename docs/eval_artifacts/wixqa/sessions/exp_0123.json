@@ -1,0 +1,552 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "wixqa",
+  "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/wixqa/snap_wixqa_w15m1_terra_full_17fd55a6cf",
+  "query_id": "exp_0123",
+  "eval_track": "COVERAGE_NUGGETS",
+  "question": "I need help enabling customers to purchase multiple quantities of the same product at a discounted rate. For example, \"Buy 3 hats, get 20% off\".",
+  "final_answer_text": "In Wix Stores, you can create a **standard automatic discount** for the hat. Customers who buy at least three eligible hats will get 20% off without needing a coupon code. [fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36#L21-L31] [6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866#L28-L32]\n\n1. In your site dashboard, go to **Marketing → Discounts → Automatic Discounts**.\n2. Click **Create Discount**, select **Standard discount**, and click **Continue**.\n3. Enter a name, such as “Buy 3 hats, get 20% off.” Customers see the name at checkout.\n4. Under what the discount applies to, choose **Specific products** and select the hat.\n5. Select **Minimum quantity of items** and enter **3**. [fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36#L23-L77]\n6. Under **What is the discount?**, select **Percentage off** and enter **20%**. [6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866#L46-L50]\n7. Set the start time and, optionally, an end time. Choose where to display the sale details, then click **Save**. By default, the discount starts immediately and has no end date. [fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36#L89-L101]\n\nThe discount applies to the eligible hats, not unrelated products. **Three is a minimum, not a maximum**: additional eligible hats are discounted too. [6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866#L28-L32] [6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866#L136-L146]\n\nCustomers see the discount in the side cart, cart page and checkout; you can also choose to show it on product pages and galleries. If a product has variants with different prices, the discounted price may appear only after the customer selects options or moves to the cart. [6347807f934f8f9e21327a3a08c742351c475ab10e40f71593aca507fb48bbe0#L50-L52] [fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36#L204-L212]",
+  "wall_clock_ms": 42130,
+  "aborted_or_timed_out": false,
+  "turn_count": 5,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 107088,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 2613,
+    "max_search_calls": 8,
+    "used_search_calls": 1,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 22500,
+    "max_jev_calls": 32,
+    "used_jev_calls": 1,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 42158
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 2,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Find official instructions for quantity-based product discounts such as buy three hats get 20 percent off.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "instructions",
+            "qi_text": "buy 3 hats get 20% off multiple quantities same product discount"
+          }
+        ],
+        "hit_doc_ids": [
+          "fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36",
+          "6347807f934f8f9e21327a3a08c742351c475ab10e40f71593aca507fb48bbe0",
+          "de7ce678288f02c437ebb5e98b61ed88f12ce71018844082547d475746d92da8",
+          "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866",
+          "fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36",
+          "f42a8400acecc6094ff00b69291e119e29a4503a8593c0476350da93d2e5e838",
+          "6de993a9ea5bc68d760d5f4f079761be9757743d10d0e61fe37747b0a2bff3ab",
+          "3c971f1c64e350e8d165b5cef8502c3a6b8efb5b18534756fbdc35f320667068",
+          "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866",
+          "6347807f934f8f9e21327a3a08c742351c475ab10e40f71593aca507fb48bbe0",
+          "853c9ba6d800c79269b51b11850582ad62ddc104bf0af55cb59a694e29b40f7f",
+          "d0a19f832ae2b4284831b9678152bf478e7ea49956a5242ad3bd4c44e1eb8010",
+          "0907fbe1a2813e526c7837de0020e01b8ae5b7d88e114215d88180715f50d161",
+          "f42a8400acecc6094ff00b69291e119e29a4503a8593c0476350da93d2e5e838",
+          "36345d5e7a044a3f53c645052b0f996577dce0ed76e98d73f34e89ddae43d477",
+          "bfffcf1ecc1820c38dd5e0382c0a453f2ff99b1fb55911501861bce8db3c321e",
+          "d504c2591aaa6f2007f92e7cc21d95dfca6f6ccd8f36ec771915ef07e21449cc",
+          "31fcbf898059ac0b1c54f157898e9f0120d468d55e6bfc969bf13326605f8d6e",
+          "f22b0bc51574bc3c1a6420b5c5368c7c509f59a2bca11380a3f9fca8d1c2efb9",
+          "0e62c6513bf64faa7c7c2f525b3185dd03f9b6d85122879891edb7411c5d0006",
+          "19c8574cff5a1d0c3d46dee8963b1e210491bb5f9a77e1c46bc49eddfdc812da",
+          "0c4ecc580bb7fa0c1d472b762f72e7fd1c50fbd05ac8bbfbc10578ca269890d5",
+          "c83f9abb0e7ae7a2a60e294c6ebefa82702cc21115cb81b2f7c399b60a1eff3e",
+          "e4112406490228be5b7062417312637bc81e039fa99766e32189f76653008813",
+          "3c971f1c64e350e8d165b5cef8502c3a6b8efb5b18534756fbdc35f320667068"
+        ],
+        "hit_chunk_ids": [
+          "fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36::sec_3::c_0",
+          "6347807f934f8f9e21327a3a08c742351c475ab10e40f71593aca507fb48bbe0::sec_2::c_0",
+          "de7ce678288f02c437ebb5e98b61ed88f12ce71018844082547d475746d92da8::root::c_0",
+          "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866::sec_1::c_0",
+          "fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36::sec_6::c_0",
+          "f42a8400acecc6094ff00b69291e119e29a4503a8593c0476350da93d2e5e838::sec_9::c_0",
+          "6de993a9ea5bc68d760d5f4f079761be9757743d10d0e61fe37747b0a2bff3ab::root::c_0",
+          "3c971f1c64e350e8d165b5cef8502c3a6b8efb5b18534756fbdc35f320667068::root::c_0",
+          "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866::root::c_0",
+          "6347807f934f8f9e21327a3a08c742351c475ab10e40f71593aca507fb48bbe0::sec_3::c_0",
+          "853c9ba6d800c79269b51b11850582ad62ddc104bf0af55cb59a694e29b40f7f::sec_2::c_0",
+          "d0a19f832ae2b4284831b9678152bf478e7ea49956a5242ad3bd4c44e1eb8010::root::c_0",
+          "0907fbe1a2813e526c7837de0020e01b8ae5b7d88e114215d88180715f50d161::sec_2::c_0",
+          "f42a8400acecc6094ff00b69291e119e29a4503a8593c0476350da93d2e5e838::sec_2::c_0",
+          "36345d5e7a044a3f53c645052b0f996577dce0ed76e98d73f34e89ddae43d477::sec_2::c_0",
+          "bfffcf1ecc1820c38dd5e0382c0a453f2ff99b1fb55911501861bce8db3c321e::sec_3::c_0",
+          "d504c2591aaa6f2007f92e7cc21d95dfca6f6ccd8f36ec771915ef07e21449cc::sec_2::c_0",
+          "31fcbf898059ac0b1c54f157898e9f0120d468d55e6bfc969bf13326605f8d6e::sec_3::c_0",
+          "f22b0bc51574bc3c1a6420b5c5368c7c509f59a2bca11380a3f9fca8d1c2efb9::root::c_0",
+          "0e62c6513bf64faa7c7c2f525b3185dd03f9b6d85122879891edb7411c5d0006::root::c_0",
+          "19c8574cff5a1d0c3d46dee8963b1e210491bb5f9a77e1c46bc49eddfdc812da::sec_1::c_0",
+          "0c4ecc580bb7fa0c1d472b762f72e7fd1c50fbd05ac8bbfbc10578ca269890d5::sec_5::c_0",
+          "c83f9abb0e7ae7a2a60e294c6ebefa82702cc21115cb81b2f7c399b60a1eff3e::sec_4::c_0",
+          "e4112406490228be5b7062417312637bc81e039fa99766e32189f76653008813::sec_6::c_0",
+          "3c971f1c64e350e8d165b5cef8502c3a6b8efb5b18534756fbdc35f320667068::sec_4::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 135,
+        "layer2_hits": 0,
+        "timing_ms": 3625.66
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36",
+        "section_id": "fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36::root",
+        "receipt_id": "rcpt_9fc8d324de2d",
+        "bytes_read": 8192,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866",
+        "section_id": "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866::root",
+        "receipt_id": "rcpt_ec91aacabf15",
+        "bytes_read": 6853,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "6347807f934f8f9e21327a3a08c742351c475ab10e40f71593aca507fb48bbe0",
+        "section_id": "6347807f934f8f9e21327a3a08c742351c475ab10e40f71593aca507fb48bbe0::sec_2",
+        "receipt_id": "rcpt_596eb8874be6",
+        "bytes_read": 1208,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36",
+        "section_id": "fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36::sec_8",
+        "receipt_id": "rcpt_787e827ed737",
+        "bytes_read": 6247,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Find official instructions for quantity-based product discounts such as buy three hats get 20 percent off.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 135,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "discounts",
+          "10",
+          "discount",
+          "shirts",
+          "percent",
+          "30%",
+          "x%",
+          "worth",
+          "onesie",
+          "onesies",
+          "50",
+          "buys",
+          "50%",
+          "cotton",
+          "conditional",
+          "quantity",
+          "item",
+          "40%",
+          "particular",
+          "t-shirts"
+        ],
+        "protected_seed_doc_ids": [
+          "fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36",
+          "6347807f934f8f9e21327a3a08c742351c475ab10e40f71593aca507fb48bbe0",
+          "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866",
+          "853c9ba6d800c79269b51b11850582ad62ddc104bf0af55cb59a694e29b40f7f",
+          "3c971f1c64e350e8d165b5cef8502c3a6b8efb5b18534756fbdc35f320667068",
+          "31fcbf898059ac0b1c54f157898e9f0120d468d55e6bfc969bf13326605f8d6e"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36",
+          "6347807f934f8f9e21327a3a08c742351c475ab10e40f71593aca507fb48bbe0",
+          "de7ce678288f02c437ebb5e98b61ed88f12ce71018844082547d475746d92da8",
+          "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866",
+          "fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36",
+          "f42a8400acecc6094ff00b69291e119e29a4503a8593c0476350da93d2e5e838",
+          "6de993a9ea5bc68d760d5f4f079761be9757743d10d0e61fe37747b0a2bff3ab",
+          "3c971f1c64e350e8d165b5cef8502c3a6b8efb5b18534756fbdc35f320667068",
+          "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866",
+          "6347807f934f8f9e21327a3a08c742351c475ab10e40f71593aca507fb48bbe0",
+          "853c9ba6d800c79269b51b11850582ad62ddc104bf0af55cb59a694e29b40f7f",
+          "d0a19f832ae2b4284831b9678152bf478e7ea49956a5242ad3bd4c44e1eb8010",
+          "0907fbe1a2813e526c7837de0020e01b8ae5b7d88e114215d88180715f50d161",
+          "f42a8400acecc6094ff00b69291e119e29a4503a8593c0476350da93d2e5e838",
+          "36345d5e7a044a3f53c645052b0f996577dce0ed76e98d73f34e89ddae43d477",
+          "bfffcf1ecc1820c38dd5e0382c0a453f2ff99b1fb55911501861bce8db3c321e",
+          "d504c2591aaa6f2007f92e7cc21d95dfca6f6ccd8f36ec771915ef07e21449cc",
+          "31fcbf898059ac0b1c54f157898e9f0120d468d55e6bfc969bf13326605f8d6e",
+          "f22b0bc51574bc3c1a6420b5c5368c7c509f59a2bca11380a3f9fca8d1c2efb9",
+          "0e62c6513bf64faa7c7c2f525b3185dd03f9b6d85122879891edb7411c5d0006",
+          "19c8574cff5a1d0c3d46dee8963b1e210491bb5f9a77e1c46bc49eddfdc812da",
+          "0c4ecc580bb7fa0c1d472b762f72e7fd1c50fbd05ac8bbfbc10578ca269890d5",
+          "c83f9abb0e7ae7a2a60e294c6ebefa82702cc21115cb81b2f7c399b60a1eff3e",
+          "e4112406490228be5b7062417312637bc81e039fa99766e32189f76653008813",
+          "3c971f1c64e350e8d165b5cef8502c3a6b8efb5b18534756fbdc35f320667068"
+        ],
+        "hit_chunk_ids": [
+          "fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36::sec_3::c_0",
+          "6347807f934f8f9e21327a3a08c742351c475ab10e40f71593aca507fb48bbe0::sec_2::c_0",
+          "de7ce678288f02c437ebb5e98b61ed88f12ce71018844082547d475746d92da8::root::c_0",
+          "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866::sec_1::c_0",
+          "fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36::sec_6::c_0",
+          "f42a8400acecc6094ff00b69291e119e29a4503a8593c0476350da93d2e5e838::sec_9::c_0",
+          "6de993a9ea5bc68d760d5f4f079761be9757743d10d0e61fe37747b0a2bff3ab::root::c_0",
+          "3c971f1c64e350e8d165b5cef8502c3a6b8efb5b18534756fbdc35f320667068::root::c_0",
+          "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866::root::c_0",
+          "6347807f934f8f9e21327a3a08c742351c475ab10e40f71593aca507fb48bbe0::sec_3::c_0",
+          "853c9ba6d800c79269b51b11850582ad62ddc104bf0af55cb59a694e29b40f7f::sec_2::c_0",
+          "d0a19f832ae2b4284831b9678152bf478e7ea49956a5242ad3bd4c44e1eb8010::root::c_0",
+          "0907fbe1a2813e526c7837de0020e01b8ae5b7d88e114215d88180715f50d161::sec_2::c_0",
+          "f42a8400acecc6094ff00b69291e119e29a4503a8593c0476350da93d2e5e838::sec_2::c_0",
+          "36345d5e7a044a3f53c645052b0f996577dce0ed76e98d73f34e89ddae43d477::sec_2::c_0",
+          "bfffcf1ecc1820c38dd5e0382c0a453f2ff99b1fb55911501861bce8db3c321e::sec_3::c_0",
+          "d504c2591aaa6f2007f92e7cc21d95dfca6f6ccd8f36ec771915ef07e21449cc::sec_2::c_0",
+          "31fcbf898059ac0b1c54f157898e9f0120d468d55e6bfc969bf13326605f8d6e::sec_3::c_0",
+          "f22b0bc51574bc3c1a6420b5c5368c7c509f59a2bca11380a3f9fca8d1c2efb9::root::c_0",
+          "0e62c6513bf64faa7c7c2f525b3185dd03f9b6d85122879891edb7411c5d0006::root::c_0",
+          "19c8574cff5a1d0c3d46dee8963b1e210491bb5f9a77e1c46bc49eddfdc812da::sec_1::c_0",
+          "0c4ecc580bb7fa0c1d472b762f72e7fd1c50fbd05ac8bbfbc10578ca269890d5::sec_5::c_0",
+          "c83f9abb0e7ae7a2a60e294c6ebefa82702cc21115cb81b2f7c399b60a1eff3e::sec_4::c_0",
+          "e4112406490228be5b7062417312637bc81e039fa99766e32189f76653008813::sec_6::c_0",
+          "3c971f1c64e350e8d165b5cef8502c3a6b8efb5b18534756fbdc35f320667068::sec_4::c_0"
+        ],
+        "timing_ms": 3625.66
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6032,
+        "output": 139,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6171
+      },
+      {
+        "turn_index": 1,
+        "input": 7706,
+        "output": 350,
+        "cache_read": 5888,
+        "cache_write": 0,
+        "total_tokens": 13944
+      },
+      {
+        "turn_index": 2,
+        "input": 6576,
+        "output": 452,
+        "cache_read": 13440,
+        "cache_write": 0,
+        "total_tokens": 20468
+      },
+      {
+        "turn_index": 3,
+        "input": 12695,
+        "output": 308,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 16203
+      },
+      {
+        "turn_index": 0,
+        "input": 1027,
+        "output": 124,
+        "cache_read": 19840,
+        "cache_write": 0,
+        "total_tokens": 20991
+      },
+      {
+        "turn_index": 1,
+        "input": 2188,
+        "output": 563,
+        "cache_read": 20736,
+        "cache_write": 0,
+        "total_tokens": 23487
+      },
+      {
+        "turn_index": 5,
+        "input": 7760,
+        "output": 677,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 8437
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_9fc8d324de2d",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36",
+      "doc_version": "dv_9f548812b9",
+      "section_id": "fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8192
+        ]
+      ],
+      "unread_child_section_ids": [
+        "fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36::sec_8"
+      ],
+      "is_truncated": true,
+      "sha256_prefix": "d9981a9758f0"
+    },
+    {
+      "receipt_id": "rcpt_ec91aacabf15",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866",
+      "doc_version": "dv_c4ebd68714",
+      "section_id": "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          6853
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "c4ebd6871412"
+    },
+    {
+      "receipt_id": "rcpt_596eb8874be6",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "6347807f934f8f9e21327a3a08c742351c475ab10e40f71593aca507fb48bbe0",
+      "doc_version": "dv_39b15bc60e",
+      "section_id": "6347807f934f8f9e21327a3a08c742351c475ab10e40f71593aca507fb48bbe0::sec_2",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          3128,
+          4336
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "0145c1f5be57"
+    },
+    {
+      "receipt_id": "rcpt_787e827ed737",
+      "corpus_version": "snap_wixqa_w15m1_terra_full_17fd55a6cf",
+      "doc_id": "fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36",
+      "doc_version": "dv_9f548812b9",
+      "section_id": "fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36::sec_8",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          7631,
+          13878
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "cd225b3490fd"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_193ef13d45c242069c5be7aae43b150d|fc_00ea3a50399b2f1a016b0f1e25a02c87d082d6d097fc245b82",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_193ef13d45c242069c5be7aae43b150d|fc_00ea3a50399b2f1a016b0f1e25a02c87d082d6d097fc245b82",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36",
+          "6347807f934f8f9e21327a3a08c742351c475ab10e40f71593aca507fb48bbe0",
+          "de7ce678288f02c437ebb5e98b61ed88f12ce71018844082547d475746d92da8",
+          "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866",
+          "f42a8400acecc6094ff00b69291e119e29a4503a8593c0476350da93d2e5e838",
+          "6de993a9ea5bc68d760d5f4f079761be9757743d10d0e61fe37747b0a2bff3ab",
+          "3c971f1c64e350e8d165b5cef8502c3a6b8efb5b18534756fbdc35f320667068",
+          "853c9ba6d800c79269b51b11850582ad62ddc104bf0af55cb59a694e29b40f7f",
+          "d0a19f832ae2b4284831b9678152bf478e7ea49956a5242ad3bd4c44e1eb8010",
+          "0907fbe1a2813e526c7837de0020e01b8ae5b7d88e114215d88180715f50d161",
+          "36345d5e7a044a3f53c645052b0f996577dce0ed76e98d73f34e89ddae43d477",
+          "bfffcf1ecc1820c38dd5e0382c0a453f2ff99b1fb55911501861bce8db3c321e",
+          "d504c2591aaa6f2007f92e7cc21d95dfca6f6ccd8f36ec771915ef07e21449cc",
+          "31fcbf898059ac0b1c54f157898e9f0120d468d55e6bfc969bf13326605f8d6e",
+          "f22b0bc51574bc3c1a6420b5c5368c7c509f59a2bca11380a3f9fca8d1c2efb9",
+          "0e62c6513bf64faa7c7c2f525b3185dd03f9b6d85122879891edb7411c5d0006",
+          "19c8574cff5a1d0c3d46dee8963b1e210491bb5f9a77e1c46bc49eddfdc812da",
+          "0c4ecc580bb7fa0c1d472b762f72e7fd1c50fbd05ac8bbfbc10578ca269890d5",
+          "c83f9abb0e7ae7a2a60e294c6ebefa82702cc21115cb81b2f7c399b60a1eff3e",
+          "e4112406490228be5b7062417312637bc81e039fa99766e32189f76653008813"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/20 | snapshot=snap_wixqa_w15m1_terra_full_17fd55a6cf | profile=adaptive_hybrid | raw_hits=25 (pool=135) | mode=SORT_ONLY | jev_reranked=true | 3625.66ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=20 | candidate_pool=135 | Advice: H"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_c632efec5f7e495c8b15acb3f6821434|fc_00ea3a50399b2f1a016b0f1e2b3f7087d0bff14fa4f5b8611b",
+          "name": "read_node",
+          "docId": "fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_ee67f5d598e349f7aa0468bb555d25d8|fc_00ea3a50399b2f1a016b0f1e2dc5f487d0988c77a1ef6b531b",
+          "name": "read_node",
+          "docId": "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_e141c16baca54d0dbcdb94b1f99bf837|fc_00ea3a50399b2f1a016b0f1e2dc5f487d0a937f97a00ce5245",
+          "name": "read_node",
+          "docId": "6347807f934f8f9e21327a3a08c742351c475ab10e40f71593aca507fb48bbe0",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c632efec5f7e495c8b15acb3f6821434|fc_00ea3a50399b2f1a016b0f1e2b3f7087d0bff14fa4f5b8611b",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36"
+        ],
+        "receiptIds": [
+          "rcpt_9fc8d324de2d"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36 \"Wix Stores: Creating Automatic Discounts\" | path=\"Wix Stores: Creating Automatic Discounts\"]\n[ReadReceipt: rcpt_9fc8d324de2d | doc_cite=[fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ee67f5d598e349f7aa0468bb555d25d8|fc_00ea3a50399b2f1a016b0f1e2dc5f487d0988c77a1ef6b531b",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866"
+        ],
+        "receiptIds": [
+          "rcpt_ec91aacabf15"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866 \"Wix Stores: Creating Popular Store Discounts\" | path=\"Wix Stores: Creating Popular Store Discounts\"]\n[ReadReceipt: rcpt_ec91aacabf15 | doc_cite=[6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede56"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_e141c16baca54d0dbcdb94b1f99bf837|fc_00ea3a50399b2f1a016b0f1e2dc5f487d0a937f97a00ce5245",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "6347807f934f8f9e21327a3a08c742351c475ab10e40f71593aca507fb48bbe0"
+        ],
+        "receiptIds": [
+          "rcpt_596eb8874be6"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=6347807f934f8f9e21327a3a08c742351c475ab10e40f71593aca507fb48bbe0 \"Wix Stores: Offering Discounts and Coupons\" | path=\"Wix Stores: Offering Discounts and Coupons > Automatic discounts\"]\n[ReadReceipt: rcpt_596eb8874be6 | doc_cite=[6347807f934f8f9e21327a3a08c742351"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "In Wix Stores, you can set up a **standard automatic discount** so customers who buy at least three of the same hat receive 20% off—without entering a coupon code.\n\n1. In your site dashboard, go to **Marketing → Discounts → Automatic Discounts**.\n2. Click **Create Discount**, select **Standard discount**, and click **Continue**.\n3. Enter a name, such as “Buy 3 hats, get 20% off.” Customers see this name at checkout.\n4. Under what the discount applies to, select **Specific products**, then select the hat.\n5. Select **Minimum quantity of items** and enter **3**.\n6. Under **What is the discount?*"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nCorrect the citations: cite [6ac11c077e31c980c3de33be613fa8af2af6f78ed5da96ede5644a7195a1e866#L28-L50] for Percentage off and saving, [fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_2496012baf794caf9b0e8d9ac032d759|fc_09846546cae1557b016b0f1e392f4087d088e3ed4ee7777f62",
+          "name": "read_node",
+          "docId": "fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_2496012baf794caf9b0e8d9ac032d759|fc_09846546cae1557b016b0f1e392f4087d088e3ed4ee7777f62",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36"
+        ],
+        "receiptIds": [
+          "rcpt_787e827ed737"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9268941acd38f8d36 \"Wix Stores: Creating Automatic Discounts\" | path=\"Wix Stores: Creating Automatic Discounts > FAQs\"]\n[ReadReceipt: rcpt_787e827ed737 | doc_cite=[fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f92689"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "In Wix Stores, create a **standard automatic discount** for the hat. Customers who buy at least three will get 20% off without needing a coupon code.\n\n1. In your site dashboard, go to **Marketing → Discounts → Automatic Discounts**.\n2. Click **Create Discount**, select **Standard discount**, and click **Continue**.\n3. Enter a name, such as “Buy 3 hats, get 20% off.” Customers see this name at checkout.\n4. Under what the discount applies to, choose **Specific products** and select the hat.\n5. Select **Minimum quantity of items** and enter **3**. [fff4ccf96f0bf0a2c3b82d0734f384299bd9a621212087f9"
+    }
+  ]
+}

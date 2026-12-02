@@ -1,0 +1,791 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "herb",
+  "corpus_version": "snap_herb_v11_ee0843b8b4",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/herb/snap_herb_v11_ee0843b8b4",
+  "query_id": "herb_SummarizeForce_022",
+  "eval_track": "COVERAGE_NUGGETS",
+  "question": "Find bugs reported by DataSolutions in SummarizeForce that did not require any fixes?",
+  "final_answer_text": "The reported issue was \\boxed{delayed summary updates for active conversations}: DataSolutions users expected summaries to update in real time. [SummarizeForce/20270529-5-967bb#L1-L10]\n\nThe investigation found that the delay was **expected behavior, not a bug requiring a fix**. SummarizeForce intentionally uses polling to reduce server load and optimize performance, and the team confirmed that latency was within acceptable limits. Real-time updates would require a significant increase in resource allocation that was not feasible with the current infrastructure. [SummarizeForce/20270618-2-8e287#L1-L9] [SummarizeForce/20270618-4-ac774#L1-L9] [SummarizeForce/20270618-7-72852#L1-L9] [SummarizeForce/20270618-5-2e655#L1-L9]",
+  "wall_clock_ms": 26284,
+  "aborted_or_timed_out": false,
+  "turn_count": 4,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 76080,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 1337,
+    "max_search_calls": 8,
+    "used_search_calls": 1,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 4787,
+    "max_jev_calls": 32,
+    "used_jev_calls": 1,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 26326
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 0,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 0,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 5,
+    "queryEntityLedgerCalls": 1,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Locate DataSolutions SummarizeForce bug reports resolved without fixes.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "bugs",
+            "qi_text": "DataSolutions SummarizeForce bugs no fix required"
+          }
+        ],
+        "hit_doc_ids": [
+          "SummarizeForce/20270618-1-2fadb",
+          "SummarizeForce/20270529-5-967bb",
+          "herb_map/SummarizeForce",
+          "metadata/customers_data",
+          "SummarizeForce/20270618-5-2e655",
+          "herb_map/SearchForce",
+          "herb_map/CollaborateForce",
+          "SummarizeForce/20270618-8-4e0ac",
+          "SearchForce/20260907-4-e0997",
+          "herb_map/ContextForce",
+          "metadata/customers_data",
+          "herb_map/FeedbackForce",
+          "SummarizeForce/20270227-0-cc143",
+          "herb_map/ConnectForce",
+          "CollaborateForce/20261229-3-2962a",
+          "SummarizeForce/20270606-2-37ef3",
+          "herb_map/LeadForce",
+          "SummarizeForce/20270618-6-ce278",
+          "SummarizeForce/20270606-0-1ae10",
+          "herb_map/KnowledgeForce",
+          "herb_map/SentimentForce",
+          "herb_map/ForecastForce",
+          "SummarizeForce/20270606-8-a916d",
+          "SummarizeForce/20270227-6-b87a3",
+          "SummarizeForce/20270529-2-c4e89"
+        ],
+        "hit_chunk_ids": [
+          "SummarizeForce/20270618-1-2fadb::sec_1::c_0",
+          "SummarizeForce/20270529-5-967bb::sec_1::c_0",
+          "herb_map/SummarizeForce::sec_4::c_0",
+          "metadata/customers_data::sec_7::c_0",
+          "SummarizeForce/20270618-5-2e655::sec_1::c_0",
+          "herb_map/SearchForce::sec_4::c_0",
+          "herb_map/CollaborateForce::sec_4::c_0",
+          "SummarizeForce/20270618-8-4e0ac::sec_1::c_0",
+          "SearchForce/20260907-4-e0997::sec_1::c_0",
+          "herb_map/ContextForce::sec_4::c_0",
+          "metadata/customers_data::sec_6::c_0",
+          "herb_map/FeedbackForce::sec_4::c_0",
+          "SummarizeForce/20270227-0-cc143::sec_1::c_0",
+          "herb_map/ConnectForce::sec_4::c_0",
+          "CollaborateForce/20261229-3-2962a::sec_1::c_0",
+          "SummarizeForce/20270606-2-37ef3::sec_1::c_0",
+          "herb_map/LeadForce::sec_4::c_0",
+          "SummarizeForce/20270618-6-ce278::sec_1::c_0",
+          "SummarizeForce/20270606-0-1ae10::sec_1::c_0",
+          "herb_map/KnowledgeForce::sec_4::c_0",
+          "herb_map/SentimentForce::sec_4::c_0",
+          "herb_map/ForecastForce::sec_4::c_0",
+          "SummarizeForce/20270606-8-a916d::sec_1::c_0",
+          "SummarizeForce/20270227-6-b87a3::sec_1::c_0",
+          "SummarizeForce/20270529-2-c4e89::sec_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 214,
+        "layer2_hits": 60,
+        "timing_ms": 2675.95
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SummarizeForce/20270529-5-967bb",
+        "section_id": "SummarizeForce/20270529-5-967bb::sec_1",
+        "receipt_id": "rcpt_289cb8a989e7",
+        "bytes_read": 835,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SummarizeForce/20270618-1-2fadb",
+        "section_id": "SummarizeForce/20270618-1-2fadb::sec_1",
+        "receipt_id": "rcpt_31cd527a6e9f",
+        "bytes_read": 492,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SummarizeForce/20270618-5-2e655",
+        "section_id": "SummarizeForce/20270618-5-2e655::sec_1",
+        "receipt_id": "rcpt_146425900e6c",
+        "bytes_read": 512,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SummarizeForce/20270618-6-ce278",
+        "section_id": "SummarizeForce/20270618-6-ce278::sec_1",
+        "receipt_id": "rcpt_615a2a46eeac",
+        "bytes_read": 453,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SummarizeForce/20270618-8-4e0ac",
+        "section_id": "SummarizeForce/20270618-8-4e0ac::sec_1",
+        "receipt_id": "rcpt_7f22504d28c2",
+        "bytes_read": 467,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SummarizeForce/20270618-2-8e287",
+        "section_id": "SummarizeForce/20270618-2-8e287::sec_1",
+        "receipt_id": "rcpt_050f73fb8002",
+        "bytes_read": 483,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SummarizeForce/20270618-3-ada6d",
+        "section_id": "SummarizeForce/20270618-3-ada6d::sec_1",
+        "receipt_id": "rcpt_e9bddd7c6875",
+        "bytes_read": 452,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SummarizeForce/20270618-4-ac774",
+        "section_id": "SummarizeForce/20270618-4-ac774::sec_1",
+        "receipt_id": "rcpt_d0c8043cfa6d",
+        "bytes_read": 516,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "SummarizeForce/20270618-7-72852",
+        "section_id": "SummarizeForce/20270618-7-72852::sec_1",
+        "receipt_id": "rcpt_3d1a670ac4fd",
+        "bytes_read": 577,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Locate DataSolutions SummarizeForce bug reports resolved without fixes.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 214,
+        "layer2_hits": 60,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "cust",
+          "cto",
+          "20270529-5-967bb",
+          "967bb",
+          "cust-0096",
+          "grace lewis",
+          "data scientist",
+          "innovateai",
+          "fusiontech",
+          "1de1b",
+          "20270529-1-1de1b",
+          "20270529-3-42528",
+          "20270606-1-bcc61",
+          "20270606-3-e71a5",
+          "20270606-5-7327e",
+          "7327e",
+          "bcc61",
+          "e71a5",
+          "02fb7",
+          "20270227-1-62112"
+        ],
+        "protected_seed_doc_ids": [
+          "SummarizeForce/20270529-5-967bb",
+          "SummarizeForce/20270606-8-a916d",
+          "herb_map/SummarizeForce",
+          "SummarizeForce/20270227-9-ad616",
+          "SummarizeForce/20270618-5-2e655",
+          "SummarizeForce/20270529-9-9fda8",
+          "SummarizeForce/20270529-8-e2e5f",
+          "SummarizeForce/20270529-4-6e546",
+          "SummarizeForce/20270529-2-c4e89"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "SummarizeForce/20270618-1-2fadb",
+          "SummarizeForce/20270529-5-967bb",
+          "herb_map/SummarizeForce",
+          "metadata/customers_data",
+          "SummarizeForce/20270618-5-2e655",
+          "herb_map/SearchForce",
+          "herb_map/CollaborateForce",
+          "SummarizeForce/20270618-8-4e0ac",
+          "SearchForce/20260907-4-e0997",
+          "herb_map/ContextForce",
+          "metadata/customers_data",
+          "herb_map/FeedbackForce",
+          "SummarizeForce/20270227-0-cc143",
+          "herb_map/ConnectForce",
+          "CollaborateForce/20261229-3-2962a",
+          "SummarizeForce/20270606-2-37ef3",
+          "herb_map/LeadForce",
+          "SummarizeForce/20270618-6-ce278",
+          "SummarizeForce/20270606-0-1ae10",
+          "herb_map/KnowledgeForce",
+          "herb_map/SentimentForce",
+          "herb_map/ForecastForce",
+          "SummarizeForce/20270606-8-a916d",
+          "SummarizeForce/20270227-6-b87a3",
+          "SummarizeForce/20270529-2-c4e89"
+        ],
+        "hit_chunk_ids": [
+          "SummarizeForce/20270618-1-2fadb::sec_1::c_0",
+          "SummarizeForce/20270529-5-967bb::sec_1::c_0",
+          "herb_map/SummarizeForce::sec_4::c_0",
+          "metadata/customers_data::sec_7::c_0",
+          "SummarizeForce/20270618-5-2e655::sec_1::c_0",
+          "herb_map/SearchForce::sec_4::c_0",
+          "herb_map/CollaborateForce::sec_4::c_0",
+          "SummarizeForce/20270618-8-4e0ac::sec_1::c_0",
+          "SearchForce/20260907-4-e0997::sec_1::c_0",
+          "herb_map/ContextForce::sec_4::c_0",
+          "metadata/customers_data::sec_6::c_0",
+          "herb_map/FeedbackForce::sec_4::c_0",
+          "SummarizeForce/20270227-0-cc143::sec_1::c_0",
+          "herb_map/ConnectForce::sec_4::c_0",
+          "CollaborateForce/20261229-3-2962a::sec_1::c_0",
+          "SummarizeForce/20270606-2-37ef3::sec_1::c_0",
+          "herb_map/LeadForce::sec_4::c_0",
+          "SummarizeForce/20270618-6-ce278::sec_1::c_0",
+          "SummarizeForce/20270606-0-1ae10::sec_1::c_0",
+          "herb_map/KnowledgeForce::sec_4::c_0",
+          "herb_map/SentimentForce::sec_4::c_0",
+          "herb_map/ForecastForce::sec_4::c_0",
+          "SummarizeForce/20270606-8-a916d::sec_1::c_0",
+          "SummarizeForce/20270227-6-b87a3::sec_1::c_0",
+          "SummarizeForce/20270529-2-c4e89::sec_1::c_0"
+        ],
+        "timing_ms": 2675.95
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6239,
+        "output": 157,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6396
+      },
+      {
+        "turn_index": 1,
+        "input": 13714,
+        "output": 337,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 14051
+      },
+      {
+        "turn_index": 2,
+        "input": 3140,
+        "output": 292,
+        "cache_read": 13568,
+        "cache_write": 0,
+        "total_tokens": 17000
+      },
+      {
+        "turn_index": 3,
+        "input": 5730,
+        "output": 155,
+        "cache_read": 16512,
+        "cache_write": 0,
+        "total_tokens": 22397
+      },
+      {
+        "turn_index": 4,
+        "input": 9795,
+        "output": 200,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 13195
+      },
+      {
+        "turn_index": 4,
+        "input": 4182,
+        "output": 196,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 4378
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_289cb8a989e7",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SummarizeForce/20270529-5-967bb",
+      "doc_version": "dv_acf6f05ceb",
+      "section_id": "SummarizeForce/20270529-5-967bb::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          835
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "acf6f05ceb0f"
+    },
+    {
+      "receipt_id": "rcpt_31cd527a6e9f",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SummarizeForce/20270618-1-2fadb",
+      "doc_version": "dv_79ee559166",
+      "section_id": "SummarizeForce/20270618-1-2fadb::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          492
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "79ee55916639"
+    },
+    {
+      "receipt_id": "rcpt_146425900e6c",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SummarizeForce/20270618-5-2e655",
+      "doc_version": "dv_4a8d069eba",
+      "section_id": "SummarizeForce/20270618-5-2e655::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          512
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "4a8d069ebaaa"
+    },
+    {
+      "receipt_id": "rcpt_615a2a46eeac",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SummarizeForce/20270618-6-ce278",
+      "doc_version": "dv_e0741b26ce",
+      "section_id": "SummarizeForce/20270618-6-ce278::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          453
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "e0741b26ce5f"
+    },
+    {
+      "receipt_id": "rcpt_7f22504d28c2",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SummarizeForce/20270618-8-4e0ac",
+      "doc_version": "dv_14feb6a628",
+      "section_id": "SummarizeForce/20270618-8-4e0ac::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          467
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "14feb6a62860"
+    },
+    {
+      "receipt_id": "rcpt_050f73fb8002",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SummarizeForce/20270618-2-8e287",
+      "doc_version": "dv_9138f2cea2",
+      "section_id": "SummarizeForce/20270618-2-8e287::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          483
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "9138f2cea2ca"
+    },
+    {
+      "receipt_id": "rcpt_e9bddd7c6875",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SummarizeForce/20270618-3-ada6d",
+      "doc_version": "dv_afe62c5e9c",
+      "section_id": "SummarizeForce/20270618-3-ada6d::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          452
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "afe62c5e9c43"
+    },
+    {
+      "receipt_id": "rcpt_d0c8043cfa6d",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SummarizeForce/20270618-4-ac774",
+      "doc_version": "dv_bbdc498f86",
+      "section_id": "SummarizeForce/20270618-4-ac774::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          516
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "bbdc498f86a8"
+    },
+    {
+      "receipt_id": "rcpt_3d1a670ac4fd",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "SummarizeForce/20270618-7-72852",
+      "doc_version": "dv_5774953a0c",
+      "section_id": "SummarizeForce/20270618-7-72852::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          577
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "5774953a0c6a"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_ee14146c06914cdeb7219831cfa9fc83|fc_0c7a1340435a1c93016b0f28df0ca087d2aa64a51119cc4d66",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ee14146c06914cdeb7219831cfa9fc83|fc_0c7a1340435a1c93016b0f28df0ca087d2aa64a51119cc4d66",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "SummarizeForce/20270618-1-2fadb",
+          "SummarizeForce/20270529-5-967bb",
+          "herb_map/SummarizeForce",
+          "metadata/customers_data",
+          "SummarizeForce/20270618-5-2e655",
+          "herb_map/SearchForce",
+          "herb_map/CollaborateForce",
+          "SummarizeForce/20270618-8-4e0ac",
+          "SearchForce/20260907-4-e0997",
+          "herb_map/ContextForce",
+          "herb_map/FeedbackForce",
+          "SummarizeForce/20270227-0-cc143",
+          "herb_map/ConnectForce",
+          "CollaborateForce/20261229-3-2962a",
+          "SummarizeForce/20270606-2-37ef3",
+          "herb_map/LeadForce",
+          "SummarizeForce/20270618-6-ce278",
+          "SummarizeForce/20270606-0-1ae10",
+          "herb_map/KnowledgeForce",
+          "herb_map/SentimentForce",
+          "herb_map/ForecastForce",
+          "SummarizeForce/20270606-8-a916d",
+          "SummarizeForce/20270227-6-b87a3",
+          "SummarizeForce/20270529-2-c4e89"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/24 | snapshot=snap_herb_v11_ee0843b8b4 | profile=adaptive_hybrid | raw_hits=25 (pool=214) | mode=SORT_ONLY | jev_reranked=true | 2675.95ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=24 | candidate_pool=214 | Advice: Hits span many "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_005b1fb9701346148f67548082726869|fc_0c7a1340435a1c93016b0f28e3ddb887d29072e600f660fb35",
+          "name": "read_node",
+          "docId": "SummarizeForce/20270529-5-967bb",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_cd71aba371774c148a0cb12259f88073|fc_0c7a1340435a1c93016b0f28e576b487d2879eb07013bd53cf",
+          "name": "read_node",
+          "docId": "SummarizeForce/20270618-1-2fadb",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_f81c257e46d84f4ca110241b9ccb6325|fc_0c7a1340435a1c93016b0f28e576b487d2af78dd356baf172e",
+          "name": "read_node",
+          "docId": "SummarizeForce/20270618-5-2e655",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_0139a7267ca140298c99928022edbdf4|fc_0c7a1340435a1c93016b0f28e576b487d2b2034f03ca728806",
+          "name": "read_node",
+          "docId": "SummarizeForce/20270618-6-ce278",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_2142825f724b4442bc23112c1227bf53|fc_0c7a1340435a1c93016b0f28e576b487d2850f978974d33fa0",
+          "name": "read_node",
+          "docId": "SummarizeForce/20270618-8-4e0ac",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_005b1fb9701346148f67548082726869|fc_0c7a1340435a1c93016b0f28e3ddb887d29072e600f660fb35",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SummarizeForce/20270529-5-967bb"
+        ],
+        "receiptIds": [
+          "rcpt_289cb8a989e7"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SummarizeForce/20270529-5-967bb \"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce\" | path=\"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce > [SummarizeForce | slack] bug-davidgarcia-SummarizeForce\"]\n[ReadReceipt: rcpt_289cb8a989e7 | doc_cite=[Summ"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_cd71aba371774c148a0cb12259f88073|fc_0c7a1340435a1c93016b0f28e576b487d2879eb07013bd53cf",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SummarizeForce/20270618-1-2fadb"
+        ],
+        "receiptIds": [
+          "rcpt_31cd527a6e9f"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SummarizeForce/20270618-1-2fadb \"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce\" | path=\"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce > [SummarizeForce | slack] bug-davidgarcia-SummarizeForce\"]\n[ReadReceipt: rcpt_31cd527a6e9f | doc_cite=[Summ"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_f81c257e46d84f4ca110241b9ccb6325|fc_0c7a1340435a1c93016b0f28e576b487d2af78dd356baf172e",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SummarizeForce/20270618-5-2e655"
+        ],
+        "receiptIds": [
+          "rcpt_146425900e6c"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SummarizeForce/20270618-5-2e655 \"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce\" | path=\"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce > [SummarizeForce | slack] bug-davidgarcia-SummarizeForce\"]\n[ReadReceipt: rcpt_146425900e6c | doc_cite=[Summ"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_0139a7267ca140298c99928022edbdf4|fc_0c7a1340435a1c93016b0f28e576b487d2b2034f03ca728806",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SummarizeForce/20270618-6-ce278"
+        ],
+        "receiptIds": [
+          "rcpt_615a2a46eeac"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SummarizeForce/20270618-6-ce278 \"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce\" | path=\"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce > [SummarizeForce | slack] bug-davidgarcia-SummarizeForce\"]\n[ReadReceipt: rcpt_615a2a46eeac | doc_cite=[Summ"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_2142825f724b4442bc23112c1227bf53|fc_0c7a1340435a1c93016b0f28e576b487d2850f978974d33fa0",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SummarizeForce/20270618-8-4e0ac"
+        ],
+        "receiptIds": [
+          "rcpt_7f22504d28c2"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SummarizeForce/20270618-8-4e0ac \"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce\" | path=\"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce > [SummarizeForce | slack] bug-davidgarcia-SummarizeForce\"]\n[ReadReceipt: rcpt_7f22504d28c2 | doc_cite=[Summ"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_1d6ba5a91160461caa9bda848fd541af|fc_0c1fbc3019a0d3a2016b0f28e6c30087d29125f094c53f2600",
+          "name": "read_node",
+          "docId": "SummarizeForce/20270618-2-8e287",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_1a43f70701844bdbb66801b9449f3694|fc_0c1fbc3019a0d3a2016b0f28e8232887d299343b28743d37f6",
+          "name": "read_node",
+          "docId": "SummarizeForce/20270618-3-ada6d",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_b09ef76b5c584fd7909d7738649474e8|fc_0c1fbc3019a0d3a2016b0f28e8232887d2a197487d5eafa4da",
+          "name": "read_node",
+          "docId": "SummarizeForce/20270618-4-ac774",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_a9c2a0323b024222853af3c94543815d|fc_0c1fbc3019a0d3a2016b0f28e8232887d2a6aa82a80043abf5",
+          "name": "read_node",
+          "docId": "SummarizeForce/20270618-7-72852",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_b3f4ceb4461848c68ac311431538ae6c|fc_0c1fbc3019a0d3a2016b0f28e8232c87d28802553a65a3301b",
+          "name": "query_entity_ledger"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_1d6ba5a91160461caa9bda848fd541af|fc_0c1fbc3019a0d3a2016b0f28e6c30087d29125f094c53f2600",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SummarizeForce/20270618-2-8e287"
+        ],
+        "receiptIds": [
+          "rcpt_050f73fb8002"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SummarizeForce/20270618-2-8e287 \"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce\" | path=\"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce > [SummarizeForce | slack] bug-davidgarcia-SummarizeForce\"]\n[ReadReceipt: rcpt_050f73fb8002 | doc_cite=[Summ"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_1a43f70701844bdbb66801b9449f3694|fc_0c1fbc3019a0d3a2016b0f28e8232887d299343b28743d37f6",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SummarizeForce/20270618-3-ada6d"
+        ],
+        "receiptIds": [
+          "rcpt_e9bddd7c6875"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SummarizeForce/20270618-3-ada6d \"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce\" | path=\"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce > [SummarizeForce | slack] bug-davidgarcia-SummarizeForce\"]\n[ReadReceipt: rcpt_e9bddd7c6875 | doc_cite=[Summ"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_b09ef76b5c584fd7909d7738649474e8|fc_0c1fbc3019a0d3a2016b0f28e8232887d2a197487d5eafa4da",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SummarizeForce/20270618-4-ac774"
+        ],
+        "receiptIds": [
+          "rcpt_d0c8043cfa6d"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SummarizeForce/20270618-4-ac774 \"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce\" | path=\"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce > [SummarizeForce | slack] bug-davidgarcia-SummarizeForce\"]\n[ReadReceipt: rcpt_d0c8043cfa6d | doc_cite=[Summ"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_a9c2a0323b024222853af3c94543815d|fc_0c1fbc3019a0d3a2016b0f28e8232887d2a6aa82a80043abf5",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "SummarizeForce/20270618-7-72852"
+        ],
+        "receiptIds": [
+          "rcpt_3d1a670ac4fd"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=SummarizeForce/20270618-7-72852 \"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce\" | path=\"[SummarizeForce | slack] bug-davidgarcia-SummarizeForce > [SummarizeForce | slack] bug-davidgarcia-SummarizeForce\"]\n[ReadReceipt: rcpt_3d1a670ac4fd | doc_cite=[Summ"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_b3f4ceb4461848c68ac311431538ae6c|fc_0c1fbc3019a0d3a2016b0f28e8232c87d28802553a65a3301b",
+        "toolName": "query_entity_ledger",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[Entity Ledger Query | matches=45]\n[2026-09-24] (PROPOSED) Entity=\"SummarizeForce draft planning\" | actor=eid_802e8eff | source=[SummarizeForce/20260924-8-bd1fd#L9-L9] | The speaker suggested mentioning upcoming features in the pipeline.\n[2026-09-24] (DECIDED) Entity=\"SummarizeForce draft planning\" "
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "The reported issue was **delayed summary updates for active conversations**: DataSolutions users expected summaries to update in real time. [SummarizeForce/20270529-5-967bb#L1-L10]\n\nThe investigation found that the delay was **expected behavior, not a bug requiring a fix**. SummarizeForce intentionally uses polling to reduce server load and optimize performance, and the team confirmed that the latency was within acceptable limits. [SummarizeForce/20270618-2-8e287#L1-L9] [SummarizeForce/20270618-4-ac774#L1-L9] [SummarizeForce/20270618-7-72852#L1-L9]"
+    }
+  ]
+}

@@ -245,21 +245,32 @@ napi_value CreateEngine(napi_env env, napi_callback_info info) {
   }
 
   std::vector<std::string> candidates;
+#ifdef __APPLE__
+  const char* kMetalLibName = "/libsparse_metal_engine.dylib";
+  const char* kCpuLibName = "/libsparse_cpu_engine.dylib";
+#else
+  const char* kMetalLibName = "/libsparse_cuda_engine.so";
+  const char* kCpuLibName = "/libsparse_cpu_engine.so";
+#endif
   if (backend_pref == "cpu") {
     if (!cpu_lib.empty()) candidates.push_back(cpu_lib);
     if (!explicit_lib.empty()) {
       std::string dir = build_dir_of(explicit_lib);
-      candidates.push_back(dir + "/libsparse_cpu_engine.so");
+      candidates.push_back(dir + kCpuLibName);
       candidates.push_back(explicit_lib);
     }
   } else {
     if (!explicit_lib.empty()) candidates.push_back(explicit_lib);
     if (backend_pref == "auto") {
+      if (!explicit_lib.empty()) {
+        std::string dir = build_dir_of(explicit_lib);
+        candidates.push_back(dir + kMetalLibName);
+      }
       if (!cpu_lib.empty()) {
         candidates.push_back(cpu_lib);
       } else if (!explicit_lib.empty()) {
         std::string dir = build_dir_of(explicit_lib);
-        candidates.push_back(dir + "/libsparse_cpu_engine.so");
+        candidates.push_back(dir + kCpuLibName);
       }
     }
   }

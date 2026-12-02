@@ -1,0 +1,1208 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "locomo",
+  "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/locomo/snap_locomo_v11_r2_08345fe54d",
+  "query_id": "locomo_conv-49_0064",
+  "eval_track": "ACCURACY_EXACT",
+  "question": "Which ailment does Sam have to face due to his weight?",
+  "final_answer_text": "\\boxed{Discomfort limiting his movement}\n\nSam says the discomfort has been limiting his movement and that he has been trying to change his diet. [conv-49__session_17#L9-L11]",
+  "wall_clock_ms": 46380,
+  "aborted_or_timed_out": false,
+  "turn_count": 8,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 202505,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 1434,
+    "max_search_calls": 8,
+    "used_search_calls": 2,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 54028,
+    "max_jev_calls": 32,
+    "used_jev_calls": 2,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 46417
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 6,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Identify Sam's weight-related ailment in primary conversations.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "ailment",
+            "qi_text": "Sam weight ailment health condition"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-49__session_12",
+          "conv-49__session_2",
+          "conv-49__session_20",
+          "conv-49__session_25",
+          "conv-49__session_20",
+          "conv-49__session_21",
+          "conv-49__session_17",
+          "conv-49__session_4",
+          "conv-49__session_16",
+          "conv-49__session_2",
+          "conv-49__session_7",
+          "conv-49__session_3",
+          "conv-49__session_10",
+          "conv-49__session_8",
+          "conv-49__session_17",
+          "conv-49__session_16",
+          "conv-49__session_12",
+          "conv-49__session_9",
+          "conv-49__session_22",
+          "conv-49__session_4",
+          "conv-49__session_21",
+          "conv-49__session_23",
+          "conv-49__session_7",
+          "conv-49__session_5",
+          "conv-49__session_25"
+        ],
+        "hit_chunk_ids": [
+          "conv-49__session_12::qa_1::c_0",
+          "conv-49__session_2::qa_6::c_0",
+          "conv-49__session_20::qa_8::c_0",
+          "conv-49__session_25::qa_1::c_0",
+          "conv-49__session_20::qa_7::c_0",
+          "conv-49__session_21::qa_9::c_0",
+          "conv-49__session_17::qa_10::c_0",
+          "conv-49__session_4::qa_1::c_0",
+          "conv-49__session_16::qa_7::c_0",
+          "conv-49__session_2::qa_4::c_0",
+          "conv-49__session_7::qa_5::c_0",
+          "conv-49__session_3::qa_5::c_0",
+          "conv-49__session_10::qa_2::c_0",
+          "conv-49__session_8::qa_2::c_0",
+          "conv-49__session_17::qa_1::c_0",
+          "conv-49__session_16::qa_9::c_0",
+          "conv-49__session_12::qa_6::c_0",
+          "conv-49__session_9::qa_1::c_0",
+          "conv-49__session_22::qa_7::c_0",
+          "conv-49__session_4::qa_7::c_0",
+          "conv-49__session_21::qa_11::c_0",
+          "conv-49__session_23::qa_9::c_0",
+          "conv-49__session_7::qa_1::c_0",
+          "conv-49__session_5::qa_1::c_0",
+          "conv-49__session_25::qa_7::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 130,
+        "layer2_hits": 23,
+        "timing_ms": 1644.18
+      },
+      {
+        "turn_index": 3,
+        "reason": "Find explicit weight-related ailment or symptoms and distinguish gastritis.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "ailment",
+            "qi_text": "Sam weight pain joints knees health discomfort"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-49__session_17",
+          "conv-49__session_12",
+          "conv-49__session_25",
+          "conv-49__session_2",
+          "conv-49__session_24",
+          "conv-49__session_9",
+          "conv-49__session_4",
+          "conv-49__session_25",
+          "conv-49__session_24",
+          "conv-49__session_7",
+          "conv-49__session_16",
+          "conv-49__session_5",
+          "conv-49__session_23",
+          "conv-49__session_3",
+          "conv-49__session_2",
+          "conv-49__session_17",
+          "conv-49__session_20",
+          "conv-49__session_11",
+          "conv-49__session_6",
+          "conv-49__session_4",
+          "conv-49__session_7",
+          "conv-49__session_3",
+          "conv-49__session_18",
+          "conv-49__session_16",
+          "conv-49__session_12"
+        ],
+        "hit_chunk_ids": [
+          "conv-49__session_17::qa_2::c_0",
+          "conv-49__session_12::qa_1::c_0",
+          "conv-49__session_25::qa_1::c_0",
+          "conv-49__session_2::qa_3::c_0",
+          "conv-49__session_24::qa_8::c_0",
+          "conv-49__session_9::qa_4::c_0",
+          "conv-49__session_4::qa_1::c_0",
+          "conv-49__session_25::qa_2::c_0",
+          "conv-49__session_24::qa_7::c_0",
+          "conv-49__session_7::qa_6::c_0",
+          "conv-49__session_16::qa_1::c_0",
+          "conv-49__session_5::qa_1::c_0",
+          "conv-49__session_23::qa_8::c_0",
+          "conv-49__session_3::qa_1::c_0",
+          "conv-49__session_2::qa_4::c_0",
+          "conv-49__session_17::qa_1::c_0",
+          "conv-49__session_20::qa_2::c_0",
+          "conv-49__session_11::qa_6::c_0",
+          "conv-49__session_6::qa_2::c_0",
+          "conv-49__session_4::root::c_0",
+          "conv-49__session_7::qa_1::c_0",
+          "conv-49__session_3::qa_5::c_0",
+          "conv-49__session_18::qa_1::c_0",
+          "conv-49__session_16::qa_2::c_0",
+          "conv-49__session_12::qa_7::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 117,
+        "layer2_hits": 0,
+        "timing_ms": 2364.95
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-49__session_12",
+        "section_id": "conv-49__session_12::qa_1",
+        "receipt_id": "rcpt_d510fd72fdda",
+        "bytes_read": 697,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-49__session_2",
+        "section_id": "conv-49__session_2::qa_4",
+        "receipt_id": "rcpt_941afb6b3506",
+        "bytes_read": 429,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-49__session_25",
+        "section_id": "conv-49__session_25::qa_1",
+        "receipt_id": "rcpt_fde23ae6e954",
+        "bytes_read": 574,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-49__session_20",
+        "section_id": "conv-49__session_20::qa_7",
+        "receipt_id": "rcpt_6fdf34f67e38",
+        "bytes_read": 384,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "wiki_entity::locomo_conv_49_sam_22a0bb",
+        "section_id": "wiki_entity::locomo_conv_49_sam_22a0bb::root",
+        "receipt_id": "rcpt_95a322001f66",
+        "bytes_read": 29925,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-49__session_7",
+        "section_id": "conv-49__session_7::qa_1",
+        "receipt_id": "rcpt_3e67c0e22090",
+        "bytes_read": 809,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-49__session_17",
+        "section_id": "conv-49__session_17::qa_1",
+        "receipt_id": "rcpt_0a2a6eeef4b1",
+        "bytes_read": 486,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-49__session_14",
+        "section_id": "conv-49__session_14::root",
+        "receipt_id": "rcpt_e9f9ceaf9d50",
+        "bytes_read": 3481,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-49__session_2",
+        "section_id": "conv-49__session_2::root",
+        "receipt_id": "rcpt_b1c40007e8b5",
+        "bytes_read": 3299,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-49__session_17",
+        "section_id": "conv-49__session_17::qa_2",
+        "receipt_id": "rcpt_d95ac00c73d4",
+        "bytes_read": 563,
+        "found": true
+      },
+      {
+        "turn_index": 6,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-49__session_17",
+        "section_id": "conv-49__session_17::root",
+        "receipt_id": "rcpt_602bc57a730c",
+        "bytes_read": 4659,
+        "found": true
+      },
+      {
+        "turn_index": 6,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-49__session_24",
+        "section_id": "conv-49__session_24::root",
+        "receipt_id": "rcpt_8618188ba1d2",
+        "bytes_read": 4930,
+        "found": true
+      },
+      {
+        "turn_index": 6,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-49__session_6",
+        "section_id": "conv-49__session_6::root",
+        "receipt_id": "rcpt_c2e222ba5dd0",
+        "bytes_read": 3792,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Identify Sam's weight-related ailment in primary conversations.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 130,
+        "layer2_hits": 23,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "health",
+          "risk",
+          "worse",
+          "check-up",
+          "monday",
+          "serious",
+          "changes",
+          "affecting",
+          "48",
+          "exercising",
+          "check",
+          "painting",
+          "d20",
+          "struggling",
+          "confidence",
+          "december",
+          "unfortunately",
+          "lacking",
+          "fully",
+          "besides"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-49__session_12",
+          "conv-49__session_16",
+          "conv-49__session_4",
+          "conv-49__session_2",
+          "conv-49__session_25",
+          "conv-49__session_7"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-49__session_12",
+          "conv-49__session_2",
+          "conv-49__session_20",
+          "conv-49__session_25",
+          "conv-49__session_20",
+          "conv-49__session_21",
+          "conv-49__session_17",
+          "conv-49__session_4",
+          "conv-49__session_16",
+          "conv-49__session_2",
+          "conv-49__session_7",
+          "conv-49__session_3",
+          "conv-49__session_10",
+          "conv-49__session_8",
+          "conv-49__session_17",
+          "conv-49__session_16",
+          "conv-49__session_12",
+          "conv-49__session_9",
+          "conv-49__session_22",
+          "conv-49__session_4",
+          "conv-49__session_21",
+          "conv-49__session_23",
+          "conv-49__session_7",
+          "conv-49__session_5",
+          "conv-49__session_25"
+        ],
+        "hit_chunk_ids": [
+          "conv-49__session_12::qa_1::c_0",
+          "conv-49__session_2::qa_6::c_0",
+          "conv-49__session_20::qa_8::c_0",
+          "conv-49__session_25::qa_1::c_0",
+          "conv-49__session_20::qa_7::c_0",
+          "conv-49__session_21::qa_9::c_0",
+          "conv-49__session_17::qa_10::c_0",
+          "conv-49__session_4::qa_1::c_0",
+          "conv-49__session_16::qa_7::c_0",
+          "conv-49__session_2::qa_4::c_0",
+          "conv-49__session_7::qa_5::c_0",
+          "conv-49__session_3::qa_5::c_0",
+          "conv-49__session_10::qa_2::c_0",
+          "conv-49__session_8::qa_2::c_0",
+          "conv-49__session_17::qa_1::c_0",
+          "conv-49__session_16::qa_9::c_0",
+          "conv-49__session_12::qa_6::c_0",
+          "conv-49__session_9::qa_1::c_0",
+          "conv-49__session_22::qa_7::c_0",
+          "conv-49__session_4::qa_7::c_0",
+          "conv-49__session_21::qa_11::c_0",
+          "conv-49__session_23::qa_9::c_0",
+          "conv-49__session_7::qa_1::c_0",
+          "conv-49__session_5::qa_1::c_0",
+          "conv-49__session_25::qa_7::c_0"
+        ],
+        "timing_ms": 1644.18
+      },
+      {
+        "reason": "Find explicit weight-related ailment or symptoms and distinguish gastritis.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 117,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "risk",
+          "worse",
+          "check-up",
+          "doc",
+          "monday",
+          "serious",
+          "movement",
+          "limiting",
+          "changes",
+          "2024",
+          "37",
+          "d25",
+          "dealing",
+          "low-impact",
+          "evaluate",
+          "re-evaluate",
+          "fully",
+          "yikes",
+          "low",
+          "january"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-49__session_12",
+          "conv-49__session_4",
+          "conv-49__session_16",
+          "conv-49__session_17",
+          "conv-49__session_2",
+          "conv-49__session_7",
+          "conv-49__session_20",
+          "conv-49__session_25"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-49__session_17",
+          "conv-49__session_12",
+          "conv-49__session_25",
+          "conv-49__session_2",
+          "conv-49__session_24",
+          "conv-49__session_9",
+          "conv-49__session_4",
+          "conv-49__session_25",
+          "conv-49__session_24",
+          "conv-49__session_7",
+          "conv-49__session_16",
+          "conv-49__session_5",
+          "conv-49__session_23",
+          "conv-49__session_3",
+          "conv-49__session_2",
+          "conv-49__session_17",
+          "conv-49__session_20",
+          "conv-49__session_11",
+          "conv-49__session_6",
+          "conv-49__session_4",
+          "conv-49__session_7",
+          "conv-49__session_3",
+          "conv-49__session_18",
+          "conv-49__session_16",
+          "conv-49__session_12"
+        ],
+        "hit_chunk_ids": [
+          "conv-49__session_17::qa_2::c_0",
+          "conv-49__session_12::qa_1::c_0",
+          "conv-49__session_25::qa_1::c_0",
+          "conv-49__session_2::qa_3::c_0",
+          "conv-49__session_24::qa_8::c_0",
+          "conv-49__session_9::qa_4::c_0",
+          "conv-49__session_4::qa_1::c_0",
+          "conv-49__session_25::qa_2::c_0",
+          "conv-49__session_24::qa_7::c_0",
+          "conv-49__session_7::qa_6::c_0",
+          "conv-49__session_16::qa_1::c_0",
+          "conv-49__session_5::qa_1::c_0",
+          "conv-49__session_23::qa_8::c_0",
+          "conv-49__session_3::qa_1::c_0",
+          "conv-49__session_2::qa_4::c_0",
+          "conv-49__session_17::qa_1::c_0",
+          "conv-49__session_20::qa_2::c_0",
+          "conv-49__session_11::qa_6::c_0",
+          "conv-49__session_6::qa_2::c_0",
+          "conv-49__session_4::root::c_0",
+          "conv-49__session_7::qa_1::c_0",
+          "conv-49__session_3::qa_5::c_0",
+          "conv-49__session_18::qa_1::c_0",
+          "conv-49__session_16::qa_2::c_0",
+          "conv-49__session_12::qa_7::c_0"
+        ],
+        "timing_ms": 2364.95
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6304,
+        "output": 120,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6424
+      },
+      {
+        "turn_index": 1,
+        "input": 6349,
+        "output": 319,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 12812
+      },
+      {
+        "turn_index": 2,
+        "input": 12274,
+        "output": 166,
+        "cache_read": 12288,
+        "cache_write": 0,
+        "total_tokens": 24728
+      },
+      {
+        "turn_index": 3,
+        "input": 3309,
+        "output": 135,
+        "cache_read": 24448,
+        "cache_write": 0,
+        "total_tokens": 27892
+      },
+      {
+        "turn_index": 4,
+        "input": 20043,
+        "output": 57,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 26244
+      },
+      {
+        "turn_index": 5,
+        "input": 739,
+        "output": 79,
+        "cache_read": 25984,
+        "cache_write": 0,
+        "total_tokens": 26802
+      },
+      {
+        "turn_index": 6,
+        "input": 11080,
+        "output": 349,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 14629
+      },
+      {
+        "turn_index": 0,
+        "input": 467,
+        "output": 133,
+        "cache_read": 26624,
+        "cache_write": 0,
+        "total_tokens": 27224
+      },
+      {
+        "turn_index": 1,
+        "input": 21675,
+        "output": 29,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 27848
+      },
+      {
+        "turn_index": 8,
+        "input": 9289,
+        "output": 47,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 9336
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_d510fd72fdda",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-49__session_12",
+      "doc_version": "dv_639fa3e99f",
+      "section_id": "conv-49__session_12::qa_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          163,
+          860
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "8165d94e9b8a"
+    },
+    {
+      "receipt_id": "rcpt_941afb6b3506",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-49__session_2",
+      "doc_version": "dv_ced4e84e17",
+      "section_id": "conv-49__session_2::qa_4",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          1374,
+          1803
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "93696f5a8076"
+    },
+    {
+      "receipt_id": "rcpt_fde23ae6e954",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-49__session_25",
+      "doc_version": "dv_b18c4760d1",
+      "section_id": "conv-49__session_25::qa_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          149,
+          723
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "8bffdf1e6649"
+    },
+    {
+      "receipt_id": "rcpt_6fdf34f67e38",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-49__session_20",
+      "doc_version": "dv_71722d7b64",
+      "section_id": "conv-49__session_20::qa_7",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          2324,
+          2708
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "cb23ea41abf0"
+    },
+    {
+      "receipt_id": "rcpt_95a322001f66",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "wiki_entity::locomo_conv_49_sam_22a0bb",
+      "doc_version": "dv_18e83745bc",
+      "section_id": "wiki_entity::locomo_conv_49_sam_22a0bb::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          29925
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "18e83745bc9c"
+    },
+    {
+      "receipt_id": "rcpt_3e67c0e22090",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-49__session_7",
+      "doc_version": "dv_277b9ad85e",
+      "section_id": "conv-49__session_7::qa_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          160,
+          969
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "5c1303d385c2"
+    },
+    {
+      "receipt_id": "rcpt_0a2a6eeef4b1",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-49__session_17",
+      "doc_version": "dv_2e869d5a3d",
+      "section_id": "conv-49__session_17::qa_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          165,
+          651
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "29393b579f83"
+    },
+    {
+      "receipt_id": "rcpt_e9f9ceaf9d50",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-49__session_14",
+      "doc_version": "dv_90a5e550d1",
+      "section_id": "conv-49__session_14::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3481
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "90a5e550d147"
+    },
+    {
+      "receipt_id": "rcpt_b1c40007e8b5",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-49__session_2",
+      "doc_version": "dv_ced4e84e17",
+      "section_id": "conv-49__session_2::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3299
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "ced4e84e1759"
+    },
+    {
+      "receipt_id": "rcpt_d95ac00c73d4",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-49__session_17",
+      "doc_version": "dv_2e869d5a3d",
+      "section_id": "conv-49__session_17::qa_2",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          651,
+          1214
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "05eecbb4bf07"
+    },
+    {
+      "receipt_id": "rcpt_602bc57a730c",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-49__session_17",
+      "doc_version": "dv_2e869d5a3d",
+      "section_id": "conv-49__session_17::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4659
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "2e869d5a3da3"
+    },
+    {
+      "receipt_id": "rcpt_8618188ba1d2",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-49__session_24",
+      "doc_version": "dv_568bb42a68",
+      "section_id": "conv-49__session_24::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4930
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "568bb42a6885"
+    },
+    {
+      "receipt_id": "rcpt_c2e222ba5dd0",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-49__session_6",
+      "doc_version": "dv_a9b2ce7273",
+      "section_id": "conv-49__session_6::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3792
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "a9b2ce72734d"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_159bb5fce68d49a4ad1db48a994683df|fc_0d95ae552d481474016b0ef427bfa487d0916650c7babc6601",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_159bb5fce68d49a4ad1db48a994683df|fc_0d95ae552d481474016b0ef427bfa487d0916650c7babc6601",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-49__session_12",
+          "conv-49__session_2",
+          "conv-49__session_20",
+          "conv-49__session_25",
+          "conv-49__session_21",
+          "conv-49__session_17",
+          "conv-49__session_4",
+          "conv-49__session_16",
+          "conv-49__session_7",
+          "conv-49__session_3",
+          "conv-49__session_10",
+          "conv-49__session_8",
+          "conv-49__session_9",
+          "conv-49__session_22",
+          "conv-49__session_23",
+          "conv-49__session_5"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-16/16 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=130) | mode=SORT_ONLY | jev_reranked=true | 1644.18ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=16 | candidate_pool=130 | Advice: Hits span "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_ce94727f4f974382bee12dd4fcf1eed0|fc_0d95ae552d481474016b0ef42bea6087d091dd4d462d192840",
+          "name": "read_node",
+          "docId": "conv-49__session_12",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_322e2635e22f41af9e263c745205d14c|fc_0d95ae552d481474016b0ef42d6d8887d0aa73d852fe4e702a",
+          "name": "read_node",
+          "docId": "conv-49__session_2",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_f8d917d8a8c540d2a42f12a62863b940|fc_0d95ae552d481474016b0ef42d6d8887d0a6649fd3a57b33c6",
+          "name": "read_node",
+          "docId": "conv-49__session_25",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_b7f78e65f4e74df99aab83512fb938e6|fc_0d95ae552d481474016b0ef42d6d8887d0a9f33b4ee4859a17",
+          "name": "read_node",
+          "docId": "conv-49__session_20",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_63d8d88579a74a43b8f66e1bd67d4472|fc_0d95ae552d481474016b0ef42d6d8887d087dd86a94587ba07",
+          "name": "read_node",
+          "docId": "wiki_entity::locomo_conv_49_sam_22a0bb",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_26a627a1699640e8bf7d7bcdb414343c|fc_0d95ae552d481474016b0ef42d6d8887d093f86c2f69de2627",
+          "name": "read_node",
+          "docId": "conv-49__session_7",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ce94727f4f974382bee12dd4fcf1eed0|fc_0d95ae552d481474016b0ef42bea6087d091dd4d462d192840",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-49__session_12"
+        ],
+        "receiptIds": [
+          "rcpt_d510fd72fdda"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-49__session_12 \"conv-49 Session 12 (3:09 pm on 8 October, 2023)\" | path=\"conv-49 Session 12 (3:09 pm on 8 October, 2023) > Turn 1: [D12:1] [Sam | 3:09 pm on 8 October, 2023] Hey Evan, hope you're\"]\n[ReadReceipt: rcpt_d510fd72fdda | doc_cite=[conv-49__sessio"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_322e2635e22f41af9e263c745205d14c|fc_0d95ae552d481474016b0ef42d6d8887d0aa73d852fe4e702a",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-49__session_2"
+        ],
+        "receiptIds": [
+          "rcpt_941afb6b3506"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-49__session_2 \"conv-49 Session 2 (7:11 pm on 24 May, 2023)\" | path=\"conv-49 Session 2 (7:11 pm on 24 May, 2023) > Turn 4: [D2:7] [Evan | 7:11 pm on 24 May, 2023] That must have been a ch\"]\n[ReadReceipt: rcpt_941afb6b3506 | doc_cite=[conv-49__session_2#L17-L"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_f8d917d8a8c540d2a42f12a62863b940|fc_0d95ae552d481474016b0ef42d6d8887d0a6649fd3a57b33c6",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-49__session_25"
+        ],
+        "receiptIds": [
+          "rcpt_fde23ae6e954"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-49__session_25 \"conv-49 Session 25 (9:37 pm on 11 January, 2024)\" | path=\"conv-49 Session 25 (9:37 pm on 11 January, 2024) > Turn 1: [D25:1] [Sam | 9:37 pm on 11 January, 2024] Hey Evan, been a few\"]\n[ReadReceipt: rcpt_fde23ae6e954 | doc_cite=[conv-49__sess"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_b7f78e65f4e74df99aab83512fb938e6|fc_0d95ae552d481474016b0ef42d6d8887d0a9f33b4ee4859a17",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-49__session_20"
+        ],
+        "receiptIds": [
+          "rcpt_6fdf34f67e38"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-49__session_20 \"conv-49 Session 20 (6:48 pm on 17 December, 2023)\" | path=\"conv-49 Session 20 (6:48 pm on 17 December, 2023) > Turn 7: [D20:13] [Evan | 6:48 pm on 17 December, 2023] Yeah, trying some\"]\n[ReadReceipt: rcpt_6fdf34f67e38 | doc_cite=[conv-49__se"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_63d8d88579a74a43b8f66e1bd67d4472|fc_0d95ae552d481474016b0ef42d6d8887d087dd86a94587ba07",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "wiki_entity::locomo_conv_49_sam_22a0bb"
+        ],
+        "receiptIds": [
+          "rcpt_95a322001f66"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=wiki_entity::locomo_conv_49_sam_22a0bb \"[Entity Wiki] Sam\" | path=\"[Entity Wiki] Sam\"]\n[ReadReceipt: rcpt_95a322001f66 | doc_cite=[wiki_entity::locomo_conv_49_sam_22a0bb#L1-L188] | ranges=[[0,29925]] | bytes=29925 | sha256=18e83745bc9c | truncated=false | cite=["
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_26a627a1699640e8bf7d7bcdb414343c|fc_0d95ae552d481474016b0ef42d6d8887d093f86c2f69de2627",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-49__session_7"
+        ],
+        "receiptIds": [
+          "rcpt_3e67c0e22090"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-49__session_7 \"conv-49 Session 7 (4:20 pm on 15 August, 2023)\" | path=\"conv-49 Session 7 (4:20 pm on 15 August, 2023) > Turn 1: [D7:1] [Evan | 4:20 pm on 15 August, 2023] Hey Sam, what's up? I\"]\n[ReadReceipt: rcpt_3e67c0e22090 | doc_cite=[conv-49__session_7"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_3ad7641150d544d9a0cbb639d8694a9f|fc_00b74570013468d1016b0ef4324ce887d08e9875dafaf8faf8",
+          "name": "read_node",
+          "docId": "conv-49__session_17",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_230de26cf95b42b0ade7f498fa5ec89a|fc_00b74570013468d1016b0ef432508c87d0baa6118d9ed78a75",
+          "name": "read_node",
+          "docId": "conv-49__session_14",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_1c8705ae844f4326b6a75cea4021c333|fc_00b74570013468d1016b0ef432508c87d09bc156f666f94446",
+          "name": "read_node",
+          "docId": "conv-49__session_2",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_3ad7641150d544d9a0cbb639d8694a9f|fc_00b74570013468d1016b0ef4324ce887d08e9875dafaf8faf8",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-49__session_17"
+        ],
+        "receiptIds": [
+          "rcpt_0a2a6eeef4b1"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-49__session_17 \"conv-49 Session 17 (7:30 pm on 21 November, 2023)\" | path=\"conv-49 Session 17 (7:30 pm on 21 November, 2023) > Turn 1: [D17:1] [Sam | 7:30 pm on 21 November, 2023] Hey Ev! Long time n\"]\n[ReadReceipt: rcpt_0a2a6eeef4b1 | doc_cite=[conv-49__se"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_230de26cf95b42b0ade7f498fa5ec89a|fc_00b74570013468d1016b0ef432508c87d0baa6118d9ed78a75",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-49__session_14"
+        ],
+        "receiptIds": [
+          "rcpt_e9f9ceaf9d50"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-49__session_14 \"conv-49 Session 14 (1:50 pm on 17 October, 2023)\" | path=\"conv-49 Session 14 (1:50 pm on 17 October, 2023)\"]\n[ReadReceipt: rcpt_e9f9ceaf9d50 | doc_cite=[conv-49__session_14#L1-L35] | ranges=[[0,3481]] | bytes=3481 | sha256=90a5e550d147 | tru"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_1c8705ae844f4326b6a75cea4021c333|fc_00b74570013468d1016b0ef432508c87d09bc156f666f94446",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-49__session_2"
+        ],
+        "receiptIds": [
+          "rcpt_b1c40007e8b5"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-49__session_2 \"conv-49 Session 2 (7:11 pm on 24 May, 2023)\" | path=\"conv-49 Session 2 (7:11 pm on 24 May, 2023)\"]\n[ReadReceipt: rcpt_b1c40007e8b5 | doc_cite=[conv-49__session_2#L1-L37] | ranges=[[0,3299]] | bytes=3299 | sha256=ced4e84e1759 | truncated=false"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_82fb207d49c447f8992b6de537afc157|fc_03201e57188ed4b1016b0ef435df1487d0a257374e7d76dbd7",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_82fb207d49c447f8992b6de537afc157|fc_03201e57188ed4b1016b0ef435df1487d0a257374e7d76dbd7",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-49__session_17",
+          "conv-49__session_12",
+          "conv-49__session_25",
+          "conv-49__session_2",
+          "conv-49__session_24",
+          "conv-49__session_9",
+          "conv-49__session_4",
+          "conv-49__session_7",
+          "conv-49__session_16",
+          "conv-49__session_5",
+          "conv-49__session_23",
+          "conv-49__session_3",
+          "conv-49__session_20",
+          "conv-49__session_11",
+          "conv-49__session_6",
+          "conv-49__session_18"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-16/16 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=117) | mode=SORT_ONLY | jev_reranked=true | 2364.95ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=16 | candidate_pool=117 | Advice: Hits span "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_728a243907d14f9da62ee831ea88d08d|fc_0070c447056336a5016b0ef43af9f087d0b3b36a65d5e11e31",
+          "name": "read_node",
+          "docId": "conv-49__session_17",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_728a243907d14f9da62ee831ea88d08d|fc_0070c447056336a5016b0ef43af9f087d0b3b36a65d5e11e31",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-49__session_17"
+        ],
+        "receiptIds": [
+          "rcpt_d95ac00c73d4"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-49__session_17 \"conv-49 Session 17 (7:30 pm on 21 November, 2023)\" | path=\"conv-49 Session 17 (7:30 pm on 21 November, 2023) > Turn 2: [D17:3] [Sam | 7:30 pm on 21 November, 2023] Woah, Evan, that mu\"]\n[ReadReceipt: rcpt_d95ac00c73d4 | doc_cite=[conv-49__se"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\boxed{\\text{Discomfort limiting his movement}} [conv-49__session_17#L9-L12]"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nRead the remaining relevant portions of conv-49__session_17 and check conv-49__session_24 and conv-49__session_6 for a specifically named weight-related ailment. If one is verified, use its minimal c"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_fe0e5e2ce9d448ba993788d445a5722f|fc_0070c447056336a5016b0ef44d1b9c87d0ba34aa71075c954d",
+          "name": "read_node",
+          "docId": "conv-49__session_17",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_bc96e62a4cba48dd9b1d761fd46333ca|fc_0070c447056336a5016b0ef44db00087d0a850a36dc24bf6de",
+          "name": "read_node",
+          "docId": "conv-49__session_24",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_f08901abcab9425f975d5495c445441b|fc_0070c447056336a5016b0ef44db00087d0bb1236cbd870958e",
+          "name": "read_node",
+          "docId": "conv-49__session_6",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_fe0e5e2ce9d448ba993788d445a5722f|fc_0070c447056336a5016b0ef44d1b9c87d0ba34aa71075c954d",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-49__session_17"
+        ],
+        "receiptIds": [
+          "rcpt_602bc57a730c"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-49__session_17 \"conv-49 Session 17 (7:30 pm on 21 November, 2023)\" | path=\"conv-49 Session 17 (7:30 pm on 21 November, 2023)\"]\n[ReadReceipt: rcpt_602bc57a730c | doc_cite=[conv-49__session_17#L1-L59] | ranges=[[0,4659]] | bytes=4659 | sha256=2e869d5a3da3 | t"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_bc96e62a4cba48dd9b1d761fd46333ca|fc_0070c447056336a5016b0ef44db00087d0a850a36dc24bf6de",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-49__session_24"
+        ],
+        "receiptIds": [
+          "rcpt_8618188ba1d2"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-49__session_24 \"conv-49 Session 24 (12:17 am on 10 January, 2024)\" | path=\"conv-49 Session 24 (12:17 am on 10 January, 2024)\"]\n[ReadReceipt: rcpt_8618188ba1d2 | doc_cite=[conv-49__session_24#L1-L51] | ranges=[[0,4930]] | bytes=4930 | sha256=568bb42a6885 | t"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_f08901abcab9425f975d5495c445441b|fc_0070c447056336a5016b0ef44db00087d0bb1236cbd870958e",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-49__session_6"
+        ],
+        "receiptIds": [
+          "rcpt_c2e222ba5dd0"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-49__session_6 \"conv-49 Session 6 (4:09 pm on 13 August, 2023)\" | path=\"conv-49 Session 6 (4:09 pm on 13 August, 2023)\"]\n[ReadReceipt: rcpt_c2e222ba5dd0 | doc_cite=[conv-49__session_6#L1-L41] | ranges=[[0,3792]] | bytes=3792 | sha256=a9b2ce72734d | truncated"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\boxed{\\text{Discomfort limiting his movement}} [conv-49__session_17#L9-L12]"
+    }
+  ]
+}

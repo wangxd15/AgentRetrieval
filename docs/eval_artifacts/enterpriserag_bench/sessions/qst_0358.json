@@ -1,0 +1,1815 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "enterpriserag_bench",
+  "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/enterpriserag_bench/snap_enterpriserag_bench_full512k_83317781ec",
+  "query_id": "qst_0358",
+  "eval_track": "HYBRID",
+  "question": "Finance is seeing QTD blended $/1M output tokens jump. How do we verify whether its a rate card change or a streaming output token undercount, and what is the backfill and escalation path?",
+  "final_answer_text": "## 1. Separate the cost and token sides\n\n**Blended $/1M output tokens = allocated inference cost ÷ attributed output tokens × 1,000,000.** A rate-card or allocation change can increase the numerator; a streaming undercount can reduce the denominator and **artificially inflate** the KPI. Traffic mix and utilization can also legitimately change this fully loaded, blended measure. [dsid_1cdeab0ff7e54b34a0f7e3b28d91427e#L14-L31] [dsid_f952b60df24d4736b831a643993aee67#L47-L57]\n\n### Establish a like-for-like baseline\n\n- Record the QTD window, filters, view, underlying **allocated cost, output tokens and request count**. Compare the same model/version, region, tier and quantization slices. Hourly aggregation uses UTC, but Finance QTD reporting uses the canonical **America/Los_Angeles reporting-day** transform. [dsid_ca717d1e8adf4736826c17972a6218a2#L17-L25] [dsid_c72fb1975eec4e3d8172a5927ccc2f53#L14-L19]\n- Check pipeline alerts, ingestion and aggregation lag, missing hours, and changes to region, tier and quantization mappings. Investigate increases in unknown dimensions; retain an `unknown` bucket rather than dropping records. [dsid_330be20dd4224d8dad24eb633121ba06#L33-L61] [dsid_e2555d1315bb458d9c79e75b357d8e8b#L43-L52] [dsid_e2555d1315bb458d9c79e75b357d8e8b#L73-L78]\n- Apply consistent token scope: include streaming and non-streaming text/chat output and model-output tool calls; exclude prompt tokens, embeddings, rerank results and offline evaluations or benchmarks unless tagged as production. Emitted and metered partial outputs count. [dsid_1cdeab0ff7e54b34a0f7e3b28d91427e#L43-L60]\n\n### Test the rate-card and allocation side\n\nIf tokens and requests are stable but allocated cost moves:\n\n1. Compare the **rate-card period, version, publication timestamp and effective dates**, cost-input freshness, and allocation and overhead policy between the two periods. Check for regional input gaps or a change in idle treatment. [dsid_330be20dd4224d8dad24eb633121ba06#L40-L50] [dsid_330be20dd4224d8dad24eb633121ba06#L53-L61]\n2. Compare GPU-hours, rates, provider/region and traffic mix, shared overhead and utilization. The attribution model uses **provisioned GPU-hours**, including idle capacity. Dedicated capacity stays in its pool; Redwood-managed Private VPC capacity is treated like dedicated, while customer-owned on-prem hardware cost is excluded. Lower utilization can therefore legitimately raise blended cost. [dsid_39ce4410a60a4f2e8d36051312d6a86a#L16-L36] [dsid_39ce4410a60a4f2e8d36051312d6a86a#L54-L68]\n3. Confirm the approved version with FP&A. The published-card policy locks versions quarterly for reporting; corrections get a new version and changelog, **not an in-place edit**. The methodology also describes monthly input refreshes and quarterly executive locks. Preserve the version used; do not silently re-rate historical results. [dsid_93f2fefaac5c45919add4aa16699d52d#L33-L50] [dsid_f952b60df24d4736b831a643993aee67#L126-L139]\n\n### Test streaming metering\n\n1. For matched route, model, region and tier, compare streaming with non-streaming request counts, total and per-request output tokens, and zero-output percentage against a known-good period. The investigation’s prototype also compares p50 and p90 output tokens. Workload mix alone is not proof of a bug. [dsid_f5f1d065990245869e766a148cc08b50#L114-L147]\n2. Join sampled metering records to gateway logs by `request_id`. Successful streams with substantial bytes sent but zero or very low metered output are a strong signal of missing usage; inspect long outputs, tool calls, truncations, timeouts and disconnects. The investigation found tool-calling correlation suggestive but not conclusive because the flag was not consistently populated. [dsid_f5f1d065990245869e766a148cc08b50#L150-L180]\n3. Compare request-level metering with hourly aggregates. If both are low, investigate gateway/runtime emission; if raw records are correct but aggregates are low, investigate aggregation and mappings. Replay comparable prompts with streaming on/off, inspect recent regional gateway deploys and canary results, and use the served model’s billing-grade tokenizer for parity. The playbook calls for rollback of a suspected change or enabling the canary gate and validation against a known-good window. [dsid_1cdeab0ff7e54b34a0f7e3b28d91427e#L55-L61] [dsid_3c6da06cc109465fb66c7998023465a1#L54-L60] [dsid_e2555d1315bb458d9c79e75b357d8e8b#L57-L63]\n4. **Known historical failure:** the emitted event used the last chunk’s counter rather than the accumulated stream total; interrupted streams could emit zero or partial counts. PR-19355 addressed it and PR-455 added a canary. Validate a new incident rather than assuming the same cause. [dsid_3c6da06cc109465fb66c7998023465a1#L57-L80]\n5. For reconnects across Hosted, Dedicated or Private pools, also inspect stream IDs, routing, cache-hit and accounting/idempotency markers. A separate later incident involved a fastpath race that skipped accounting writes on cross-pool retries; it requires its own reconciliation, not merely an assumption that PR-19355 covered it. [dsid_817721e9216c43b499add55cb712c7ea#L1-L20]\n\n## 2. Reconcile and decide whether Finance can use the KPI\n\nRun comparisons for the **same window and documented exclusions**:\n\n- **Tokens:** compare unit-economics aggregates with canonical metering. Finance methodology expects **≤0.5% variance** in stable periods and investigation above **1%**. Separately, hosted/self-serve daily output-token totals should match billing usage within **0.5%**, excluding refunds and voided invoices. [dsid_f952b60df24d4736b831a643993aee67#L141-L147] [dsid_ca717d1e8adf4736826c17972a6218a2#L89-L94]\n- **Cost:** allocated GPU cost should reconcile exactly to the rate-card × GPU-hour cost pools after deterministic allocation; a difference points to missing rows or join/filter bugs. Also compare monthly allocated compute cost with cloud billing exports/invoices, using the Finance-defined tolerance—typically **2–5%** depending on timing, credits and accruals. Customer invoice dollars are not inference COGS. [dsid_f952b60df24d4736b831a643993aee67#L149-L163] [dsid_ca717d1e8adf4736826c17972a6218a2#L89-L91]\n\nCheck freshness, dimension completeness and streaming parity before using the result in a KPI pack. The readiness discussion proposed **≥99% hourly completeness over 14 days**, unknown region/tier below **0.5% or visibly flagged**, passing parity, and reconciliation within Finance’s tolerance; these were proposed readiness gates, not a substitute for the applicable SLO and sign-off. If reconciliation is unexplained and above threshold, **freeze the Finance-facing view and publish a known-issue note**. [dsid_87fac4814b1c4b85ac3f407a0f628e98#L77-L85] [dsid_e2555d1315bb458d9c79e75b357d8e8b#L80-L86]\n\n## 3. Backfill and verify\n\n1. **Fix or mitigate first**, identify the affected hourly window by region and confirm corrected source usage is available. For the historical February 2025 bug, the affected window was **2025-02-01 00:00 UTC through each region’s deployment**: us-east at **Feb 4, 19:10 PT**, and eu-west at **Feb 4, 21:30 PT**. Post-deploy parity was within approximately **1–2%**, with a green canary. [dsid_3c6da06cc109465fb66c7998023465a1#L85-L94]\n2. Rebuild affected hourly aggregates idempotently using deterministic **partition overwrite keyed by hour and dimensions**, in the live tables’ hourly partition scheme—not a full-table rewrite. For the Q1 job, the drafted arguments were `--start`, `--end`, `--parallel=4` and `--dry-run`; dry-run should print estimated partitions and row counts. Views remain unchanged. [dsid_c72fb1975eec4e3d8172a5927ccc2f53#L14-L19] [dsid_c72fb1975eec4e3d8172a5927ccc2f53#L61-L64]\n3. Pin and record the approved rate-card version, and align the run to the Finance reporting-day transform. **For the historical 2025 Q1 backfill specifically**, Rishi instructed the team to pin the approved snapshot labeled **`2025Q4`** unless Finance approved a versioned retro adjustment; do not silently mutate prior KPI numbers. This is not a universal rule for other periods. [dsid_c72fb1975eec4e3d8172a5927ccc2f53#L15-L18] [dsid_c72fb1975eec4e3d8172a5927ccc2f53#L63-L65]\n4. Protect the warehouse: default to **2–4 hours in parallel**, add jitter, use a maintenance window such as **00:00–06:00 PT**, and use a recognizable kill-switch label. More than eight parallel queries had caused timeouts. Decide whether a second late-data sweep for a **seven-day lag window** is needed. [dsid_c72fb1975eec4e3d8172a5927ccc2f53#L19-L19] [dsid_c72fb1975eec4e3d8172a5927ccc2f53#L51-L53] [dsid_c72fb1975eec4e3d8172a5927ccc2f53#L62-L64]\n5. Validate and document the result: the Q1 checks called for **≥99.5% hourly completeness** by tier/region/model, **unknown-region share <0.2%**, and weekly sampled output tokens within **±1%** of metering. Re-run the Finance and billing reconciliations, record versions and residual caveats, and obtain FP&A sign-off. Mei Lin owns the backfill, Caleb Johnson the completeness checks, and Rishi Malhotra rate-card and reporting-boundary sign-off. [dsid_c72fb1975eec4e3d8172a5927ccc2f53#L56-L66]\n\n## 4. Escalation and customer billing\n\n- Start with **Eng Platform / Observability on-call** in `#eng-oncall`, `#eng-platform` or `#eng-sre`. Engage **Nadia Rahman** for persistent token-metering mismatch, **Logan Wright / Mei Lin** for aggregation or warehouse issues, **Cole Summers** for cost attribution, and **Sean Gallagher / SRE** for infrastructure incidents or backfill contention. [dsid_330be20dd4224d8dad24eb633121ba06#L17-L31] [dsid_e2555d1315bb458d9c79e75b357d8e8b#L43-L63]\n- Treat a material streaming undercount affecting blended trends as **Sev 2**; Finance QTD reporting at risk or reconciliation drift above tolerance also meets the on-call guide’s Sev-2 criteria. Involve **Rishi** for methodology, rate-card and reconciliation decisions, and **Laura Bennett** for executive communications if the KPI is affected. [dsid_1cdeab0ff7e54b34a0f7e3b28d91427e#L59-L61] [dsid_330be20dd4224d8dad24eb633121ba06#L44-L51] [dsid_e2555d1315bb458d9c79e75b357d8e8b#L80-L86]\n- Tell Finance the affected UTC and local windows, whether the KPI is incomplete or incorrect, estimated impact, versions used, backfill and verification status, and remaining confidence caveats. For customer-facing billing, involve Support/Billing and Finance: **regenerate usage after backfill if the invoice is not finalized; if already invoiced, a credit memo may be needed**. Share corrected daily totals and sample request-ID comparisons as appropriate. [dsid_3c6da06cc109465fb66c7998023465a1#L81-L84] [dsid_3c6da06cc109465fb66c7998023465a1#L95-L102]",
+  "wall_clock_ms": 139221,
+  "aborted_or_timed_out": false,
+  "turn_count": 6,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 225293,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 9697,
+    "max_search_calls": 8,
+    "used_search_calls": 2,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 156837,
+    "max_jev_calls": 32,
+    "used_jev_calls": 2,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 139254
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 0,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Find finance investigation procedures for QTD output token cost, rate cards, streaming undercounts, backfill and escalation.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "diagnosis",
+            "qi_text": "QTD blended $/1M output tokens streaming undercount rate card"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "backfill",
+            "qi_text": "streaming output token undercount reconciliation backfill escalation"
+          }
+        ],
+        "hit_doc_ids": [
+          "dsid_c72fb1975eec4e3d8172a5927ccc2f53",
+          "dsid_3c6da06cc109465fb66c7998023465a1",
+          "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e",
+          "dsid_ca717d1e8adf4736826c17972a6218a2",
+          "dsid_330be20dd4224d8dad24eb633121ba06",
+          "dsid_c429ebad07cb417ea848a755224d281e",
+          "dsid_817721e9216c43b499add55cb712c7ea",
+          "dsid_ebc3b7e437de4abcb2fe2a8b1f121825",
+          "dsid_e2555d1315bb458d9c79e75b357d8e8b",
+          "dsid_87fac4814b1c4b85ac3f407a0f628e98",
+          "dsid_fe0a55ec1e064a3daa05573df4a391b6",
+          "dsid_f5f1d065990245869e766a148cc08b50",
+          "dsid_3809baec7ccb45219ca7bbb223ae8dc4",
+          "dsid_e2a4f944b211490b81c1b0f53d936ed5",
+          "dsid_0922ede1ddbd43a996228dcc52752a8c",
+          "dsid_c27401ce3e7b4a67b9ab60bd0dde1ade",
+          "dsid_e1067cd822bc4f34a8d866c25c4926a2",
+          "dsid_9ce86f071cb6406ba6e15c21e3d83f06",
+          "dsid_24e2924cab774d79a36a3a83b5628994",
+          "dsid_d003c4ee1e6f4cdd808a3136778f069d",
+          "dsid_51663ebd207c45cdb78b21f3de9875a8",
+          "dsid_7511095744e1450fafcb70417a748d07",
+          "dsid_9302ede825f6415a9d742824e882b8d8",
+          "dsid_7dce42b7af43494aa7100b020272bc43",
+          "dsid_e0807b9b8d79484f8d7e048d6128dded",
+          "dsid_4ad712ef9d1b4ae8a47d3b5fec7172af",
+          "dsid_96405aad3a2a4ee88eff522b52cf1037",
+          "dsid_d1306b2d3ad84a6389b658ad47a60279",
+          "dsid_dbca2b1d8fe443f3b4bfd02440f70270",
+          "dsid_be2b1f604113485ca9f7738f72beffc4",
+          "dsid_0f2f305b93bc4af79d2c3f9e4c8c182b",
+          "dsid_ca717d1e8adf4736826c17972a6218a2",
+          "dsid_11def93067774c7291fad1d73a8fca99",
+          "dsid_0d70526ed8bc480a9e02f90f09120c9e",
+          "dsid_f9080816e97b42139b2fb8a6ec8d1e6f",
+          "dsid_ecc08196d0ea42c3882e0835668ddb1b",
+          "dsid_1d773a6169a44eb4b816a0fc9ee3b555",
+          "dsid_7884067ad3954b21a660d75d7a32d3e4",
+          "dsid_fa9b3a191fc24d26bb7f41b4e5020671",
+          "dsid_85304ab2d4194426b967efb2f81ed091",
+          "dsid_4afca321c21442b58a686a09c5986c68",
+          "dsid_cab258cf54f64d9a9585b76a032bb0a2",
+          "dsid_4aa2d6445a2f468298d86dc9d7dc0a0f",
+          "dsid_f5f1d065990245869e766a148cc08b50",
+          "dsid_f9080816e97b42139b2fb8a6ec8d1e6f",
+          "dsid_761081786c3047648dd36317bae278ec",
+          "dsid_bcd67a669cb849e7be3e6b8bf83a7008",
+          "dsid_481f8aa966ef4e9cb7ac356d0af2d21b",
+          "dsid_251632470e6c46f88d2d2eac14a27d0a",
+          "dsid_06f55ee1cb49434ba86b8db01c9a2853",
+          "dsid_bed396ff9b9241218fbb1d21dbea0e7e",
+          "dsid_3115121c62804064a447789d80e2f7ba",
+          "dsid_d2570b4da42d4fa1aa88e2e5fcee5a25",
+          "dsid_4805c25934594a78af51106e910c7375",
+          "dsid_1067e29185044f568bd40d6ea29a6370",
+          "dsid_8430e5b6eb3642da9e68924fa3b50577",
+          "dsid_c89df35ab15c4cf9b0af8fe861da4b9b",
+          "dsid_375eb171c20340dfb7917c74c769c76a",
+          "dsid_262c0e0b886d49ce8e0faf9ec5e294f8",
+          "dsid_f952b60df24d4736b831a643993aee67",
+          "dsid_fd2ec392758d4ab8a292a88a4d0fab96",
+          "dsid_9b6e4683de2d4e3693a3a2be5fee44c3",
+          "dsid_dd54260aacfd467baa1df579794eaea9",
+          "dsid_08aa10aebb6e4acda5701e1da325cb9a",
+          "dsid_dbca2b1d8fe443f3b4bfd02440f70270",
+          "dsid_c833abdd2f884b7189b6f89865165f86",
+          "dsid_447a67dce0454d63bce9c544f7fa2cd3",
+          "dsid_fee4a07c824d4a6f8de93fde8a348867",
+          "dsid_acb4770a5c49432e8abe233c95ab7df6",
+          "dsid_6efa7c5f7d9e4b4ea564484501422f02",
+          "dsid_4c9e0d24d5e84e1f9ab221f2a6a69c7c",
+          "dsid_7b09fab2bd6b4081abba0b40d083cba8"
+        ],
+        "hit_chunk_ids": [
+          "dsid_c72fb1975eec4e3d8172a5927ccc2f53::root::c_2",
+          "dsid_3c6da06cc109465fb66c7998023465a1::root::c_1",
+          "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e::sec_8::c_0",
+          "dsid_ca717d1e8adf4736826c17972a6218a2::root::c_3",
+          "dsid_330be20dd4224d8dad24eb633121ba06::sec_12::c_0",
+          "dsid_c429ebad07cb417ea848a755224d281e::root::c_1",
+          "dsid_817721e9216c43b499add55cb712c7ea::root::c_1",
+          "dsid_ebc3b7e437de4abcb2fe2a8b1f121825::root::c_0",
+          "dsid_e2555d1315bb458d9c79e75b357d8e8b::sec_8::c_0",
+          "dsid_87fac4814b1c4b85ac3f407a0f628e98::root::c_1",
+          "dsid_fe0a55ec1e064a3daa05573df4a391b6::root::c_0",
+          "dsid_f5f1d065990245869e766a148cc08b50::sec_30::c_0",
+          "dsid_3809baec7ccb45219ca7bbb223ae8dc4::root::c_1",
+          "dsid_e2a4f944b211490b81c1b0f53d936ed5::root::c_0",
+          "dsid_0922ede1ddbd43a996228dcc52752a8c::root::c_2",
+          "dsid_c27401ce3e7b4a67b9ab60bd0dde1ade::root::c_1",
+          "dsid_e1067cd822bc4f34a8d866c25c4926a2::root::c_1",
+          "dsid_9ce86f071cb6406ba6e15c21e3d83f06::root::c_1",
+          "dsid_24e2924cab774d79a36a3a83b5628994::root::c_0",
+          "dsid_d003c4ee1e6f4cdd808a3136778f069d::root::c_7",
+          "dsid_51663ebd207c45cdb78b21f3de9875a8::root::c_1",
+          "dsid_7511095744e1450fafcb70417a748d07::root::c_2",
+          "dsid_9302ede825f6415a9d742824e882b8d8::root::c_2",
+          "dsid_7dce42b7af43494aa7100b020272bc43::root::c_0",
+          "dsid_e0807b9b8d79484f8d7e048d6128dded::root::c_0",
+          "dsid_4ad712ef9d1b4ae8a47d3b5fec7172af::root::c_0",
+          "dsid_96405aad3a2a4ee88eff522b52cf1037::root::c_0",
+          "dsid_d1306b2d3ad84a6389b658ad47a60279::root::c_1",
+          "dsid_dbca2b1d8fe443f3b4bfd02440f70270::root::c_1",
+          "dsid_be2b1f604113485ca9f7738f72beffc4::sec_13::c_0",
+          "dsid_0f2f305b93bc4af79d2c3f9e4c8c182b::root::c_0",
+          "dsid_ca717d1e8adf4736826c17972a6218a2::root::c_2",
+          "dsid_11def93067774c7291fad1d73a8fca99::root::c_0",
+          "dsid_0d70526ed8bc480a9e02f90f09120c9e::root::c_0",
+          "dsid_f9080816e97b42139b2fb8a6ec8d1e6f::root::c_0",
+          "dsid_ecc08196d0ea42c3882e0835668ddb1b::root::c_1",
+          "dsid_1d773a6169a44eb4b816a0fc9ee3b555::root::c_2",
+          "dsid_7884067ad3954b21a660d75d7a32d3e4::root::c_0",
+          "dsid_fa9b3a191fc24d26bb7f41b4e5020671::root::c_3",
+          "dsid_85304ab2d4194426b967efb2f81ed091::root::c_1",
+          "dsid_4afca321c21442b58a686a09c5986c68::root::c_1",
+          "dsid_cab258cf54f64d9a9585b76a032bb0a2::root::c_1",
+          "dsid_4aa2d6445a2f468298d86dc9d7dc0a0f::root::c_1",
+          "dsid_f5f1d065990245869e766a148cc08b50::sec_15::c_0",
+          "dsid_f9080816e97b42139b2fb8a6ec8d1e6f::root::c_1",
+          "dsid_761081786c3047648dd36317bae278ec::root::c_0",
+          "dsid_bcd67a669cb849e7be3e6b8bf83a7008::root::c_1",
+          "dsid_481f8aa966ef4e9cb7ac356d0af2d21b::root::c_0",
+          "dsid_251632470e6c46f88d2d2eac14a27d0a::root::c_2",
+          "dsid_06f55ee1cb49434ba86b8db01c9a2853::root::c_0",
+          "dsid_bed396ff9b9241218fbb1d21dbea0e7e::root::c_0",
+          "dsid_3115121c62804064a447789d80e2f7ba::sec_28::c_0",
+          "dsid_d2570b4da42d4fa1aa88e2e5fcee5a25::root::c_0",
+          "dsid_4805c25934594a78af51106e910c7375::root::c_1",
+          "dsid_1067e29185044f568bd40d6ea29a6370::root::c_0",
+          "dsid_8430e5b6eb3642da9e68924fa3b50577::root::c_3",
+          "dsid_c89df35ab15c4cf9b0af8fe861da4b9b::root::c_2",
+          "dsid_375eb171c20340dfb7917c74c769c76a::root::c_0",
+          "dsid_262c0e0b886d49ce8e0faf9ec5e294f8::root::c_0",
+          "dsid_f952b60df24d4736b831a643993aee67::sec_15::c_0",
+          "dsid_fd2ec392758d4ab8a292a88a4d0fab96::root::c_5",
+          "dsid_9b6e4683de2d4e3693a3a2be5fee44c3::root::c_1",
+          "dsid_dd54260aacfd467baa1df579794eaea9::root::c_0",
+          "dsid_08aa10aebb6e4acda5701e1da325cb9a::root::c_0",
+          "dsid_dbca2b1d8fe443f3b4bfd02440f70270::root::c_3",
+          "dsid_c833abdd2f884b7189b6f89865165f86::root::c_2",
+          "dsid_447a67dce0454d63bce9c544f7fa2cd3::root::c_1",
+          "dsid_fee4a07c824d4a6f8de93fde8a348867::root::c_0",
+          "dsid_acb4770a5c49432e8abe233c95ab7df6::root::c_0",
+          "dsid_6efa7c5f7d9e4b4ea564484501422f02::root::c_0",
+          "dsid_4c9e0d24d5e84e1f9ab221f2a6a69c7c::root::c_1",
+          "dsid_7b09fab2bd6b4081abba0b40d083cba8::root::c_0"
+        ],
+        "retrieved_count": 72,
+        "jev_reranked": true,
+        "total_candidates": 807,
+        "layer2_hits": 240,
+        "timing_ms": 5069.16
+      },
+      {
+        "turn_index": 3,
+        "reason": "Locate named Finance methodology and ADR-034 cost attribution primary sources.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "method",
+            "qi_text": "Blended Cost Methodology v1 Unit Economics Dashboard"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "adr",
+            "qi_text": "ADR-034 Unit Economics Cost Attribution Model"
+          }
+        ],
+        "hit_doc_ids": [
+          "dsid_ca717d1e8adf4736826c17972a6218a2",
+          "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e",
+          "dsid_d003c4ee1e6f4cdd808a3136778f069d",
+          "dsid_7dce42b7af43494aa7100b020272bc43",
+          "dsid_93f2fefaac5c45919add4aa16699d52d",
+          "dsid_9302ede825f6415a9d742824e882b8d8",
+          "dsid_39ce4410a60a4f2e8d36051312d6a86a",
+          "dsid_d2570b4da42d4fa1aa88e2e5fcee5a25",
+          "dsid_a4ea506f666045f28ddb498ad00a0cbe",
+          "dsid_1067e29185044f568bd40d6ea29a6370",
+          "dsid_4ad712ef9d1b4ae8a47d3b5fec7172af",
+          "dsid_bed396ff9b9241218fbb1d21dbea0e7e",
+          "dsid_e2a4f944b211490b81c1b0f53d936ed5",
+          "dsid_ebc3b7e437de4abcb2fe2a8b1f121825",
+          "dsid_1067e29185044f568bd40d6ea29a6370",
+          "dsid_858fd59a63d64f5e81a2b8482ba64dbf",
+          "dsid_78fcd790698f470b80292eb24b983908",
+          "dsid_dbca2b1d8fe443f3b4bfd02440f70270",
+          "dsid_cab258cf54f64d9a9585b76a032bb0a2",
+          "dsid_05129f312d374ba59d24975d364c338e",
+          "dsid_be2b1f604113485ca9f7738f72beffc4",
+          "dsid_fe0a55ec1e064a3daa05573df4a391b6",
+          "dsid_4805c25934594a78af51106e910c7375",
+          "dsid_f952b60df24d4736b831a643993aee67",
+          "dsid_7a9a000c24a14ce1b616bed8486fe0e6",
+          "dsid_38a683331d0a433ebadcdca8e5cddbc5",
+          "dsid_e69f16b6f85844e995405d2d4d1709a0",
+          "dsid_c72fb1975eec4e3d8172a5927ccc2f53",
+          "dsid_fc3064fc944846e28b46c6d57a55cac1",
+          "dsid_330be20dd4224d8dad24eb633121ba06",
+          "dsid_9ce86f071cb6406ba6e15c21e3d83f06",
+          "dsid_e2555d1315bb458d9c79e75b357d8e8b",
+          "dsid_438f45425ab14447b28f31d520ef09ac",
+          "dsid_6fb5f40141cc4234bb0d05718fc95e22",
+          "dsid_7511095744e1450fafcb70417a748d07",
+          "dsid_b4be9a897bc642e8a873ad7c6ec92e55",
+          "dsid_c5aa2304cf9f42c09c5954a80f65ae32",
+          "dsid_497853e6d2364944b3230b2fc8ec9a8b",
+          "dsid_85c5ea51943441f880dc4e8d42cc713d",
+          "dsid_6994e741f262439a8815731e32b5701a",
+          "dsid_dc29174c3c6a4aba82630af581c4d772",
+          "dsid_2f7977c12e5043e59843c5ce3ee77407",
+          "dsid_10cc8b37e2bb4af7a7eec617d7f38e8d",
+          "dsid_b14389c133264becb0ed8ea3cbd26636",
+          "dsid_375eb171c20340dfb7917c74c769c76a",
+          "dsid_4d92fe667be64dd29af34040d210a8e3",
+          "dsid_3fdde0a0687c47ac93cbf2c51b184eef",
+          "dsid_fd2ec392758d4ab8a292a88a4d0fab96",
+          "dsid_2d54f1aabaf549c9b83b3aaf071acc92",
+          "dsid_6efa7c5f7d9e4b4ea564484501422f02",
+          "dsid_87fac4814b1c4b85ac3f407a0f628e98",
+          "dsid_c833abdd2f884b7189b6f89865165f86",
+          "dsid_84f0db17cb814fad99d1056d4945d5e1",
+          "dsid_cabcd97b80604882881e7c78ce00bd03",
+          "dsid_251632470e6c46f88d2d2eac14a27d0a",
+          "dsid_08aa10aebb6e4acda5701e1da325cb9a",
+          "dsid_dd54260aacfd467baa1df579794eaea9",
+          "dsid_016c8dd8fd86446da2250a207d38a372",
+          "dsid_9ce86f071cb6406ba6e15c21e3d83f06",
+          "dsid_93f2fefaac5c45919add4aa16699d52d",
+          "dsid_47e7fab3e2ed4e34a83a5e5ce80de95d",
+          "dsid_f546a78b40a14e9aaf022d65eeba2abf",
+          "dsid_38a683331d0a433ebadcdca8e5cddbc5",
+          "dsid_3896e122195448d991f8afb50566d19a",
+          "dsid_24bf08760e7c48d9bcc9de1283205566",
+          "dsid_39ce4410a60a4f2e8d36051312d6a86a",
+          "dsid_11e373a424cd42fc92c99cee505078fc",
+          "dsid_60ec511e64674ff592fce7803b73efdc",
+          "dsid_b92b6b191bc74c9584b1e4a74f101fbf",
+          "dsid_c5f318b6b1a14329ba0e996ad22b72f3",
+          "dsid_69124f39ea764305b331c9ed6aa728b6",
+          "dsid_03d4d808bb8c474794aed0b31532cbdd"
+        ],
+        "hit_chunk_ids": [
+          "dsid_ca717d1e8adf4736826c17972a6218a2::root::c_1",
+          "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e::sec_9::c_0",
+          "dsid_d003c4ee1e6f4cdd808a3136778f069d::root::c_3",
+          "dsid_7dce42b7af43494aa7100b020272bc43::root::c_0",
+          "dsid_93f2fefaac5c45919add4aa16699d52d::root::c_1",
+          "dsid_9302ede825f6415a9d742824e882b8d8::root::c_1",
+          "dsid_39ce4410a60a4f2e8d36051312d6a86a::sec_15::c_0",
+          "dsid_d2570b4da42d4fa1aa88e2e5fcee5a25::root::c_0",
+          "dsid_a4ea506f666045f28ddb498ad00a0cbe::root::c_2",
+          "dsid_1067e29185044f568bd40d6ea29a6370::root::c_1",
+          "dsid_4ad712ef9d1b4ae8a47d3b5fec7172af::root::c_1",
+          "dsid_bed396ff9b9241218fbb1d21dbea0e7e::root::c_0",
+          "dsid_e2a4f944b211490b81c1b0f53d936ed5::root::c_1",
+          "dsid_ebc3b7e437de4abcb2fe2a8b1f121825::root::c_0",
+          "dsid_1067e29185044f568bd40d6ea29a6370::root::c_0",
+          "dsid_858fd59a63d64f5e81a2b8482ba64dbf::sec_11::c_0",
+          "dsid_78fcd790698f470b80292eb24b983908::root::c_0",
+          "dsid_dbca2b1d8fe443f3b4bfd02440f70270::root::c_1",
+          "dsid_cab258cf54f64d9a9585b76a032bb0a2::root::c_0",
+          "dsid_05129f312d374ba59d24975d364c338e::root::c_0",
+          "dsid_be2b1f604113485ca9f7738f72beffc4::sec_6::c_0",
+          "dsid_fe0a55ec1e064a3daa05573df4a391b6::root::c_1",
+          "dsid_4805c25934594a78af51106e910c7375::root::c_0",
+          "dsid_f952b60df24d4736b831a643993aee67::sec_19::c_0",
+          "dsid_7a9a000c24a14ce1b616bed8486fe0e6::root::c_0",
+          "dsid_38a683331d0a433ebadcdca8e5cddbc5::root::c_1",
+          "dsid_e69f16b6f85844e995405d2d4d1709a0::root::c_0",
+          "dsid_c72fb1975eec4e3d8172a5927ccc2f53::root::c_0",
+          "dsid_fc3064fc944846e28b46c6d57a55cac1::root::c_0",
+          "dsid_330be20dd4224d8dad24eb633121ba06::sec_10::c_0",
+          "dsid_9ce86f071cb6406ba6e15c21e3d83f06::root::c_1",
+          "dsid_e2555d1315bb458d9c79e75b357d8e8b::sec_11::c_0",
+          "dsid_438f45425ab14447b28f31d520ef09ac::root::c_0",
+          "dsid_6fb5f40141cc4234bb0d05718fc95e22::root::c_0",
+          "dsid_7511095744e1450fafcb70417a748d07::root::c_1",
+          "dsid_b4be9a897bc642e8a873ad7c6ec92e55::root::c_0",
+          "dsid_c5aa2304cf9f42c09c5954a80f65ae32::sec_39::c_0",
+          "dsid_497853e6d2364944b3230b2fc8ec9a8b::root::c_0",
+          "dsid_85c5ea51943441f880dc4e8d42cc713d::sec_5::c_0",
+          "dsid_6994e741f262439a8815731e32b5701a::root::c_2",
+          "dsid_dc29174c3c6a4aba82630af581c4d772::root::c_2",
+          "dsid_2f7977c12e5043e59843c5ce3ee77407::root::c_0",
+          "dsid_10cc8b37e2bb4af7a7eec617d7f38e8d::root::c_3",
+          "dsid_b14389c133264becb0ed8ea3cbd26636::root::c_0",
+          "dsid_375eb171c20340dfb7917c74c769c76a::root::c_0",
+          "dsid_4d92fe667be64dd29af34040d210a8e3::root::c_1",
+          "dsid_3fdde0a0687c47ac93cbf2c51b184eef::root::c_0",
+          "dsid_fd2ec392758d4ab8a292a88a4d0fab96::root::c_5",
+          "dsid_2d54f1aabaf549c9b83b3aaf071acc92::sec_12::c_0",
+          "dsid_6efa7c5f7d9e4b4ea564484501422f02::root::c_2",
+          "dsid_87fac4814b1c4b85ac3f407a0f628e98::root::c_1",
+          "dsid_c833abdd2f884b7189b6f89865165f86::root::c_1",
+          "dsid_84f0db17cb814fad99d1056d4945d5e1::root::c_2",
+          "dsid_cabcd97b80604882881e7c78ce00bd03::root::c_0",
+          "dsid_251632470e6c46f88d2d2eac14a27d0a::root::c_3",
+          "dsid_08aa10aebb6e4acda5701e1da325cb9a::root::c_0",
+          "dsid_dd54260aacfd467baa1df579794eaea9::root::c_3",
+          "dsid_016c8dd8fd86446da2250a207d38a372::root::c_1",
+          "dsid_9ce86f071cb6406ba6e15c21e3d83f06::root::c_0",
+          "dsid_93f2fefaac5c45919add4aa16699d52d::root::c_0",
+          "dsid_47e7fab3e2ed4e34a83a5e5ce80de95d::root::c_4",
+          "dsid_f546a78b40a14e9aaf022d65eeba2abf::root::c_0",
+          "dsid_38a683331d0a433ebadcdca8e5cddbc5::root::c_0",
+          "dsid_3896e122195448d991f8afb50566d19a::sec_16::c_0",
+          "dsid_24bf08760e7c48d9bcc9de1283205566::root::c_0",
+          "dsid_39ce4410a60a4f2e8d36051312d6a86a::sec_5::c_0",
+          "dsid_11e373a424cd42fc92c99cee505078fc::root::c_1",
+          "dsid_60ec511e64674ff592fce7803b73efdc::sec_5::c_0",
+          "dsid_b92b6b191bc74c9584b1e4a74f101fbf::root::c_1",
+          "dsid_c5f318b6b1a14329ba0e996ad22b72f3::root::c_0",
+          "dsid_69124f39ea764305b331c9ed6aa728b6::sec_2::c_0",
+          "dsid_03d4d808bb8c474794aed0b31532cbdd::root::c_0"
+        ],
+        "retrieved_count": 72,
+        "jev_reranked": true,
+        "total_candidates": 352,
+        "layer2_hits": 0,
+        "timing_ms": 4059.97
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_c72fb1975eec4e3d8172a5927ccc2f53",
+        "section_id": "dsid_c72fb1975eec4e3d8172a5927ccc2f53::root",
+        "receipt_id": "rcpt_9d90ec738329",
+        "bytes_read": 6912,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_3c6da06cc109465fb66c7998023465a1",
+        "section_id": "dsid_3c6da06cc109465fb66c7998023465a1::root",
+        "receipt_id": "rcpt_4ca3a7a3acac",
+        "bytes_read": 8192,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e",
+        "section_id": "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e::root",
+        "receipt_id": "rcpt_9720ec29f57c",
+        "bytes_read": 8192,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_ca717d1e8adf4736826c17972a6218a2",
+        "section_id": "dsid_ca717d1e8adf4736826c17972a6218a2::root",
+        "receipt_id": "rcpt_a91131c90494",
+        "bytes_read": 8192,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_330be20dd4224d8dad24eb633121ba06",
+        "section_id": "dsid_330be20dd4224d8dad24eb633121ba06::root",
+        "receipt_id": "rcpt_4ac22313631a",
+        "bytes_read": 14164,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_f5f1d065990245869e766a148cc08b50",
+        "section_id": "dsid_f5f1d065990245869e766a148cc08b50::root",
+        "receipt_id": "rcpt_38dd9b43a43e",
+        "bytes_read": 15539,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_e2555d1315bb458d9c79e75b357d8e8b",
+        "section_id": "dsid_e2555d1315bb458d9c79e75b357d8e8b::root",
+        "receipt_id": "rcpt_3dde51d44211",
+        "bytes_read": 6666,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_ebc3b7e437de4abcb2fe2a8b1f121825",
+        "section_id": "dsid_ebc3b7e437de4abcb2fe2a8b1f121825::root",
+        "receipt_id": "rcpt_942530135859",
+        "bytes_read": 7610,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e",
+        "section_id": "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e::root",
+        "receipt_id": "rcpt_46e34e4b1cf3",
+        "bytes_read": 13437,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_ca717d1e8adf4736826c17972a6218a2",
+        "section_id": "dsid_ca717d1e8adf4736826c17972a6218a2::root",
+        "receipt_id": "rcpt_4332160a546e",
+        "bytes_read": 10396,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_817721e9216c43b499add55cb712c7ea",
+        "section_id": "dsid_817721e9216c43b499add55cb712c7ea::root",
+        "receipt_id": "rcpt_6dc3db9be114",
+        "bytes_read": 5768,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_87fac4814b1c4b85ac3f407a0f628e98",
+        "section_id": "dsid_87fac4814b1c4b85ac3f407a0f628e98::root",
+        "receipt_id": "rcpt_b14794efa6c0",
+        "bytes_read": 10983,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_f952b60df24d4736b831a643993aee67",
+        "section_id": "dsid_f952b60df24d4736b831a643993aee67::root",
+        "receipt_id": "rcpt_83613036f0f2",
+        "bytes_read": 12150,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_39ce4410a60a4f2e8d36051312d6a86a",
+        "section_id": "dsid_39ce4410a60a4f2e8d36051312d6a86a::root",
+        "receipt_id": "rcpt_44fd7869e213",
+        "bytes_read": 11262,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_93f2fefaac5c45919add4aa16699d52d",
+        "section_id": "dsid_93f2fefaac5c45919add4aa16699d52d::root",
+        "receipt_id": "rcpt_5a032df9f33f",
+        "bytes_read": 6599,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_7dce42b7af43494aa7100b020272bc43",
+        "section_id": "dsid_7dce42b7af43494aa7100b020272bc43::root",
+        "receipt_id": "rcpt_1ded852ffa18",
+        "bytes_read": 10775,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Find finance investigation procedures for QTD output token cost, rate cards, streaming undercounts, backfill and escalation.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 807,
+        "layer2_hits": 240,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "day-boundary",
+          "pct_zero_output",
+          "drilldowns",
+          "investigations",
+          "kpi",
+          "optimization",
+          "fp",
+          "output_tokens",
+          "undercounting",
+          "discontinuity",
+          "numerator",
+          "trend",
+          "movements",
+          "boundary",
+          "denominator",
+          "completeness",
+          "backfill_run_id",
+          "reporting",
+          "3161616300",
+          "unit_econ_backfill"
+        ],
+        "protected_seed_doc_ids": [
+          "dsid_d2570b4da42d4fa1aa88e2e5fcee5a25",
+          "dsid_c72fb1975eec4e3d8172a5927ccc2f53",
+          "dsid_4805c25934594a78af51106e910c7375",
+          "dsid_fee4a07c824d4a6f8de93fde8a348867",
+          "dsid_016c8dd8fd86446da2250a207d38a372"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "dsid_c72fb1975eec4e3d8172a5927ccc2f53",
+          "dsid_3c6da06cc109465fb66c7998023465a1",
+          "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e",
+          "dsid_ca717d1e8adf4736826c17972a6218a2",
+          "dsid_330be20dd4224d8dad24eb633121ba06",
+          "dsid_c429ebad07cb417ea848a755224d281e",
+          "dsid_817721e9216c43b499add55cb712c7ea",
+          "dsid_ebc3b7e437de4abcb2fe2a8b1f121825",
+          "dsid_e2555d1315bb458d9c79e75b357d8e8b",
+          "dsid_87fac4814b1c4b85ac3f407a0f628e98",
+          "dsid_fe0a55ec1e064a3daa05573df4a391b6",
+          "dsid_f5f1d065990245869e766a148cc08b50",
+          "dsid_3809baec7ccb45219ca7bbb223ae8dc4",
+          "dsid_e2a4f944b211490b81c1b0f53d936ed5",
+          "dsid_0922ede1ddbd43a996228dcc52752a8c",
+          "dsid_c27401ce3e7b4a67b9ab60bd0dde1ade",
+          "dsid_e1067cd822bc4f34a8d866c25c4926a2",
+          "dsid_9ce86f071cb6406ba6e15c21e3d83f06",
+          "dsid_24e2924cab774d79a36a3a83b5628994",
+          "dsid_d003c4ee1e6f4cdd808a3136778f069d",
+          "dsid_51663ebd207c45cdb78b21f3de9875a8",
+          "dsid_7511095744e1450fafcb70417a748d07",
+          "dsid_9302ede825f6415a9d742824e882b8d8",
+          "dsid_7dce42b7af43494aa7100b020272bc43",
+          "dsid_e0807b9b8d79484f8d7e048d6128dded",
+          "dsid_4ad712ef9d1b4ae8a47d3b5fec7172af",
+          "dsid_96405aad3a2a4ee88eff522b52cf1037",
+          "dsid_d1306b2d3ad84a6389b658ad47a60279",
+          "dsid_dbca2b1d8fe443f3b4bfd02440f70270",
+          "dsid_be2b1f604113485ca9f7738f72beffc4",
+          "dsid_0f2f305b93bc4af79d2c3f9e4c8c182b",
+          "dsid_ca717d1e8adf4736826c17972a6218a2",
+          "dsid_11def93067774c7291fad1d73a8fca99",
+          "dsid_0d70526ed8bc480a9e02f90f09120c9e",
+          "dsid_f9080816e97b42139b2fb8a6ec8d1e6f",
+          "dsid_ecc08196d0ea42c3882e0835668ddb1b",
+          "dsid_1d773a6169a44eb4b816a0fc9ee3b555",
+          "dsid_7884067ad3954b21a660d75d7a32d3e4",
+          "dsid_fa9b3a191fc24d26bb7f41b4e5020671",
+          "dsid_85304ab2d4194426b967efb2f81ed091",
+          "dsid_4afca321c21442b58a686a09c5986c68",
+          "dsid_cab258cf54f64d9a9585b76a032bb0a2",
+          "dsid_4aa2d6445a2f468298d86dc9d7dc0a0f",
+          "dsid_f5f1d065990245869e766a148cc08b50",
+          "dsid_f9080816e97b42139b2fb8a6ec8d1e6f",
+          "dsid_761081786c3047648dd36317bae278ec",
+          "dsid_bcd67a669cb849e7be3e6b8bf83a7008",
+          "dsid_481f8aa966ef4e9cb7ac356d0af2d21b",
+          "dsid_251632470e6c46f88d2d2eac14a27d0a",
+          "dsid_06f55ee1cb49434ba86b8db01c9a2853",
+          "dsid_bed396ff9b9241218fbb1d21dbea0e7e",
+          "dsid_3115121c62804064a447789d80e2f7ba",
+          "dsid_d2570b4da42d4fa1aa88e2e5fcee5a25",
+          "dsid_4805c25934594a78af51106e910c7375",
+          "dsid_1067e29185044f568bd40d6ea29a6370",
+          "dsid_8430e5b6eb3642da9e68924fa3b50577",
+          "dsid_c89df35ab15c4cf9b0af8fe861da4b9b",
+          "dsid_375eb171c20340dfb7917c74c769c76a",
+          "dsid_262c0e0b886d49ce8e0faf9ec5e294f8",
+          "dsid_f952b60df24d4736b831a643993aee67",
+          "dsid_fd2ec392758d4ab8a292a88a4d0fab96",
+          "dsid_9b6e4683de2d4e3693a3a2be5fee44c3",
+          "dsid_dd54260aacfd467baa1df579794eaea9",
+          "dsid_08aa10aebb6e4acda5701e1da325cb9a",
+          "dsid_dbca2b1d8fe443f3b4bfd02440f70270",
+          "dsid_c833abdd2f884b7189b6f89865165f86",
+          "dsid_447a67dce0454d63bce9c544f7fa2cd3",
+          "dsid_fee4a07c824d4a6f8de93fde8a348867",
+          "dsid_acb4770a5c49432e8abe233c95ab7df6",
+          "dsid_6efa7c5f7d9e4b4ea564484501422f02",
+          "dsid_4c9e0d24d5e84e1f9ab221f2a6a69c7c",
+          "dsid_7b09fab2bd6b4081abba0b40d083cba8"
+        ],
+        "hit_chunk_ids": [
+          "dsid_c72fb1975eec4e3d8172a5927ccc2f53::root::c_2",
+          "dsid_3c6da06cc109465fb66c7998023465a1::root::c_1",
+          "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e::sec_8::c_0",
+          "dsid_ca717d1e8adf4736826c17972a6218a2::root::c_3",
+          "dsid_330be20dd4224d8dad24eb633121ba06::sec_12::c_0",
+          "dsid_c429ebad07cb417ea848a755224d281e::root::c_1",
+          "dsid_817721e9216c43b499add55cb712c7ea::root::c_1",
+          "dsid_ebc3b7e437de4abcb2fe2a8b1f121825::root::c_0",
+          "dsid_e2555d1315bb458d9c79e75b357d8e8b::sec_8::c_0",
+          "dsid_87fac4814b1c4b85ac3f407a0f628e98::root::c_1",
+          "dsid_fe0a55ec1e064a3daa05573df4a391b6::root::c_0",
+          "dsid_f5f1d065990245869e766a148cc08b50::sec_30::c_0",
+          "dsid_3809baec7ccb45219ca7bbb223ae8dc4::root::c_1",
+          "dsid_e2a4f944b211490b81c1b0f53d936ed5::root::c_0",
+          "dsid_0922ede1ddbd43a996228dcc52752a8c::root::c_2",
+          "dsid_c27401ce3e7b4a67b9ab60bd0dde1ade::root::c_1",
+          "dsid_e1067cd822bc4f34a8d866c25c4926a2::root::c_1",
+          "dsid_9ce86f071cb6406ba6e15c21e3d83f06::root::c_1",
+          "dsid_24e2924cab774d79a36a3a83b5628994::root::c_0",
+          "dsid_d003c4ee1e6f4cdd808a3136778f069d::root::c_7",
+          "dsid_51663ebd207c45cdb78b21f3de9875a8::root::c_1",
+          "dsid_7511095744e1450fafcb70417a748d07::root::c_2",
+          "dsid_9302ede825f6415a9d742824e882b8d8::root::c_2",
+          "dsid_7dce42b7af43494aa7100b020272bc43::root::c_0",
+          "dsid_e0807b9b8d79484f8d7e048d6128dded::root::c_0",
+          "dsid_4ad712ef9d1b4ae8a47d3b5fec7172af::root::c_0",
+          "dsid_96405aad3a2a4ee88eff522b52cf1037::root::c_0",
+          "dsid_d1306b2d3ad84a6389b658ad47a60279::root::c_1",
+          "dsid_dbca2b1d8fe443f3b4bfd02440f70270::root::c_1",
+          "dsid_be2b1f604113485ca9f7738f72beffc4::sec_13::c_0",
+          "dsid_0f2f305b93bc4af79d2c3f9e4c8c182b::root::c_0",
+          "dsid_ca717d1e8adf4736826c17972a6218a2::root::c_2",
+          "dsid_11def93067774c7291fad1d73a8fca99::root::c_0",
+          "dsid_0d70526ed8bc480a9e02f90f09120c9e::root::c_0",
+          "dsid_f9080816e97b42139b2fb8a6ec8d1e6f::root::c_0",
+          "dsid_ecc08196d0ea42c3882e0835668ddb1b::root::c_1",
+          "dsid_1d773a6169a44eb4b816a0fc9ee3b555::root::c_2",
+          "dsid_7884067ad3954b21a660d75d7a32d3e4::root::c_0",
+          "dsid_fa9b3a191fc24d26bb7f41b4e5020671::root::c_3",
+          "dsid_85304ab2d4194426b967efb2f81ed091::root::c_1",
+          "dsid_4afca321c21442b58a686a09c5986c68::root::c_1",
+          "dsid_cab258cf54f64d9a9585b76a032bb0a2::root::c_1",
+          "dsid_4aa2d6445a2f468298d86dc9d7dc0a0f::root::c_1",
+          "dsid_f5f1d065990245869e766a148cc08b50::sec_15::c_0",
+          "dsid_f9080816e97b42139b2fb8a6ec8d1e6f::root::c_1",
+          "dsid_761081786c3047648dd36317bae278ec::root::c_0",
+          "dsid_bcd67a669cb849e7be3e6b8bf83a7008::root::c_1",
+          "dsid_481f8aa966ef4e9cb7ac356d0af2d21b::root::c_0",
+          "dsid_251632470e6c46f88d2d2eac14a27d0a::root::c_2",
+          "dsid_06f55ee1cb49434ba86b8db01c9a2853::root::c_0",
+          "dsid_bed396ff9b9241218fbb1d21dbea0e7e::root::c_0",
+          "dsid_3115121c62804064a447789d80e2f7ba::sec_28::c_0",
+          "dsid_d2570b4da42d4fa1aa88e2e5fcee5a25::root::c_0",
+          "dsid_4805c25934594a78af51106e910c7375::root::c_1",
+          "dsid_1067e29185044f568bd40d6ea29a6370::root::c_0",
+          "dsid_8430e5b6eb3642da9e68924fa3b50577::root::c_3",
+          "dsid_c89df35ab15c4cf9b0af8fe861da4b9b::root::c_2",
+          "dsid_375eb171c20340dfb7917c74c769c76a::root::c_0",
+          "dsid_262c0e0b886d49ce8e0faf9ec5e294f8::root::c_0",
+          "dsid_f952b60df24d4736b831a643993aee67::sec_15::c_0",
+          "dsid_fd2ec392758d4ab8a292a88a4d0fab96::root::c_5",
+          "dsid_9b6e4683de2d4e3693a3a2be5fee44c3::root::c_1",
+          "dsid_dd54260aacfd467baa1df579794eaea9::root::c_0",
+          "dsid_08aa10aebb6e4acda5701e1da325cb9a::root::c_0",
+          "dsid_dbca2b1d8fe443f3b4bfd02440f70270::root::c_3",
+          "dsid_c833abdd2f884b7189b6f89865165f86::root::c_2",
+          "dsid_447a67dce0454d63bce9c544f7fa2cd3::root::c_1",
+          "dsid_fee4a07c824d4a6f8de93fde8a348867::root::c_0",
+          "dsid_acb4770a5c49432e8abe233c95ab7df6::root::c_0",
+          "dsid_6efa7c5f7d9e4b4ea564484501422f02::root::c_0",
+          "dsid_4c9e0d24d5e84e1f9ab221f2a6a69c7c::root::c_1",
+          "dsid_7b09fab2bd6b4081abba0b40d083cba8::root::c_0"
+        ],
+        "timing_ms": 5069.16
+      },
+      {
+        "reason": "Locate named Finance methodology and ADR-034 cost attribution primary sources.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 352,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "numerator",
+          "allocated",
+          "marginal",
+          "idle",
+          "finance-owned",
+          "re-litigating",
+          "litigating",
+          "gpu_ms",
+          "confluence.redwoodinference.net",
+          "adr-034-unit-economics-cost-attribution-model",
+          "finance-aligned",
+          "card",
+          "qtd",
+          "finance",
+          "blended_cost_methodology_v1_2025-01-21.pdf",
+          "hourly",
+          "1m",
+          "display",
+          "inclusive",
+          "adopted"
+        ],
+        "protected_seed_doc_ids": [
+          "dsid_9302ede825f6415a9d742824e882b8d8",
+          "dsid_39ce4410a60a4f2e8d36051312d6a86a",
+          "dsid_7dce42b7af43494aa7100b020272bc43",
+          "dsid_d2570b4da42d4fa1aa88e2e5fcee5a25",
+          "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "dsid_ca717d1e8adf4736826c17972a6218a2",
+          "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e",
+          "dsid_d003c4ee1e6f4cdd808a3136778f069d",
+          "dsid_7dce42b7af43494aa7100b020272bc43",
+          "dsid_93f2fefaac5c45919add4aa16699d52d",
+          "dsid_9302ede825f6415a9d742824e882b8d8",
+          "dsid_39ce4410a60a4f2e8d36051312d6a86a",
+          "dsid_d2570b4da42d4fa1aa88e2e5fcee5a25",
+          "dsid_a4ea506f666045f28ddb498ad00a0cbe",
+          "dsid_1067e29185044f568bd40d6ea29a6370",
+          "dsid_4ad712ef9d1b4ae8a47d3b5fec7172af",
+          "dsid_bed396ff9b9241218fbb1d21dbea0e7e",
+          "dsid_e2a4f944b211490b81c1b0f53d936ed5",
+          "dsid_ebc3b7e437de4abcb2fe2a8b1f121825",
+          "dsid_1067e29185044f568bd40d6ea29a6370",
+          "dsid_858fd59a63d64f5e81a2b8482ba64dbf",
+          "dsid_78fcd790698f470b80292eb24b983908",
+          "dsid_dbca2b1d8fe443f3b4bfd02440f70270",
+          "dsid_cab258cf54f64d9a9585b76a032bb0a2",
+          "dsid_05129f312d374ba59d24975d364c338e",
+          "dsid_be2b1f604113485ca9f7738f72beffc4",
+          "dsid_fe0a55ec1e064a3daa05573df4a391b6",
+          "dsid_4805c25934594a78af51106e910c7375",
+          "dsid_f952b60df24d4736b831a643993aee67",
+          "dsid_7a9a000c24a14ce1b616bed8486fe0e6",
+          "dsid_38a683331d0a433ebadcdca8e5cddbc5",
+          "dsid_e69f16b6f85844e995405d2d4d1709a0",
+          "dsid_c72fb1975eec4e3d8172a5927ccc2f53",
+          "dsid_fc3064fc944846e28b46c6d57a55cac1",
+          "dsid_330be20dd4224d8dad24eb633121ba06",
+          "dsid_9ce86f071cb6406ba6e15c21e3d83f06",
+          "dsid_e2555d1315bb458d9c79e75b357d8e8b",
+          "dsid_438f45425ab14447b28f31d520ef09ac",
+          "dsid_6fb5f40141cc4234bb0d05718fc95e22",
+          "dsid_7511095744e1450fafcb70417a748d07",
+          "dsid_b4be9a897bc642e8a873ad7c6ec92e55",
+          "dsid_c5aa2304cf9f42c09c5954a80f65ae32",
+          "dsid_497853e6d2364944b3230b2fc8ec9a8b",
+          "dsid_85c5ea51943441f880dc4e8d42cc713d",
+          "dsid_6994e741f262439a8815731e32b5701a",
+          "dsid_dc29174c3c6a4aba82630af581c4d772",
+          "dsid_2f7977c12e5043e59843c5ce3ee77407",
+          "dsid_10cc8b37e2bb4af7a7eec617d7f38e8d",
+          "dsid_b14389c133264becb0ed8ea3cbd26636",
+          "dsid_375eb171c20340dfb7917c74c769c76a",
+          "dsid_4d92fe667be64dd29af34040d210a8e3",
+          "dsid_3fdde0a0687c47ac93cbf2c51b184eef",
+          "dsid_fd2ec392758d4ab8a292a88a4d0fab96",
+          "dsid_2d54f1aabaf549c9b83b3aaf071acc92",
+          "dsid_6efa7c5f7d9e4b4ea564484501422f02",
+          "dsid_87fac4814b1c4b85ac3f407a0f628e98",
+          "dsid_c833abdd2f884b7189b6f89865165f86",
+          "dsid_84f0db17cb814fad99d1056d4945d5e1",
+          "dsid_cabcd97b80604882881e7c78ce00bd03",
+          "dsid_251632470e6c46f88d2d2eac14a27d0a",
+          "dsid_08aa10aebb6e4acda5701e1da325cb9a",
+          "dsid_dd54260aacfd467baa1df579794eaea9",
+          "dsid_016c8dd8fd86446da2250a207d38a372",
+          "dsid_9ce86f071cb6406ba6e15c21e3d83f06",
+          "dsid_93f2fefaac5c45919add4aa16699d52d",
+          "dsid_47e7fab3e2ed4e34a83a5e5ce80de95d",
+          "dsid_f546a78b40a14e9aaf022d65eeba2abf",
+          "dsid_38a683331d0a433ebadcdca8e5cddbc5",
+          "dsid_3896e122195448d991f8afb50566d19a",
+          "dsid_24bf08760e7c48d9bcc9de1283205566",
+          "dsid_39ce4410a60a4f2e8d36051312d6a86a",
+          "dsid_11e373a424cd42fc92c99cee505078fc",
+          "dsid_60ec511e64674ff592fce7803b73efdc",
+          "dsid_b92b6b191bc74c9584b1e4a74f101fbf",
+          "dsid_c5f318b6b1a14329ba0e996ad22b72f3",
+          "dsid_69124f39ea764305b331c9ed6aa728b6",
+          "dsid_03d4d808bb8c474794aed0b31532cbdd"
+        ],
+        "hit_chunk_ids": [
+          "dsid_ca717d1e8adf4736826c17972a6218a2::root::c_1",
+          "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e::sec_9::c_0",
+          "dsid_d003c4ee1e6f4cdd808a3136778f069d::root::c_3",
+          "dsid_7dce42b7af43494aa7100b020272bc43::root::c_0",
+          "dsid_93f2fefaac5c45919add4aa16699d52d::root::c_1",
+          "dsid_9302ede825f6415a9d742824e882b8d8::root::c_1",
+          "dsid_39ce4410a60a4f2e8d36051312d6a86a::sec_15::c_0",
+          "dsid_d2570b4da42d4fa1aa88e2e5fcee5a25::root::c_0",
+          "dsid_a4ea506f666045f28ddb498ad00a0cbe::root::c_2",
+          "dsid_1067e29185044f568bd40d6ea29a6370::root::c_1",
+          "dsid_4ad712ef9d1b4ae8a47d3b5fec7172af::root::c_1",
+          "dsid_bed396ff9b9241218fbb1d21dbea0e7e::root::c_0",
+          "dsid_e2a4f944b211490b81c1b0f53d936ed5::root::c_1",
+          "dsid_ebc3b7e437de4abcb2fe2a8b1f121825::root::c_0",
+          "dsid_1067e29185044f568bd40d6ea29a6370::root::c_0",
+          "dsid_858fd59a63d64f5e81a2b8482ba64dbf::sec_11::c_0",
+          "dsid_78fcd790698f470b80292eb24b983908::root::c_0",
+          "dsid_dbca2b1d8fe443f3b4bfd02440f70270::root::c_1",
+          "dsid_cab258cf54f64d9a9585b76a032bb0a2::root::c_0",
+          "dsid_05129f312d374ba59d24975d364c338e::root::c_0",
+          "dsid_be2b1f604113485ca9f7738f72beffc4::sec_6::c_0",
+          "dsid_fe0a55ec1e064a3daa05573df4a391b6::root::c_1",
+          "dsid_4805c25934594a78af51106e910c7375::root::c_0",
+          "dsid_f952b60df24d4736b831a643993aee67::sec_19::c_0",
+          "dsid_7a9a000c24a14ce1b616bed8486fe0e6::root::c_0",
+          "dsid_38a683331d0a433ebadcdca8e5cddbc5::root::c_1",
+          "dsid_e69f16b6f85844e995405d2d4d1709a0::root::c_0",
+          "dsid_c72fb1975eec4e3d8172a5927ccc2f53::root::c_0",
+          "dsid_fc3064fc944846e28b46c6d57a55cac1::root::c_0",
+          "dsid_330be20dd4224d8dad24eb633121ba06::sec_10::c_0",
+          "dsid_9ce86f071cb6406ba6e15c21e3d83f06::root::c_1",
+          "dsid_e2555d1315bb458d9c79e75b357d8e8b::sec_11::c_0",
+          "dsid_438f45425ab14447b28f31d520ef09ac::root::c_0",
+          "dsid_6fb5f40141cc4234bb0d05718fc95e22::root::c_0",
+          "dsid_7511095744e1450fafcb70417a748d07::root::c_1",
+          "dsid_b4be9a897bc642e8a873ad7c6ec92e55::root::c_0",
+          "dsid_c5aa2304cf9f42c09c5954a80f65ae32::sec_39::c_0",
+          "dsid_497853e6d2364944b3230b2fc8ec9a8b::root::c_0",
+          "dsid_85c5ea51943441f880dc4e8d42cc713d::sec_5::c_0",
+          "dsid_6994e741f262439a8815731e32b5701a::root::c_2",
+          "dsid_dc29174c3c6a4aba82630af581c4d772::root::c_2",
+          "dsid_2f7977c12e5043e59843c5ce3ee77407::root::c_0",
+          "dsid_10cc8b37e2bb4af7a7eec617d7f38e8d::root::c_3",
+          "dsid_b14389c133264becb0ed8ea3cbd26636::root::c_0",
+          "dsid_375eb171c20340dfb7917c74c769c76a::root::c_0",
+          "dsid_4d92fe667be64dd29af34040d210a8e3::root::c_1",
+          "dsid_3fdde0a0687c47ac93cbf2c51b184eef::root::c_0",
+          "dsid_fd2ec392758d4ab8a292a88a4d0fab96::root::c_5",
+          "dsid_2d54f1aabaf549c9b83b3aaf071acc92::sec_12::c_0",
+          "dsid_6efa7c5f7d9e4b4ea564484501422f02::root::c_2",
+          "dsid_87fac4814b1c4b85ac3f407a0f628e98::root::c_1",
+          "dsid_c833abdd2f884b7189b6f89865165f86::root::c_1",
+          "dsid_84f0db17cb814fad99d1056d4945d5e1::root::c_2",
+          "dsid_cabcd97b80604882881e7c78ce00bd03::root::c_0",
+          "dsid_251632470e6c46f88d2d2eac14a27d0a::root::c_3",
+          "dsid_08aa10aebb6e4acda5701e1da325cb9a::root::c_0",
+          "dsid_dd54260aacfd467baa1df579794eaea9::root::c_3",
+          "dsid_016c8dd8fd86446da2250a207d38a372::root::c_1",
+          "dsid_9ce86f071cb6406ba6e15c21e3d83f06::root::c_0",
+          "dsid_93f2fefaac5c45919add4aa16699d52d::root::c_0",
+          "dsid_47e7fab3e2ed4e34a83a5e5ce80de95d::root::c_4",
+          "dsid_f546a78b40a14e9aaf022d65eeba2abf::root::c_0",
+          "dsid_38a683331d0a433ebadcdca8e5cddbc5::root::c_0",
+          "dsid_3896e122195448d991f8afb50566d19a::sec_16::c_0",
+          "dsid_24bf08760e7c48d9bcc9de1283205566::root::c_0",
+          "dsid_39ce4410a60a4f2e8d36051312d6a86a::sec_5::c_0",
+          "dsid_11e373a424cd42fc92c99cee505078fc::root::c_1",
+          "dsid_60ec511e64674ff592fce7803b73efdc::sec_5::c_0",
+          "dsid_b92b6b191bc74c9584b1e4a74f101fbf::root::c_1",
+          "dsid_c5f318b6b1a14329ba0e996ad22b72f3::root::c_0",
+          "dsid_69124f39ea764305b331c9ed6aa728b6::sec_2::c_0",
+          "dsid_03d4d808bb8c474794aed0b31532cbdd::root::c_0"
+        ],
+        "timing_ms": 4059.97
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6048,
+        "output": 265,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6313
+      },
+      {
+        "turn_index": 1,
+        "input": 7677,
+        "output": 664,
+        "cache_read": 5888,
+        "cache_write": 0,
+        "total_tokens": 14229
+      },
+      {
+        "turn_index": 2,
+        "input": 19731,
+        "output": 1815,
+        "cache_read": 13440,
+        "cache_write": 0,
+        "total_tokens": 34986
+      },
+      {
+        "turn_index": 3,
+        "input": 17094,
+        "output": 437,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 20731
+      },
+      {
+        "turn_index": 0,
+        "input": 2355,
+        "output": 538,
+        "cache_read": 33024,
+        "cache_write": 0,
+        "total_tokens": 35917
+      },
+      {
+        "turn_index": 1,
+        "input": 39055,
+        "output": 353,
+        "cache_read": 5888,
+        "cache_write": 0,
+        "total_tokens": 45296
+      },
+      {
+        "turn_index": 2,
+        "input": 10375,
+        "output": 2631,
+        "cache_read": 44800,
+        "cache_write": 0,
+        "total_tokens": 57806
+      },
+      {
+        "turn_index": 6,
+        "input": 16718,
+        "output": 2994,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 19712
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_9d90ec738329",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_c72fb1975eec4e3d8172a5927ccc2f53",
+      "doc_version": "dv_5f99c6f901",
+      "section_id": "dsid_c72fb1975eec4e3d8172a5927ccc2f53::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          6912
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "5f99c6f901a8"
+    },
+    {
+      "receipt_id": "rcpt_4ca3a7a3acac",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_3c6da06cc109465fb66c7998023465a1",
+      "doc_version": "dv_136047817a",
+      "section_id": "dsid_3c6da06cc109465fb66c7998023465a1::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8192
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": true,
+      "sha256_prefix": "f9367fa28b80"
+    },
+    {
+      "receipt_id": "rcpt_9720ec29f57c",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e",
+      "doc_version": "dv_cc5ec1b6a7",
+      "section_id": "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8192
+        ]
+      ],
+      "unread_child_section_ids": [
+        "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e::sec_15",
+        "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e::sec_21",
+        "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e::sec_22",
+        "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e::sec_27",
+        "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e::sec_28",
+        "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e::sec_29"
+      ],
+      "is_truncated": true,
+      "sha256_prefix": "3cb2ab03cb20"
+    },
+    {
+      "receipt_id": "rcpt_a91131c90494",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_ca717d1e8adf4736826c17972a6218a2",
+      "doc_version": "dv_0da494a35e",
+      "section_id": "dsid_ca717d1e8adf4736826c17972a6218a2::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8192
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": true,
+      "sha256_prefix": "726bdcd6b216"
+    },
+    {
+      "receipt_id": "rcpt_4ac22313631a",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_330be20dd4224d8dad24eb633121ba06",
+      "doc_version": "dv_c21f68cc97",
+      "section_id": "dsid_330be20dd4224d8dad24eb633121ba06::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          14164
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "c21f68cc9731"
+    },
+    {
+      "receipt_id": "rcpt_38dd9b43a43e",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_f5f1d065990245869e766a148cc08b50",
+      "doc_version": "dv_b35faba2fd",
+      "section_id": "dsid_f5f1d065990245869e766a148cc08b50::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          15539
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "b35faba2fd07"
+    },
+    {
+      "receipt_id": "rcpt_3dde51d44211",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_e2555d1315bb458d9c79e75b357d8e8b",
+      "doc_version": "dv_2551eeabe7",
+      "section_id": "dsid_e2555d1315bb458d9c79e75b357d8e8b::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          6666
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "2551eeabe7e9"
+    },
+    {
+      "receipt_id": "rcpt_942530135859",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_ebc3b7e437de4abcb2fe2a8b1f121825",
+      "doc_version": "dv_eaf70eae6b",
+      "section_id": "dsid_ebc3b7e437de4abcb2fe2a8b1f121825::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          7610
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "eaf70eae6b10"
+    },
+    {
+      "receipt_id": "rcpt_46e34e4b1cf3",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e",
+      "doc_version": "dv_cc5ec1b6a7",
+      "section_id": "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          13437
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "cc5ec1b6a789"
+    },
+    {
+      "receipt_id": "rcpt_4332160a546e",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_ca717d1e8adf4736826c17972a6218a2",
+      "doc_version": "dv_0da494a35e",
+      "section_id": "dsid_ca717d1e8adf4736826c17972a6218a2::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          10396
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "0da494a35e9b"
+    },
+    {
+      "receipt_id": "rcpt_6dc3db9be114",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_817721e9216c43b499add55cb712c7ea",
+      "doc_version": "dv_dc66286db7",
+      "section_id": "dsid_817721e9216c43b499add55cb712c7ea::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          5768
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "dc66286db752"
+    },
+    {
+      "receipt_id": "rcpt_b14794efa6c0",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_87fac4814b1c4b85ac3f407a0f628e98",
+      "doc_version": "dv_5dc8217ba9",
+      "section_id": "dsid_87fac4814b1c4b85ac3f407a0f628e98::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          10983
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "5dc8217ba911"
+    },
+    {
+      "receipt_id": "rcpt_83613036f0f2",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_f952b60df24d4736b831a643993aee67",
+      "doc_version": "dv_1cd2dd4618",
+      "section_id": "dsid_f952b60df24d4736b831a643993aee67::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          12150
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "1cd2dd461841"
+    },
+    {
+      "receipt_id": "rcpt_44fd7869e213",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_39ce4410a60a4f2e8d36051312d6a86a",
+      "doc_version": "dv_9f00615dc7",
+      "section_id": "dsid_39ce4410a60a4f2e8d36051312d6a86a::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          11262
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "9f00615dc708"
+    },
+    {
+      "receipt_id": "rcpt_5a032df9f33f",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_93f2fefaac5c45919add4aa16699d52d",
+      "doc_version": "dv_e7829e093c",
+      "section_id": "dsid_93f2fefaac5c45919add4aa16699d52d::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          6599
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "e7829e093c11"
+    },
+    {
+      "receipt_id": "rcpt_1ded852ffa18",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_7dce42b7af43494aa7100b020272bc43",
+      "doc_version": "dv_bb0c063b5c",
+      "section_id": "dsid_7dce42b7af43494aa7100b020272bc43::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          10775
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "bb0c063b5cd4"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_722382c91992468eb7bc75b5673b2c3c|fc_0761998f863277aa016b0eea8573c887d0a3d7c03c85beec11",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_722382c91992468eb7bc75b5673b2c3c|fc_0761998f863277aa016b0eea8573c887d0a3d7c03c85beec11",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_c72fb1975eec4e3d8172a5927ccc2f53",
+          "dsid_3c6da06cc109465fb66c7998023465a1",
+          "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e",
+          "dsid_ca717d1e8adf4736826c17972a6218a2",
+          "dsid_330be20dd4224d8dad24eb633121ba06",
+          "dsid_c429ebad07cb417ea848a755224d281e",
+          "dsid_817721e9216c43b499add55cb712c7ea",
+          "dsid_ebc3b7e437de4abcb2fe2a8b1f121825",
+          "dsid_e2555d1315bb458d9c79e75b357d8e8b",
+          "dsid_87fac4814b1c4b85ac3f407a0f628e98",
+          "dsid_fe0a55ec1e064a3daa05573df4a391b6",
+          "dsid_f5f1d065990245869e766a148cc08b50",
+          "dsid_3809baec7ccb45219ca7bbb223ae8dc4",
+          "dsid_e2a4f944b211490b81c1b0f53d936ed5",
+          "dsid_0922ede1ddbd43a996228dcc52752a8c",
+          "dsid_c27401ce3e7b4a67b9ab60bd0dde1ade",
+          "dsid_e1067cd822bc4f34a8d866c25c4926a2",
+          "dsid_9ce86f071cb6406ba6e15c21e3d83f06",
+          "dsid_24e2924cab774d79a36a3a83b5628994",
+          "dsid_d003c4ee1e6f4cdd808a3136778f069d",
+          "dsid_51663ebd207c45cdb78b21f3de9875a8",
+          "dsid_7511095744e1450fafcb70417a748d07",
+          "dsid_9302ede825f6415a9d742824e882b8d8",
+          "dsid_7dce42b7af43494aa7100b020272bc43",
+          "dsid_e0807b9b8d79484f8d7e048d6128dded",
+          "dsid_4ad712ef9d1b4ae8a47d3b5fec7172af",
+          "dsid_96405aad3a2a4ee88eff522b52cf1037",
+          "dsid_d1306b2d3ad84a6389b658ad47a60279",
+          "dsid_dbca2b1d8fe443f3b4bfd02440f70270",
+          "dsid_be2b1f604113485ca9f7738f72beffc4",
+          "dsid_0f2f305b93bc4af79d2c3f9e4c8c182b",
+          "dsid_11def93067774c7291fad1d73a8fca99",
+          "dsid_0d70526ed8bc480a9e02f90f09120c9e",
+          "dsid_f9080816e97b42139b2fb8a6ec8d1e6f",
+          "dsid_ecc08196d0ea42c3882e0835668ddb1b",
+          "dsid_1d773a6169a44eb4b816a0fc9ee3b555",
+          "dsid_7884067ad3954b21a660d75d7a32d3e4",
+          "dsid_fa9b3a191fc24d26bb7f41b4e5020671",
+          "dsid_85304ab2d4194426b967efb2f81ed091",
+          "dsid_4afca321c21442b58a686a09c5986c68",
+          "dsid_cab258cf54f64d9a9585b76a032bb0a2",
+          "dsid_4aa2d6445a2f468298d86dc9d7dc0a0f",
+          "dsid_761081786c3047648dd36317bae278ec",
+          "dsid_bcd67a669cb849e7be3e6b8bf83a7008",
+          "dsid_481f8aa966ef4e9cb7ac356d0af2d21b",
+          "dsid_251632470e6c46f88d2d2eac14a27d0a",
+          "dsid_06f55ee1cb49434ba86b8db01c9a2853",
+          "dsid_bed396ff9b9241218fbb1d21dbea0e7e",
+          "dsid_3115121c62804064a447789d80e2f7ba",
+          "dsid_d2570b4da42d4fa1aa88e2e5fcee5a25",
+          "dsid_4805c25934594a78af51106e910c7375",
+          "dsid_1067e29185044f568bd40d6ea29a6370",
+          "dsid_8430e5b6eb3642da9e68924fa3b50577",
+          "dsid_c89df35ab15c4cf9b0af8fe861da4b9b",
+          "dsid_375eb171c20340dfb7917c74c769c76a",
+          "dsid_262c0e0b886d49ce8e0faf9ec5e294f8",
+          "dsid_f952b60df24d4736b831a643993aee67",
+          "dsid_fd2ec392758d4ab8a292a88a4d0fab96",
+          "dsid_9b6e4683de2d4e3693a3a2be5fee44c3",
+          "dsid_dd54260aacfd467baa1df579794eaea9",
+          "dsid_08aa10aebb6e4acda5701e1da325cb9a",
+          "dsid_c833abdd2f884b7189b6f89865165f86",
+          "dsid_447a67dce0454d63bce9c544f7fa2cd3",
+          "dsid_fee4a07c824d4a6f8de93fde8a348867",
+          "dsid_acb4770a5c49432e8abe233c95ab7df6",
+          "dsid_6efa7c5f7d9e4b4ea564484501422f02",
+          "dsid_4c9e0d24d5e84e1f9ab221f2a6a69c7c",
+          "dsid_7b09fab2bd6b4081abba0b40d083cba8"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/68 | snapshot=snap_enterpriserag_bench_full512k_83317781ec | profile=adaptive_hybrid | raw_hits=72 (pool=807) | mode=SORT_ONLY | jev_reranked=true | 5069.16ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=72 | distinct_docs=68 | candidate_pool=807 | Adv"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_2a7c1d64f3514e2a94193b3c00f9e533|fc_0761998f863277aa016b0eea8e509087d09abc127c803b9fab",
+          "name": "read_node",
+          "docId": "dsid_c72fb1975eec4e3d8172a5927ccc2f53",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_6940cfa3af0041f7a8ec9d9411f43146|fc_0761998f863277aa016b0eea933d5487d0a45aa60267d710e0",
+          "name": "read_node",
+          "docId": "dsid_3c6da06cc109465fb66c7998023465a1",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_f0357afaad584c159d1c9e4b5c4ba517|fc_0761998f863277aa016b0eea933d5487d0924c27e9fd40db04",
+          "name": "read_node",
+          "docId": "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_1bd3cd480e9547d4ab6dffc3a12d4f19|fc_0761998f863277aa016b0eea933d5487d0b03ac4e43d430735",
+          "name": "read_node",
+          "docId": "dsid_ca717d1e8adf4736826c17972a6218a2",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_caf0adfcdfcd4676ae66c25ae79edcbf|fc_0761998f863277aa016b0eea933d5487d097422ce3fb6928f0",
+          "name": "read_node",
+          "docId": "dsid_330be20dd4224d8dad24eb633121ba06",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_2bb3f5a2d5eb46d29f56003f99f6e3b2|fc_0761998f863277aa016b0eea933d5487d0815b3d7f0d882cf7",
+          "name": "read_node",
+          "docId": "dsid_f5f1d065990245869e766a148cc08b50",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_e82a97c3d6be449a9f35fccfcf96b108|fc_0761998f863277aa016b0eea933d5487d0ae60794b022d938d",
+          "name": "read_node",
+          "docId": "dsid_e2555d1315bb458d9c79e75b357d8e8b",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_71d2d56138f04529820f8d4a9cb91ad1|fc_0761998f863277aa016b0eea933d5887d0ad071cef2f3a8e2b",
+          "name": "read_node",
+          "docId": "dsid_ebc3b7e437de4abcb2fe2a8b1f121825",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_2a7c1d64f3514e2a94193b3c00f9e533|fc_0761998f863277aa016b0eea8e509087d09abc127c803b9fab",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_c72fb1975eec4e3d8172a5927ccc2f53"
+        ],
+        "receiptIds": [
+          "rcpt_9d90ec738329"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_c72fb1975eec4e3d8172a5927ccc2f53 \"Backfill 2025 Q1 unit economics aggregates for Finance QTD reporting\" | path=\"Backfill 2025 Q1 unit economics aggregates for Finance QTD reporting\"]\n[ReadReceipt: rcpt_9d90ec738329 | doc_cite=[dsid_c72fb1975eec4e3d8172a5927"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_6940cfa3af0041f7a8ec9d9411f43146|fc_0761998f863277aa016b0eea933d5487d0a45aa60267d710e0",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_3c6da06cc109465fb66c7998023465a1"
+        ],
+        "receiptIds": [
+          "rcpt_4ca3a7a3acac"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_3c6da06cc109465fb66c7998023465a1 \"Billing discrepancy: output token counts lower than customer tracking (streaming responses)\" | path=\"Billing discrepancy: output token counts lower than customer tracking (streaming responses)\"]\n[ReadReceipt: rcpt_4ca3a7a3a"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_f0357afaad584c159d1c9e4b5c4ba517|fc_0761998f863277aa016b0eea933d5487d0924c27e9fd40db04",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e"
+        ],
+        "receiptIds": [
+          "rcpt_9720ec29f57c"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_1cdeab0ff7e54b34a0f7e3b28d91427e \"Unit Economics Dashboard: Metrics and Definitions (Canonical Dictionary)\" | path=\"Unit Economics Dashboard: Metrics and Definitions (Canonical Dictionary)\"]\n[ReadReceipt: rcpt_9720ec29f57c | doc_cite=[dsid_1cdeab0ff7e54b34a"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_1bd3cd480e9547d4ab6dffc3a12d4f19|fc_0761998f863277aa016b0eea933d5487d0b03ac4e43d430735",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_ca717d1e8adf4736826c17972a6218a2"
+        ],
+        "receiptIds": [
+          "rcpt_a91131c90494"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_ca717d1e8adf4736826c17972a6218a2 \"Define blended cost per 1M output tokens (finance-aligned) + reconciliation process\" | path=\"Define blended cost per 1M output tokens (finance-aligned) + reconciliation process\"]\n[ReadReceipt: rcpt_a91131c90494 | doc_cite=["
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_caf0adfcdfcd4676ae66c25ae79edcbf|fc_0761998f863277aa016b0eea933d5487d097422ce3fb6928f0",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_330be20dd4224d8dad24eb633121ba06"
+        ],
+        "receiptIds": [
+          "rcpt_4ac22313631a"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_330be20dd4224d8dad24eb633121ba06 \"On-call guide: Investigating Unit Economics dashboard discrepancies\" | path=\"On-call guide: Investigating Unit Economics dashboard discrepancies\"]\n[ReadReceipt: rcpt_4ac22313631a | doc_cite=[dsid_330be20dd4224d8dad24eb63312"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_2bb3f5a2d5eb46d29f56003f99f6e3b2|fc_0761998f863277aa016b0eea933d5487d0815b3d7f0d882cf7",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_f5f1d065990245869e766a148cc08b50"
+        ],
+        "receiptIds": [
+          "rcpt_38dd9b43a43e"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_f5f1d065990245869e766a148cc08b50 \"Data quality investigation: missing / under-counted output tokens (streaming)\" | path=\"Data quality investigation: missing / under-counted output tokens (streaming)\"]\n[ReadReceipt: rcpt_38dd9b43a43e | doc_cite=[dsid_f5f1d06"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_e82a97c3d6be449a9f35fccfcf96b108|fc_0761998f863277aa016b0eea933d5487d0ae60794b022d938d",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_e2555d1315bb458d9c79e75b357d8e8b"
+        ],
+        "receiptIds": [
+          "rcpt_3dde51d44211"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_e2555d1315bb458d9c79e75b357d8e8b \"Oncall runbook + playbook docs for Unit Economics dashboard/pipeline (link from alerts)\" | path=\"Oncall runbook + playbook docs for Unit Economics dashboard/pipeline (link from alerts)\"]\n[ReadReceipt: rcpt_3dde51d44211 | do"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_71d2d56138f04529820f8d4a9cb91ad1|fc_0761998f863277aa016b0eea933d5887d0ad071cef2f3a8e2b",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_ebc3b7e437de4abcb2fe2a8b1f121825"
+        ],
+        "receiptIds": [
+          "rcpt_942530135859"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_ebc3b7e437de4abcb2fe2a8b1f121825 \"finance\" | path=\"finance\"]\n[ReadReceipt: rcpt_942530135859 | doc_cite=[dsid_ebc3b7e437de4abcb2fe2a8b1f121825#L1-L118] | ranges=[[0,7610]] | bytes=7610 | sha256=eaf70eae6b10 | truncated=false | cite=[dsid_ebc3b7e437de4abcb2f"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "## Start with the two sides of the KPI\n\n**Blended $/1M output tokens = allocated inference cost ÷ attributed output tokens × 1 million.** A higher numerator can reflect a rate-card or allocation change; a lower denominator can make the KPI look worse even if cost has not changed. Compare both separately for the same period and slices—not just the headline ratio. The denominator includes streaming, non-streaming and model-generated tool-call output; it excludes input, embedding and rerank tokens. [dsid_1cdeab0ff7e54b34a0f7e3b28d91427e#L12-L74]\n\n### 1. Establish a comparable baseline\n\n- Confirm "
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nRead the unread portions of the partial documents, especially the canonical dictionary and reconciliation ticket, for remaining thresholds, qualifications and sign-off details. Inspect the streaming "
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_7d7f268a70cd4caf8b74e0282b267030|fc_0b0be699f8c5f5dc016b0eeaaca22487d0bed6f55b0f8cccce",
+          "name": "read_node",
+          "docId": "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_07596e1b9c8b4b8988f89826c56ca522|fc_0b0be699f8c5f5dc016b0eeaafcd5887d0a4deb1a6d7304aa4",
+          "name": "read_node",
+          "docId": "dsid_ca717d1e8adf4736826c17972a6218a2",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_913ee2b73b8c48dd88572082f23c7e9b|fc_0b0be699f8c5f5dc016b0eeaafcd5887d09c08bce6a01b5c9e",
+          "name": "read_node",
+          "docId": "dsid_817721e9216c43b499add55cb712c7ea",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_77fc1be4a36748d48991dd078e1084e0|fc_0b0be699f8c5f5dc016b0eeaafcd5887d092358b01c1ff296a",
+          "name": "read_node",
+          "docId": "dsid_87fac4814b1c4b85ac3f407a0f628e98",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_7599a3e893e5484480054113cca5e252|fc_0b0be699f8c5f5dc016b0eeaafcd5887d0976a62098a086c93",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_7d7f268a70cd4caf8b74e0282b267030|fc_0b0be699f8c5f5dc016b0eeaaca22487d0bed6f55b0f8cccce",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e"
+        ],
+        "receiptIds": [
+          "rcpt_46e34e4b1cf3"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_1cdeab0ff7e54b34a0f7e3b28d91427e \"Unit Economics Dashboard: Metrics and Definitions (Canonical Dictionary)\" | path=\"Unit Economics Dashboard: Metrics and Definitions (Canonical Dictionary)\"]\n[ReadReceipt: rcpt_46e34e4b1cf3 | doc_cite=[dsid_1cdeab0ff7e54b34a"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_07596e1b9c8b4b8988f89826c56ca522|fc_0b0be699f8c5f5dc016b0eeaafcd5887d0a4deb1a6d7304aa4",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_ca717d1e8adf4736826c17972a6218a2"
+        ],
+        "receiptIds": [
+          "rcpt_4332160a546e"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_ca717d1e8adf4736826c17972a6218a2 \"Define blended cost per 1M output tokens (finance-aligned) + reconciliation process\" | path=\"Define blended cost per 1M output tokens (finance-aligned) + reconciliation process\"]\n[ReadReceipt: rcpt_4332160a546e | doc_cite=["
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_913ee2b73b8c48dd88572082f23c7e9b|fc_0b0be699f8c5f5dc016b0eeaafcd5887d09c08bce6a01b5c9e",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_817721e9216c43b499add55cb712c7ea"
+        ],
+        "receiptIds": [
+          "rcpt_6dc3db9be114"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_817721e9216c43b499add55cb712c7ea \"Streaming retry idempotency: prevent half-counted stream tokens across Hosted/Dedicated/Private\" | path=\"Streaming retry idempotency: prevent half-counted stream tokens across Hosted/Dedicated/Private\"]\n[ReadReceipt: rcpt_6"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_77fc1be4a36748d48991dd078e1084e0|fc_0b0be699f8c5f5dc016b0eeaafcd5887d092358b01c1ff296a",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_87fac4814b1c4b85ac3f407a0f628e98"
+        ],
+        "receiptIds": [
+          "rcpt_b14794efa6c0"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_87fac4814b1c4b85ac3f407a0f628e98 \"Unit Economics dashboard — readiness for quarterly KPI reporting + data quality risks\" | path=\"Unit Economics dashboard — readiness for quarterly KPI reporting + data quality risks\"]\n[ReadReceipt: rcpt_b14794efa6c0 | doc_ci"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_7599a3e893e5484480054113cca5e252|fc_0b0be699f8c5f5dc016b0eeaafcd5887d0976a62098a086c93",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_ca717d1e8adf4736826c17972a6218a2",
+          "dsid_1cdeab0ff7e54b34a0f7e3b28d91427e",
+          "dsid_d003c4ee1e6f4cdd808a3136778f069d",
+          "dsid_7dce42b7af43494aa7100b020272bc43",
+          "dsid_93f2fefaac5c45919add4aa16699d52d",
+          "dsid_9302ede825f6415a9d742824e882b8d8",
+          "dsid_39ce4410a60a4f2e8d36051312d6a86a",
+          "dsid_d2570b4da42d4fa1aa88e2e5fcee5a25",
+          "dsid_a4ea506f666045f28ddb498ad00a0cbe",
+          "dsid_1067e29185044f568bd40d6ea29a6370",
+          "dsid_4ad712ef9d1b4ae8a47d3b5fec7172af",
+          "dsid_bed396ff9b9241218fbb1d21dbea0e7e",
+          "dsid_e2a4f944b211490b81c1b0f53d936ed5",
+          "dsid_ebc3b7e437de4abcb2fe2a8b1f121825",
+          "dsid_858fd59a63d64f5e81a2b8482ba64dbf",
+          "dsid_78fcd790698f470b80292eb24b983908",
+          "dsid_dbca2b1d8fe443f3b4bfd02440f70270",
+          "dsid_cab258cf54f64d9a9585b76a032bb0a2",
+          "dsid_05129f312d374ba59d24975d364c338e",
+          "dsid_be2b1f604113485ca9f7738f72beffc4",
+          "dsid_fe0a55ec1e064a3daa05573df4a391b6",
+          "dsid_4805c25934594a78af51106e910c7375",
+          "dsid_f952b60df24d4736b831a643993aee67",
+          "dsid_7a9a000c24a14ce1b616bed8486fe0e6",
+          "dsid_38a683331d0a433ebadcdca8e5cddbc5",
+          "dsid_e69f16b6f85844e995405d2d4d1709a0",
+          "dsid_c72fb1975eec4e3d8172a5927ccc2f53",
+          "dsid_fc3064fc944846e28b46c6d57a55cac1",
+          "dsid_330be20dd4224d8dad24eb633121ba06",
+          "dsid_9ce86f071cb6406ba6e15c21e3d83f06",
+          "dsid_e2555d1315bb458d9c79e75b357d8e8b",
+          "dsid_438f45425ab14447b28f31d520ef09ac",
+          "dsid_6fb5f40141cc4234bb0d05718fc95e22",
+          "dsid_7511095744e1450fafcb70417a748d07",
+          "dsid_b4be9a897bc642e8a873ad7c6ec92e55",
+          "dsid_c5aa2304cf9f42c09c5954a80f65ae32",
+          "dsid_497853e6d2364944b3230b2fc8ec9a8b",
+          "dsid_85c5ea51943441f880dc4e8d42cc713d",
+          "dsid_6994e741f262439a8815731e32b5701a",
+          "dsid_dc29174c3c6a4aba82630af581c4d772",
+          "dsid_2f7977c12e5043e59843c5ce3ee77407",
+          "dsid_10cc8b37e2bb4af7a7eec617d7f38e8d",
+          "dsid_b14389c133264becb0ed8ea3cbd26636",
+          "dsid_375eb171c20340dfb7917c74c769c76a",
+          "dsid_4d92fe667be64dd29af34040d210a8e3",
+          "dsid_3fdde0a0687c47ac93cbf2c51b184eef",
+          "dsid_fd2ec392758d4ab8a292a88a4d0fab96",
+          "dsid_2d54f1aabaf549c9b83b3aaf071acc92",
+          "dsid_6efa7c5f7d9e4b4ea564484501422f02",
+          "dsid_87fac4814b1c4b85ac3f407a0f628e98",
+          "dsid_c833abdd2f884b7189b6f89865165f86",
+          "dsid_84f0db17cb814fad99d1056d4945d5e1",
+          "dsid_cabcd97b80604882881e7c78ce00bd03",
+          "dsid_251632470e6c46f88d2d2eac14a27d0a",
+          "dsid_08aa10aebb6e4acda5701e1da325cb9a",
+          "dsid_dd54260aacfd467baa1df579794eaea9",
+          "dsid_016c8dd8fd86446da2250a207d38a372",
+          "dsid_47e7fab3e2ed4e34a83a5e5ce80de95d",
+          "dsid_f546a78b40a14e9aaf022d65eeba2abf",
+          "dsid_3896e122195448d991f8afb50566d19a",
+          "dsid_24bf08760e7c48d9bcc9de1283205566",
+          "dsid_11e373a424cd42fc92c99cee505078fc",
+          "dsid_60ec511e64674ff592fce7803b73efdc",
+          "dsid_b92b6b191bc74c9584b1e4a74f101fbf",
+          "dsid_c5f318b6b1a14329ba0e996ad22b72f3",
+          "dsid_69124f39ea764305b331c9ed6aa728b6",
+          "dsid_03d4d808bb8c474794aed0b31532cbdd"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/67 | snapshot=snap_enterpriserag_bench_full512k_83317781ec | profile=adaptive_hybrid | raw_hits=72 (pool=352) | mode=SORT_ONLY | jev_reranked=true | 4059.97ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=72 | distinct_docs=67 | candidate_pool=352 | Adv"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_deff24b5c6304b919a437e670dc71c43|fc_0874c9b35ab3734c016b0eeab616e487d0a1d468bb8161e826",
+          "name": "read_node",
+          "docId": "dsid_f952b60df24d4736b831a643993aee67",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_eb27c64ea138457ab11c185f562eae4f|fc_0874c9b35ab3734c016b0eeab850ec87d0b46a6858e6728c6b",
+          "name": "read_node",
+          "docId": "dsid_39ce4410a60a4f2e8d36051312d6a86a",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_74472e5faed64810800a26d2d6867e8e|fc_0874c9b35ab3734c016b0eeab850ec87d0b528d7e696c022f6",
+          "name": "read_node",
+          "docId": "dsid_93f2fefaac5c45919add4aa16699d52d",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_0199f93b2980473aa226ec68f3278c7d|fc_0874c9b35ab3734c016b0eeab850ec87d0be63e37cda0e8136",
+          "name": "read_node",
+          "docId": "dsid_7dce42b7af43494aa7100b020272bc43",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_deff24b5c6304b919a437e670dc71c43|fc_0874c9b35ab3734c016b0eeab616e487d0a1d468bb8161e826",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_f952b60df24d4736b831a643993aee67"
+        ],
+        "receiptIds": [
+          "rcpt_83613036f0f2"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_f952b60df24d4736b831a643993aee67 \"Blended Cost Methodology v1 (Unit Economics Dashboard)\" | path=\"Blended Cost Methodology v1 (Unit Economics Dashboard)\"]\n[ReadReceipt: rcpt_83613036f0f2 | doc_cite=[dsid_f952b60df24d4736b831a643993aee67#L1-L230] | ranges=[["
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_eb27c64ea138457ab11c185f562eae4f|fc_0874c9b35ab3734c016b0eeab850ec87d0b46a6858e6728c6b",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_39ce4410a60a4f2e8d36051312d6a86a"
+        ],
+        "receiptIds": [
+          "rcpt_44fd7869e213"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_39ce4410a60a4f2e8d36051312d6a86a \"ADR-034: Unit Economics Cost Attribution Model (Blended $/1M Output Tokens)\" | path=\"ADR-034: Unit Economics Cost Attribution Model (Blended $/1M Output Tokens)\"]\n[ReadReceipt: rcpt_44fd7869e213 | doc_cite=[dsid_39ce4410a60"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_74472e5faed64810800a26d2d6867e8e|fc_0874c9b35ab3734c016b0eeab850ec87d0b528d7e696c022f6",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_93f2fefaac5c45919add4aa16699d52d"
+        ],
+        "receiptIds": [
+          "rcpt_5a032df9f33f"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_93f2fefaac5c45919add4aa16699d52d \"Rate card source + update cadence (GPU hourly costs) for Unit Economics dashboard\" | path=\"Rate card source + update cadence (GPU hourly costs) for Unit Economics dashboard\"]\n[ReadReceipt: rcpt_5a032df9f33f | doc_cite=[dsid"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_0199f93b2980473aa226ec68f3278c7d|fc_0874c9b35ab3734c016b0eeab850ec87d0be63e37cda0e8136",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_7dce42b7af43494aa7100b020272bc43"
+        ],
+        "receiptIds": [
+          "rcpt_1ded852ffa18"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_7dce42b7af43494aa7100b020272bc43 \"Unit Economics dashboard: Finance sign-off on blended $/1M output tokens (v1 methodology)\" | path=\"Unit Economics dashboard: Finance sign-off on blended $/1M output tokens (v1 methodology)\"]\n[ReadReceipt: rcpt_1ded852ffa18 "
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "## Triage the numerator and denominator separately\n\n**Blended $/1M output tokens = allocated inference cost ÷ attributed output tokens × 1,000,000.** A rate-card or allocation change can raise the numerator; a streaming undercount can lower the denominator and **artificially inflate** the KPI. A real change in utilization or traffic mix can also move it, even when neither is broken. [dsid_1cdeab0ff7e54b34a0f7e3b28d91427e#L12-L34] [dsid_f952b60df24d4736b831a643993aee67#L48-L58]\n\n### 1. Establish a like-for-like QTD baseline\n\n- Record the exact reporting window, filters, Finance versus live view"
+    }
+  ]
+}

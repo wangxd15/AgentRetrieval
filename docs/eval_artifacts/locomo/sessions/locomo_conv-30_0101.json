@@ -1,0 +1,1236 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "locomo",
+  "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/locomo/snap_locomo_v11_r2_08345fe54d",
+  "query_id": "locomo_conv-30_0101",
+  "eval_track": "ACCURACY_EXACT",
+  "question": "What did Jon take a trip to Barcelona for?",
+  "final_answer_text": "\\boxed{Insufficient evidence}\n\nJon said he took a trip to **Rome** to clear his mind, but the source does not identify it as a trip to Barcelona. [conv-30__session_15#L1-L7]",
+  "wall_clock_ms": 64164,
+  "aborted_or_timed_out": false,
+  "turn_count": 9,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 168634,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 1396,
+    "max_search_calls": 8,
+    "used_search_calls": 4,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 30246,
+    "max_jev_calls": 32,
+    "used_jev_calls": 3,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 64233
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 2,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 1,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 0,
+    "cleanFinalizerAccepted": 0,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 12,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Identify Jon's Barcelona trip purpose in primary conversation.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "purpose",
+            "qi_text": "Jon trip Barcelona"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-30__session_18",
+          "conv-30__session_18",
+          "conv-30__session_2",
+          "conv-30__session_1",
+          "conv-30__session_12",
+          "conv-30__session_15",
+          "conv-30__session_7",
+          "conv-30__session_3",
+          "conv-30__session_5",
+          "conv-30__session_9",
+          "conv-30__session_10",
+          "conv-30__session_11",
+          "conv-30__session_19",
+          "conv-30__session_17",
+          "conv-30__session_14",
+          "conv-30__session_6",
+          "conv-30__session_8",
+          "conv-30__session_13",
+          "conv-30__session_1",
+          "conv-30__session_7",
+          "conv-30__session_3",
+          "conv-30__session_15",
+          "conv-30__session_9",
+          "conv-30__session_12",
+          "conv-30__session_2"
+        ],
+        "hit_chunk_ids": [
+          "conv-30__session_18::qa_10::c_0",
+          "conv-30__session_18::qa_2::c_0",
+          "conv-30__session_2::qa_3::c_0",
+          "conv-30__session_1::qa_9::c_0",
+          "conv-30__session_12::root::c_0",
+          "conv-30__session_15::qa_3::c_0",
+          "conv-30__session_7::qa_1::c_0",
+          "conv-30__session_3::qa_5::c_0",
+          "conv-30__session_5::qa_10::c_0",
+          "conv-30__session_9::qa_1::c_0",
+          "conv-30__session_10::qa_2::c_0",
+          "conv-30__session_11::qa_1::c_0",
+          "conv-30__session_19::qa_1::c_0",
+          "conv-30__session_17::qa_5::c_0",
+          "conv-30__session_14::qa_6::c_0",
+          "conv-30__session_6::qa_9::c_0",
+          "conv-30__session_8::qa_8::c_0",
+          "conv-30__session_13::qa_10::c_0",
+          "conv-30__session_1::qa_12::c_0",
+          "conv-30__session_7::qa_6::c_0",
+          "conv-30__session_3::qa_7::c_0",
+          "conv-30__session_15::qa_5::c_0",
+          "conv-30__session_9::qa_4::c_0",
+          "conv-30__session_12::qa_6::c_0",
+          "conv-30__session_2::qa_2::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 127,
+        "layer2_hits": 0,
+        "timing_ms": 153.48
+      },
+      {
+        "turn_index": 1,
+        "reason": "Locate exact Barcelona mentions and trip purpose without Jon ranking noise.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "trip",
+            "qi_text": "Barcelona"
+          }
+        ],
+        "hit_doc_ids": [],
+        "hit_chunk_ids": [],
+        "retrieved_count": 0,
+        "jev_reranked": false,
+        "total_candidates": 0,
+        "layer2_hits": 0,
+        "timing_ms": 4.71
+      },
+      {
+        "turn_index": 3,
+        "reason": "Check alternate travel wording and destination for Jon; distinguish Rome trip from premise.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "purpose",
+            "qi_text": "Jon travel trip Spain holiday"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "purpose",
+            "qi_text": "Jon trip clear mind"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-30__session_15",
+          "conv-30__session_1",
+          "conv-30__session_11",
+          "conv-30__session_17",
+          "conv-30__session_13",
+          "conv-30__session_18",
+          "conv-30__session_16",
+          "conv-30__session_14",
+          "conv-30__session_6",
+          "conv-30__session_12",
+          "conv-30__session_4",
+          "conv-30__session_19",
+          "conv-30__session_7",
+          "conv-30__session_1",
+          "conv-30__session_2",
+          "conv-30__session_8",
+          "conv-30__session_9",
+          "conv-30__session_16",
+          "conv-30__session_13",
+          "conv-30__session_5",
+          "conv-30__session_15",
+          "conv-30__session_3",
+          "conv-30__session_18",
+          "conv-30__session_14",
+          "conv-30__session_19"
+        ],
+        "hit_chunk_ids": [
+          "conv-30__session_15::qa_1::c_0",
+          "conv-30__session_1::qa_1::c_0",
+          "conv-30__session_11::qa_1::c_0",
+          "conv-30__session_17::qa_1::c_0",
+          "conv-30__session_13::qa_1::c_0",
+          "conv-30__session_18::qa_1::c_0",
+          "conv-30__session_16::qa_2::c_0",
+          "conv-30__session_14::root::c_0",
+          "conv-30__session_6::qa_1::c_0",
+          "conv-30__session_12::qa_2::c_0",
+          "conv-30__session_4::qa_2::c_0",
+          "conv-30__session_19::qa_1::c_0",
+          "conv-30__session_7::qa_2::c_0",
+          "conv-30__session_1::qa_14::c_0",
+          "conv-30__session_2::qa_2::c_0",
+          "conv-30__session_8::qa_7::c_0",
+          "conv-30__session_9::qa_7::c_0",
+          "conv-30__session_16::qa_1::c_0",
+          "conv-30__session_13::qa_3::c_0",
+          "conv-30__session_5::qa_9::c_0",
+          "conv-30__session_15::root::c_0",
+          "conv-30__session_3::qa_1::c_0",
+          "conv-30__session_18::qa_2::c_0",
+          "conv-30__session_14::qa_10::c_0",
+          "conv-30__session_19::qa_3::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 112,
+        "layer2_hits": 0,
+        "timing_ms": 1841.8
+      },
+      {
+        "turn_index": 7,
+        "reason": "Seek separate Barcelona or Spain visit by Jon excluding unrelated Rome trip.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "purpose",
+            "qi_text": "Jon Barcelona visit vacation holiday Spain"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-30__session_14",
+          "conv-30__session_7",
+          "conv-30__session_18",
+          "conv-30__session_2",
+          "conv-30__session_16",
+          "conv-30__session_14",
+          "conv-30__session_18",
+          "conv-30__session_5",
+          "conv-30__session_11",
+          "conv-30__session_6",
+          "conv-30__session_12",
+          "conv-30__session_2",
+          "conv-30__session_4",
+          "conv-30__session_13",
+          "conv-30__session_16",
+          "conv-30__session_3",
+          "conv-30__session_10",
+          "conv-30__session_7",
+          "conv-30__session_8",
+          "conv-30__session_1",
+          "conv-30__session_5",
+          "conv-30__session_6",
+          "conv-30__session_19",
+          "conv-30__session_17",
+          "conv-30__session_9"
+        ],
+        "hit_chunk_ids": [
+          "conv-30__session_14::qa_5::c_0",
+          "conv-30__session_7::qa_3::c_0",
+          "conv-30__session_18::qa_6::c_0",
+          "conv-30__session_2::qa_3::c_0",
+          "conv-30__session_16::qa_6::c_0",
+          "conv-30__session_14::qa_1::c_0",
+          "conv-30__session_18::qa_8::c_0",
+          "conv-30__session_5::qa_5::c_0",
+          "conv-30__session_11::qa_9::c_0",
+          "conv-30__session_6::qa_6::c_0",
+          "conv-30__session_12::qa_4::c_0",
+          "conv-30__session_2::root::c_0",
+          "conv-30__session_4::qa_7::c_0",
+          "conv-30__session_13::qa_7::c_0",
+          "conv-30__session_16::qa_3::c_0",
+          "conv-30__session_3::qa_4::c_0",
+          "conv-30__session_10::qa_4::c_0",
+          "conv-30__session_7::qa_6::c_0",
+          "conv-30__session_8::qa_5::c_0",
+          "conv-30__session_1::qa_9::c_0",
+          "conv-30__session_5::qa_9::c_0",
+          "conv-30__session_6::qa_9::c_0",
+          "conv-30__session_19::qa_7::c_0",
+          "conv-30__session_17::qa_3::c_0",
+          "conv-30__session_9::qa_4::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 150,
+        "layer2_hits": 0,
+        "timing_ms": 1690.12
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-30__session_2",
+        "section_id": "conv-30__session_2::root",
+        "receipt_id": "rcpt_00b9edd1db37",
+        "bytes_read": 3416,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-30__session_15",
+        "section_id": "conv-30__session_15::root",
+        "receipt_id": "rcpt_64d33c7f0c5d",
+        "bytes_read": 3225,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-30__session_18",
+        "section_id": "conv-30__session_18::root",
+        "receipt_id": "rcpt_ac2664f9fbd3",
+        "bytes_read": 4759,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-30__session_1",
+        "section_id": "conv-30__session_1::root",
+        "receipt_id": "rcpt_43d1717e4ca8",
+        "bytes_read": 4551,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-30__session_12",
+        "section_id": "conv-30__session_12::root",
+        "receipt_id": "rcpt_4dd2160cd026",
+        "bytes_read": 3163,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-30__session_11",
+        "section_id": "conv-30__session_11::root",
+        "receipt_id": "rcpt_24b1eeb9d899",
+        "bytes_read": 3568,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-30__session_17",
+        "section_id": "conv-30__session_17::root",
+        "receipt_id": "rcpt_495528c0d618",
+        "bytes_read": 3571,
+        "found": true
+      },
+      {
+        "turn_index": 5,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-30__session_13",
+        "section_id": "conv-30__session_13::root",
+        "receipt_id": "rcpt_1a6cb3a44dce",
+        "bytes_read": 3993,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Identify Jon's Barcelona trip purpose in primary conversation.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 127,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "conv-30",
+          "tomorrow",
+          "rome",
+          "launch",
+          "conv",
+          "natural",
+          "session",
+          "44",
+          "cuz",
+          "official",
+          "short",
+          "downtown",
+          "pumped",
+          "04",
+          "d18",
+          "clear",
+          "boost",
+          "motivating",
+          "light",
+          "savor"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-30__session_2",
+          "conv-30__session_15",
+          "conv-30__session_18",
+          "conv-30__session_10",
+          "conv-30__session_12",
+          "conv-30__session_9"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-30__session_18",
+          "conv-30__session_18",
+          "conv-30__session_2",
+          "conv-30__session_1",
+          "conv-30__session_12",
+          "conv-30__session_15",
+          "conv-30__session_7",
+          "conv-30__session_3",
+          "conv-30__session_5",
+          "conv-30__session_9",
+          "conv-30__session_10",
+          "conv-30__session_11",
+          "conv-30__session_19",
+          "conv-30__session_17",
+          "conv-30__session_14",
+          "conv-30__session_6",
+          "conv-30__session_8",
+          "conv-30__session_13",
+          "conv-30__session_1",
+          "conv-30__session_7",
+          "conv-30__session_3",
+          "conv-30__session_15",
+          "conv-30__session_9",
+          "conv-30__session_12",
+          "conv-30__session_2"
+        ],
+        "hit_chunk_ids": [
+          "conv-30__session_18::qa_10::c_0",
+          "conv-30__session_18::qa_2::c_0",
+          "conv-30__session_2::qa_3::c_0",
+          "conv-30__session_1::qa_9::c_0",
+          "conv-30__session_12::root::c_0",
+          "conv-30__session_15::qa_3::c_0",
+          "conv-30__session_7::qa_1::c_0",
+          "conv-30__session_3::qa_5::c_0",
+          "conv-30__session_5::qa_10::c_0",
+          "conv-30__session_9::qa_1::c_0",
+          "conv-30__session_10::qa_2::c_0",
+          "conv-30__session_11::qa_1::c_0",
+          "conv-30__session_19::qa_1::c_0",
+          "conv-30__session_17::qa_5::c_0",
+          "conv-30__session_14::qa_6::c_0",
+          "conv-30__session_6::qa_9::c_0",
+          "conv-30__session_8::qa_8::c_0",
+          "conv-30__session_13::qa_10::c_0",
+          "conv-30__session_1::qa_12::c_0",
+          "conv-30__session_7::qa_6::c_0",
+          "conv-30__session_3::qa_7::c_0",
+          "conv-30__session_15::qa_5::c_0",
+          "conv-30__session_9::qa_4::c_0",
+          "conv-30__session_12::qa_6::c_0",
+          "conv-30__session_2::qa_2::c_0"
+        ],
+        "timing_ms": 153.48
+      },
+      {
+        "reason": "Locate exact Barcelona mentions and trip purpose without Jon ranking noise.",
+        "sub_query_count": 1,
+        "jev_reranked": false,
+        "total_candidates": 0,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": false,
+        "sag2_hops_executed": 0,
+        "expanded_terms": [],
+        "protected_seed_doc_ids": [],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [],
+        "hit_chunk_ids": [],
+        "timing_ms": 4.71
+      },
+      {
+        "reason": "Check alternate travel wording and destination for Jon; distinguish Rome trip from premise.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 112,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "rome",
+          "short",
+          "little",
+          "week",
+          "conv-30",
+          "last",
+          "04",
+          "tomorrow",
+          "d15",
+          "official",
+          "hey gina",
+          "excited",
+          "conv",
+          "session",
+          "agreed",
+          "gina",
+          "june",
+          "gonna",
+          "19",
+          "opening"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-30__session_2",
+          "conv-30__session_15",
+          "conv-30__session_11",
+          "conv-30__session_18",
+          "conv-30__session_17",
+          "conv-30__session_9"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-30__session_15",
+          "conv-30__session_1",
+          "conv-30__session_11",
+          "conv-30__session_17",
+          "conv-30__session_13",
+          "conv-30__session_18",
+          "conv-30__session_16",
+          "conv-30__session_14",
+          "conv-30__session_6",
+          "conv-30__session_12",
+          "conv-30__session_4",
+          "conv-30__session_19",
+          "conv-30__session_7",
+          "conv-30__session_1",
+          "conv-30__session_2",
+          "conv-30__session_8",
+          "conv-30__session_9",
+          "conv-30__session_16",
+          "conv-30__session_13",
+          "conv-30__session_5",
+          "conv-30__session_15",
+          "conv-30__session_3",
+          "conv-30__session_18",
+          "conv-30__session_14",
+          "conv-30__session_19"
+        ],
+        "hit_chunk_ids": [
+          "conv-30__session_15::qa_1::c_0",
+          "conv-30__session_1::qa_1::c_0",
+          "conv-30__session_11::qa_1::c_0",
+          "conv-30__session_17::qa_1::c_0",
+          "conv-30__session_13::qa_1::c_0",
+          "conv-30__session_18::qa_1::c_0",
+          "conv-30__session_16::qa_2::c_0",
+          "conv-30__session_14::root::c_0",
+          "conv-30__session_6::qa_1::c_0",
+          "conv-30__session_12::qa_2::c_0",
+          "conv-30__session_4::qa_2::c_0",
+          "conv-30__session_19::qa_1::c_0",
+          "conv-30__session_7::qa_2::c_0",
+          "conv-30__session_1::qa_14::c_0",
+          "conv-30__session_2::qa_2::c_0",
+          "conv-30__session_8::qa_7::c_0",
+          "conv-30__session_9::qa_7::c_0",
+          "conv-30__session_16::qa_1::c_0",
+          "conv-30__session_13::qa_3::c_0",
+          "conv-30__session_5::qa_9::c_0",
+          "conv-30__session_15::root::c_0",
+          "conv-30__session_3::qa_1::c_0",
+          "conv-30__session_18::qa_2::c_0",
+          "conv-30__session_14::qa_10::c_0",
+          "conv-30__session_19::qa_3::c_0"
+        ],
+        "timing_ms": 1841.8
+      },
+      {
+        "reason": "Seek separate Barcelona or Spain visit by Jon excluding unrelated Rome trip.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 150,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "conv-30",
+          "resilient",
+          "focused",
+          "cuz",
+          "yep jon",
+          "38",
+          "downtown",
+          "entrepreneur",
+          "chance",
+          "44",
+          "key",
+          "conv",
+          "session",
+          "coaster",
+          "roller",
+          "d7",
+          "d18",
+          "d16",
+          "chase",
+          "yeah jon"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-30__session_2",
+          "conv-30__session_7",
+          "conv-30__session_10",
+          "conv-30__session_14",
+          "conv-30__session_18",
+          "conv-30__session_9"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-30__session_14",
+          "conv-30__session_7",
+          "conv-30__session_18",
+          "conv-30__session_2",
+          "conv-30__session_16",
+          "conv-30__session_14",
+          "conv-30__session_18",
+          "conv-30__session_5",
+          "conv-30__session_11",
+          "conv-30__session_6",
+          "conv-30__session_12",
+          "conv-30__session_2",
+          "conv-30__session_4",
+          "conv-30__session_13",
+          "conv-30__session_16",
+          "conv-30__session_3",
+          "conv-30__session_10",
+          "conv-30__session_7",
+          "conv-30__session_8",
+          "conv-30__session_1",
+          "conv-30__session_5",
+          "conv-30__session_6",
+          "conv-30__session_19",
+          "conv-30__session_17",
+          "conv-30__session_9"
+        ],
+        "hit_chunk_ids": [
+          "conv-30__session_14::qa_5::c_0",
+          "conv-30__session_7::qa_3::c_0",
+          "conv-30__session_18::qa_6::c_0",
+          "conv-30__session_2::qa_3::c_0",
+          "conv-30__session_16::qa_6::c_0",
+          "conv-30__session_14::qa_1::c_0",
+          "conv-30__session_18::qa_8::c_0",
+          "conv-30__session_5::qa_5::c_0",
+          "conv-30__session_11::qa_9::c_0",
+          "conv-30__session_6::qa_6::c_0",
+          "conv-30__session_12::qa_4::c_0",
+          "conv-30__session_2::root::c_0",
+          "conv-30__session_4::qa_7::c_0",
+          "conv-30__session_13::qa_7::c_0",
+          "conv-30__session_16::qa_3::c_0",
+          "conv-30__session_3::qa_4::c_0",
+          "conv-30__session_10::qa_4::c_0",
+          "conv-30__session_7::qa_6::c_0",
+          "conv-30__session_8::qa_5::c_0",
+          "conv-30__session_1::qa_9::c_0",
+          "conv-30__session_5::qa_9::c_0",
+          "conv-30__session_6::qa_9::c_0",
+          "conv-30__session_19::qa_7::c_0",
+          "conv-30__session_17::qa_3::c_0",
+          "conv-30__session_9::qa_4::c_0"
+        ],
+        "timing_ms": 1690.12
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6301,
+        "output": 108,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6409
+      },
+      {
+        "turn_index": 1,
+        "input": 6371,
+        "output": 103,
+        "cache_read": 6272,
+        "cache_write": 0,
+        "total_tokens": 12746
+      },
+      {
+        "turn_index": 2,
+        "input": 355,
+        "output": 294,
+        "cache_read": 12544,
+        "cache_write": 0,
+        "total_tokens": 13193
+      },
+      {
+        "turn_index": 3,
+        "input": 7895,
+        "output": 180,
+        "cache_read": 6272,
+        "cache_write": 0,
+        "total_tokens": 14347
+      },
+      {
+        "turn_index": 4,
+        "input": 5118,
+        "output": 53,
+        "cache_read": 14208,
+        "cache_write": 0,
+        "total_tokens": 19379
+      },
+      {
+        "turn_index": 0,
+        "input": 387,
+        "output": 182,
+        "cache_read": 19200,
+        "cache_write": 0,
+        "total_tokens": 19769
+      },
+      {
+        "turn_index": 1,
+        "input": 4923,
+        "output": 52,
+        "cache_read": 14208,
+        "cache_write": 0,
+        "total_tokens": 19183
+      },
+      {
+        "turn_index": 7,
+        "input": 17358,
+        "output": 181,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 20739
+      },
+      {
+        "turn_index": 0,
+        "input": 366,
+        "output": 190,
+        "cache_read": 19072,
+        "cache_write": 0,
+        "total_tokens": 19628
+      },
+      {
+        "turn_index": 1,
+        "input": 5128,
+        "output": 53,
+        "cache_read": 19456,
+        "cache_write": 0,
+        "total_tokens": 24637
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_00b9edd1db37",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-30__session_2",
+      "doc_version": "dv_372787bfa8",
+      "section_id": "conv-30__session_2::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3416
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "372787bfa8b2"
+    },
+    {
+      "receipt_id": "rcpt_64d33c7f0c5d",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-30__session_15",
+      "doc_version": "dv_1df98fb40e",
+      "section_id": "conv-30__session_15::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3225
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "1df98fb40efb"
+    },
+    {
+      "receipt_id": "rcpt_ac2664f9fbd3",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-30__session_18",
+      "doc_version": "dv_20fd0fd391",
+      "section_id": "conv-30__session_18::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4759
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "20fd0fd39128"
+    },
+    {
+      "receipt_id": "rcpt_43d1717e4ca8",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-30__session_1",
+      "doc_version": "dv_e7bd20b518",
+      "section_id": "conv-30__session_1::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4551
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "e7bd20b51804"
+    },
+    {
+      "receipt_id": "rcpt_4dd2160cd026",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-30__session_12",
+      "doc_version": "dv_0641abaa5e",
+      "section_id": "conv-30__session_12::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3163
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "0641abaa5e1b"
+    },
+    {
+      "receipt_id": "rcpt_24b1eeb9d899",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-30__session_11",
+      "doc_version": "dv_5ff87f72fd",
+      "section_id": "conv-30__session_11::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3568
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "5ff87f72fd48"
+    },
+    {
+      "receipt_id": "rcpt_495528c0d618",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-30__session_17",
+      "doc_version": "dv_3248291e97",
+      "section_id": "conv-30__session_17::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3571
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "3248291e9715"
+    },
+    {
+      "receipt_id": "rcpt_1a6cb3a44dce",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-30__session_13",
+      "doc_version": "dv_7f7fe0bbcc",
+      "section_id": "conv-30__session_13::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3993
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "7f7fe0bbccf1"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_a371066e56cd4a34bfac0af0d6d21d74|fc_06853c4f504f671a016b0ef37dcb1c87d0a757656d85b8f26d",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_a371066e56cd4a34bfac0af0d6d21d74|fc_06853c4f504f671a016b0ef37dcb1c87d0a757656d85b8f26d",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-30__session_18",
+          "conv-30__session_2",
+          "conv-30__session_1",
+          "conv-30__session_12",
+          "conv-30__session_15",
+          "conv-30__session_7",
+          "conv-30__session_3",
+          "conv-30__session_5",
+          "conv-30__session_9",
+          "conv-30__session_10",
+          "conv-30__session_11",
+          "conv-30__session_19",
+          "conv-30__session_17",
+          "conv-30__session_14",
+          "conv-30__session_6",
+          "conv-30__session_8",
+          "conv-30__session_13"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-17/17 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=127) | mode=SORT_ONLY | jev_reranked=true | 153.48ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=17 | candidate_pool=127 | Advice: Hits span m"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_d523127711fd4f14b143a759f2e9c33f|fc_070eeab222d34255016b0ef3864bec87d0b8ed72759950528b",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_d523127711fd4f14b143a759f2e9c33f|fc_070eeab222d34255016b0ef3864bec87d0b8ed72759950528b",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-0/0 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=0 (pool=0) | mode=SORT_ONLY | jev_reranked=false | 4.71ms]\n\n[Search Diagnostic: ZERO_QUALIFIED_HITS | Advice: 0 hits matched current lexical/regex constraints. Pivot vocabulary, "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_725ca93ce640483cba9605c38fced650|fc_0905032933d41fcf016b0ef38b2a7c87d08a4d2f37491199da",
+          "name": "read_node",
+          "docId": "conv-30__session_2",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_194853436b8a4816936b2ea1df62c116|fc_0905032933d41fcf016b0ef38daf3887d083983e75af435784",
+          "name": "read_node",
+          "docId": "conv-30__session_15",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_3bc7e48d2aa54a9a86de3fddd9709afd|fc_0905032933d41fcf016b0ef38daf3887d094bcb554e51752cf",
+          "name": "read_node",
+          "docId": "conv-30__session_18",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_fac2c08d654b4a24a99c28f8479bf343|fc_0905032933d41fcf016b0ef38daf3887d0ab474ba6928e5c9e",
+          "name": "read_node",
+          "docId": "conv-30__session_1",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_a00039794efb4c508a5ffc7ee6dc6f20|fc_0905032933d41fcf016b0ef38daf3887d093133d1cae9cf832",
+          "name": "read_node",
+          "docId": "conv-30__session_12",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_725ca93ce640483cba9605c38fced650|fc_0905032933d41fcf016b0ef38b2a7c87d08a4d2f37491199da",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-30__session_2"
+        ],
+        "receiptIds": [
+          "rcpt_00b9edd1db37"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-30__session_2 \"conv-30 Session 2 (2:32 pm on 29 January, 2023)\" | path=\"conv-30 Session 2 (2:32 pm on 29 January, 2023)\"]\n[ReadReceipt: rcpt_00b9edd1db37 | doc_cite=[conv-30__session_2#L1-L35] | ranges=[[0,3416]] | bytes=3416 | sha256=372787bfa8b2 | truncat"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_194853436b8a4816936b2ea1df62c116|fc_0905032933d41fcf016b0ef38daf3887d083983e75af435784",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-30__session_15"
+        ],
+        "receiptIds": [
+          "rcpt_64d33c7f0c5d"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-30__session_15 \"conv-30 Session 15 (10:04 am on 19 June, 2023)\" | path=\"conv-30 Session 15 (10:04 am on 19 June, 2023)\"]\n[ReadReceipt: rcpt_64d33c7f0c5d | doc_cite=[conv-30__session_15#L1-L47] | ranges=[[0,3225]] | bytes=3225 | sha256=1df98fb40efb | truncat"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_3bc7e48d2aa54a9a86de3fddd9709afd|fc_0905032933d41fcf016b0ef38daf3887d094bcb554e51752cf",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-30__session_18"
+        ],
+        "receiptIds": [
+          "rcpt_ac2664f9fbd3"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-30__session_18 \"conv-30 Session 18 (5:44 pm on 21 July, 2023)\" | path=\"conv-30 Session 18 (5:44 pm on 21 July, 2023)\"]\n[ReadReceipt: rcpt_ac2664f9fbd3 | doc_cite=[conv-30__session_18#L1-L47] | ranges=[[0,4759]] | bytes=4759 | sha256=20fd0fd39128 | truncated"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_fac2c08d654b4a24a99c28f8479bf343|fc_0905032933d41fcf016b0ef38daf3887d0ab474ba6928e5c9e",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-30__session_1"
+        ],
+        "receiptIds": [
+          "rcpt_43d1717e4ca8"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-30__session_1 \"conv-30 Session 1 (4:04 pm on 20 January, 2023)\" | path=\"conv-30 Session 1 (4:04 pm on 20 January, 2023)\"]\n[ReadReceipt: rcpt_43d1717e4ca8 | doc_cite=[conv-30__session_1#L1-L59] | ranges=[[0,4551]] | bytes=4551 | sha256=e7bd20b51804 | truncat"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_a00039794efb4c508a5ffc7ee6dc6f20|fc_0905032933d41fcf016b0ef38daf3887d093133d1cae9cf832",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-30__session_12"
+        ],
+        "receiptIds": [
+          "rcpt_4dd2160cd026"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-30__session_12 \"conv-30 Session 12 (7:18 pm on 27 May, 2023)\" | path=\"conv-30 Session 12 (7:18 pm on 27 May, 2023)\"]\n[ReadReceipt: rcpt_4dd2160cd026 | doc_cite=[conv-30__session_12#L1-L41] | ranges=[[0,3163]] | bytes=3163 | sha256=0641abaa5e1b | truncated=f"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_c0f075aee2ed4d9da45f9327a929a1a9|fc_0780150cc66f0382016b0ef393798087d0ba262f0fa7e1f3d3",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_c0f075aee2ed4d9da45f9327a929a1a9|fc_0780150cc66f0382016b0ef393798087d0ba262f0fa7e1f3d3",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-30__session_15",
+          "conv-30__session_1",
+          "conv-30__session_11",
+          "conv-30__session_17",
+          "conv-30__session_13",
+          "conv-30__session_18",
+          "conv-30__session_16",
+          "conv-30__session_14",
+          "conv-30__session_6",
+          "conv-30__session_12",
+          "conv-30__session_4",
+          "conv-30__session_19",
+          "conv-30__session_7",
+          "conv-30__session_2",
+          "conv-30__session_8",
+          "conv-30__session_9",
+          "conv-30__session_5",
+          "conv-30__session_3"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-18/18 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=112) | mode=SORT_ONLY | jev_reranked=true | 1841.8ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=18 | candidate_pool=112 | Advice: Hits span m"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\boxed{Insufficient evidence}\n\nJon said he took a trip to **Rome** to clear his mind, but the source does not identify that trip as being to Barcelona. [conv-30__session_15#L1-L7]"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Abstention Unread Guard] Before concluding Insufficient evidence, high-ranked surfaced candidate document(s) remain unread via `read_node`:\n  - #3 doc=conv-30__session_11 \"conv-30 Session 11 (3:14 pm on 11 May, 2023)\"\n  - #4 doc=conv-30__session_17 \"conv-30 Session 17 (1:25 pm on 9 July, 2023)\""
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_1893d5fe0a304fac9de4e7b106231425|fc_0a4ae307cc2d7843016b0ef39c187c87d0a72de47a6ae81262",
+          "name": "read_node",
+          "docId": "conv-30__session_11",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_ba9ae3ee51bc43ecb934f1c61e4ca0d0|fc_0a4ae307cc2d7843016b0ef39f10bc87d0a6bbf1ec768300b9",
+          "name": "read_node",
+          "docId": "conv-30__session_17",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_e5c04a38fd414b4c9d36dd5f45f38240|fc_0a4ae307cc2d7843016b0ef39f10bc87d09856acfb713c633d",
+          "name": "read_node",
+          "docId": "conv-30__session_13",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_1893d5fe0a304fac9de4e7b106231425|fc_0a4ae307cc2d7843016b0ef39c187c87d0a72de47a6ae81262",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-30__session_11"
+        ],
+        "receiptIds": [
+          "rcpt_24b1eeb9d899"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-30__session_11 \"conv-30 Session 11 (3:14 pm on 11 May, 2023)\" | path=\"conv-30 Session 11 (3:14 pm on 11 May, 2023)\"]\n[ReadReceipt: rcpt_24b1eeb9d899 | doc_cite=[conv-30__session_11#L1-L47] | ranges=[[0,3568]] | bytes=3568 | sha256=5ff87f72fd48 | truncated=f"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ba9ae3ee51bc43ecb934f1c61e4ca0d0|fc_0a4ae307cc2d7843016b0ef39f10bc87d0a6bbf1ec768300b9",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-30__session_17"
+        ],
+        "receiptIds": [
+          "rcpt_495528c0d618"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-30__session_17 \"conv-30 Session 17 (1:25 pm on 9 July, 2023)\" | path=\"conv-30 Session 17 (1:25 pm on 9 July, 2023)\"]\n[ReadReceipt: rcpt_495528c0d618 | doc_cite=[conv-30__session_17#L1-L45] | ranges=[[0,3571]] | bytes=3571 | sha256=3248291e9715 | truncated=f"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_e5c04a38fd414b4c9d36dd5f45f38240|fc_0a4ae307cc2d7843016b0ef39f10bc87d09856acfb713c633d",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-30__session_13"
+        ],
+        "receiptIds": [
+          "rcpt_1a6cb3a44dce"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-30__session_13 \"conv-30 Session 13 (8:29 pm on 13 June, 2023)\" | path=\"conv-30 Session 13 (8:29 pm on 13 June, 2023)\"]\n[ReadReceipt: rcpt_1a6cb3a44dce | doc_cite=[conv-30__session_13#L1-L49] | ranges=[[0,3993]] | bytes=3993 | sha256=7f7fe0bbccf1 | truncated"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\boxed{Insufficient evidence}\n\nJon said he took a trip to **Rome** to clear his mind; the source does not identify it as a trip to Barcelona. [conv-30__session_15#L1-L7]"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Your draft abstained, while quality verification identified grounded evidence or unread primary lead(s):\nRun a targeted bm25_search for Jon and Barcelona using travel synonyms such as visit, vacation, holiday, and Spain, with must_not_contain excluding conv-30__sessio"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_cdd88966908144af85f3f80145e41b74|fc_02de051d16428abd016b0ef3b14f1887d09df379b90d8bba1a",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_cdd88966908144af85f3f80145e41b74|fc_02de051d16428abd016b0ef3b14f1887d09df379b90d8bba1a",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-30__session_14",
+          "conv-30__session_7",
+          "conv-30__session_18",
+          "conv-30__session_2",
+          "conv-30__session_16",
+          "conv-30__session_5",
+          "conv-30__session_11",
+          "conv-30__session_6",
+          "conv-30__session_12",
+          "conv-30__session_4",
+          "conv-30__session_13",
+          "conv-30__session_3",
+          "conv-30__session_10",
+          "conv-30__session_8",
+          "conv-30__session_1",
+          "conv-30__session_19",
+          "conv-30__session_17",
+          "conv-30__session_9"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-18/18 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=150) | mode=SORT_ONLY | jev_reranked=true | 1690.12ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=18 | candidate_pool=150 | Advice: Hits span "
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\boxed{Insufficient evidence}\n\nJon said he took a trip to **Rome** to clear his mind, but the source does not identify it as a trip to Barcelona. [conv-30__session_15#L1-L7]"
+    }
+  ]
+}

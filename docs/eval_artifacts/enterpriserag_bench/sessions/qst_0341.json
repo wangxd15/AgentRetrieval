@@ -1,0 +1,1167 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "enterpriserag_bench",
+  "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/enterpriserag_bench/snap_enterpriserag_bench_full512k_83317781ec",
+  "query_id": "qst_0341",
+  "eval_track": "HYBRID",
+  "question": "For the Proxima Bank 429 spike after priority routing rollout, what caused the throttling and what temporary policy exception did we apply, and how do we verify it is not burning the enterprise route SLOs?",
+  "final_answer_text": "## Cause\n\nProxima’s combined market-open chat and embeddings bursts exceeded its **conservative enterprise route budget** during pressure in the us-east shared pools, where queue depth and scheduler lag were elevated. Priority routing shed best-effort traffic first, but enterprise admission control could still reject requests over budget to protect latency. Most sampled 429s were `overload_protection_admission`, with decision logs showing `admission_over_budget` and a 1–2 second retry-after—not a billing-quota-only problem. There was no evidence of misrouting or fallback. [dsid_1980f45c3fb4455f943a2b030892ae90#L68-L73]\n\nProxima’s fixed **100 ms retry interval, without jitter and with up to 10 retries**, contributed to retry storms. A smaller number of `quota_exceeded` responses were separate: the embeddings daily quota window was nearing its cap. The customer reported needing bursts of roughly 1,500 chat RPS for 20–40 seconds and 3,000 embeddings RPS for 60 seconds at market open. [dsid_1980f45c3fb4455f943a2b030892ae90#L68-L69] [dsid_1980f45c3fb4455f943a2b030892ae90#L75-L76]\n\n## Temporary exception\n\nOn January 21, SRE approved and Platform applied a **higher burst multiplier for `PROXIMA-ENT-014` on chat and embeddings in us-east only**, expiring after **14 days**. Its automatic rollback guardrails were enterprise p99 latency burn above threshold or sustained shed rate above **2%**. Platform verified the higher admission budget through the internal debug endpoint and logged the expiry and rollback plan; monitoring and an incident-bot notice were also added. Proxima was required to deploy exponential backoff with jitter within seven days, honor `Retry-After`, and cap concurrency. [dsid_1980f45c3fb4455f943a2b030892ae90#L77-L83]\n\nThere is a **documentation distinction** worth retaining: an earlier customer email proposed +75% burst headroom, then summarized a scheduled **400 RPS combined** ceiling for 09:25–09:50 ET weekdays, expiring February 15. The counterproposal described a 120-second burst window, chat `max_output_tokens` ≤256, and possible preferential shedding of prompts over roughly 3,000 tokens under pressure. The initial email proposal’s rollback figures were tenant shed over 5% for more than five minutes or an enterprise p95 breach for ten minutes; it did not change monthly quota. The sources do not establish that those exact email terms were part of the later ticket’s applied **14-day, 2%/p99** override. [dsid_093e4751692f453e913d30e81e264880#L57-L69] [dsid_093e4751692f453e913d30e81e264880#L120-L133] [dsid_093e4751692f453e913d30e81e264880#L237-L247]\n\n## Verify it is not burning enterprise route SLOs\n\n1. **Inspect the protected-route dashboard** for **us-east**, enterprise tier, and each affected route separately, comparing before and after the annotated override during market-open bursts. Check availability and burn, p95/p99, 5xx, 429s by reason, shed and admission-denied rates, alongside queue depth, scheduler lag and protection activation. Best-effort should shed first while enterprise success and latency remain stable. [dsid_62ca05192d504d7aa554d221e503dc47#L22-L39] [dsid_62ca05192d504d7aa554d221e503dc47#L41-L68]\n\n2. **Apply the correct availability accounting.** Both enterprise routes target **99.95% over a rolling 28 days**. Enterprise overload/admission 429s count as availability failures, whereas quota and rate-limit 429s do not; classify them using the emitted reason code. Best-effort overload 429s are excluded from its availability SLI. [dsid_49fa5cfd95624dbeb6eaa535f9959470#L45-L59] [dsid_49fa5cfd95624dbeb6eaa535f9959470#L77-L89]\n\n3. **Check enterprise latency against each route’s target:**\n\n   | Route and measurement | p95 | p99 |\n   |---|---:|---:|\n   | Streaming chat, gateway time to first byte | ≤450 ms | ≤900 ms |\n   | Non-streaming chat, end-to-end | ≤1.8 s | ≤3.5 s |\n   | Embeddings, end-to-end | ≤350 ms | ≤800 ms |\n\n   These targets are per region. Large requests remain in latency metrics unless explicitly rejected by policy. [dsid_49fa5cfd95624dbeb6eaa535f9959470#L95-L113]\n\n4. **Check SLO alerts independently of the exception rollback.** The SLO policy recommends a Sev2 page for availability burn above **14× in both 5-minute and 1-hour windows**, or above **6× in both 30-minute and 6-hour windows**; it recommends a ticket above **2× in both 2-hour and 1-day windows**. For latency, it calls for a page when p99 violates its SLO for 15 minutes with admission control active or queue depth high, and a ticket for a 60-minute p95 violation. Confirm separately that the exception’s **p99-burn or sustained >2% shed automatic rollback** is armed. [dsid_49fa5cfd95624dbeb6eaa535f9959470#L148-L164] [dsid_1980f45c3fb4455f943a2b030892ae90#L77-L78]\n\n5. **If enterprise burn or sustained shedding appears**, confirm the region, route, 429 reason mix, runtime saturation and admission decisions. Prefer tightening best-effort admission or adding/reallocating capacity to further relaxing enterprise budgets under saturation. Communicate impact, burn, mitigation and next check in `#incidents` and `#eng-sre`; involve Support/CS for enterprise SLO burn lasting over 15 minutes or sustained shedding affecting the account. Revert the exception under its guardrails. [dsid_e044b4521d3c47a09c33bfffb223df96#L98-L121] [dsid_e044b4521d3c47a09c33bfffb223df96#L297-L300]\n\n**Observed outcome:** The January 23 review found no negative impact on enterprise SLO dashboards and fewer Proxima 429s. The customer had reported approximately **0.8% 429s during a smaller subsequent spike**; remaining end-of-day 429s were mostly quota-related. That is encouraging, but continued route-level monitoring during comparable bursts is necessary. [dsid_1980f45c3fb4455f943a2b030892ae90#L79-L83]",
+  "wall_clock_ms": 49408,
+  "aborted_or_timed_out": false,
+  "turn_count": 5,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 145127,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 5242,
+    "max_search_calls": 8,
+    "used_search_calls": 1,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 92196,
+    "max_jev_calls": 32,
+    "used_jev_calls": 1,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 49441
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 0,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Find the incident cause, temporary policy exception, and enterprise route SLO verification.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "incident",
+            "qi_text": "Proxima Bank 429 spike priority routing throttling exception"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "slo",
+            "qi_text": "Proxima enterprise route SLO burn verification"
+          }
+        ],
+        "hit_doc_ids": [
+          "dsid_1980f45c3fb4455f943a2b030892ae90",
+          "dsid_093e4751692f453e913d30e81e264880",
+          "dsid_62ca05192d504d7aa554d221e503dc47",
+          "dsid_9f62347532df43cda3fbf54274f12f0d",
+          "dsid_b744eb9c29304d0b8cccd439bccd74d5",
+          "dsid_e044b4521d3c47a09c33bfffb223df96",
+          "dsid_75aaa47898a94e3d92455eb2fbd38b91",
+          "dsid_303934e3def14461973580025cf094b5",
+          "dsid_a9b77066c8074e63a007e672ecce0f7a",
+          "dsid_f516510cd1884022b3c61ca11f45e06a",
+          "dsid_10bbba932c724762a7cad01731d4aa61",
+          "dsid_ed559a54511c4273b7710b90d18d834b",
+          "dsid_4f0b59f1c83640459247deabe08dbf23",
+          "dsid_14836f1da670454fa92589df99669c9c",
+          "dsid_9b7d7eb793d24becbb2f979cf8f087a1",
+          "dsid_dd3689be30da48d184d4f0efd55eb3fe",
+          "dsid_49fa5cfd95624dbeb6eaa535f9959470",
+          "dsid_1963dd5060bc42398a1f6f25777ff21d",
+          "dsid_a8181ea03498466a8d25302bae885358",
+          "dsid_37f0a161aa824b4bb8048a97dd74a1e6",
+          "dsid_42636252a63743619cfb827bfcaa98ca",
+          "dsid_4ef5390ae68844c2a2c1bb3e58c2d618",
+          "dsid_1d00fb584d8f4ff7940a65379111ba82",
+          "dsid_47f94b0532904d6380d3fab69ac9efb7",
+          "dsid_a4fd1d7d6a994e608af80aa93864328f",
+          "dsid_16f31f5b27844ed79cb5bdcab5888a50",
+          "dsid_fcfa836c215844699d796e740a595a2a",
+          "dsid_70a7db56f3e3440d9d6b2924bd698f15",
+          "dsid_ebe5819a3aa14dcfb7f26275cd14943e",
+          "dsid_90cc196c9486486399a3ce6a8d7ab1b5",
+          "dsid_ebc774f10ec64a52af412b922f6c79b8",
+          "dsid_74647e6c70964f2e8419764d1d3d9d4e",
+          "dsid_67d3cc79b3b147d1a05a0f911eeabdc0",
+          "dsid_5dc49c2fda754b04ae09f952ddba3b70",
+          "dsid_ce20e1dd73da485990e5a14196152cea",
+          "dsid_3c4dbd5fadf8456989e4c589ad1b9924",
+          "dsid_031b7c761c1644d281ed3ad87eb1e4fa",
+          "dsid_f54a3244143b4272a7edb5f0f8278e09",
+          "dsid_e044b4521d3c47a09c33bfffb223df96",
+          "dsid_dc488b8c07504ab98262d012b7fc0457",
+          "dsid_2b21b82938f74733b986430f20ae5387",
+          "dsid_4079c9a260504d889a1cf29d1d0146c5",
+          "dsid_2bdfc03cb0d9402d9c391369c832cf7f",
+          "dsid_c2011340cc9740c085e0d3dc91e5b915",
+          "dsid_2a09f47f9c2a42ebbaee40bcc73f9395",
+          "dsid_116f78f1abc743abb7b1def1c7ffe8ef",
+          "dsid_f36824ce3be14b2abdcec49b0d0765f6",
+          "dsid_1b7c353d38404d30b46042fb20b09a36",
+          "dsid_f337ac21c7784232a6da717fc824afb0",
+          "dsid_444498e921e6413494ac907c361f67e6",
+          "dsid_1f29d02337ec4ac496433dfd65b1604e",
+          "dsid_4760df96de7b42d2a0385fb16d91d848",
+          "dsid_e4daa0e5ca65425891ba9b754a3b1474",
+          "dsid_0ebd93242e1146f583643ded6a90f3d3",
+          "dsid_d94b1bcdc28d4beda5f227c43c21755c",
+          "dsid_ee65e7e648dc4e59b47a1cc53049e78d",
+          "dsid_303934e3def14461973580025cf094b5",
+          "dsid_64581769b0e744dd9d5a31c23d663c04",
+          "dsid_fad66f35e76244dca54a72cbac6978bb",
+          "dsid_1895981a71e344f782db14c4a5b41087",
+          "dsid_88eaa44293da4db4a6b2d0b5fe38f38d",
+          "dsid_ff4d713c191c4a4e9e2df46a6a5b768f",
+          "dsid_ae17a168ea834d219efb13d95a3811c7",
+          "dsid_f8f2a15050004a74b8b1f7e8f4377786",
+          "dsid_89bd492664dc4a59919da35e9a9084b4",
+          "dsid_c65e75df3dc349d48f2874d5179eda55",
+          "dsid_ebc774f10ec64a52af412b922f6c79b8",
+          "dsid_4b7864a5da4344da8f72d9574e9ffb14",
+          "dsid_a1bc85219e9847bfb3fa1ca70ba15f76",
+          "dsid_cb3de6ea4c374588b4813c3751537c94",
+          "dsid_baaf7b16eb004926a090316a7504fe17",
+          "dsid_62313f13c4f74975b5f34dc62b5cd1ef"
+        ],
+        "hit_chunk_ids": [
+          "dsid_1980f45c3fb4455f943a2b030892ae90::sec_11::c_1",
+          "dsid_093e4751692f453e913d30e81e264880::root::c_0",
+          "dsid_62ca05192d504d7aa554d221e503dc47::root::c_1",
+          "dsid_9f62347532df43cda3fbf54274f12f0d::root::c_0",
+          "dsid_b744eb9c29304d0b8cccd439bccd74d5::sec_20::c_0",
+          "dsid_e044b4521d3c47a09c33bfffb223df96::sec_29::c_0",
+          "dsid_75aaa47898a94e3d92455eb2fbd38b91::root::c_0",
+          "dsid_303934e3def14461973580025cf094b5::root::c_1",
+          "dsid_a9b77066c8074e63a007e672ecce0f7a::root::c_0",
+          "dsid_f516510cd1884022b3c61ca11f45e06a::root::c_0",
+          "dsid_10bbba932c724762a7cad01731d4aa61::root::c_1",
+          "dsid_ed559a54511c4273b7710b90d18d834b::sec_2::c_0",
+          "dsid_4f0b59f1c83640459247deabe08dbf23::root::c_1",
+          "dsid_14836f1da670454fa92589df99669c9c::root::c_3",
+          "dsid_9b7d7eb793d24becbb2f979cf8f087a1::root::c_1",
+          "dsid_dd3689be30da48d184d4f0efd55eb3fe::sec_24::c_0",
+          "dsid_49fa5cfd95624dbeb6eaa535f9959470::sec_21::c_0",
+          "dsid_1963dd5060bc42398a1f6f25777ff21d::root::c_0",
+          "dsid_a8181ea03498466a8d25302bae885358::root::c_0",
+          "dsid_37f0a161aa824b4bb8048a97dd74a1e6::sec_3::c_0",
+          "dsid_42636252a63743619cfb827bfcaa98ca::root::c_4",
+          "dsid_4ef5390ae68844c2a2c1bb3e58c2d618::root::c_2",
+          "dsid_1d00fb584d8f4ff7940a65379111ba82::root::c_0",
+          "dsid_47f94b0532904d6380d3fab69ac9efb7::root::c_0",
+          "dsid_a4fd1d7d6a994e608af80aa93864328f::root::c_3",
+          "dsid_16f31f5b27844ed79cb5bdcab5888a50::root::c_0",
+          "dsid_fcfa836c215844699d796e740a595a2a::root::c_3",
+          "dsid_70a7db56f3e3440d9d6b2924bd698f15::root::c_1",
+          "dsid_ebe5819a3aa14dcfb7f26275cd14943e::root::c_2",
+          "dsid_90cc196c9486486399a3ce6a8d7ab1b5::root::c_1",
+          "dsid_ebc774f10ec64a52af412b922f6c79b8::sec_30::c_0",
+          "dsid_74647e6c70964f2e8419764d1d3d9d4e::root::c_1",
+          "dsid_67d3cc79b3b147d1a05a0f911eeabdc0::sec_2::c_0",
+          "dsid_5dc49c2fda754b04ae09f952ddba3b70::sec_2::c_0",
+          "dsid_ce20e1dd73da485990e5a14196152cea::root::c_1",
+          "dsid_3c4dbd5fadf8456989e4c589ad1b9924::root::c_1",
+          "dsid_031b7c761c1644d281ed3ad87eb1e4fa::root::c_0",
+          "dsid_f54a3244143b4272a7edb5f0f8278e09::root::c_1",
+          "dsid_e044b4521d3c47a09c33bfffb223df96::sec_10::c_0",
+          "dsid_dc488b8c07504ab98262d012b7fc0457::root::c_0",
+          "dsid_2b21b82938f74733b986430f20ae5387::root::c_0",
+          "dsid_4079c9a260504d889a1cf29d1d0146c5::root::c_0",
+          "dsid_2bdfc03cb0d9402d9c391369c832cf7f::root::c_1",
+          "dsid_c2011340cc9740c085e0d3dc91e5b915::root::c_0",
+          "dsid_2a09f47f9c2a42ebbaee40bcc73f9395::sec_11::c_0",
+          "dsid_116f78f1abc743abb7b1def1c7ffe8ef::sec_51::c_0",
+          "dsid_f36824ce3be14b2abdcec49b0d0765f6::root::c_0",
+          "dsid_1b7c353d38404d30b46042fb20b09a36::root::c_0",
+          "dsid_f337ac21c7784232a6da717fc824afb0::root::c_0",
+          "dsid_444498e921e6413494ac907c361f67e6::root::c_2",
+          "dsid_1f29d02337ec4ac496433dfd65b1604e::root::c_0",
+          "dsid_4760df96de7b42d2a0385fb16d91d848::root::c_0",
+          "dsid_e4daa0e5ca65425891ba9b754a3b1474::root::c_0",
+          "dsid_0ebd93242e1146f583643ded6a90f3d3::root::c_3",
+          "dsid_d94b1bcdc28d4beda5f227c43c21755c::root::c_0",
+          "dsid_ee65e7e648dc4e59b47a1cc53049e78d::root::c_1",
+          "dsid_303934e3def14461973580025cf094b5::root::c_0",
+          "dsid_64581769b0e744dd9d5a31c23d663c04::root::c_0",
+          "dsid_fad66f35e76244dca54a72cbac6978bb::root::c_0",
+          "dsid_1895981a71e344f782db14c4a5b41087::root::c_0",
+          "dsid_88eaa44293da4db4a6b2d0b5fe38f38d::root::c_0",
+          "dsid_ff4d713c191c4a4e9e2df46a6a5b768f::root::c_0",
+          "dsid_ae17a168ea834d219efb13d95a3811c7::root::c_1",
+          "dsid_f8f2a15050004a74b8b1f7e8f4377786::sec_16::c_0",
+          "dsid_89bd492664dc4a59919da35e9a9084b4::root::c_0",
+          "dsid_c65e75df3dc349d48f2874d5179eda55::root::c_1",
+          "dsid_ebc774f10ec64a52af412b922f6c79b8::sec_14::c_0",
+          "dsid_4b7864a5da4344da8f72d9574e9ffb14::root::c_0",
+          "dsid_a1bc85219e9847bfb3fa1ca70ba15f76::root::c_0",
+          "dsid_cb3de6ea4c374588b4813c3751537c94::root::c_2",
+          "dsid_baaf7b16eb004926a090316a7504fe17::root::c_0",
+          "dsid_62313f13c4f74975b5f34dc62b5cd1ef::root::c_0"
+        ],
+        "retrieved_count": 72,
+        "jev_reranked": true,
+        "total_candidates": 530,
+        "layer2_hits": 74,
+        "timing_ms": 4551.28
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_1980f45c3fb4455f943a2b030892ae90",
+        "section_id": "dsid_1980f45c3fb4455f943a2b030892ae90::sec_11",
+        "receipt_id": "rcpt_888fccd0fb47",
+        "bytes_read": 4931,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_093e4751692f453e913d30e81e264880",
+        "section_id": "dsid_093e4751692f453e913d30e81e264880::root",
+        "receipt_id": "rcpt_591e2291da62",
+        "bytes_read": 8192,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_62ca05192d504d7aa554d221e503dc47",
+        "section_id": "dsid_62ca05192d504d7aa554d221e503dc47::root",
+        "receipt_id": "rcpt_50a5ad77e1b4",
+        "bytes_read": 8192,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_9f62347532df43cda3fbf54274f12f0d",
+        "section_id": "dsid_9f62347532df43cda3fbf54274f12f0d::root",
+        "receipt_id": "rcpt_2ee180c4d84b",
+        "bytes_read": 8060,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_b744eb9c29304d0b8cccd439bccd74d5",
+        "section_id": "dsid_b744eb9c29304d0b8cccd439bccd74d5::sec_20",
+        "receipt_id": "rcpt_2243760a458a",
+        "bytes_read": 517,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_49fa5cfd95624dbeb6eaa535f9959470",
+        "section_id": "dsid_49fa5cfd95624dbeb6eaa535f9959470::sec_21",
+        "receipt_id": "rcpt_71056e6edc7d",
+        "bytes_read": 312,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_1963dd5060bc42398a1f6f25777ff21d",
+        "section_id": "dsid_1963dd5060bc42398a1f6f25777ff21d::root",
+        "receipt_id": "rcpt_96a446778452",
+        "bytes_read": 8192,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_303934e3def14461973580025cf094b5",
+        "section_id": "dsid_303934e3def14461973580025cf094b5::root",
+        "receipt_id": "rcpt_44174a3aa0a8",
+        "bytes_read": 8192,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_49fa5cfd95624dbeb6eaa535f9959470",
+        "section_id": "dsid_49fa5cfd95624dbeb6eaa535f9959470::root",
+        "receipt_id": "rcpt_3e51a7853532",
+        "bytes_read": 11552,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_e044b4521d3c47a09c33bfffb223df96",
+        "section_id": "dsid_e044b4521d3c47a09c33bfffb223df96::root",
+        "receipt_id": "rcpt_476f76946569",
+        "bytes_read": 15531,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_093e4751692f453e913d30e81e264880",
+        "section_id": "dsid_093e4751692f453e913d30e81e264880::root",
+        "receipt_id": "rcpt_b2ecf65d1cb1",
+        "bytes_read": 10108,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "dsid_1980f45c3fb4455f943a2b030892ae90",
+        "section_id": "dsid_1980f45c3fb4455f943a2b030892ae90::root",
+        "receipt_id": "rcpt_bdff068b01fd",
+        "bytes_read": 8417,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Find the incident cause, temporary policy exception, and enterprise route SLO verification.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 530,
+        "layer2_hits": 74,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "proxima-ent-014",
+          "2026-01-21",
+          "time-boxed",
+          "overload",
+          "boxed",
+          "2026-01-17",
+          "ent",
+          "quota_exceeded",
+          "protection",
+          "proxima-specific",
+          "0x",
+          "429s",
+          "2025-12-12",
+          "2026-01-15-proxima-bank-escalation-checkin-capacity-protection",
+          "2026-01-16",
+          "expiry",
+          "14-day",
+          "pr-27477",
+          "20260118-enterprise-escalation-overload-protection-exception-request",
+          "shed"
+        ],
+        "protected_seed_doc_ids": [
+          "dsid_1980f45c3fb4455f943a2b030892ae90",
+          "dsid_37f0a161aa824b4bb8048a97dd74a1e6",
+          "dsid_b744eb9c29304d0b8cccd439bccd74d5",
+          "dsid_093e4751692f453e913d30e81e264880",
+          "dsid_1963dd5060bc42398a1f6f25777ff21d"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "dsid_1980f45c3fb4455f943a2b030892ae90",
+          "dsid_093e4751692f453e913d30e81e264880",
+          "dsid_62ca05192d504d7aa554d221e503dc47",
+          "dsid_9f62347532df43cda3fbf54274f12f0d",
+          "dsid_b744eb9c29304d0b8cccd439bccd74d5",
+          "dsid_e044b4521d3c47a09c33bfffb223df96",
+          "dsid_75aaa47898a94e3d92455eb2fbd38b91",
+          "dsid_303934e3def14461973580025cf094b5",
+          "dsid_a9b77066c8074e63a007e672ecce0f7a",
+          "dsid_f516510cd1884022b3c61ca11f45e06a",
+          "dsid_10bbba932c724762a7cad01731d4aa61",
+          "dsid_ed559a54511c4273b7710b90d18d834b",
+          "dsid_4f0b59f1c83640459247deabe08dbf23",
+          "dsid_14836f1da670454fa92589df99669c9c",
+          "dsid_9b7d7eb793d24becbb2f979cf8f087a1",
+          "dsid_dd3689be30da48d184d4f0efd55eb3fe",
+          "dsid_49fa5cfd95624dbeb6eaa535f9959470",
+          "dsid_1963dd5060bc42398a1f6f25777ff21d",
+          "dsid_a8181ea03498466a8d25302bae885358",
+          "dsid_37f0a161aa824b4bb8048a97dd74a1e6",
+          "dsid_42636252a63743619cfb827bfcaa98ca",
+          "dsid_4ef5390ae68844c2a2c1bb3e58c2d618",
+          "dsid_1d00fb584d8f4ff7940a65379111ba82",
+          "dsid_47f94b0532904d6380d3fab69ac9efb7",
+          "dsid_a4fd1d7d6a994e608af80aa93864328f",
+          "dsid_16f31f5b27844ed79cb5bdcab5888a50",
+          "dsid_fcfa836c215844699d796e740a595a2a",
+          "dsid_70a7db56f3e3440d9d6b2924bd698f15",
+          "dsid_ebe5819a3aa14dcfb7f26275cd14943e",
+          "dsid_90cc196c9486486399a3ce6a8d7ab1b5",
+          "dsid_ebc774f10ec64a52af412b922f6c79b8",
+          "dsid_74647e6c70964f2e8419764d1d3d9d4e",
+          "dsid_67d3cc79b3b147d1a05a0f911eeabdc0",
+          "dsid_5dc49c2fda754b04ae09f952ddba3b70",
+          "dsid_ce20e1dd73da485990e5a14196152cea",
+          "dsid_3c4dbd5fadf8456989e4c589ad1b9924",
+          "dsid_031b7c761c1644d281ed3ad87eb1e4fa",
+          "dsid_f54a3244143b4272a7edb5f0f8278e09",
+          "dsid_e044b4521d3c47a09c33bfffb223df96",
+          "dsid_dc488b8c07504ab98262d012b7fc0457",
+          "dsid_2b21b82938f74733b986430f20ae5387",
+          "dsid_4079c9a260504d889a1cf29d1d0146c5",
+          "dsid_2bdfc03cb0d9402d9c391369c832cf7f",
+          "dsid_c2011340cc9740c085e0d3dc91e5b915",
+          "dsid_2a09f47f9c2a42ebbaee40bcc73f9395",
+          "dsid_116f78f1abc743abb7b1def1c7ffe8ef",
+          "dsid_f36824ce3be14b2abdcec49b0d0765f6",
+          "dsid_1b7c353d38404d30b46042fb20b09a36",
+          "dsid_f337ac21c7784232a6da717fc824afb0",
+          "dsid_444498e921e6413494ac907c361f67e6",
+          "dsid_1f29d02337ec4ac496433dfd65b1604e",
+          "dsid_4760df96de7b42d2a0385fb16d91d848",
+          "dsid_e4daa0e5ca65425891ba9b754a3b1474",
+          "dsid_0ebd93242e1146f583643ded6a90f3d3",
+          "dsid_d94b1bcdc28d4beda5f227c43c21755c",
+          "dsid_ee65e7e648dc4e59b47a1cc53049e78d",
+          "dsid_303934e3def14461973580025cf094b5",
+          "dsid_64581769b0e744dd9d5a31c23d663c04",
+          "dsid_fad66f35e76244dca54a72cbac6978bb",
+          "dsid_1895981a71e344f782db14c4a5b41087",
+          "dsid_88eaa44293da4db4a6b2d0b5fe38f38d",
+          "dsid_ff4d713c191c4a4e9e2df46a6a5b768f",
+          "dsid_ae17a168ea834d219efb13d95a3811c7",
+          "dsid_f8f2a15050004a74b8b1f7e8f4377786",
+          "dsid_89bd492664dc4a59919da35e9a9084b4",
+          "dsid_c65e75df3dc349d48f2874d5179eda55",
+          "dsid_ebc774f10ec64a52af412b922f6c79b8",
+          "dsid_4b7864a5da4344da8f72d9574e9ffb14",
+          "dsid_a1bc85219e9847bfb3fa1ca70ba15f76",
+          "dsid_cb3de6ea4c374588b4813c3751537c94",
+          "dsid_baaf7b16eb004926a090316a7504fe17",
+          "dsid_62313f13c4f74975b5f34dc62b5cd1ef"
+        ],
+        "hit_chunk_ids": [
+          "dsid_1980f45c3fb4455f943a2b030892ae90::sec_11::c_1",
+          "dsid_093e4751692f453e913d30e81e264880::root::c_0",
+          "dsid_62ca05192d504d7aa554d221e503dc47::root::c_1",
+          "dsid_9f62347532df43cda3fbf54274f12f0d::root::c_0",
+          "dsid_b744eb9c29304d0b8cccd439bccd74d5::sec_20::c_0",
+          "dsid_e044b4521d3c47a09c33bfffb223df96::sec_29::c_0",
+          "dsid_75aaa47898a94e3d92455eb2fbd38b91::root::c_0",
+          "dsid_303934e3def14461973580025cf094b5::root::c_1",
+          "dsid_a9b77066c8074e63a007e672ecce0f7a::root::c_0",
+          "dsid_f516510cd1884022b3c61ca11f45e06a::root::c_0",
+          "dsid_10bbba932c724762a7cad01731d4aa61::root::c_1",
+          "dsid_ed559a54511c4273b7710b90d18d834b::sec_2::c_0",
+          "dsid_4f0b59f1c83640459247deabe08dbf23::root::c_1",
+          "dsid_14836f1da670454fa92589df99669c9c::root::c_3",
+          "dsid_9b7d7eb793d24becbb2f979cf8f087a1::root::c_1",
+          "dsid_dd3689be30da48d184d4f0efd55eb3fe::sec_24::c_0",
+          "dsid_49fa5cfd95624dbeb6eaa535f9959470::sec_21::c_0",
+          "dsid_1963dd5060bc42398a1f6f25777ff21d::root::c_0",
+          "dsid_a8181ea03498466a8d25302bae885358::root::c_0",
+          "dsid_37f0a161aa824b4bb8048a97dd74a1e6::sec_3::c_0",
+          "dsid_42636252a63743619cfb827bfcaa98ca::root::c_4",
+          "dsid_4ef5390ae68844c2a2c1bb3e58c2d618::root::c_2",
+          "dsid_1d00fb584d8f4ff7940a65379111ba82::root::c_0",
+          "dsid_47f94b0532904d6380d3fab69ac9efb7::root::c_0",
+          "dsid_a4fd1d7d6a994e608af80aa93864328f::root::c_3",
+          "dsid_16f31f5b27844ed79cb5bdcab5888a50::root::c_0",
+          "dsid_fcfa836c215844699d796e740a595a2a::root::c_3",
+          "dsid_70a7db56f3e3440d9d6b2924bd698f15::root::c_1",
+          "dsid_ebe5819a3aa14dcfb7f26275cd14943e::root::c_2",
+          "dsid_90cc196c9486486399a3ce6a8d7ab1b5::root::c_1",
+          "dsid_ebc774f10ec64a52af412b922f6c79b8::sec_30::c_0",
+          "dsid_74647e6c70964f2e8419764d1d3d9d4e::root::c_1",
+          "dsid_67d3cc79b3b147d1a05a0f911eeabdc0::sec_2::c_0",
+          "dsid_5dc49c2fda754b04ae09f952ddba3b70::sec_2::c_0",
+          "dsid_ce20e1dd73da485990e5a14196152cea::root::c_1",
+          "dsid_3c4dbd5fadf8456989e4c589ad1b9924::root::c_1",
+          "dsid_031b7c761c1644d281ed3ad87eb1e4fa::root::c_0",
+          "dsid_f54a3244143b4272a7edb5f0f8278e09::root::c_1",
+          "dsid_e044b4521d3c47a09c33bfffb223df96::sec_10::c_0",
+          "dsid_dc488b8c07504ab98262d012b7fc0457::root::c_0",
+          "dsid_2b21b82938f74733b986430f20ae5387::root::c_0",
+          "dsid_4079c9a260504d889a1cf29d1d0146c5::root::c_0",
+          "dsid_2bdfc03cb0d9402d9c391369c832cf7f::root::c_1",
+          "dsid_c2011340cc9740c085e0d3dc91e5b915::root::c_0",
+          "dsid_2a09f47f9c2a42ebbaee40bcc73f9395::sec_11::c_0",
+          "dsid_116f78f1abc743abb7b1def1c7ffe8ef::sec_51::c_0",
+          "dsid_f36824ce3be14b2abdcec49b0d0765f6::root::c_0",
+          "dsid_1b7c353d38404d30b46042fb20b09a36::root::c_0",
+          "dsid_f337ac21c7784232a6da717fc824afb0::root::c_0",
+          "dsid_444498e921e6413494ac907c361f67e6::root::c_2",
+          "dsid_1f29d02337ec4ac496433dfd65b1604e::root::c_0",
+          "dsid_4760df96de7b42d2a0385fb16d91d848::root::c_0",
+          "dsid_e4daa0e5ca65425891ba9b754a3b1474::root::c_0",
+          "dsid_0ebd93242e1146f583643ded6a90f3d3::root::c_3",
+          "dsid_d94b1bcdc28d4beda5f227c43c21755c::root::c_0",
+          "dsid_ee65e7e648dc4e59b47a1cc53049e78d::root::c_1",
+          "dsid_303934e3def14461973580025cf094b5::root::c_0",
+          "dsid_64581769b0e744dd9d5a31c23d663c04::root::c_0",
+          "dsid_fad66f35e76244dca54a72cbac6978bb::root::c_0",
+          "dsid_1895981a71e344f782db14c4a5b41087::root::c_0",
+          "dsid_88eaa44293da4db4a6b2d0b5fe38f38d::root::c_0",
+          "dsid_ff4d713c191c4a4e9e2df46a6a5b768f::root::c_0",
+          "dsid_ae17a168ea834d219efb13d95a3811c7::root::c_1",
+          "dsid_f8f2a15050004a74b8b1f7e8f4377786::sec_16::c_0",
+          "dsid_89bd492664dc4a59919da35e9a9084b4::root::c_0",
+          "dsid_c65e75df3dc349d48f2874d5179eda55::root::c_1",
+          "dsid_ebc774f10ec64a52af412b922f6c79b8::sec_14::c_0",
+          "dsid_4b7864a5da4344da8f72d9574e9ffb14::root::c_0",
+          "dsid_a1bc85219e9847bfb3fa1ca70ba15f76::root::c_0",
+          "dsid_cb3de6ea4c374588b4813c3751537c94::root::c_2",
+          "dsid_baaf7b16eb004926a090316a7504fe17::root::c_0",
+          "dsid_62313f13c4f74975b5f34dc62b5cd1ef::root::c_0"
+        ],
+        "timing_ms": 4551.28
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6043,
+        "output": 213,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6256
+      },
+      {
+        "turn_index": 1,
+        "input": 7186,
+        "output": 643,
+        "cache_read": 5888,
+        "cache_write": 0,
+        "total_tokens": 13717
+      },
+      {
+        "turn_index": 2,
+        "input": 13511,
+        "output": 631,
+        "cache_read": 12928,
+        "cache_write": 0,
+        "total_tokens": 27070
+      },
+      {
+        "turn_index": 3,
+        "input": 14817,
+        "output": 363,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 18380
+      },
+      {
+        "turn_index": 0,
+        "input": 1170,
+        "output": 362,
+        "cache_read": 26240,
+        "cache_write": 0,
+        "total_tokens": 27772
+      },
+      {
+        "turn_index": 1,
+        "input": 12182,
+        "output": 1488,
+        "cache_read": 27264,
+        "cache_write": 0,
+        "total_tokens": 40934
+      },
+      {
+        "turn_index": 5,
+        "input": 14698,
+        "output": 1542,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 16240
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_888fccd0fb47",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_1980f45c3fb4455f943a2b030892ae90",
+      "doc_version": "dv_4746217c94",
+      "section_id": "dsid_1980f45c3fb4455f943a2b030892ae90::sec_11",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          3486,
+          8417
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "95e98757242a"
+    },
+    {
+      "receipt_id": "rcpt_591e2291da62",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_093e4751692f453e913d30e81e264880",
+      "doc_version": "dv_213c075315",
+      "section_id": "dsid_093e4751692f453e913d30e81e264880::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8192
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": true,
+      "sha256_prefix": "d7668b86ff27"
+    },
+    {
+      "receipt_id": "rcpt_50a5ad77e1b4",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_62ca05192d504d7aa554d221e503dc47",
+      "doc_version": "dv_7f4f608c05",
+      "section_id": "dsid_62ca05192d504d7aa554d221e503dc47::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8192
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": true,
+      "sha256_prefix": "59a23d5b3cab"
+    },
+    {
+      "receipt_id": "rcpt_2ee180c4d84b",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_9f62347532df43cda3fbf54274f12f0d",
+      "doc_version": "dv_9f343c659a",
+      "section_id": "dsid_9f62347532df43cda3fbf54274f12f0d::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8060
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "9f343c659a43"
+    },
+    {
+      "receipt_id": "rcpt_2243760a458a",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_b744eb9c29304d0b8cccd439bccd74d5",
+      "doc_version": "dv_0ac4d91e08",
+      "section_id": "dsid_b744eb9c29304d0b8cccd439bccd74d5::sec_20",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          8131,
+          8648
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "83db2a1aa078"
+    },
+    {
+      "receipt_id": "rcpt_71056e6edc7d",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_49fa5cfd95624dbeb6eaa535f9959470",
+      "doc_version": "dv_96d5ff0963",
+      "section_id": "dsid_49fa5cfd95624dbeb6eaa535f9959470::sec_21",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          8430,
+          8742
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "f6265a295416"
+    },
+    {
+      "receipt_id": "rcpt_96a446778452",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_1963dd5060bc42398a1f6f25777ff21d",
+      "doc_version": "dv_bcb81bb7d8",
+      "section_id": "dsid_1963dd5060bc42398a1f6f25777ff21d::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8192
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": true,
+      "sha256_prefix": "6ea14fb48949"
+    },
+    {
+      "receipt_id": "rcpt_44174a3aa0a8",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_303934e3def14461973580025cf094b5",
+      "doc_version": "dv_c8a62d3781",
+      "section_id": "dsid_303934e3def14461973580025cf094b5::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8192
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": true,
+      "sha256_prefix": "afa210785157"
+    },
+    {
+      "receipt_id": "rcpt_3e51a7853532",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_49fa5cfd95624dbeb6eaa535f9959470",
+      "doc_version": "dv_96d5ff0963",
+      "section_id": "dsid_49fa5cfd95624dbeb6eaa535f9959470::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          11552
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "96d5ff0963c5"
+    },
+    {
+      "receipt_id": "rcpt_476f76946569",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_e044b4521d3c47a09c33bfffb223df96",
+      "doc_version": "dv_ed812cf9ed",
+      "section_id": "dsid_e044b4521d3c47a09c33bfffb223df96::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          15531
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "ed812cf9edfd"
+    },
+    {
+      "receipt_id": "rcpt_b2ecf65d1cb1",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_093e4751692f453e913d30e81e264880",
+      "doc_version": "dv_213c075315",
+      "section_id": "dsid_093e4751692f453e913d30e81e264880::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          10108
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "213c07531519"
+    },
+    {
+      "receipt_id": "rcpt_bdff068b01fd",
+      "corpus_version": "snap_enterpriserag_bench_full512k_83317781ec",
+      "doc_id": "dsid_1980f45c3fb4455f943a2b030892ae90",
+      "doc_version": "dv_4746217c94",
+      "section_id": "dsid_1980f45c3fb4455f943a2b030892ae90::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          8417
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "4746217c9490"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_06c78b5cbc56408b95706fe27dd7fa2c|fc_03b60594682ad6f5016b0ede9ce0f887d08aa7b0c140fc715f",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_06c78b5cbc56408b95706fe27dd7fa2c|fc_03b60594682ad6f5016b0ede9ce0f887d08aa7b0c140fc715f",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_1980f45c3fb4455f943a2b030892ae90",
+          "dsid_093e4751692f453e913d30e81e264880",
+          "dsid_62ca05192d504d7aa554d221e503dc47",
+          "dsid_9f62347532df43cda3fbf54274f12f0d",
+          "dsid_b744eb9c29304d0b8cccd439bccd74d5",
+          "dsid_e044b4521d3c47a09c33bfffb223df96",
+          "dsid_75aaa47898a94e3d92455eb2fbd38b91",
+          "dsid_303934e3def14461973580025cf094b5",
+          "dsid_a9b77066c8074e63a007e672ecce0f7a",
+          "dsid_f516510cd1884022b3c61ca11f45e06a",
+          "dsid_10bbba932c724762a7cad01731d4aa61",
+          "dsid_ed559a54511c4273b7710b90d18d834b",
+          "dsid_4f0b59f1c83640459247deabe08dbf23",
+          "dsid_14836f1da670454fa92589df99669c9c",
+          "dsid_9b7d7eb793d24becbb2f979cf8f087a1",
+          "dsid_dd3689be30da48d184d4f0efd55eb3fe",
+          "dsid_49fa5cfd95624dbeb6eaa535f9959470",
+          "dsid_1963dd5060bc42398a1f6f25777ff21d",
+          "dsid_a8181ea03498466a8d25302bae885358",
+          "dsid_37f0a161aa824b4bb8048a97dd74a1e6",
+          "dsid_42636252a63743619cfb827bfcaa98ca",
+          "dsid_4ef5390ae68844c2a2c1bb3e58c2d618",
+          "dsid_1d00fb584d8f4ff7940a65379111ba82",
+          "dsid_47f94b0532904d6380d3fab69ac9efb7",
+          "dsid_a4fd1d7d6a994e608af80aa93864328f",
+          "dsid_16f31f5b27844ed79cb5bdcab5888a50",
+          "dsid_fcfa836c215844699d796e740a595a2a",
+          "dsid_70a7db56f3e3440d9d6b2924bd698f15",
+          "dsid_ebe5819a3aa14dcfb7f26275cd14943e",
+          "dsid_90cc196c9486486399a3ce6a8d7ab1b5",
+          "dsid_ebc774f10ec64a52af412b922f6c79b8",
+          "dsid_74647e6c70964f2e8419764d1d3d9d4e",
+          "dsid_67d3cc79b3b147d1a05a0f911eeabdc0",
+          "dsid_5dc49c2fda754b04ae09f952ddba3b70",
+          "dsid_ce20e1dd73da485990e5a14196152cea",
+          "dsid_3c4dbd5fadf8456989e4c589ad1b9924",
+          "dsid_031b7c761c1644d281ed3ad87eb1e4fa",
+          "dsid_f54a3244143b4272a7edb5f0f8278e09",
+          "dsid_dc488b8c07504ab98262d012b7fc0457",
+          "dsid_2b21b82938f74733b986430f20ae5387",
+          "dsid_4079c9a260504d889a1cf29d1d0146c5",
+          "dsid_2bdfc03cb0d9402d9c391369c832cf7f",
+          "dsid_c2011340cc9740c085e0d3dc91e5b915",
+          "dsid_2a09f47f9c2a42ebbaee40bcc73f9395",
+          "dsid_116f78f1abc743abb7b1def1c7ffe8ef",
+          "dsid_f36824ce3be14b2abdcec49b0d0765f6",
+          "dsid_1b7c353d38404d30b46042fb20b09a36",
+          "dsid_f337ac21c7784232a6da717fc824afb0",
+          "dsid_444498e921e6413494ac907c361f67e6",
+          "dsid_1f29d02337ec4ac496433dfd65b1604e",
+          "dsid_4760df96de7b42d2a0385fb16d91d848",
+          "dsid_e4daa0e5ca65425891ba9b754a3b1474",
+          "dsid_0ebd93242e1146f583643ded6a90f3d3",
+          "dsid_d94b1bcdc28d4beda5f227c43c21755c",
+          "dsid_ee65e7e648dc4e59b47a1cc53049e78d",
+          "dsid_64581769b0e744dd9d5a31c23d663c04",
+          "dsid_fad66f35e76244dca54a72cbac6978bb",
+          "dsid_1895981a71e344f782db14c4a5b41087",
+          "dsid_88eaa44293da4db4a6b2d0b5fe38f38d",
+          "dsid_ff4d713c191c4a4e9e2df46a6a5b768f",
+          "dsid_ae17a168ea834d219efb13d95a3811c7",
+          "dsid_f8f2a15050004a74b8b1f7e8f4377786",
+          "dsid_89bd492664dc4a59919da35e9a9084b4",
+          "dsid_c65e75df3dc349d48f2874d5179eda55",
+          "dsid_4b7864a5da4344da8f72d9574e9ffb14",
+          "dsid_a1bc85219e9847bfb3fa1ca70ba15f76",
+          "dsid_cb3de6ea4c374588b4813c3751537c94",
+          "dsid_baaf7b16eb004926a090316a7504fe17",
+          "dsid_62313f13c4f74975b5f34dc62b5cd1ef"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/69 | snapshot=snap_enterpriserag_bench_full512k_83317781ec | profile=adaptive_hybrid | raw_hits=72 (pool=530) | mode=SORT_ONLY | jev_reranked=true | 4551.28ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=72 | distinct_docs=69 | candidate_pool=530 | Adv"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_f361170b02204948854b5a860ab75089|fc_03b60594682ad6f5016b0edea369d487d0b66f787721018f87",
+          "name": "read_node",
+          "docId": "dsid_1980f45c3fb4455f943a2b030892ae90",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_1607a042adad4b1eba96ac521ca53440|fc_03b60594682ad6f5016b0edea68c6487d0a5198b94d610bd3c",
+          "name": "read_node",
+          "docId": "dsid_093e4751692f453e913d30e81e264880",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_7f0457e030af4efd8c84730ebacc445e|fc_03b60594682ad6f5016b0edea68c6487d096abc836d2312b49",
+          "name": "read_node",
+          "docId": "dsid_62ca05192d504d7aa554d221e503dc47",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_58a5afe7386f4b73b0c9dbf9d7d0405a|fc_03b60594682ad6f5016b0edea68c6487d0811f8690ad69d3e0",
+          "name": "read_node",
+          "docId": "dsid_9f62347532df43cda3fbf54274f12f0d",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_a8f2f4b8b74c4433b235202188a4cf53|fc_03b60594682ad6f5016b0edea68c6487d0a5652975f498279d",
+          "name": "read_node",
+          "docId": "dsid_b744eb9c29304d0b8cccd439bccd74d5",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_5218bd4c398a486588a3869bd02c1c02|fc_03b60594682ad6f5016b0edea68c6487d0b651fef3c872c6c3",
+          "name": "read_node",
+          "docId": "dsid_49fa5cfd95624dbeb6eaa535f9959470",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_2368f2f0ac164e848770b184922796c1|fc_03b60594682ad6f5016b0edea68c6487d09bc39d1673dc366e",
+          "name": "read_node",
+          "docId": "dsid_1963dd5060bc42398a1f6f25777ff21d",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_fe7e530ccaf94c95a79657bf2d57e3f3|fc_03b60594682ad6f5016b0edea68c6487d08a259e951a83d264",
+          "name": "read_node",
+          "docId": "dsid_303934e3def14461973580025cf094b5",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_f361170b02204948854b5a860ab75089|fc_03b60594682ad6f5016b0edea369d487d0b66f787721018f87",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_1980f45c3fb4455f943a2b030892ae90"
+        ],
+        "receiptIds": [
+          "rcpt_888fccd0fb47"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_1980f45c3fb4455f943a2b030892ae90 \"Proxima Bank: unexpected spike in 429s after enterprise priority routing rollout (chat + embeddings)\" | path=\"Proxima Bank: unexpected spike in 429s after enterprise priority routing rollout (chat + embeddings) > Requested "
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_1607a042adad4b1eba96ac521ca53440|fc_03b60594682ad6f5016b0edea68c6487d0a5198b94d610bd3c",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_093e4751692f453e913d30e81e264880"
+        ],
+        "receiptIds": [
+          "rcpt_591e2291da62"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_093e4751692f453e913d30e81e264880 \"Re: Proxima Bank escalation: 429s after overload protection rollout — request temporary burst exception\" | path=\"Re: Proxima Bank escalation: 429s after overload protection rollout — request temporary burst exception\"]\n[Rea"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_7f0457e030af4efd8c84730ebacc445e|fc_03b60594682ad6f5016b0edea68c6487d096abc836d2312b49",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_62ca05192d504d7aa554d221e503dc47"
+        ],
+        "receiptIds": [
+          "rcpt_50a5ad77e1b4"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_62ca05192d504d7aa554d221e503dc47 \"SRE dashboards + alerting for protected (enterprise) routes\" | path=\"SRE dashboards + alerting for protected (enterprise) routes\"]\n[ReadReceipt: rcpt_50a5ad77e1b4 | doc_cite=[dsid_62ca05192d504d7aa554d221e503dc47#L1-L133] |"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_58a5afe7386f4b73b0c9dbf9d7d0405a|fc_03b60594682ad6f5016b0edea68c6487d0811f8690ad69d3e0",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_9f62347532df43cda3fbf54274f12f0d"
+        ],
+        "receiptIds": [
+          "rcpt_2ee180c4d84b"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_9f62347532df43cda3fbf54274f12f0d \"eng-releases\" | path=\"eng-releases\"]\n[ReadReceipt: rcpt_2ee180c4d84b | doc_cite=[dsid_9f62347532df43cda3fbf54274f12f0d#L1-L162] | ranges=[[0,8060]] | bytes=8060 | sha256=9f343c659a43 | truncated=false | cite=[dsid_9f6234753"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_a8f2f4b8b74c4433b235202188a4cf53|fc_03b60594682ad6f5016b0edea68c6487d0a5652975f498279d",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_b744eb9c29304d0b8cccd439bccd74d5"
+        ],
+        "receiptIds": [
+          "rcpt_2243760a458a"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_b744eb9c29304d0b8cccd439bccd74d5 \"Dashboard spec: Hot-route capacity protection (Hosted API + Dedicated)\" | path=\"Dashboard spec: Hot-route capacity protection (Hosted API + Dedicated) > Dashboard 2: Hot-route protection — Enterprise SLO detail (Per route g"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_5218bd4c398a486588a3869bd02c1c02|fc_03b60594682ad6f5016b0edea68c6487d0b651fef3c872c6c3",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_49fa5cfd95624dbeb6eaa535f9959470"
+        ],
+        "receiptIds": [
+          "rcpt_71056e6edc7d"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_49fa5cfd95624dbeb6eaa535f9959470 \"Hosted API SLOs: Enterprise Route Tiers (Hot-route capacity protection)\" | path=\"Hosted API SLOs: Enterprise Route Tiers (Hot-route capacity protection) > Alerting (paging + ticketing) > Enterprise availability burn alerts "
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_2368f2f0ac164e848770b184922796c1|fc_03b60594682ad6f5016b0edea68c6487d09bc39d1673dc366e",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_1963dd5060bc42398a1f6f25777ff21d"
+        ],
+        "receiptIds": [
+          "rcpt_96a446778452"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_1963dd5060bc42398a1f6f25777ff21d \"Proxima Bank - escalation check-in (capacity protection / 429s)\" | path=\"Proxima Bank - escalation check-in (capacity protection / 429s)\"]\n[ReadReceipt: rcpt_96a446778452 | doc_cite=[dsid_1963dd5060bc42398a1f6f25777ff21d#L1"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_fe7e530ccaf94c95a79657bf2d57e3f3|fc_03b60594682ad6f5016b0edea68c6487d08a259e951a83d264",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_303934e3def14461973580025cf094b5"
+        ],
+        "receiptIds": [
+          "rcpt_44174a3aa0a8"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_303934e3def14461973580025cf094b5 \"Post-launch metrics review + follow-ups for hot-route capacity protection\" | path=\"Post-launch metrics review + follow-ups for hot-route capacity protection\"]\n[ReadReceipt: rcpt_44174a3aa0a8 | doc_cite=[dsid_303934e3def1446"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "### Cause\n\nProxima’s combined chat and embeddings bursts exceeded its conservative enterprise route burst budget while the **us-east shared pools were under pressure**. The new admission control shed best-effort traffic first, but still clipped enterprise traffic above its budget to protect latency. Most sampled 429s were overload/admission decisions—not a billing-quota problem—and there was no evidence of misrouting or fallback. Proxima’s fixed 100 ms retries without jitter could also amplify pressure; a smaller set of 429s came from the embeddings daily quota. [dsid_1980f45c3fb4455f943a2b030"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nRead the remaining incident comments and the relevant SLO definitions, latency targets, SLI exclusions, and alert sections of the partially read enterprise SLO policy; include any concrete route-spec"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_584caf1a3f624d9eb39a46b8bdd397b9|fc_02bab388b6c6ab0c016b0edeb44f5887d08fcd6af52ac1b744",
+          "name": "read_node",
+          "docId": "dsid_49fa5cfd95624dbeb6eaa535f9959470",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_012e9b0233e541b4811a5fdbb8c6f776|fc_02bab388b6c6ab0c016b0edeb607fc87d0bcc41872a96c1cb3",
+          "name": "read_node",
+          "docId": "dsid_e044b4521d3c47a09c33bfffb223df96",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_45effde12a644f9ab0a06768771369f9|fc_02bab388b6c6ab0c016b0edeb607fc87d0b71e0a25243b732f",
+          "name": "read_node",
+          "docId": "dsid_093e4751692f453e913d30e81e264880",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_1b506dcb9cb74e558e022fa93f806b90|fc_02bab388b6c6ab0c016b0edeb607fc87d0a582c3dd0c4777c7",
+          "name": "read_node",
+          "docId": "dsid_1980f45c3fb4455f943a2b030892ae90",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_584caf1a3f624d9eb39a46b8bdd397b9|fc_02bab388b6c6ab0c016b0edeb44f5887d08fcd6af52ac1b744",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_49fa5cfd95624dbeb6eaa535f9959470"
+        ],
+        "receiptIds": [
+          "rcpt_3e51a7853532"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_49fa5cfd95624dbeb6eaa535f9959470 \"Hosted API SLOs: Enterprise Route Tiers (Hot-route capacity protection)\" | path=\"Hosted API SLOs: Enterprise Route Tiers (Hot-route capacity protection)\"]\n[ReadReceipt: rcpt_3e51a7853532 | doc_cite=[dsid_49fa5cfd95624dbeb6e"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_012e9b0233e541b4811a5fdbb8c6f776|fc_02bab388b6c6ab0c016b0edeb607fc87d0bcc41872a96c1cb3",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_e044b4521d3c47a09c33bfffb223df96"
+        ],
+        "receiptIds": [
+          "rcpt_476f76946569"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_e044b4521d3c47a09c33bfffb223df96 \"Runbook: Overload Protection & Admission Control (Hot Routes)\" | path=\"Runbook: Overload Protection & Admission Control (Hot Routes)\"]\n[ReadReceipt: rcpt_476f76946569 | doc_cite=[dsid_e044b4521d3c47a09c33bfffb223df96#L1-L33"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_45effde12a644f9ab0a06768771369f9|fc_02bab388b6c6ab0c016b0edeb607fc87d0b71e0a25243b732f",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_093e4751692f453e913d30e81e264880"
+        ],
+        "receiptIds": [
+          "rcpt_b2ecf65d1cb1"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_093e4751692f453e913d30e81e264880 \"Re: Proxima Bank escalation: 429s after overload protection rollout — request temporary burst exception\" | path=\"Re: Proxima Bank escalation: 429s after overload protection rollout — request temporary burst exception\"]\n[Rea"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_1b506dcb9cb74e558e022fa93f806b90|fc_02bab388b6c6ab0c016b0edeb607fc87d0a582c3dd0c4777c7",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "dsid_1980f45c3fb4455f943a2b030892ae90"
+        ],
+        "receiptIds": [
+          "rcpt_bdff068b01fd"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=dsid_1980f45c3fb4455f943a2b030892ae90 \"Proxima Bank: unexpected spike in 429s after enterprise priority routing rollout (chat + embeddings)\" | path=\"Proxima Bank: unexpected spike in 429s after enterprise priority routing rollout (chat + embeddings)\"]\n[ReadRecei"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "## Cause\n\nProxima’s market-open chat and embeddings bursts exceeded its **conservative enterprise route budget** while the us-east shared pools had elevated queue depth and scheduler lag. Priority routing shed best-effort traffic first, but enterprise traffic could still be rejected when it exceeded its budget. Most sampled 429s were `overload_protection_admission` / `admission_over_budget`, not quota failures; there was no evidence of misrouting or fallback. Proxima’s fixed 100 ms retries without jitter contributed to retry storms. A smaller number of 429s reflected the embeddings daily quota"
+    }
+  ]
+}

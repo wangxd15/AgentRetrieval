@@ -1,0 +1,1156 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "herb",
+  "corpus_version": "snap_herb_v11_ee0843b8b4",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/herb/snap_herb_v11_ee0843b8b4",
+  "query_id": "herb_InsightForce_008",
+  "eval_track": "COVERAGE_NUGGETS",
+  "question": "What new features about the build authentication API are added to InsightForce?",
+  "final_answer_text": "InsightForce’s authentication API work introduced these features:\n\n- **JWT generation:** A utility generates tokens for authenticated users using their credentials and a secret key. The signed tokens include user ID and expiration-time claims, and the utility has unit tests. [InsightForce/github_com_salesforce_ghtAIX_pull_4#L9-L12]\n- **User authentication endpoint:** It verifies credentials and returns a JWT on successful authentication. It also handles invalid credentials and includes integration tests. [InsightForce/github_com_salesforce_ghtAIX_pull_8#L9-L12]\n- **JWT validation middleware:** It extracts and validates tokens from request headers, allowing valid requests to reach protected endpoints and blocking missing or invalid tokens with an error response. Unit tests cover the middleware’s behavior. [InsightForce/github_com_salesforce_ghtAIX_pull_14#L9-L12]\n- **User registration endpoint:** It validates and securely stores new users’ details and returns a confirmation on successful registration. Its integration tests passed. [InsightForce/github_com_salesforce_ghtAIX_pull_19#L9-L12]\n\n**Status caveat:** The PR record says the JWT middleware was merged, and a sprint review says it was in place. However, a June 16 discussion describes the same PR as approved but not merged and says a move to OAuth was planned, potentially making the middleware unnecessary. The sources do not resolve that discrepancy, so its deployment status is uncertain; OAuth should not be treated as a confirmed completed replacement. [InsightForce/github_com_salesforce_ghtAIX_pull_14#L9-L12] [InsightForce/product_dev_InsightForce_5#L11-L15] [InsightForce/20260616-0-c0089#L9-L9] [InsightForce/20260616-5-ac9ca#L9-L9]\n\nSecuring sensitive configuration through **environment variables** was also identified as pending work, not a confirmed completed feature. [InsightForce/product_dev_InsightForce_6#L27-L30]",
+  "wall_clock_ms": 39897,
+  "aborted_or_timed_out": false,
+  "turn_count": 6,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 129780,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 2556,
+    "max_search_calls": 8,
+    "used_search_calls": 1,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 22628,
+    "max_jev_calls": 32,
+    "used_jev_calls": 1,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 39912
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 1,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 1,
+    "cleanFinalizerAccepted": 1,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 4,
+    "queryEntityLedgerCalls": 1,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Locate primary documents describing new InsightForce build authentication API features.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "features",
+            "qi_text": "InsightForce build authentication API new features"
+          }
+        ],
+        "hit_doc_ids": [
+          "InsightForce/github_com_salesforce_ghtAIX_pull_8",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_14",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_19",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_4",
+          "InsightForce/product_dev_InsightForce_5",
+          "InsightForce/product_dev_ghtAIX_1",
+          "InsightForce/20260521-5-f453e",
+          "InsightForce/product_dev_InsightForce_4",
+          "InsightForce/product_dev_InsightForce_6",
+          "InsightForce/20260521-6-cf5b0",
+          "InsightForce/github_com_expressjs_express_pull_3247",
+          "InsightForce/20260521-4-2e863",
+          "InsightForce/20260616-4-04100",
+          "InsightForce/20260606-0-66e8e",
+          "InsightForce/product_dev_InsightForce_3",
+          "InsightForce/20260606-4-f2ee9",
+          "InsightForce/github_com_django_django_pull_3230",
+          "InsightForce/20260521-0-e36e6",
+          "InsightForce/20260616-2-2b2ec",
+          "InsightForce/20260502-7-e4a27",
+          "InsightForce/product_dev_ghtAIX_2",
+          "InsightForce/20260521-7-43349",
+          "InsightForce/20260504-3-045d2",
+          "InsightForce/20260519-2-7a670",
+          "InsightForce/20260502-8-b36db"
+        ],
+        "hit_chunk_ids": [
+          "InsightForce/github_com_salesforce_ghtAIX_pull_8::sec_1::c_0",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_14::sec_1::c_0",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_19::sec_1::c_0",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_4::sec_1::c_0",
+          "InsightForce/product_dev_InsightForce_5::sec_1::c_0",
+          "InsightForce/product_dev_ghtAIX_1::sec_1::c_1",
+          "InsightForce/20260521-5-f453e::sec_1::c_0",
+          "InsightForce/product_dev_InsightForce_4::sec_1::c_1",
+          "InsightForce/product_dev_InsightForce_6::sec_1::c_1",
+          "InsightForce/20260521-6-cf5b0::sec_1::c_0",
+          "InsightForce/github_com_expressjs_express_pull_3247::sec_1::c_0",
+          "InsightForce/20260521-4-2e863::sec_1::c_0",
+          "InsightForce/20260616-4-04100::sec_1::c_0",
+          "InsightForce/20260606-0-66e8e::sec_1::c_0",
+          "InsightForce/product_dev_InsightForce_3::sec_1::c_0",
+          "InsightForce/20260606-4-f2ee9::sec_1::c_0",
+          "InsightForce/github_com_django_django_pull_3230::sec_1::c_0",
+          "InsightForce/20260521-0-e36e6::sec_1::c_0",
+          "InsightForce/20260616-2-2b2ec::sec_1::c_0",
+          "InsightForce/20260502-7-e4a27::sec_1::c_0",
+          "InsightForce/product_dev_ghtAIX_2::sec_1::c_0",
+          "InsightForce/20260521-7-43349::sec_1::c_0",
+          "InsightForce/20260504-3-045d2::sec_1::c_0",
+          "InsightForce/20260519-2-7a670::sec_1::c_0",
+          "InsightForce/20260502-8-b36db::sec_1::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 102,
+        "layer2_hits": 0,
+        "timing_ms": 2634.66
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "InsightForce/github_com_salesforce_ghtAIX_pull_8",
+        "section_id": "InsightForce/github_com_salesforce_ghtAIX_pull_8::sec_1",
+        "receipt_id": "rcpt_203053fc2b37",
+        "bytes_read": 1164,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "InsightForce/github_com_salesforce_ghtAIX_pull_14",
+        "section_id": "InsightForce/github_com_salesforce_ghtAIX_pull_14::sec_1",
+        "receipt_id": "rcpt_27d38191f8c4",
+        "bytes_read": 1305,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "InsightForce/github_com_salesforce_ghtAIX_pull_19",
+        "section_id": "InsightForce/github_com_salesforce_ghtAIX_pull_19::sec_1",
+        "receipt_id": "rcpt_2e8be0e5177e",
+        "bytes_read": 1359,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "InsightForce/github_com_salesforce_ghtAIX_pull_4",
+        "section_id": "InsightForce/github_com_salesforce_ghtAIX_pull_4::sec_1",
+        "receipt_id": "rcpt_781e941d8850",
+        "bytes_read": 1197,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "InsightForce/product_dev_InsightForce_5",
+        "section_id": "InsightForce/product_dev_InsightForce_5::sec_1",
+        "receipt_id": "rcpt_c12dfc37a17b",
+        "bytes_read": 3196,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "InsightForce/product_dev_InsightForce_6",
+        "section_id": "InsightForce/product_dev_InsightForce_6::sec_1",
+        "receipt_id": "rcpt_94d182b36ef4",
+        "bytes_read": 3396,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "InsightForce/product_dev_InsightForce_4",
+        "section_id": "InsightForce/product_dev_InsightForce_4::sec_1",
+        "receipt_id": "rcpt_a4957d8225ec",
+        "bytes_read": 3918,
+        "found": true
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "InsightForce/product_dev_InsightForce_3",
+        "section_id": "InsightForce/product_dev_InsightForce_3::sec_1",
+        "receipt_id": "rcpt_10fc81c8377b",
+        "bytes_read": 3039,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "InsightForce/20260616-2-2b2ec",
+        "section_id": "InsightForce/20260616-2-2b2ec::sec_1",
+        "receipt_id": "rcpt_9f2c2f9932a7",
+        "bytes_read": 579,
+        "found": true
+      },
+      {
+        "turn_index": 3,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "InsightForce/20260616-4-04100",
+        "section_id": "InsightForce/20260616-4-04100::sec_1",
+        "receipt_id": "rcpt_d62314eae453",
+        "bytes_read": 468,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_CHUNK",
+        "doc_id": "InsightForce/20260616-0-c0089",
+        "chunk_id": "InsightForce/20260616-0-c0089::sec_1::c_0",
+        "section_id": "InsightForce/20260616-0-c0089::sec_1",
+        "receipt_id": "rcpt_3149695e1d75",
+        "bytes_read": 524,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_CHUNK",
+        "doc_id": "InsightForce/20260616-5-ac9ca",
+        "chunk_id": "InsightForce/20260616-5-ac9ca::sec_1::c_0",
+        "section_id": "InsightForce/20260616-5-ac9ca::sec_1",
+        "receipt_id": "rcpt_1da4cc532678",
+        "bytes_read": 468,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_CHUNK",
+        "doc_id": "InsightForce/20260616-6-7694d",
+        "chunk_id": "InsightForce/20260616-6-7694d::sec_1::c_0",
+        "section_id": "InsightForce/20260616-6-7694d::sec_1",
+        "receipt_id": "rcpt_55d778fbd392",
+        "bytes_read": 527,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_CHUNK",
+        "doc_id": "InsightForce/20260616-7-a7a83",
+        "chunk_id": "InsightForce/20260616-7-a7a83::sec_1::c_0",
+        "section_id": "InsightForce/20260616-7-a7a83::sec_1",
+        "receipt_id": "rcpt_4fb9c6806f51",
+        "bytes_read": 441,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_CHUNK",
+        "doc_id": "InsightForce/20260616-8-fc5bc",
+        "chunk_id": "InsightForce/20260616-8-fc5bc::sec_1::c_0",
+        "section_id": "InsightForce/20260616-8-fc5bc::sec_1",
+        "receipt_id": "rcpt_e78709aaac0b",
+        "bytes_read": 531,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_CHUNK",
+        "doc_id": "InsightForce/20260506-3-e1b62",
+        "chunk_id": "InsightForce/20260506-3-e1b62::sec_1::c_0",
+        "section_id": "InsightForce/20260506-3-e1b62::sec_1",
+        "receipt_id": "rcpt_7373faf95a57",
+        "bytes_read": 516,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Locate primary documents describing new InsightForce build authentication API features.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 102,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "django",
+          "task",
+          "oauth2",
+          "endpoint",
+          "2026-05-21t11",
+          "user",
+          "responds",
+          "credentials",
+          "create user authentication endpoint",
+          "lastly",
+          "authentication middleware",
+          "add jwt authentication middleware",
+          "verifies",
+          "express",
+          "expressjs",
+          "adds",
+          "returns",
+          "requests",
+          "flows",
+          "accessible"
+        ],
+        "protected_seed_doc_ids": [
+          "InsightForce/product_dev_InsightForce_6",
+          "InsightForce/product_dev_InsightForce_4",
+          "InsightForce/20260606-3-75307",
+          "InsightForce/github_com_expressjs_express_pull_3247",
+          "InsightForce/20260606-2-05a58",
+          "InsightForce/20260502-4-ee7d7",
+          "InsightForce/20260502-0-b42b5",
+          "InsightForce/20260502-10-4c19e",
+          "InsightForce/20260502-1-53f64"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "InsightForce/github_com_salesforce_ghtAIX_pull_8",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_14",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_19",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_4",
+          "InsightForce/product_dev_InsightForce_5",
+          "InsightForce/product_dev_ghtAIX_1",
+          "InsightForce/20260521-5-f453e",
+          "InsightForce/product_dev_InsightForce_4",
+          "InsightForce/product_dev_InsightForce_6",
+          "InsightForce/20260521-6-cf5b0",
+          "InsightForce/github_com_expressjs_express_pull_3247",
+          "InsightForce/20260521-4-2e863",
+          "InsightForce/20260616-4-04100",
+          "InsightForce/20260606-0-66e8e",
+          "InsightForce/product_dev_InsightForce_3",
+          "InsightForce/20260606-4-f2ee9",
+          "InsightForce/github_com_django_django_pull_3230",
+          "InsightForce/20260521-0-e36e6",
+          "InsightForce/20260616-2-2b2ec",
+          "InsightForce/20260502-7-e4a27",
+          "InsightForce/product_dev_ghtAIX_2",
+          "InsightForce/20260521-7-43349",
+          "InsightForce/20260504-3-045d2",
+          "InsightForce/20260519-2-7a670",
+          "InsightForce/20260502-8-b36db"
+        ],
+        "hit_chunk_ids": [
+          "InsightForce/github_com_salesforce_ghtAIX_pull_8::sec_1::c_0",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_14::sec_1::c_0",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_19::sec_1::c_0",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_4::sec_1::c_0",
+          "InsightForce/product_dev_InsightForce_5::sec_1::c_0",
+          "InsightForce/product_dev_ghtAIX_1::sec_1::c_1",
+          "InsightForce/20260521-5-f453e::sec_1::c_0",
+          "InsightForce/product_dev_InsightForce_4::sec_1::c_1",
+          "InsightForce/product_dev_InsightForce_6::sec_1::c_1",
+          "InsightForce/20260521-6-cf5b0::sec_1::c_0",
+          "InsightForce/github_com_expressjs_express_pull_3247::sec_1::c_0",
+          "InsightForce/20260521-4-2e863::sec_1::c_0",
+          "InsightForce/20260616-4-04100::sec_1::c_0",
+          "InsightForce/20260606-0-66e8e::sec_1::c_0",
+          "InsightForce/product_dev_InsightForce_3::sec_1::c_0",
+          "InsightForce/20260606-4-f2ee9::sec_1::c_0",
+          "InsightForce/github_com_django_django_pull_3230::sec_1::c_0",
+          "InsightForce/20260521-0-e36e6::sec_1::c_0",
+          "InsightForce/20260616-2-2b2ec::sec_1::c_0",
+          "InsightForce/20260502-7-e4a27::sec_1::c_0",
+          "InsightForce/product_dev_ghtAIX_2::sec_1::c_0",
+          "InsightForce/20260521-7-43349::sec_1::c_0",
+          "InsightForce/20260504-3-045d2::sec_1::c_0",
+          "InsightForce/20260519-2-7a670::sec_1::c_0",
+          "InsightForce/20260502-8-b36db::sec_1::c_0"
+        ],
+        "timing_ms": 2634.66
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6239,
+        "output": 126,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6365
+      },
+      {
+        "turn_index": 1,
+        "input": 7026,
+        "output": 493,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 13663
+      },
+      {
+        "turn_index": 2,
+        "input": 6282,
+        "output": 229,
+        "cache_read": 13056,
+        "cache_write": 0,
+        "total_tokens": 19567
+      },
+      {
+        "turn_index": 3,
+        "input": 12673,
+        "output": 314,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 16187
+      },
+      {
+        "turn_index": 0,
+        "input": 670,
+        "output": 178,
+        "cache_read": 19200,
+        "cache_write": 0,
+        "total_tokens": 20048
+      },
+      {
+        "turn_index": 1,
+        "input": 1846,
+        "output": 403,
+        "cache_read": 19712,
+        "cache_write": 0,
+        "total_tokens": 21961
+      },
+      {
+        "turn_index": 2,
+        "input": 3524,
+        "output": 393,
+        "cache_read": 21376,
+        "cache_write": 0,
+        "total_tokens": 25293
+      },
+      {
+        "turn_index": 6,
+        "input": 8832,
+        "output": 420,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 9252
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_203053fc2b37",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "InsightForce/github_com_salesforce_ghtAIX_pull_8",
+      "doc_version": "dv_335181efb7",
+      "section_id": "InsightForce/github_com_salesforce_ghtAIX_pull_8::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1164
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "335181efb715"
+    },
+    {
+      "receipt_id": "rcpt_27d38191f8c4",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "InsightForce/github_com_salesforce_ghtAIX_pull_14",
+      "doc_version": "dv_98704f0b8c",
+      "section_id": "InsightForce/github_com_salesforce_ghtAIX_pull_14::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1305
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "98704f0b8c55"
+    },
+    {
+      "receipt_id": "rcpt_2e8be0e5177e",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "InsightForce/github_com_salesforce_ghtAIX_pull_19",
+      "doc_version": "dv_a15ae49761",
+      "section_id": "InsightForce/github_com_salesforce_ghtAIX_pull_19::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1359
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "a15ae497613f"
+    },
+    {
+      "receipt_id": "rcpt_781e941d8850",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "InsightForce/github_com_salesforce_ghtAIX_pull_4",
+      "doc_version": "dv_0e47fbd5fa",
+      "section_id": "InsightForce/github_com_salesforce_ghtAIX_pull_4::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          1197
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "0e47fbd5fa15"
+    },
+    {
+      "receipt_id": "rcpt_c12dfc37a17b",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "InsightForce/product_dev_InsightForce_5",
+      "doc_version": "dv_420c56261a",
+      "section_id": "InsightForce/product_dev_InsightForce_5::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3196
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "420c56261a3c"
+    },
+    {
+      "receipt_id": "rcpt_94d182b36ef4",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "InsightForce/product_dev_InsightForce_6",
+      "doc_version": "dv_8a8cdc678c",
+      "section_id": "InsightForce/product_dev_InsightForce_6::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3396
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "8a8cdc678c79"
+    },
+    {
+      "receipt_id": "rcpt_a4957d8225ec",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "InsightForce/product_dev_InsightForce_4",
+      "doc_version": "dv_bf1fc150fd",
+      "section_id": "InsightForce/product_dev_InsightForce_4::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3918
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "bf1fc150fd86"
+    },
+    {
+      "receipt_id": "rcpt_10fc81c8377b",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "InsightForce/product_dev_InsightForce_3",
+      "doc_version": "dv_1f72461552",
+      "section_id": "InsightForce/product_dev_InsightForce_3::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3039
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "1f724615529a"
+    },
+    {
+      "receipt_id": "rcpt_9f2c2f9932a7",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "InsightForce/20260616-2-2b2ec",
+      "doc_version": "dv_2a79133f38",
+      "section_id": "InsightForce/20260616-2-2b2ec::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          579
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "2a79133f389e"
+    },
+    {
+      "receipt_id": "rcpt_d62314eae453",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "InsightForce/20260616-4-04100",
+      "doc_version": "dv_c4803e7cb4",
+      "section_id": "InsightForce/20260616-4-04100::sec_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          468
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "c4803e7cb48d"
+    },
+    {
+      "receipt_id": "rcpt_3149695e1d75",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "InsightForce/20260616-0-c0089",
+      "doc_version": "dv_b46c146c3a",
+      "section_id": "InsightForce/20260616-0-c0089::sec_1",
+      "read_scope": "CHUNK",
+      "actual_read_ranges": [
+        [
+          0,
+          524
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "b46c146c3a0d"
+    },
+    {
+      "receipt_id": "rcpt_1da4cc532678",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "InsightForce/20260616-5-ac9ca",
+      "doc_version": "dv_71a5b9c24f",
+      "section_id": "InsightForce/20260616-5-ac9ca::sec_1",
+      "read_scope": "CHUNK",
+      "actual_read_ranges": [
+        [
+          0,
+          468
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "71a5b9c24f96"
+    },
+    {
+      "receipt_id": "rcpt_55d778fbd392",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "InsightForce/20260616-6-7694d",
+      "doc_version": "dv_d13e546d6c",
+      "section_id": "InsightForce/20260616-6-7694d::sec_1",
+      "read_scope": "CHUNK",
+      "actual_read_ranges": [
+        [
+          0,
+          527
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "d13e546d6c9b"
+    },
+    {
+      "receipt_id": "rcpt_4fb9c6806f51",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "InsightForce/20260616-7-a7a83",
+      "doc_version": "dv_4e2c8b2c87",
+      "section_id": "InsightForce/20260616-7-a7a83::sec_1",
+      "read_scope": "CHUNK",
+      "actual_read_ranges": [
+        [
+          0,
+          441
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "4e2c8b2c879f"
+    },
+    {
+      "receipt_id": "rcpt_e78709aaac0b",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "InsightForce/20260616-8-fc5bc",
+      "doc_version": "dv_4463be9d68",
+      "section_id": "InsightForce/20260616-8-fc5bc::sec_1",
+      "read_scope": "CHUNK",
+      "actual_read_ranges": [
+        [
+          0,
+          531
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "4463be9d68af"
+    },
+    {
+      "receipt_id": "rcpt_7373faf95a57",
+      "corpus_version": "snap_herb_v11_ee0843b8b4",
+      "doc_id": "InsightForce/20260506-3-e1b62",
+      "doc_version": "dv_481628abc4",
+      "section_id": "InsightForce/20260506-3-e1b62::sec_1",
+      "read_scope": "CHUNK",
+      "actual_read_ranges": [
+        [
+          0,
+          516
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "481628abc4f8"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_d400acfc808b4167870dc5cea08a65f8|fc_0e7ea529d16d1b8f016b0f26f221fc87d19f6b023dc0af20b1",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_d400acfc808b4167870dc5cea08a65f8|fc_0e7ea529d16d1b8f016b0f26f221fc87d19f6b023dc0af20b1",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "InsightForce/github_com_salesforce_ghtAIX_pull_8",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_14",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_19",
+          "InsightForce/github_com_salesforce_ghtAIX_pull_4",
+          "InsightForce/product_dev_InsightForce_5",
+          "InsightForce/product_dev_ghtAIX_1",
+          "InsightForce/20260521-5-f453e",
+          "InsightForce/product_dev_InsightForce_4",
+          "InsightForce/product_dev_InsightForce_6",
+          "InsightForce/20260521-6-cf5b0",
+          "InsightForce/github_com_expressjs_express_pull_3247",
+          "InsightForce/20260521-4-2e863",
+          "InsightForce/20260616-4-04100",
+          "InsightForce/20260606-0-66e8e",
+          "InsightForce/product_dev_InsightForce_3",
+          "InsightForce/20260606-4-f2ee9",
+          "InsightForce/github_com_django_django_pull_3230",
+          "InsightForce/20260521-0-e36e6",
+          "InsightForce/20260616-2-2b2ec",
+          "InsightForce/20260502-7-e4a27",
+          "InsightForce/product_dev_ghtAIX_2",
+          "InsightForce/20260521-7-43349",
+          "InsightForce/20260504-3-045d2",
+          "InsightForce/20260519-2-7a670",
+          "InsightForce/20260502-8-b36db"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/25 | snapshot=snap_herb_v11_ee0843b8b4 | profile=adaptive_hybrid | raw_hits=25 (pool=102) | mode=SORT_ONLY | jev_reranked=true | 2634.66ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=25 | candidate_pool=102 | Advice: Hits span many "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_0bf4281232aa43f690cf9d2fea544355|fc_0e7ea529d16d1b8f016b0f26f6e11087d19b783431bd813741",
+          "name": "read_node",
+          "docId": "InsightForce/github_com_salesforce_ghtAIX_pull_8",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_64c8d90abd314b7082f44a5fa6acc26b|fc_0e7ea529d16d1b8f016b0f26f943b887d1b9c6347871bc5ad1",
+          "name": "read_node",
+          "docId": "InsightForce/github_com_salesforce_ghtAIX_pull_14",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_22e0c85ef3d04af7a7b0d47e09dd2268|fc_0e7ea529d16d1b8f016b0f26f943b887d19ecf06b5c5c22ff7",
+          "name": "read_node",
+          "docId": "InsightForce/github_com_salesforce_ghtAIX_pull_19",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_a9b04c0ae48442fda74f4b326f884449|fc_0e7ea529d16d1b8f016b0f26f943b887d18876ba31a6d432c4",
+          "name": "read_node",
+          "docId": "InsightForce/github_com_salesforce_ghtAIX_pull_4",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_dce5090362f342b885cb5ae8fda228a7|fc_0e7ea529d16d1b8f016b0f26f943b887d1bd1d48f5b843ff6e",
+          "name": "read_node",
+          "docId": "InsightForce/product_dev_InsightForce_5",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_93a46adc21c54c78951c76dd76e5fb7b|fc_0e7ea529d16d1b8f016b0f26f943bc87d1b0f6ea0e6a30e23f",
+          "name": "read_node",
+          "docId": "InsightForce/product_dev_InsightForce_6",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_83b7d953a2d74fa9ab783249343bfe7c|fc_0e7ea529d16d1b8f016b0f26f943bc87d1b1a47341419c6849",
+          "name": "read_node",
+          "docId": "InsightForce/product_dev_InsightForce_4",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_e59d0577b2044747a91badadb9fa6421|fc_0e7ea529d16d1b8f016b0f26f943bc87d1873c5ea096e4d522",
+          "name": "read_node",
+          "docId": "InsightForce/product_dev_InsightForce_3",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_0bf4281232aa43f690cf9d2fea544355|fc_0e7ea529d16d1b8f016b0f26f6e11087d19b783431bd813741",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "InsightForce/github_com_salesforce_ghtAIX_pull_8"
+        ],
+        "receiptIds": [
+          "rcpt_203053fc2b37"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=InsightForce/github_com_salesforce_ghtAIX_pull_8 \"[InsightForce | prs] Create User Authentication Endpoint\" | path=\"[InsightForce | prs] Create User Authentication Endpoint > [InsightForce | prs] Create User Authentication Endpoint\"]\n[ReadReceipt: rcpt_203053fc2"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_64c8d90abd314b7082f44a5fa6acc26b|fc_0e7ea529d16d1b8f016b0f26f943b887d1b9c6347871bc5ad1",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "InsightForce/github_com_salesforce_ghtAIX_pull_14"
+        ],
+        "receiptIds": [
+          "rcpt_27d38191f8c4"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=InsightForce/github_com_salesforce_ghtAIX_pull_14 \"[InsightForce | prs] Implement JWT Token Validation Middleware\" | path=\"[InsightForce | prs] Implement JWT Token Validation Middleware > [InsightForce | prs] Implement JWT Token Validation Middleware\"]\n[ReadRece"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_22e0c85ef3d04af7a7b0d47e09dd2268|fc_0e7ea529d16d1b8f016b0f26f943b887d19ecf06b5c5c22ff7",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "InsightForce/github_com_salesforce_ghtAIX_pull_19"
+        ],
+        "receiptIds": [
+          "rcpt_2e8be0e5177e"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=InsightForce/github_com_salesforce_ghtAIX_pull_19 \"[InsightForce | prs] Add User Registration Endpoint\" | path=\"[InsightForce | prs] Add User Registration Endpoint > [InsightForce | prs] Add User Registration Endpoint\"]\n[ReadReceipt: rcpt_2e8be0e5177e | doc_cite"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_a9b04c0ae48442fda74f4b326f884449|fc_0e7ea529d16d1b8f016b0f26f943b887d18876ba31a6d432c4",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "InsightForce/github_com_salesforce_ghtAIX_pull_4"
+        ],
+        "receiptIds": [
+          "rcpt_781e941d8850"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=InsightForce/github_com_salesforce_ghtAIX_pull_4 \"[InsightForce | prs] Implement JWT Token Generation\" | path=\"[InsightForce | prs] Implement JWT Token Generation > [InsightForce | prs] Implement JWT Token Generation\"]\n[ReadReceipt: rcpt_781e941d8850 | doc_cite="
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_dce5090362f342b885cb5ae8fda228a7|fc_0e7ea529d16d1b8f016b0f26f943b887d1bd1d48f5b843ff6e",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "InsightForce/product_dev_InsightForce_5"
+        ],
+        "receiptIds": [
+          "rcpt_c12dfc37a17b"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=InsightForce/product_dev_InsightForce_5 \"[InsightForce | meeting_transcripts] product_dev_InsightForce_5\" | path=\"[InsightForce | meeting_transcripts] product_dev_InsightForce_5 > [InsightForce | meeting_transcripts] product_dev_InsightForce_5\"]\n[ReadReceipt: rc"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_93a46adc21c54c78951c76dd76e5fb7b|fc_0e7ea529d16d1b8f016b0f26f943bc87d1b0f6ea0e6a30e23f",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "InsightForce/product_dev_InsightForce_6"
+        ],
+        "receiptIds": [
+          "rcpt_94d182b36ef4"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=InsightForce/product_dev_InsightForce_6 \"[InsightForce | meeting_transcripts] product_dev_InsightForce_6\" | path=\"[InsightForce | meeting_transcripts] product_dev_InsightForce_6 > [InsightForce | meeting_transcripts] product_dev_InsightForce_6\"]\n[ReadReceipt: rc"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_83b7d953a2d74fa9ab783249343bfe7c|fc_0e7ea529d16d1b8f016b0f26f943bc87d1b1a47341419c6849",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "InsightForce/product_dev_InsightForce_4"
+        ],
+        "receiptIds": [
+          "rcpt_a4957d8225ec"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=InsightForce/product_dev_InsightForce_4 \"[InsightForce | meeting_transcripts] product_dev_InsightForce_4\" | path=\"[InsightForce | meeting_transcripts] product_dev_InsightForce_4 > [InsightForce | meeting_transcripts] product_dev_InsightForce_4\"]\n[ReadReceipt: rc"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_e59d0577b2044747a91badadb9fa6421|fc_0e7ea529d16d1b8f016b0f26f943bc87d1873c5ea096e4d522",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "InsightForce/product_dev_InsightForce_3"
+        ],
+        "receiptIds": [
+          "rcpt_10fc81c8377b"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=InsightForce/product_dev_InsightForce_3 \"[InsightForce | meeting_transcripts] product_dev_InsightForce_3\" | path=\"[InsightForce | meeting_transcripts] product_dev_InsightForce_3 > [InsightForce | meeting_transcripts] product_dev_InsightForce_3\"]\n[ReadReceipt: rc"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "InsightForce’s authentication API work added four main features:\n\n- **JWT generation:** A utility creates signed tokens for authenticated users, with user ID and expiration-time claims. [InsightForce/github_com_salesforce_ghtAIX_pull_4#L9-L12]\n- **User authentication endpoint:** It verifies credentials and returns a JWT on success; invalid credentials are handled. [InsightForce/github_com_salesforce_ghtAIX_pull_8#L9-L12]\n- **JWT validation middleware:** It checks tokens in request headers for protected routes and blocks missing or invalid tokens with an error response. [InsightForce/github_com"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Quality checkpoint identified concrete gap(s) before final delivery:\nRead the later PR #14 discussion to check its status against the merged PR record and completed sprint-review account; describe any unresolved discrepancy without retracting the grounded feature. Cal"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_a761d588810c46b7a9b4cf308b78577c|fc_05ec7cb88c0ab599016b0f2707437887d1b94336f37154877c",
+          "name": "query_entity_ledger"
+        },
+        {
+          "id": "call_b0ef0a42f22d4ce489a4f2482db69930|fc_05ec7cb88c0ab599016b0f270839bc87d18fd68fe538a63740",
+          "name": "read_node",
+          "docId": "InsightForce/20260616-2-2b2ec",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_aceb7674bf7b44b48077f37cad3b8602|fc_05ec7cb88c0ab599016b0f270839bc87d19d03720c5286cf6c",
+          "name": "read_node",
+          "docId": "InsightForce/20260616-4-04100",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_a761d588810c46b7a9b4cf308b78577c|fc_05ec7cb88c0ab599016b0f2707437887d1b94336f37154877c",
+        "toolName": "query_entity_ledger",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[Entity Ledger Query | matches=7]\n[undated] (COMPLETED_SUCCEEDED) Entity=\"eid_a8040636\" | actor=- | source=[InsightForce/20260521-3-56d63#L9-L9] | The reviewer reported that the endpoint was accessible and responded correctly to authentication requests, and that invalid credentials produced an appro"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_b0ef0a42f22d4ce489a4f2482db69930|fc_05ec7cb88c0ab599016b0f270839bc87d18fd68fe538a63740",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "InsightForce/20260616-2-2b2ec"
+        ],
+        "receiptIds": [
+          "rcpt_9f2c2f9932a7"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=InsightForce/20260616-2-2b2ec \"[InsightForce | slack] develop-georgegarcia-InsightForce\" | path=\"[InsightForce | slack] develop-georgegarcia-InsightForce > [InsightForce | slack] develop-georgegarcia-InsightForce\"]\n[ReadReceipt: rcpt_9f2c2f9932a7 | doc_cite=[Ins"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_aceb7674bf7b44b48077f37cad3b8602|fc_05ec7cb88c0ab599016b0f270839bc87d19d03720c5286cf6c",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "InsightForce/20260616-4-04100"
+        ],
+        "receiptIds": [
+          "rcpt_d62314eae453"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=InsightForce/20260616-4-04100 \"[InsightForce | slack] develop-georgegarcia-InsightForce\" | path=\"[InsightForce | slack] develop-georgegarcia-InsightForce > [InsightForce | slack] develop-georgegarcia-InsightForce\"]\n[ReadReceipt: rcpt_d62314eae453 | doc_cite=[Ins"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_1e1c4d8a81194c5994b09b9b96efe74f|fc_092542d091a8e173016b0f270ade6c87d2b9586ae098736623",
+          "name": "read_node",
+          "docId": "InsightForce/20260616-0-c0089",
+          "action": "READ_CHUNK"
+        },
+        {
+          "id": "call_0e968a8112d14bb7a9753478f71ce1d1|fc_092542d091a8e173016b0f270cca9887d2bc4b0b131f2a8bcc",
+          "name": "read_node",
+          "docId": "InsightForce/20260616-5-ac9ca",
+          "action": "READ_CHUNK"
+        },
+        {
+          "id": "call_f2638d742d3a4ad98b9db3c5b5134574|fc_092542d091a8e173016b0f270cca9887d287ce087a1f120e2e",
+          "name": "read_node",
+          "docId": "InsightForce/20260616-6-7694d",
+          "action": "READ_CHUNK"
+        },
+        {
+          "id": "call_d5f832f3751548c394cadf237bacfc16|fc_092542d091a8e173016b0f270cca9887d2913c5f1532d03a32",
+          "name": "read_node",
+          "docId": "InsightForce/20260616-7-a7a83",
+          "action": "READ_CHUNK"
+        },
+        {
+          "id": "call_4b481377050e4e8798558c91133935dd|fc_092542d091a8e173016b0f270cca9887d2af243c64643dddba",
+          "name": "read_node",
+          "docId": "InsightForce/20260616-8-fc5bc",
+          "action": "READ_CHUNK"
+        },
+        {
+          "id": "call_11294fc4634e4b238c9d475cc11b9117|fc_092542d091a8e173016b0f270cca9887d2b38fffb60b6f3363",
+          "name": "read_node",
+          "docId": "InsightForce/20260506-3-e1b62",
+          "action": "READ_CHUNK"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_1e1c4d8a81194c5994b09b9b96efe74f|fc_092542d091a8e173016b0f270ade6c87d2b9586ae098736623",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "InsightForce/20260616-0-c0089"
+        ],
+        "receiptIds": [
+          "rcpt_3149695e1d75"
+        ],
+        "textPreview": "[read_node READ_CHUNK | doc=InsightForce/20260616-0-c0089 \"[InsightForce | slack] develop-georgegarcia-InsightForce\" | path=\"[InsightForce | slack] develop-georgegarcia-InsightForce > [InsightForce | slack] develop-georgegarcia-InsightForce\"]\n[ReadReceipt: rcpt_3149695e1d75 | doc_cite=[InsightForce/"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_0e968a8112d14bb7a9753478f71ce1d1|fc_092542d091a8e173016b0f270cca9887d2bc4b0b131f2a8bcc",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "InsightForce/20260616-5-ac9ca"
+        ],
+        "receiptIds": [
+          "rcpt_1da4cc532678"
+        ],
+        "textPreview": "[read_node READ_CHUNK | doc=InsightForce/20260616-5-ac9ca \"[InsightForce | slack] develop-georgegarcia-InsightForce\" | path=\"[InsightForce | slack] develop-georgegarcia-InsightForce > [InsightForce | slack] develop-georgegarcia-InsightForce\"]\n[ReadReceipt: rcpt_1da4cc532678 | doc_cite=[InsightForce/"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_f2638d742d3a4ad98b9db3c5b5134574|fc_092542d091a8e173016b0f270cca9887d287ce087a1f120e2e",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "InsightForce/20260616-6-7694d"
+        ],
+        "receiptIds": [
+          "rcpt_55d778fbd392"
+        ],
+        "textPreview": "[read_node READ_CHUNK | doc=InsightForce/20260616-6-7694d \"[InsightForce | slack] develop-georgegarcia-InsightForce\" | path=\"[InsightForce | slack] develop-georgegarcia-InsightForce > [InsightForce | slack] develop-georgegarcia-InsightForce\"]\n[ReadReceipt: rcpt_55d778fbd392 | doc_cite=[InsightForce/"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_d5f832f3751548c394cadf237bacfc16|fc_092542d091a8e173016b0f270cca9887d2913c5f1532d03a32",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "InsightForce/20260616-7-a7a83"
+        ],
+        "receiptIds": [
+          "rcpt_4fb9c6806f51"
+        ],
+        "textPreview": "[read_node READ_CHUNK | doc=InsightForce/20260616-7-a7a83 \"[InsightForce | slack] develop-georgegarcia-InsightForce\" | path=\"[InsightForce | slack] develop-georgegarcia-InsightForce > [InsightForce | slack] develop-georgegarcia-InsightForce\"]\n[ReadReceipt: rcpt_4fb9c6806f51 | doc_cite=[InsightForce/"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_4b481377050e4e8798558c91133935dd|fc_092542d091a8e173016b0f270cca9887d2af243c64643dddba",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "InsightForce/20260616-8-fc5bc"
+        ],
+        "receiptIds": [
+          "rcpt_e78709aaac0b"
+        ],
+        "textPreview": "[read_node READ_CHUNK | doc=InsightForce/20260616-8-fc5bc \"[InsightForce | slack] develop-georgegarcia-InsightForce\" | path=\"[InsightForce | slack] develop-georgegarcia-InsightForce > [InsightForce | slack] develop-georgegarcia-InsightForce\"]\n[ReadReceipt: rcpt_e78709aaac0b | doc_cite=[InsightForce/"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_11294fc4634e4b238c9d475cc11b9117|fc_092542d091a8e173016b0f270cca9887d2b38fffb60b6f3363",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "InsightForce/20260506-3-e1b62"
+        ],
+        "receiptIds": [
+          "rcpt_7373faf95a57"
+        ],
+        "textPreview": "[read_node READ_CHUNK | doc=InsightForce/20260506-3-e1b62 \"[InsightForce | slack] develop-georgegarcia-InsightForce\" | path=\"[InsightForce | slack] develop-georgegarcia-InsightForce > [InsightForce | slack] develop-georgegarcia-InsightForce\"]\n[ReadReceipt: rcpt_7373faf95a57 | doc_cite=[InsightForce/"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "InsightForce’s authentication API work introduced these features:\n\n- **JWT generation:** A utility generates tokens for authenticated users using their credentials and a secret key. The signed tokens include user ID and expiration-time claims. [InsightForce/github_com_salesforce_ghtAIX_pull_4#L9-L12]\n- **User authentication endpoint:** It verifies credentials and returns a JWT upon successful authentication; invalid credentials receive an error. [InsightForce/github_com_salesforce_ghtAIX_pull_8#L9-L12]\n- **JWT validation middleware:** It extracts and validates tokens from request headers, allo"
+    }
+  ]
+}

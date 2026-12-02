@@ -1,0 +1,1274 @@
+{
+  "schema_version": "1.5.0",
+  "benchmark_id": "locomo",
+  "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+  "stage_preset": "V4_SELECTIVE_ENHANCEMENTS",
+  "lexical_profile": "adaptive_hybrid",
+  "snapshot_dir": "<AR_VAR_DIR>/snapshots/locomo/snap_locomo_v11_r2_08345fe54d",
+  "query_id": "locomo_conv-41_0165",
+  "eval_track": "ACCURACY_EXACT",
+  "question": "How often does Maria work out with her family?",
+  "final_answer_text": "\\(\\boxed{Insufficient evidence}\\)\n\nMaria mentioned a workout routine, but did not say how often she exercises with her family. [conv-41__session_19#L1-L11] The three-times-a-week family workouts were John’s. [conv-41__session_13#L9-L12] [conv-41__session_13#L17-L20]",
+  "wall_clock_ms": 35596,
+  "aborted_or_timed_out": false,
+  "turn_count": 10,
+  "budget_ledger": {
+    "max_llm_input_tokens": 650000,
+    "used_llm_input_tokens": 161331,
+    "max_llm_output_tokens": 24000,
+    "used_llm_output_tokens": 1565,
+    "max_search_calls": 8,
+    "used_search_calls": 2,
+    "max_read_bytes": 262144,
+    "used_read_bytes": 24759,
+    "max_jev_calls": 32,
+    "used_jev_calls": 2,
+    "max_subagent_spawns": 0,
+    "used_subagent_spawns": 0,
+    "max_wall_clock_ms": 300000,
+    "elapsed_wall_clock_ms": 35634
+  },
+  "telemetry": {
+    "duplicateQueryBlocks": 0,
+    "budgetBlocks": 0,
+    "controllerBlocks": 0,
+    "sandboxReadJailBlocks": 0,
+    "scopeBlocks": 0,
+    "schemaOrPairingErrors": 0,
+    "settleRepairCount": 2,
+    "compactionEvents": 0,
+    "reopenedSlotCount": 0,
+    "slotGraphUpdates": 0,
+    "blockedSlotAttempts": 0,
+    "resolvedSlotCount": 0,
+    "stallNoticeCount": 0,
+    "maxNoProgressStreak": 0,
+    "semanticVerifierChecks": 0,
+    "semanticVerifierRejections": 0,
+    "preDeliveryEvaluatorChecks": 1,
+    "preDeliveryEvaluatorRevisions": 1,
+    "cleanFinalizerCalls": 0,
+    "cleanFinalizerAccepted": 0,
+    "cleanFinalizerRejectedGuard": 0,
+    "searchBufferReads": 0,
+    "searchBufferReadPaths": [],
+    "matchedWikiCardsSurfaced": 7,
+    "queryEntityLedgerCalls": 0,
+    "toolExecutionErrors": [],
+    "searchTraces": [
+      {
+        "turn_index": 0,
+        "reason": "Find Maria's stated frequency of working out with family.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "frequency",
+            "qi_text": "Maria work out family often"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-41__session_13",
+          "conv-41__session_13",
+          "conv-41__session_21",
+          "conv-41__session_19",
+          "conv-41__session_10",
+          "conv-41__session_28",
+          "conv-41__session_15",
+          "conv-41__session_27",
+          "conv-41__session_6",
+          "conv-41__session_9",
+          "conv-41__session_20",
+          "conv-41__session_12",
+          "conv-41__session_23",
+          "conv-41__session_26",
+          "conv-41__session_3",
+          "conv-41__session_31",
+          "conv-41__session_24",
+          "conv-41__session_1",
+          "conv-41__session_11",
+          "conv-41__session_4",
+          "conv-41__session_2",
+          "conv-41__session_17",
+          "conv-41__session_22",
+          "conv-41__session_15",
+          "conv-41__session_19"
+        ],
+        "hit_chunk_ids": [
+          "conv-41__session_13::qa_15::c_0",
+          "conv-41__session_13::qa_9::c_0",
+          "conv-41__session_21::qa_5::c_0",
+          "conv-41__session_19::qa_4::c_0",
+          "conv-41__session_10::qa_8::c_0",
+          "conv-41__session_28::qa_9::c_0",
+          "conv-41__session_15::qa_3::c_0",
+          "conv-41__session_27::qa_2::c_0",
+          "conv-41__session_6::qa_9::c_0",
+          "conv-41__session_9::qa_9::c_0",
+          "conv-41__session_20::qa_1::c_0",
+          "conv-41__session_12::qa_9::c_0",
+          "conv-41__session_23::qa_4::c_0",
+          "conv-41__session_26::qa_4::c_0",
+          "conv-41__session_3::qa_5::c_0",
+          "conv-41__session_31::qa_2::c_0",
+          "conv-41__session_24::qa_8::c_0",
+          "conv-41__session_1::qa_2::c_0",
+          "conv-41__session_11::qa_4::c_0",
+          "conv-41__session_4::qa_2::c_0",
+          "conv-41__session_2::qa_5::c_0",
+          "conv-41__session_17::qa_8::c_0",
+          "conv-41__session_22::qa_2::c_0",
+          "conv-41__session_15::qa_2::c_0",
+          "conv-41__session_19::qa_8::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 153,
+        "layer2_hits": 0,
+        "timing_ms": 2432.01
+      },
+      {
+        "turn_index": 3,
+        "reason": "Find explicit family workout frequency and distinguish speakers.",
+        "sub_queries": [
+          {
+            "qi_id": "q1",
+            "target_slot_id": "frequency",
+            "qi_text": "\"family\" \"workout\" week Maria"
+          },
+          {
+            "qi_id": "q2",
+            "target_slot_id": "frequency",
+            "qi_text": "Maria family gym together times week"
+          }
+        ],
+        "hit_doc_ids": [
+          "conv-41__session_13",
+          "conv-41__session_19",
+          "conv-41__session_13",
+          "conv-41__session_27",
+          "conv-41__session_26",
+          "conv-41__session_23",
+          "conv-41__session_4",
+          "conv-41__session_3",
+          "conv-41__session_22",
+          "conv-41__session_2",
+          "conv-41__session_11",
+          "conv-41__session_21",
+          "conv-41__session_6",
+          "conv-41__session_5",
+          "conv-41__session_8",
+          "conv-41__session_12",
+          "conv-41__session_1",
+          "conv-41__session_14",
+          "conv-41__session_15",
+          "conv-41__session_10",
+          "conv-41__session_28",
+          "conv-41__session_31",
+          "conv-41__session_2",
+          "conv-41__session_22",
+          "conv-41__session_19"
+        ],
+        "hit_chunk_ids": [
+          "conv-41__session_13::qa_4::c_0",
+          "conv-41__session_19::qa_1::c_0",
+          "conv-41__session_13::qa_2::c_0",
+          "conv-41__session_27::qa_1::c_0",
+          "conv-41__session_26::qa_6::c_0",
+          "conv-41__session_23::qa_4::c_0",
+          "conv-41__session_4::qa_5::c_0",
+          "conv-41__session_3::qa_1::c_0",
+          "conv-41__session_22::qa_4::c_0",
+          "conv-41__session_2::qa_5::c_0",
+          "conv-41__session_11::qa_1::c_0",
+          "conv-41__session_21::qa_3::c_0",
+          "conv-41__session_6::qa_5::c_0",
+          "conv-41__session_5::qa_3::c_0",
+          "conv-41__session_8::qa_11::c_0",
+          "conv-41__session_12::qa_5::c_0",
+          "conv-41__session_1::qa_2::c_0",
+          "conv-41__session_14::qa_1::c_0",
+          "conv-41__session_15::qa_7::c_0",
+          "conv-41__session_10::qa_5::c_0",
+          "conv-41__session_28::qa_4::c_0",
+          "conv-41__session_31::qa_9::c_0",
+          "conv-41__session_2::qa_9::c_0",
+          "conv-41__session_22::qa_1::c_0",
+          "conv-41__session_19::root::c_0"
+        ],
+        "retrieved_count": 25,
+        "jev_reranked": true,
+        "total_candidates": 116,
+        "layer2_hits": 14,
+        "timing_ms": 1023.49
+      }
+    ],
+    "readTraces": [
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_13",
+        "section_id": "conv-41__session_13",
+        "bytes_read": 0,
+        "found": false
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_19",
+        "section_id": "conv-41__session_19",
+        "bytes_read": 0,
+        "found": false
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_21",
+        "section_id": "conv-41__session_21",
+        "bytes_read": 0,
+        "found": false
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_10",
+        "section_id": "conv-41__session_10",
+        "bytes_read": 0,
+        "found": false
+      },
+      {
+        "turn_index": 1,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_28",
+        "section_id": "conv-41__session_28",
+        "bytes_read": 0,
+        "found": false
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_13",
+        "section_id": "conv-41__session_13::qa_9",
+        "receipt_id": "rcpt_4858584d2f52",
+        "bytes_read": 585,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_19",
+        "section_id": "conv-41__session_19::qa_8",
+        "receipt_id": "rcpt_9f1aa3223d8e",
+        "bytes_read": 485,
+        "found": true
+      },
+      {
+        "turn_index": 2,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_13",
+        "section_id": "conv-41__session_13::qa_15",
+        "receipt_id": "rcpt_10bca34d5e17",
+        "bytes_read": 326,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_13",
+        "section_id": "conv-41__session_13::qa_2",
+        "receipt_id": "rcpt_329d0666bda4",
+        "bytes_read": 327,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_13",
+        "section_id": "conv-41__session_13::qa_4",
+        "receipt_id": "rcpt_d0677fd14067",
+        "bytes_read": 303,
+        "found": true
+      },
+      {
+        "turn_index": 4,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_19",
+        "section_id": "conv-41__session_19::qa_1",
+        "receipt_id": "rcpt_05d435a69ac7",
+        "bytes_read": 499,
+        "found": true
+      },
+      {
+        "turn_index": 6,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_21",
+        "section_id": "conv-41__session_21::root",
+        "receipt_id": "rcpt_2812618abba6",
+        "bytes_read": 4937,
+        "found": true
+      },
+      {
+        "turn_index": 6,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_27",
+        "section_id": "conv-41__session_27::root",
+        "receipt_id": "rcpt_72cc784ff439",
+        "bytes_read": 3151,
+        "found": true
+      },
+      {
+        "turn_index": 6,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_10",
+        "section_id": "conv-41__session_10::root",
+        "receipt_id": "rcpt_0e311112361c",
+        "bytes_read": 4543,
+        "found": true
+      },
+      {
+        "turn_index": 6,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_26",
+        "section_id": "conv-41__session_26::root",
+        "receipt_id": "rcpt_cabf927b502e",
+        "bytes_read": 3547,
+        "found": true
+      },
+      {
+        "turn_index": 8,
+        "action": "READ_SECTION_SUBTREE",
+        "doc_id": "conv-41__session_19",
+        "section_id": "conv-41__session_19::root",
+        "receipt_id": "rcpt_42239d975671",
+        "bytes_read": 6056,
+        "found": true
+      }
+    ],
+    "m3SearchTraces": [
+      {
+        "reason": "Find Maria's stated frequency of working out with family.",
+        "sub_query_count": 1,
+        "jev_reranked": true,
+        "total_candidates": 153,
+        "layer2_hits": 0,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "boot",
+          "camp",
+          "providing",
+          "during",
+          "cheering",
+          "workouts",
+          "d13",
+          "emotional",
+          "support",
+          "18",
+          "bonding",
+          "helping",
+          "4",
+          "3",
+          "conv-41",
+          "workout",
+          "15",
+          "john",
+          "motivating",
+          "journey"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-41__session_13",
+          "conv-41__session_19",
+          "conv-41__session_21",
+          "conv-41__session_6",
+          "conv-41__session_27",
+          "conv-41__session_5"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-41__session_13",
+          "conv-41__session_13",
+          "conv-41__session_21",
+          "conv-41__session_19",
+          "conv-41__session_10",
+          "conv-41__session_28",
+          "conv-41__session_15",
+          "conv-41__session_27",
+          "conv-41__session_6",
+          "conv-41__session_9",
+          "conv-41__session_20",
+          "conv-41__session_12",
+          "conv-41__session_23",
+          "conv-41__session_26",
+          "conv-41__session_3",
+          "conv-41__session_31",
+          "conv-41__session_24",
+          "conv-41__session_1",
+          "conv-41__session_11",
+          "conv-41__session_4",
+          "conv-41__session_2",
+          "conv-41__session_17",
+          "conv-41__session_22",
+          "conv-41__session_15",
+          "conv-41__session_19"
+        ],
+        "hit_chunk_ids": [
+          "conv-41__session_13::qa_15::c_0",
+          "conv-41__session_13::qa_9::c_0",
+          "conv-41__session_21::qa_5::c_0",
+          "conv-41__session_19::qa_4::c_0",
+          "conv-41__session_10::qa_8::c_0",
+          "conv-41__session_28::qa_9::c_0",
+          "conv-41__session_15::qa_3::c_0",
+          "conv-41__session_27::qa_2::c_0",
+          "conv-41__session_6::qa_9::c_0",
+          "conv-41__session_9::qa_9::c_0",
+          "conv-41__session_20::qa_1::c_0",
+          "conv-41__session_12::qa_9::c_0",
+          "conv-41__session_23::qa_4::c_0",
+          "conv-41__session_26::qa_4::c_0",
+          "conv-41__session_3::qa_5::c_0",
+          "conv-41__session_31::qa_2::c_0",
+          "conv-41__session_24::qa_8::c_0",
+          "conv-41__session_1::qa_2::c_0",
+          "conv-41__session_11::qa_4::c_0",
+          "conv-41__session_4::qa_2::c_0",
+          "conv-41__session_2::qa_5::c_0",
+          "conv-41__session_17::qa_8::c_0",
+          "conv-41__session_22::qa_2::c_0",
+          "conv-41__session_15::qa_2::c_0",
+          "conv-41__session_19::qa_8::c_0"
+        ],
+        "timing_ms": 2432.01
+      },
+      {
+        "reason": "Find explicit family workout frequency and distinguish speakers.",
+        "sub_query_count": 2,
+        "jev_reranked": true,
+        "total_candidates": 116,
+        "layer2_hits": 14,
+        "local_window_hits": 0,
+        "sag2_used": true,
+        "sag2_hops_executed": 1,
+        "expanded_terms": [
+          "bonding",
+          "track",
+          "three",
+          "joined",
+          "news",
+          "positive",
+          "sticking",
+          "rely",
+          "consistent",
+          "mine",
+          "share",
+          "habits",
+          "routine",
+          "conv-41",
+          "strength",
+          "people",
+          "healthy",
+          "d13",
+          "during",
+          "small"
+        ],
+        "protected_seed_doc_ids": [
+          "conv-41__session_13",
+          "conv-41__session_8",
+          "conv-41__session_19",
+          "conv-41__session_22",
+          "conv-41__session_1",
+          "conv-41__session_4"
+        ],
+        "lexical_profile_id": "adaptive_hybrid",
+        "hit_doc_ids": [
+          "conv-41__session_13",
+          "conv-41__session_19",
+          "conv-41__session_13",
+          "conv-41__session_27",
+          "conv-41__session_26",
+          "conv-41__session_23",
+          "conv-41__session_4",
+          "conv-41__session_3",
+          "conv-41__session_22",
+          "conv-41__session_2",
+          "conv-41__session_11",
+          "conv-41__session_21",
+          "conv-41__session_6",
+          "conv-41__session_5",
+          "conv-41__session_8",
+          "conv-41__session_12",
+          "conv-41__session_1",
+          "conv-41__session_14",
+          "conv-41__session_15",
+          "conv-41__session_10",
+          "conv-41__session_28",
+          "conv-41__session_31",
+          "conv-41__session_2",
+          "conv-41__session_22",
+          "conv-41__session_19"
+        ],
+        "hit_chunk_ids": [
+          "conv-41__session_13::qa_4::c_0",
+          "conv-41__session_19::qa_1::c_0",
+          "conv-41__session_13::qa_2::c_0",
+          "conv-41__session_27::qa_1::c_0",
+          "conv-41__session_26::qa_6::c_0",
+          "conv-41__session_23::qa_4::c_0",
+          "conv-41__session_4::qa_5::c_0",
+          "conv-41__session_3::qa_1::c_0",
+          "conv-41__session_22::qa_4::c_0",
+          "conv-41__session_2::qa_5::c_0",
+          "conv-41__session_11::qa_1::c_0",
+          "conv-41__session_21::qa_3::c_0",
+          "conv-41__session_6::qa_5::c_0",
+          "conv-41__session_5::qa_3::c_0",
+          "conv-41__session_8::qa_11::c_0",
+          "conv-41__session_12::qa_5::c_0",
+          "conv-41__session_1::qa_2::c_0",
+          "conv-41__session_14::qa_1::c_0",
+          "conv-41__session_15::qa_7::c_0",
+          "conv-41__session_10::qa_5::c_0",
+          "conv-41__session_28::qa_4::c_0",
+          "conv-41__session_31::qa_9::c_0",
+          "conv-41__session_2::qa_9::c_0",
+          "conv-41__session_22::qa_1::c_0",
+          "conv-41__session_19::root::c_0"
+        ],
+        "timing_ms": 1023.49
+      }
+    ],
+    "llmTokenTurns": [
+      {
+        "turn_index": 0,
+        "input": 6299,
+        "output": 112,
+        "cache_read": 0,
+        "cache_write": 0,
+        "total_tokens": 6411
+      },
+      {
+        "turn_index": 1,
+        "input": 7147,
+        "output": 261,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 13552
+      },
+      {
+        "turn_index": 2,
+        "input": 560,
+        "output": 177,
+        "cache_read": 13184,
+        "cache_write": 0,
+        "total_tokens": 13921
+      },
+      {
+        "turn_index": 3,
+        "input": 1726,
+        "output": 156,
+        "cache_read": 13568,
+        "cache_write": 0,
+        "total_tokens": 15450
+      },
+      {
+        "turn_index": 4,
+        "input": 9241,
+        "output": 176,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 15561
+      },
+      {
+        "turn_index": 5,
+        "input": 1620,
+        "output": 56,
+        "cache_read": 15232,
+        "cache_write": 0,
+        "total_tokens": 16908
+      },
+      {
+        "turn_index": 0,
+        "input": 4393,
+        "output": 227,
+        "cache_read": 6144,
+        "cache_write": 0,
+        "total_tokens": 10764
+      },
+      {
+        "turn_index": 1,
+        "input": 6262,
+        "output": 56,
+        "cache_read": 10368,
+        "cache_write": 0,
+        "total_tokens": 16686
+      },
+      {
+        "turn_index": 8,
+        "input": 14231,
+        "output": 200,
+        "cache_read": 3200,
+        "cache_write": 0,
+        "total_tokens": 17631
+      },
+      {
+        "turn_index": 0,
+        "input": 413,
+        "output": 60,
+        "cache_read": 16512,
+        "cache_write": 0,
+        "total_tokens": 16985
+      },
+      {
+        "turn_index": 1,
+        "input": 2175,
+        "output": 84,
+        "cache_read": 16768,
+        "cache_write": 0,
+        "total_tokens": 19027
+      }
+    ]
+  },
+  "issued_receipts": [
+    {
+      "receipt_id": "rcpt_4858584d2f52",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_13",
+      "doc_version": "dv_d01049b1a0",
+      "section_id": "conv-41__session_13::qa_9",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          3100,
+          3685
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "c582220e72c5"
+    },
+    {
+      "receipt_id": "rcpt_9f1aa3223d8e",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_19",
+      "doc_version": "dv_484bfdb3d7",
+      "section_id": "conv-41__session_19::qa_8",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          3250,
+          3735
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "32255bb0456b"
+    },
+    {
+      "receipt_id": "rcpt_10bca34d5e17",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_13",
+      "doc_version": "dv_d01049b1a0",
+      "section_id": "conv-41__session_13::qa_15",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          5752,
+          6078
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "e7a3641eeb99"
+    },
+    {
+      "receipt_id": "rcpt_329d0666bda4",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_13",
+      "doc_version": "dv_d01049b1a0",
+      "section_id": "conv-41__session_13::qa_2",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          358,
+          685
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "ca1677953d0b"
+    },
+    {
+      "receipt_id": "rcpt_d0677fd14067",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_13",
+      "doc_version": "dv_d01049b1a0",
+      "section_id": "conv-41__session_13::qa_4",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          1258,
+          1561
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "432051d74b5c"
+    },
+    {
+      "receipt_id": "rcpt_05d435a69ac7",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_19",
+      "doc_version": "dv_484bfdb3d7",
+      "section_id": "conv-41__session_19::qa_1",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          163,
+          662
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "33ff170e1d91"
+    },
+    {
+      "receipt_id": "rcpt_2812618abba6",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_21",
+      "doc_version": "dv_64c4a51fc7",
+      "section_id": "conv-41__session_21::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4937
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "64c4a51fc7b0"
+    },
+    {
+      "receipt_id": "rcpt_72cc784ff439",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_27",
+      "doc_version": "dv_3bebd1daef",
+      "section_id": "conv-41__session_27::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3151
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "3bebd1daef91"
+    },
+    {
+      "receipt_id": "rcpt_0e311112361c",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_10",
+      "doc_version": "dv_6c746b7966",
+      "section_id": "conv-41__session_10::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          4543
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "6c746b796622"
+    },
+    {
+      "receipt_id": "rcpt_cabf927b502e",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_26",
+      "doc_version": "dv_0ec589231c",
+      "section_id": "conv-41__session_26::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          3547
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "0ec589231c24"
+    },
+    {
+      "receipt_id": "rcpt_42239d975671",
+      "corpus_version": "snap_locomo_v11_r2_08345fe54d",
+      "doc_id": "conv-41__session_19",
+      "doc_version": "dv_484bfdb3d7",
+      "section_id": "conv-41__session_19::root",
+      "read_scope": "SECTION_FULL_SUBTREE",
+      "actual_read_ranges": [
+        [
+          0,
+          6056
+        ]
+      ],
+      "unread_child_section_ids": [],
+      "is_truncated": false,
+      "sha256_prefix": "484bfdb3d751"
+    }
+  ],
+  "messages_summary": [
+    {
+      "role": "system"
+    },
+    {
+      "role": "user"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_8ab42b1ee5284362ba761af061e93a6e|fc_049b4bb47ecc18c6016b0ee89a07fc87d1908c2d96920f7597",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_8ab42b1ee5284362ba761af061e93a6e|fc_049b4bb47ecc18c6016b0ee89a07fc87d1908c2d96920f7597",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_13",
+          "conv-41__session_21",
+          "conv-41__session_19",
+          "conv-41__session_10",
+          "conv-41__session_28",
+          "conv-41__session_15",
+          "conv-41__session_27",
+          "conv-41__session_6",
+          "conv-41__session_9",
+          "conv-41__session_20",
+          "conv-41__session_12",
+          "conv-41__session_23",
+          "conv-41__session_26",
+          "conv-41__session_3",
+          "conv-41__session_31",
+          "conv-41__session_24",
+          "conv-41__session_1",
+          "conv-41__session_11",
+          "conv-41__session_4",
+          "conv-41__session_2",
+          "conv-41__session_17",
+          "conv-41__session_22"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/22 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=153) | mode=SORT_ONLY | jev_reranked=true | 2432.01ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=22 | candidate_pool=153 | Advice: Hits span "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_3d9be3f9d3874b7ea3880be6453263ce|fc_04f05e041b12de3e016b0ee89e384887d1ab8f80b0171719ed",
+          "name": "read_node",
+          "docId": "conv-41__session_13",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_1d8a0be4ebb2479382dfdebba7f04f21|fc_04f05e041b12de3e016b0ee89f6fdc87d1a3eca8c396bca283",
+          "name": "read_node",
+          "docId": "conv-41__session_19",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_9a56245a01d545e99de0cf1c624a338c|fc_04f05e041b12de3e016b0ee89f6fdc87d18f1f05668dcbacb3",
+          "name": "read_node",
+          "docId": "conv-41__session_21",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_81bda151d25f43d09715b247ebf2e5d3|fc_04f05e041b12de3e016b0ee89f6fdc87d19d24c66304611d95",
+          "name": "read_node",
+          "docId": "conv-41__session_10",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_bf320312b2a647d7a2710d7e225b33bb|fc_04f05e041b12de3e016b0ee89f6fdc87d1b01d2b729fa999bb",
+          "name": "read_node",
+          "docId": "conv-41__session_28",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_3d9be3f9d3874b7ea3880be6453263ce|fc_04f05e041b12de3e016b0ee89e384887d1ab8f80b0171719ed",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[read_node NOT_FOUND] Section 'conv-41__session_13' not found in document 'conv-41__session_13'."
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_1d8a0be4ebb2479382dfdebba7f04f21|fc_04f05e041b12de3e016b0ee89f6fdc87d1a3eca8c396bca283",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[read_node NOT_FOUND] Section 'conv-41__session_19' not found in document 'conv-41__session_19'."
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_9a56245a01d545e99de0cf1c624a338c|fc_04f05e041b12de3e016b0ee89f6fdc87d18f1f05668dcbacb3",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[read_node NOT_FOUND] Section 'conv-41__session_21' not found in document 'conv-41__session_21'."
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_81bda151d25f43d09715b247ebf2e5d3|fc_04f05e041b12de3e016b0ee89f6fdc87d19d24c66304611d95",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[read_node NOT_FOUND] Section 'conv-41__session_10' not found in document 'conv-41__session_10'."
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_bf320312b2a647d7a2710d7e225b33bb|fc_04f05e041b12de3e016b0ee89f6fdc87d1b01d2b729fa999bb",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [],
+        "receiptIds": [],
+        "textPreview": "[read_node NOT_FOUND] Section 'conv-41__session_28' not found in document 'conv-41__session_28'."
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_ab827ac48a2b4e259be51d9d4280ad19|fc_0166f489db9490be016b0ee8a164b887d2975f1f6fe77cab6f",
+          "name": "read_node",
+          "docId": "conv-41__session_13",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_a0b1a4c1fa524381bef0c25d3821d1f8|fc_0166f489db9490be016b0ee8a2320887d2b6941a9b04ac0eee",
+          "name": "read_node",
+          "docId": "conv-41__session_19",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_6c9009aeddac43b3b40b1dd58d144a0c|fc_0166f489db9490be016b0ee8a2320887d28196e0ca49dd1876",
+          "name": "read_node",
+          "docId": "conv-41__session_13",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_ab827ac48a2b4e259be51d9d4280ad19|fc_0166f489db9490be016b0ee8a164b887d2975f1f6fe77cab6f",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_13"
+        ],
+        "receiptIds": [
+          "rcpt_4858584d2f52"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_13 \"conv-41 Session 13 (3:18 pm on 4 May, 2023)\" | path=\"conv-41 Session 13 (3:18 pm on 4 May, 2023) > Turn 9: [D13:17] [John | 3:18 pm on 4 May, 2023] Thanks, Maria. Having g\"]\n[ReadReceipt: rcpt_4858584d2f52 | doc_cite=[conv-41__session_13#L37"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_a0b1a4c1fa524381bef0c25d3821d1f8|fc_0166f489db9490be016b0ee8a2320887d2b6941a9b04ac0eee",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_19"
+        ],
+        "receiptIds": [
+          "rcpt_9f1aa3223d8e"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_19 \"conv-41 Session 19 (7:20 pm on 16 June, 2023)\" | path=\"conv-41 Session 19 (7:20 pm on 16 June, 2023) > Turn 8: [D19:15] [Maria | 7:20 pm on 16 June, 2023] Yeah John, having be\"]\n[ReadReceipt: rcpt_9f1aa3223d8e | doc_cite=[conv-41__session_19"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_6c9009aeddac43b3b40b1dd58d144a0c|fc_0166f489db9490be016b0ee8a2320887d28196e0ca49dd1876",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_13"
+        ],
+        "receiptIds": [
+          "rcpt_10bca34d5e17"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_13 \"conv-41 Session 13 (3:18 pm on 4 May, 2023)\" | path=\"conv-41 Session 13 (3:18 pm on 4 May, 2023) > Turn 15: [D13:29] [John | 3:18 pm on 4 May, 2023] The pic takes me back. \"]\n[ReadReceipt: rcpt_10bca34d5e17 | doc_cite=[conv-41__session_13#L6"
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_2324316015e94392a72ee82e62bfe7b3|fc_096ec61ac805ac63016b0ee8a3662887d2a5158085e2c41068",
+          "name": "bm25_search"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_2324316015e94392a72ee82e62bfe7b3|fc_096ec61ac805ac63016b0ee8a3662887d2a5158085e2c41068",
+        "toolName": "bm25_search",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_13",
+          "conv-41__session_19",
+          "conv-41__session_27",
+          "conv-41__session_26",
+          "conv-41__session_23",
+          "conv-41__session_4",
+          "conv-41__session_3",
+          "conv-41__session_22",
+          "conv-41__session_2",
+          "conv-41__session_11",
+          "conv-41__session_21",
+          "conv-41__session_6",
+          "conv-41__session_5",
+          "conv-41__session_8",
+          "conv-41__session_12",
+          "conv-41__session_1",
+          "conv-41__session_14",
+          "conv-41__session_15",
+          "conv-41__session_10",
+          "conv-41__session_28",
+          "conv-41__session_31"
+        ],
+        "receiptIds": [],
+        "textPreview": "[bm25_search | inline_batch_preview=Top-20/21 | snapshot=snap_locomo_v11_r2_08345fe54d | profile=adaptive_hybrid | raw_hits=25 (pool=116) | mode=SORT_ONLY | jev_reranked=true | 1023.49ms]\n\n[Search Diagnostic: BROAD_FANOUT | matched_hits=25 | distinct_docs=21 | candidate_pool=116 | Advice: Hits span "
+      }
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_e1a00b5b290141e0a7290eca92142315|fc_01c6663439620e08016b0ee8a6f97487d18c1240d7fed848a6",
+          "name": "read_node",
+          "docId": "conv-41__session_13",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_fadbba8f677a4c578ea55ba3fb58fca9|fc_01c6663439620e08016b0ee8a7c40c87d19d5b8eecae48aee1",
+          "name": "read_node",
+          "docId": "conv-41__session_13",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_75bb934c75ec43c284f36a12dc881abe|fc_01c6663439620e08016b0ee8a7c40c87d18fc459d7c3c3b7e7",
+          "name": "read_node",
+          "docId": "conv-41__session_19",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_e1a00b5b290141e0a7290eca92142315|fc_01c6663439620e08016b0ee8a6f97487d18c1240d7fed848a6",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_13"
+        ],
+        "receiptIds": [
+          "rcpt_329d0666bda4"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_13 \"conv-41 Session 13 (3:18 pm on 4 May, 2023)\" | path=\"conv-41 Session 13 (3:18 pm on 4 May, 2023) > Turn 2: [D13:3] [John | 3:18 pm on 4 May, 2023] I just started going to \"]\n[ReadReceipt: rcpt_329d0666bda4 | doc_cite=[conv-41__session_13#L9-"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_fadbba8f677a4c578ea55ba3fb58fca9|fc_01c6663439620e08016b0ee8a7c40c87d19d5b8eecae48aee1",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_13"
+        ],
+        "receiptIds": [
+          "rcpt_d0677fd14067"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_13 \"conv-41 Session 13 (3:18 pm on 4 May, 2023)\" | path=\"conv-41 Session 13 (3:18 pm on 4 May, 2023) > Turn 4: [D13:7] [John | 3:18 pm on 4 May, 2023] Thanks, Maria! Three tim\"]\n[ReadReceipt: rcpt_d0677fd14067 | doc_cite=[conv-41__session_13#L17"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_75bb934c75ec43c284f36a12dc881abe|fc_01c6663439620e08016b0ee8a7c40c87d18fc459d7c3c3b7e7",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_19"
+        ],
+        "receiptIds": [
+          "rcpt_05d435a69ac7"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_19 \"conv-41 Session 19 (7:20 pm on 16 June, 2023)\" | path=\"conv-41 Session 19 (7:20 pm on 16 June, 2023) > Turn 1: [D19:1] [Maria | 7:20 pm on 16 June, 2023] Hey John, been good s\"]\n[ReadReceipt: rcpt_05d435a69ac7 | doc_cite=[conv-41__session_19"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{Insufficient evidence}\\)\n\nThe three-times-a-week family workouts were John’s, not Maria’s. [conv-41__session_13#L9-L12] [conv-41__session_13#L17-L20]"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Abstention Unread Guard] Before concluding Insufficient evidence, high-ranked surfaced candidate document(s) remain unread via `read_node`:\n  - #3 doc=conv-41__session_21 \"conv-41 Session 21 (8:43 pm on 3 July, 2023)\"\n  - #4 doc=conv-41__session_27 \"conv-41 Session 27 (6:20 pm on 3 August, 2023"
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_a057228ed30a42ee92cc002c9d3cf3f1|fc_02c50d5c1be6d1f6016b0ee8ac6db887d1ad93d36355ee6f0a",
+          "name": "read_node",
+          "docId": "conv-41__session_21",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_f328d8c24b3a4299bb273a29fc84764a|fc_02c50d5c1be6d1f6016b0ee8ad78d087d1b820fc0b556ea130",
+          "name": "read_node",
+          "docId": "conv-41__session_27",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_327e40d1dc6e4d0e834aad027a110be4|fc_02c50d5c1be6d1f6016b0ee8ad78d087d1815e1dabafaad8df",
+          "name": "read_node",
+          "docId": "conv-41__session_10",
+          "action": "READ_SECTION_SUBTREE"
+        },
+        {
+          "id": "call_8cb7e190114646b2bbcb77933fba4095|fc_02c50d5c1be6d1f6016b0ee8ad78d087d1bba244efd309ea8e",
+          "name": "read_node",
+          "docId": "conv-41__session_26",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_a057228ed30a42ee92cc002c9d3cf3f1|fc_02c50d5c1be6d1f6016b0ee8ac6db887d1ad93d36355ee6f0a",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_21"
+        ],
+        "receiptIds": [
+          "rcpt_2812618abba6"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_21 \"conv-41 Session 21 (8:43 pm on 3 July, 2023)\" | path=\"conv-41 Session 21 (8:43 pm on 3 July, 2023)\"]\n[ReadReceipt: rcpt_2812618abba6 | doc_cite=[conv-41__session_21#L1-L61] | ranges=[[0,4937]] | bytes=4937 | sha256=64c4a51fc7b0 | truncated=f"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_f328d8c24b3a4299bb273a29fc84764a|fc_02c50d5c1be6d1f6016b0ee8ad78d087d1b820fc0b556ea130",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_27"
+        ],
+        "receiptIds": [
+          "rcpt_72cc784ff439"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_27 \"conv-41 Session 27 (6:20 pm on 3 August, 2023)\" | path=\"conv-41 Session 27 (6:20 pm on 3 August, 2023)\"]\n[ReadReceipt: rcpt_72cc784ff439 | doc_cite=[conv-41__session_27#L1-L35] | ranges=[[0,3151]] | bytes=3151 | sha256=3bebd1daef91 | truncat"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_327e40d1dc6e4d0e834aad027a110be4|fc_02c50d5c1be6d1f6016b0ee8ad78d087d1815e1dabafaad8df",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_10"
+        ],
+        "receiptIds": [
+          "rcpt_0e311112361c"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_10 \"conv-41 Session 10 (12:24 am on 7 April, 2023)\" | path=\"conv-41 Session 10 (12:24 am on 7 April, 2023)\"]\n[ReadReceipt: rcpt_0e311112361c | doc_cite=[conv-41__session_10#L1-L39] | ranges=[[0,4543]] | bytes=4543 | sha256=6c746b796622 | truncat"
+      }
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_8cb7e190114646b2bbcb77933fba4095|fc_02c50d5c1be6d1f6016b0ee8ad78d087d1bba244efd309ea8e",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_26"
+        ],
+        "receiptIds": [
+          "rcpt_cabf927b502e"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_26 \"conv-41 Session 26 (1:59 pm on 31 July, 2023)\" | path=\"conv-41 Session 26 (1:59 pm on 31 July, 2023)\"]\n[ReadReceipt: rcpt_cabf927b502e | doc_cite=[conv-41__session_26#L1-L37] | ranges=[[0,3547]] | bytes=3547 | sha256=0ec589231c24 | truncated"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{Insufficient evidence}\\)\n\nThe three-times-a-week family workouts were John’s, not Maria’s. [conv-41__session_13#L9-L12] [conv-41__session_13#L17-L20]"
+    },
+    {
+      "role": "custom",
+      "textPreview": "[Pre-Delivery Rubric Evaluator] Your draft abstained, while quality verification identified grounded evidence or unread primary lead(s):\nRead the remaining passages of conv-41__session_19 for any statement by Maria about exercising with family and its frequency. Preserve the speaker distinction; if "
+    },
+    {
+      "role": "assistant",
+      "toolCalls": [
+        {
+          "id": "call_a12d7027726e49a98772e8599992b27a|fc_00d610da06272b7e016b0ee8b8009487d28d4c4bdc5eca1ded",
+          "name": "read_node",
+          "docId": "conv-41__session_19",
+          "action": "READ_SECTION_SUBTREE"
+        }
+      ]
+    },
+    {
+      "role": "toolResult",
+      "toolResult": {
+        "toolCallId": "call_a12d7027726e49a98772e8599992b27a|fc_00d610da06272b7e016b0ee8b8009487d28d4c4bdc5eca1ded",
+        "toolName": "read_node",
+        "isError": false,
+        "retrievedDocids": [
+          "conv-41__session_19"
+        ],
+        "receiptIds": [
+          "rcpt_42239d975671"
+        ],
+        "textPreview": "[read_node READ_SECTION_SUBTREE | doc=conv-41__session_19 \"conv-41 Session 19 (7:20 pm on 16 June, 2023)\" | path=\"conv-41 Session 19 (7:20 pm on 16 June, 2023)\"]\n[ReadReceipt: rcpt_42239d975671 | doc_cite=[conv-41__session_19#L1-L55] | ranges=[[0,6056]] | bytes=6056 | sha256=484bfdb3d751 | truncated"
+      }
+    },
+    {
+      "role": "assistant",
+      "textPreview": "\\(\\boxed{Insufficient evidence}\\)\n\nMaria mentioned a workout routine, but did not say how often she exercises with her family. [conv-41__session_19#L1-L11] The three-times-a-week family workouts were John’s. [conv-41__session_13#L9-L12] [conv-41__session_13#L17-L20]"
+    }
+  ]
+}

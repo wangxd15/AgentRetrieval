@@ -251,3 +251,61 @@ export async function evaluateThreeTierGates(params: {
     stage3,
   };
 }
+
+/**
+ * GEPA-inspired System-Aware Pareto Merge: combines complementary component
+ * improvements mutated independently across two Pareto-frontier parents.
+ * Returns `undefined` when parents do not contribute at least two distinct
+ * modified components relative to `seedCandidate`.
+ */
+export function mergeParetoCandidates(params: {
+  parentA: ParetoEntry;
+  parentB: ParetoEntry;
+  seedCandidate: HarnessCandidate;
+  candidateId: string;
+}): HarnessCandidate | undefined {
+  const { parentA, parentB, seedCandidate, candidateId } = params;
+  const mergedComponents: HarnessCandidate["components"] = { ...seedCandidate.components };
+  const takenFromA: string[] = [];
+  const takenFromB: string[] = [];
+
+  const allKeys = new Set([
+    ...Object.keys(parentA.candidate.components),
+    ...Object.keys(parentB.candidate.components),
+  ]) as Set<keyof HarnessCandidate["components"]>;
+
+  for (const key of allKeys) {
+    const baseText = (seedCandidate.components[key] ?? "").trim();
+    const textA = (parentA.candidate.components[key] ?? "").trim();
+    const textB = (parentB.candidate.components[key] ?? "").trim();
+    const modA = textA.length > 0 && textA !== baseText;
+    const modB = textB.length > 0 && textB !== baseText;
+
+    if (modA && !modB) {
+      mergedComponents[key] = parentA.candidate.components[key];
+      takenFromA.push(key);
+    } else if (modB && !modA) {
+      mergedComponents[key] = parentB.candidate.components[key];
+      takenFromB.push(key);
+    } else if (modA && modB) {
+      const winner =
+        parentA.scores.macro_pass_rate >= parentB.scores.macro_pass_rate ? parentA : parentB;
+      mergedComponents[key] = winner.candidate.components[key];
+      if (winner === parentA) takenFromA.push(key);
+      else takenFromB.push(key);
+    }
+  }
+
+  if (takenFromA.length === 0 || takenFromB.length === 0) {
+    return undefined;
+  }
+
+  return {
+    candidate_id: candidateId,
+    parent_id: `${parentA.candidate.candidate_id}+${parentB.candidate.candidate_id}`,
+    generation: Math.max(parentA.candidate.generation, parentB.candidate.generation) + 1,
+    created_at: new Date().toISOString(),
+    rationale: `System-Aware Pareto Merge combining [${takenFromA.join(",")}] from ${parentA.candidate.candidate_id} and [${takenFromB.join(",")}] from ${parentB.candidate.candidate_id}`,
+    components: mergedComponents,
+  };
+}

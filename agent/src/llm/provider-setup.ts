@@ -763,7 +763,7 @@ export interface PreDeliveryEvaluatorResult {
   };
 }
 
-const PRE_DELIVERY_EVALUATOR_SYSTEM_PROMPT = `You are an independent Pre-Delivery Rubric & Completeness Evaluator auditing a Retrieval Agent's draft answer against surfaced search candidates, derived navigation leads, and verified primary read excerpts before final delivery.
+export const PRE_DELIVERY_EVALUATOR_SYSTEM_PROMPT = `You are an independent Pre-Delivery Rubric & Completeness Evaluator auditing a Retrieval Agent's draft answer against surfaced search candidates, derived navigation leads, and verified primary read excerpts before final delivery.
 
 Audit the draft along FOUR concrete retrieval & synthesis criteria:
 1. Unread High-Signal Candidates, Higher-Rank Skip Accountability, Entity Ledger & Multi-Hop Persistence:
@@ -1219,7 +1219,7 @@ export function createPreDeliveryEvaluator(
   };
 }
 
-const CLEAN_CONTEXT_FINALIZER_SYSTEM_PROMPT = `You are a Checklist-Verified Clean-Context Synthesizer.
+export const CLEAN_CONTEXT_FINALIZER_SYSTEM_PROMPT = `You are a Checklist-Verified Clean-Context Synthesizer.
 You receive the original question, verified primary UTF-8 read excerpts (with all intermediate search chatter removed), and optionally the Main Agent Draft Answer.
 When a Main Agent Draft Answer is provided, operate as a **Non-Destructive Additive Completeness Polisher**:
   - Preserve every grounded entity, value, role/title, mechanism, scope/configuration, contrast, and supporting detail already verified in [PRIMARY] excerpts from the draft; ONLY add omitted grounded nuggets/branches/steps/citations or fix clear factual/speaker errors proved by [PRIMARY] excerpts.

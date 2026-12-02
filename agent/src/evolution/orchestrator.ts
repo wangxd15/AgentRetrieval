@@ -9,6 +9,7 @@ import {
   ParetoFrontierPool,
   buildCandidateScoreVector,
   evaluateThreeTierGates,
+  mergeParetoCandidates,
   type ThreeTierGateThresholds,
 } from "./pareto-gate.ts";
 import {
@@ -35,11 +36,13 @@ export interface DualLoopEvolverConfig {
   maxRounds: number;
   errorBatchSize: number;
   guardBatchSize: number;
+  valBatchSize?: number;
   seedCandidate: HarnessCandidate;
   generalizationValQueryIds?: Record<string, string[]>;
   proposer?: ReflectiveProposer;
   adapter?: BenchmarkEvaluatorAdapter;
   thresholds?: ThreeTierGateThresholds;
+  enableParetoMerge?: boolean;
   rng?: () => number;
 }
 
@@ -95,10 +98,30 @@ function summarizeStageFromAttribution(
   };
 }
 
+export function discoverSnapshotDirMapFromRuns(
+  runs: readonly AttributionReport["discovered_runs"][number][],
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const r of runs) {
+    const manifestPath = path.join(r.run_dir, "run_manifest.json");
+    if (!fs.existsSync(manifestPath)) continue;
+    try {
+      const m = JSON.parse(fs.readFileSync(manifestPath, "utf-8")) as { snapshot_dir?: string };
+      const snap = m.snapshot_dir?.trim();
+      if (snap && !snap.startsWith("<") && fs.existsSync(snap)) {
+        out[r.benchmark_id] = snap;
+      }
+    } catch {
+      // Ignore malformed manifest
+    }
+  }
+  return out;
+}
+
 /**
  * Create a concrete subprocess evaluator adapter wrapping `scripts/run-benchmark-eval.ts`.
- * Passes candidate overrides via `--candidate-overrides-file` (or JSON file inside `outDir`)
- * and restricts execution strictly to `queryIdsByBenchmark`.
+ * Passes candidate overrides via `AR_HARNESS_CANDIDATE_FILE` and restricts
+ * execution strictly to `queryIdsByBenchmark`.
  */
 export function createSubprocessEvalAdapter(opts: {
   agentRootDir: string;
@@ -107,10 +130,18 @@ export function createSubprocessEvalAdapter(opts: {
   concurrency?: number;
   wallClockMs?: number;
   thinkingLevel?: string;
+  enableJevRerank?: boolean;
   snapshotDirMap?: Record<string, string>;
+  baselineRunRoots?: readonly string[];
   answerableOnly?: boolean;
 }): BenchmarkEvaluatorAdapter {
   const agentRoot = path.resolve(opts.agentRootDir);
+  const resolvedSnapMap: Record<string, string> = {
+    ...(opts.baselineRunRoots && opts.baselineRunRoots.length > 0
+      ? discoverSnapshotDirMapFromRuns(buildAttributionReport(opts.baselineRunRoots).discovered_runs)
+      : {}),
+    ...(opts.snapshotDirMap ?? {}),
+  };
   return {
     async evaluateSubset(params): Promise<StageEvalMetrics> {
       const benchmarks = Object.keys(params.queryIdsByBenchmark).filter(
@@ -150,11 +181,12 @@ export function createSubprocessEvalAdapter(opts: {
         opts.split ?? "all",
         "--resume",
         "--concurrency",
-        String(opts.concurrency ?? 5),
+        String(opts.concurrency ?? 4),
         "--wall-clock-ms",
         String(opts.wallClockMs ?? 300_000),
         "--thinking-level",
         opts.thinkingLevel ?? "medium",
+        ...(opts.enableJevRerank !== false ? ["--enable-jev-rerank"] : ["--disable-jev-rerank"]),
         "--query-ids-file",
         qidFile,
         "--out-root",
@@ -163,8 +195,8 @@ export function createSubprocessEvalAdapter(opts: {
       if (opts.answerableOnly) {
         args.push("--answerable-only");
       }
-      if (opts.snapshotDirMap && Object.keys(opts.snapshotDirMap).length > 0) {
-        const snapArg = Object.entries(opts.snapshotDirMap)
+      if (Object.keys(resolvedSnapMap).length > 0) {
+        const snapArg = Object.entries(resolvedSnapMap)
           .filter(([b]) => benchmarks.includes(b))
           .map(([b, dir]) => `${b}=${dir}`)
           .join(",");
@@ -242,6 +274,7 @@ export class DualLoopHarnessEvolver {
     let latestAttr = buildAttributionReport(this.cfg.runRoots, {
       errorBatchSize: this.cfg.errorBatchSize,
       guardBatchSize: this.cfg.guardBatchSize,
+      valBatchSize: this.cfg.valBatchSize ?? this.cfg.guardBatchSize,
     });
     const attrMdPath = path.join(this.cfg.outDir, "attribution_latest.md");
     fs.writeFileSync(attrMdPath, renderAttributionMarkdown(latestAttr));
@@ -334,14 +367,18 @@ export class DualLoopHarnessEvolver {
           throw new Error("BenchmarkEvaluatorAdapter is required for mode=evolve");
         }
         const roundDir = path.join(this.cfg.outDir, `round_${round}_${nextCandidate.candidate_id}`);
+        const defaultGenVal =
+          latestAttr.generalization_val_query_ids_by_benchmark &&
+          Object.keys(latestAttr.generalization_val_query_ids_by_benchmark).length > 0
+            ? latestAttr.generalization_val_query_ids_by_benchmark
+            : latestAttr.guard_pass_query_ids_by_benchmark;
         gateResult = await evaluateThreeTierGates({
           candidate: nextCandidate,
           parentEntry,
           adapter: this.cfg.adapter,
           errorFocusQueryIds: latestAttr.error_focus_query_ids_by_benchmark,
           guardPassQueryIds: latestAttr.guard_pass_query_ids_by_benchmark,
-          generalizationValQueryIds:
-            this.cfg.generalizationValQueryIds ?? latestAttr.guard_pass_query_ids_by_benchmark,
+          generalizationValQueryIds: this.cfg.generalizationValQueryIds ?? defaultGenVal,
           outDir: roundDir,
           thresholds: this.cfg.thresholds,
         });
@@ -351,9 +388,47 @@ export class DualLoopHarnessEvolver {
             scores: buildCandidateScoreVector(gateResult.stage3),
             admitted_at_round: round,
           });
-          if (gateResult.stage3.attribution) {
-            latestAttr = gateResult.stage3.attribution;
-            fs.writeFileSync(attrMdPath, renderAttributionMarkdown(latestAttr));
+          // Optional GEPA-inspired System-Aware Pareto Merge across 2 complementary frontier specialists
+          if (admitted && this.cfg.enableParetoMerge) {
+            const peers = frontierPool.getFrontier().filter(
+              (p) => p.candidate.candidate_id !== nextCandidate.candidate_id && p.admitted_at_round > 0,
+            );
+            for (const peer of peers) {
+              const merged = mergeParetoCandidates({
+                parentA: {
+                  candidate: nextCandidate,
+                  scores: buildCandidateScoreVector(gateResult.stage3),
+                  admitted_at_round: round,
+                },
+                parentB: peer,
+                seedCandidate: this.cfg.seedCandidate,
+                candidateId: `cand_r${round}_merge_${peer.candidate.candidate_id}`,
+              });
+              if (!merged) continue;
+              this.saveCandidate(merged);
+              const mergeGate = await evaluateThreeTierGates({
+                candidate: merged,
+                parentEntry: {
+                  candidate: nextCandidate,
+                  scores: buildCandidateScoreVector(gateResult.stage3),
+                  admitted_at_round: round,
+                },
+                adapter: this.cfg.adapter,
+                errorFocusQueryIds: latestAttr.error_focus_query_ids_by_benchmark,
+                guardPassQueryIds: latestAttr.guard_pass_query_ids_by_benchmark,
+                generalizationValQueryIds: this.cfg.generalizationValQueryIds ?? defaultGenVal,
+                outDir: path.join(this.cfg.outDir, `round_${round}_merge`),
+                thresholds: this.cfg.thresholds,
+              });
+              if (mergeGate.passed && mergeGate.stage3) {
+                frontierPool.addEntry({
+                  candidate: merged,
+                  scores: buildCandidateScoreVector(mergeGate.stage3),
+                  admitted_at_round: round,
+                });
+              }
+              break;
+            }
           }
         } else {
           rejectedHistory.push({

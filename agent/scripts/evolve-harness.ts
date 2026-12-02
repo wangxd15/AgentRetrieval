@@ -17,9 +17,35 @@ import {
   createSubprocessEvalAdapter,
   type HarnessCandidate,
 } from "../src/evolution/index.ts";
+import {
+  CLEAN_CONTEXT_FINALIZER_SYSTEM_PROMPT,
+  PRE_DELIVERY_EVALUATOR_SYSTEM_PROMPT,
+} from "../src/llm/provider-setup.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const AGENT_ROOT = path.resolve(__dirname, "..");
+const REPO_ROOT = path.resolve(AGENT_ROOT, "..");
+
+function loadDotEnvIfPresent(envPath: string): void {
+  if (!fs.existsSync(envPath)) return;
+  const lines = fs.readFileSync(envPath, "utf-8").split(/\r?\n/);
+  for (const raw of lines) {
+    const trimmed = raw.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const eq = trimmed.indexOf("=");
+    if (eq <= 0) continue;
+    const key = trimmed.slice(0, eq).trim();
+    if (!key || process.env[key] !== undefined) continue;
+    let val = trimmed.slice(eq + 1).trim();
+    if (
+      (val.startsWith("\"") && val.endsWith("\"")) ||
+      (val.startsWith("'") && val.endsWith("'"))
+    ) {
+      val = val.slice(1, -1);
+    }
+    process.env[key] = val;
+  }
+}
 
 function parseFlagValue(args: readonly string[], flag: string): string | undefined {
   const idx = args.indexOf(flag);
@@ -51,6 +77,11 @@ function printHelp(): void {
       "  --max-rounds <int>                     Maximum evolution rounds (default: 3)",
       "  --error-batch-size <int>               Stage-1 failing query subset cap (default: 24)",
       "  --guard-batch-size <int>               Stage-2 anti-regression guard cap (default: 24)",
+      "  --val-batch-size <int>                 Stage-3 disjoint validation cap (default: same as guard)",
+      "  --concurrency <int>                    Subprocess eval concurrency (default: 4)",
+      "  --max-regressions <int>                Stage-2 allowed guard regressions (default: 0)",
+      "  --disable-jev-rerank                   Disable JEV SORT_ONLY in subprocess runs",
+      "  --enable-pareto-merge                  Attempt GEPA-style modular Pareto merge across frontier peers",
       "  --reflector-model <id>                 Optional override model ID for reflective mutation",
       "  --seed-candidate-file <path>           Optional JSON file for initial HarnessCandidate",
       "  --json                                 Emit machine-readable JSON summary",
@@ -73,11 +104,14 @@ function loadSeedCandidate(seedFile?: string): HarnessCandidate {
     rationale: "Current verified baseline harness configuration",
     components: {
       system_prompt: agentsText.slice(0, 6_000),
+      pre_delivery_evaluator: PRE_DELIVERY_EVALUATOR_SYSTEM_PROMPT,
+      clean_context_finalizer: CLEAN_CONTEXT_FINALIZER_SYSTEM_PROMPT,
     },
   };
 }
 
 async function main(): Promise<void> {
+  loadDotEnvIfPresent(path.join(REPO_ROOT, ".env"));
   const args = process.argv.slice(2);
   if (args.includes("--help") || args.includes("-h")) {
     printHelp();
@@ -114,6 +148,19 @@ async function main(): Promise<void> {
     24,
     "--guard-batch-size",
   );
+  const valBatchSize = parseIntFlag(
+    parseFlagValue(args, "--val-batch-size"),
+    guardBatchSize,
+    "--val-batch-size",
+  );
+  const concurrency = Math.max(1, parseIntFlag(parseFlagValue(args, "--concurrency"), 4, "--concurrency"));
+  const maxAllowedRegressions = parseIntFlag(
+    parseFlagValue(args, "--max-regressions"),
+    0,
+    "--max-regressions",
+  );
+  const enableJevRerank = !args.includes("--disable-jev-rerank");
+  const enableParetoMerge = args.includes("--enable-pareto-merge");
   const reflectorModel = parseFlagValue(args, "--reflector-model");
   const seedFile = parseFlagValue(args, "--seed-candidate-file");
   const jsonOut = args.includes("--json");
@@ -126,12 +173,24 @@ async function main(): Promise<void> {
     maxRounds,
     errorBatchSize,
     guardBatchSize,
+    valBatchSize,
     seedCandidate,
+    enableParetoMerge,
+    thresholds: {
+      maxAllowedRegressions,
+    },
     ...(modeRaw !== "analyze-only"
       ? { proposer: createOpenAiReflectiveProposer({ modelId: reflectorModel }) }
       : {}),
     ...(modeRaw === "evolve"
-      ? { adapter: createSubprocessEvalAdapter({ agentRootDir: AGENT_ROOT }) }
+      ? {
+          adapter: createSubprocessEvalAdapter({
+            agentRootDir: AGENT_ROOT,
+            concurrency,
+            enableJevRerank,
+            baselineRunRoots: runRoots,
+          }),
+        }
       : {}),
   });
 

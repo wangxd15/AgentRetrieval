@@ -17,6 +17,7 @@ import {
   buildAttributionReport,
   evaluateThreeTierGates,
   lintMutationProposal,
+  mergeParetoCandidates,
   renderAttributionMarkdown,
   type BenchmarkEvaluatorAdapter,
   type HarnessCandidate,
@@ -686,5 +687,88 @@ test("[Evolution-6] Candidate override hook safely loads AR_HARNESS_CANDIDATE_FI
     assert.equal(cfSystemSeen, "CF_SYSTEM_OVERRIDE");
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test("[Evolution-7] Disjoint Stage-3 validation sampling, ASI telemetry hints & GEPA-style Pareto merge", () => {
+  const runsDir = makeTempDir("evo-merge-runs-");
+  try {
+    writeSyntheticRun(runsDir, "locomo", [
+      { rec: makeRecord({ queryId: "p1", benchmarkId: "locomo", verdict: "PASS", funnel: "NONE" }), sess: makeSession({ queryId: "p1", benchmarkId: "locomo", finalAnswer: "yes" }) },
+      { rec: makeRecord({ queryId: "p2", benchmarkId: "locomo", verdict: "PASS", funnel: "NONE" }), sess: makeSession({ queryId: "p2", benchmarkId: "locomo", finalAnswer: "yes" }) },
+      { rec: makeRecord({ queryId: "f1", benchmarkId: "locomo", verdict: "FAIL_OUTCOME_GT", funnel: "F4_SYNTHESIS_OMISSION", recall: 1 }), sess: makeSession({ queryId: "f1", benchmarkId: "locomo", finalAnswer: "wrong" }) },
+      { rec: makeRecord({ queryId: "f2", benchmarkId: "locomo", verdict: "FAIL_OUTCOME_GT", funnel: "F4_SYNTHESIS_OMISSION", recall: 1 }), sess: makeSession({ queryId: "f2", benchmarkId: "locomo", finalAnswer: "wrong 2" }) },
+    ]);
+
+    const attr = buildAttributionReport([runsDir], {
+      errorBatchSize: 1,
+      guardBatchSize: 1,
+      valBatchSize: 2,
+    });
+    assert.deepEqual(attr.error_focus_query_ids_by_benchmark.locomo, ["f1"]);
+    assert.deepEqual(attr.guard_pass_query_ids_by_benchmark.locomo, ["p1"]);
+    assert.deepEqual(attr.generalization_val_query_ids_by_benchmark?.locomo, ["p2", "f2"]);
+
+    const seed: HarnessCandidate = {
+      candidate_id: "seed",
+      parent_id: null,
+      generation: 0,
+      created_at: new Date().toISOString(),
+      components: {
+        system_prompt: "S0",
+        pre_delivery_evaluator: "P0",
+        clean_context_finalizer: "C0",
+      },
+    };
+    const parentA: ParetoEntry = {
+      admitted_at_round: 1,
+      candidate: {
+        candidate_id: "candA",
+        parent_id: "seed",
+        generation: 1,
+        created_at: new Date().toISOString(),
+        components: { ...seed.components, pre_delivery_evaluator: "P1_better" },
+      },
+      scores: {
+        macro_pass_rate: 0.9,
+        macro_recall: 0.95,
+        compliance_rate: 1,
+        neg_avg_tokens: -60000,
+        neg_avg_wall_ms: -20000,
+        per_benchmark_pass_rate: { locomo: 0.9 },
+        per_query_pass: { p1: true },
+      },
+    };
+    const parentB: ParetoEntry = {
+      admitted_at_round: 2,
+      candidate: {
+        candidate_id: "candB",
+        parent_id: "seed",
+        generation: 1,
+        created_at: new Date().toISOString(),
+        components: { ...seed.components, clean_context_finalizer: "C1_better" },
+      },
+      scores: {
+        macro_pass_rate: 0.91,
+        macro_recall: 0.94,
+        compliance_rate: 1,
+        neg_avg_tokens: -58000,
+        neg_avg_wall_ms: -19000,
+        per_benchmark_pass_rate: { locomo: 0.91 },
+        per_query_pass: { p2: true },
+      },
+    };
+    const merged = mergeParetoCandidates({
+      parentA,
+      parentB,
+      seedCandidate: seed,
+      candidateId: "cand_merged",
+    });
+    assert.ok(merged);
+    assert.equal(merged.components.pre_delivery_evaluator, "P1_better");
+    assert.equal(merged.components.clean_context_finalizer, "C1_better");
+    assert.equal(merged.components.system_prompt, "S0");
+  } finally {
+    fs.rmSync(runsDir, { recursive: true, force: true });
   }
 });

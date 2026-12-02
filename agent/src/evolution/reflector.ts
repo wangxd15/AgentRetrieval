@@ -2,6 +2,7 @@ import {
   DEFAULT_AGENT_MODEL_ID,
   OPENAI_COMPAT_DEFAULT_BASE_URL,
   extractOutermostJsonObject,
+  parseOpenAiChatResponseTextAndUsage,
   resolveOpenAiCompatApiKey,
 } from "../llm/provider-setup.ts";
 import type {
@@ -126,6 +127,9 @@ function formatReflectionUserPrompt(packet: ReflectionPacket): string {
       t.question ? `- Question: ${t.question}` : "",
       t.search_queries.length > 0 ? `- Queries: ${t.search_queries.join(" | ")}` : "",
       t.final_answer_excerpt ? `- DraftExcerpt: ${t.final_answer_excerpt}` : "",
+      t.telemetry_hints && t.telemetry_hints.length > 0
+        ? `- RuntimeTelemetryASI: ${t.telemetry_hints.join(", ")}`
+        : "",
       t.violation_reasons.length > 0 ? `- Violations: ${t.violation_reasons.join("; ")}` : "",
     ]
       .filter(Boolean)
@@ -180,39 +184,58 @@ export function createOpenAiReflectiveProposer(opts?: {
     OPENAI_COMPAT_DEFAULT_BASE_URL
   ).replace(/\/+$/, "");
   const apiKey = opts?.apiKey?.trim() || resolveOpenAiCompatApiKey();
-  const timeoutMs = opts?.timeoutMs ?? 60_000;
+  const timeoutMs = opts?.timeoutMs ?? 120_000;
   const doFetch = opts?.fetchFn ?? fetch;
+
+  async function requestMutation(
+    packet: ReflectionPacket,
+    includeTemperature: boolean,
+  ): Promise<{ rawText: string; contentType: string }> {
+    const payload: Record<string, unknown> = {
+      model: modelId,
+      messages: [
+        { role: "system", content: REFLECTOR_SYSTEM_PROMPT },
+        { role: "user", content: formatReflectionUserPrompt(packet) },
+      ],
+      max_tokens: 4096,
+    };
+    if (includeTemperature) {
+      payload.temperature = 0.3;
+    }
+    const res = await doFetch(`${baseUrl}/chat/completions`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    const rawText = await res.text();
+    if (!res.ok) {
+      if (
+        includeTemperature &&
+        res.status === 400 &&
+        /temperature|unsupported/i.test(rawText)
+      ) {
+        return requestMutation(packet, false);
+      }
+      throw new Error(`Reflector LLM HTTP ${res.status}: ${rawText.slice(0, 300)}`);
+    }
+    return {
+      rawText,
+      contentType: res.headers.get("content-type") ?? "application/json",
+    };
+  }
 
   return {
     async proposeMutation(packet: ReflectionPacket): Promise<MutationProposal> {
       if (!apiKey) {
         throw new Error("OpenAI-compatible API key is required for createOpenAiReflectiveProposer.");
       }
-      const res = await doFetch(`${baseUrl}/chat/completions`, {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          authorization: `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-          model: modelId,
-          messages: [
-            { role: "system", content: REFLECTOR_SYSTEM_PROMPT },
-            { role: "user", content: formatReflectionUserPrompt(packet) },
-          ],
-          temperature: 0.3,
-          max_tokens: 4096,
-        }),
-        signal: AbortSignal.timeout(timeoutMs),
-      });
-      if (!res.ok) {
-        const errBody = await res.text();
-        throw new Error(`Reflector LLM HTTP ${res.status}: ${errBody.slice(0, 300)}`);
-      }
-      const json = (await res.json()) as {
-        choices?: Array<{ message?: { content?: string } }>;
-      };
-      const content = json.choices?.[0]?.message?.content ?? "";
+      const { rawText, contentType } = await requestMutation(packet, true);
+      const collected = parseOpenAiChatResponseTextAndUsage(rawText, contentType);
+      const content = collected.text.trim();
       const parsed = extractOutermostJsonObject(content);
       if (!parsed || typeof parsed.proposed_text !== "string") {
         throw new Error(`Reflector returned unparseable mutation payload: ${content.slice(0, 240)}`);

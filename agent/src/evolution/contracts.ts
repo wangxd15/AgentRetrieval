@@ -71,6 +71,7 @@ export interface FailureTraceRecord {
   wall_clock_ms: number;
   total_llm_tokens: number;
   violation_reasons: string[];
+  telemetry_hints?: string[];
   error_message?: string;
   question?: string;
   final_answer_excerpt?: string;
@@ -125,6 +126,8 @@ export interface AttributionReport {
   error_focus_query_ids_by_benchmark: Record<string, string[]>;
   /** Stratified passing QIDs per benchmark for Stage 2 anti-regression guard. */
   guard_pass_query_ids_by_benchmark: Record<string, string[]>;
+  /** Disjoint mixed holdout QIDs per benchmark for Stage 3 generalization gate. */
+  generalization_val_query_ids_by_benchmark?: Record<string, string[]>;
 }
 
 export interface MutationProposal {

@@ -191,26 +191,26 @@ export function mapClusterToComponents(
     case "tex_wrapper_in_box":
     case "missing_boxed":
     case "verbose_boxed_format":
-      return ["format_guard", "clean_context_finalizer", "system_prompt"];
+      return ["clean_context_finalizer", "system_prompt", "format_guard"];
     case "false_abstention":
-      return ["pre_delivery_evaluator", "clean_context_finalizer", "retrieval_skill"];
+      return ["pre_delivery_evaluator", "clean_context_finalizer", "system_prompt"];
     case "unread_high_rank_skip":
     case "partial_read_omission":
-      return ["retrieval_skill", "pre_delivery_evaluator"];
+      return ["pre_delivery_evaluator", "system_prompt", "retrieval_skill"];
     case "lexical_recall_miss":
-      return ["retrieval_skill", "hippocampal_wiki_hint", "system_prompt"];
+      return ["system_prompt", "retrieval_skill", "hippocampal_wiki_hint"];
     case "multi_hop_bridge_break":
-      return ["retrieval_skill", "pre_delivery_evaluator", "hippocampal_wiki_hint"];
+      return ["pre_delivery_evaluator", "system_prompt", "retrieval_skill"];
     case "budget_or_loop_exhaustion":
     case "upstream_transport_error":
-      return ["system_prompt", "retrieval_skill"];
+      return ["system_prompt", "pre_delivery_evaluator"];
     case "synthesis_mismatch":
     default:
       if (funnelBucket === "F1_LEXICAL_MISS" || funnelBucket === "F2_BRIDGE_MISS") {
-        return ["retrieval_skill", "pre_delivery_evaluator"];
+        return ["pre_delivery_evaluator", "system_prompt", "retrieval_skill"];
       }
       if (funnelBucket === "F3_PRUNED_EARLY") {
-        return ["pre_delivery_evaluator", "retrieval_skill"];
+        return ["pre_delivery_evaluator", "system_prompt", "retrieval_skill"];
       }
       return ["clean_context_finalizer", "pre_delivery_evaluator", "system_prompt"];
   }
@@ -225,6 +225,70 @@ function readSessionSafe(sessionsDir: string, queryId: string): RecordedQuerySes
   } catch {
     return undefined;
   }
+}
+
+function extractSessionTelemetryHints(session?: RecordedQuerySession): string[] {
+  if (!session) return [];
+  const tel = session.telemetry as unknown as Record<string, unknown>;
+  const hints: string[] = [];
+  if (typeof tel.preDeliveryEvaluatorRevisions === "number") {
+    hints.push(`pde_revisions=${tel.preDeliveryEvaluatorRevisions}`);
+  }
+  if (typeof tel.preDeliveryNonComplianceRetries === "number" && tel.preDeliveryNonComplianceRetries > 0) {
+    hints.push(`pde_noncompliance_retries=${tel.preDeliveryNonComplianceRetries}`);
+  }
+  if (Array.isArray(tel.preDeliverySkippedTopRankReasons) && tel.preDeliverySkippedTopRankReasons.length > 0) {
+    const items = tel.preDeliverySkippedTopRankReasons as Array<{ verdict?: string }>;
+    const mustRead = items.filter((x) => x?.verdict === "MUST_READ").length;
+    hints.push(`pde_skip_reasons=${items.length}(MUST_READ=${mustRead})`);
+  }
+  if (typeof tel.cleanFinalizerAccepted === "number") {
+    hints.push(`clean_finalizer_accepted=${tel.cleanFinalizerAccepted}`);
+  }
+  if (typeof tel.cleanFinalizerRejectedReason === "string" && tel.cleanFinalizerRejectedReason.trim()) {
+    hints.push(`clean_finalizer_reject=${tel.cleanFinalizerRejectedReason.trim()}`);
+  }
+  if (typeof tel.ledgerToolCalls === "number") {
+    hints.push(`ledger_calls=${tel.ledgerToolCalls}`);
+  }
+  return hints;
+}
+
+function selectDisjointValidationIdsByBenchmark(
+  passIdsByBench: Record<string, string[]>,
+  failIdsByBench: Record<string, string[]>,
+  excludedByBench: Record<string, Set<string>>,
+  totalCap: number,
+): Record<string, string[]> {
+  const benches = Array.from(
+    new Set([...Object.keys(passIdsByBench), ...Object.keys(failIdsByBench)]),
+  ).sort();
+  if (benches.length === 0 || totalCap <= 0) return {};
+  const perBenchCap = Math.max(1, Math.ceil(totalCap / benches.length));
+  const out: Record<string, string[]> = {};
+  let remaining = totalCap;
+
+  for (const bench of benches) {
+    if (remaining <= 0) break;
+    const excl = excludedByBench[bench] ?? new Set<string>();
+    const availPass = (passIdsByBench[bench] ?? []).filter((id) => !excl.has(id));
+    const availFail = (failIdsByBench[bench] ?? []).filter((id) => !excl.has(id));
+    const takeTotal = Math.min(perBenchCap, availPass.length + availFail.length, remaining);
+    if (takeTotal <= 0) continue;
+    // Interleave remaining passing and failing unseen queries cleanly for Stage 3 balance
+    const picked: string[] = [];
+    let pi = 0;
+    let fi = 0;
+    while (picked.length < takeTotal && (pi < availPass.length || fi < availFail.length)) {
+      if (pi < availPass.length && picked.length < takeTotal) picked.push(availPass[pi++]!);
+      if (fi < availFail.length && picked.length < takeTotal) picked.push(availFail[fi++]!);
+    }
+    if (picked.length > 0) {
+      out[bench] = picked;
+      remaining -= picked.length;
+    }
+  }
+  return out;
 }
 
 function selectBalancedIdsByBenchmark(
@@ -257,11 +321,13 @@ export function buildAttributionReport(
   opts?: {
     errorBatchSize?: number;
     guardBatchSize?: number;
+    valBatchSize?: number;
     maxRepresentativeTraces?: number;
   },
 ): AttributionReport {
   const errorBatchSize = opts?.errorBatchSize ?? 24;
   const guardBatchSize = opts?.guardBatchSize ?? 24;
+  const valBatchSize = opts?.valBatchSize ?? guardBatchSize;
   const maxReps = opts?.maxRepresentativeTraces ?? 3;
 
   const discoveredRuns = discoverBenchmarkRuns(runRoots);
@@ -360,6 +426,7 @@ export function buildAttributionReport(
         wall_clock_ms: rec.wall_clock_ms,
         total_llm_tokens: rec.total_llm_tokens,
         violation_reasons: rec.verdict.tool_and_loop_telemetry.violation_reasons,
+        telemetry_hints: extractSessionTelemetryHints(session),
         error_message: session?.error_message,
         question: session?.question,
         final_answer_excerpt: session?.final_answer_text?.replace(/\s+/g, " ").trim().slice(0, 240),
@@ -432,6 +499,22 @@ export function buildAttributionReport(
     subClusterHistogram[sc] = subClusterHistogram[sc] ?? 0;
   }
 
+  const errorFocus = selectBalancedIdsByBenchmark(actionableFailIdsByBench, errorBatchSize);
+  const guardPass = selectBalancedIdsByBenchmark(passIdsByBench, guardBatchSize);
+  const excludedByBench: Record<string, Set<string>> = {};
+  for (const bench of new Set([...Object.keys(errorFocus), ...Object.keys(guardPass)])) {
+    excludedByBench[bench] = new Set([
+      ...(errorFocus[bench] ?? []),
+      ...(guardPass[bench] ?? []),
+    ]);
+  }
+  const genVal = selectDisjointValidationIdsByBenchmark(
+    passIdsByBench,
+    actionableFailIdsByBench,
+    excludedByBench,
+    valBatchSize,
+  );
+
   return {
     schema_version: "1.0.0",
     generated_at: new Date().toISOString(),
@@ -451,11 +534,9 @@ export function buildAttributionReport(
     funnel_histogram: funnelHistogram,
     sub_cluster_histogram: subClusterHistogram,
     prioritized_clusters: prioritizedClusters,
-    error_focus_query_ids_by_benchmark: selectBalancedIdsByBenchmark(
-      actionableFailIdsByBench,
-      errorBatchSize,
-    ),
-    guard_pass_query_ids_by_benchmark: selectBalancedIdsByBenchmark(passIdsByBench, guardBatchSize),
+    error_focus_query_ids_by_benchmark: errorFocus,
+    guard_pass_query_ids_by_benchmark: guardPass,
+    generalization_val_query_ids_by_benchmark: genVal,
   };
 }
 

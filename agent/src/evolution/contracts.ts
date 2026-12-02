@@ -128,6 +128,8 @@ export interface AttributionReport {
   guard_pass_query_ids_by_benchmark: Record<string, string[]>;
   /** Disjoint mixed holdout QIDs per benchmark for Stage 3 generalization gate. */
   generalization_val_query_ids_by_benchmark?: Record<string, string[]>;
+  /** Exact baseline metrics restricted to `generalization_val_query_ids_by_benchmark` for calibrated Stage 3 comparison. */
+  generalization_val_baseline_metrics?: StageEvalMetrics;
 }
 
 export interface MutationProposal {
@@ -163,6 +165,7 @@ export interface StageGateResult {
   reason: string;
   error_fixes: number;
   regressions_on_guard: number;
+  paired_recheck_exempted_qids?: string[];
   stage1?: StageEvalMetrics;
   stage2?: StageEvalMetrics;
   stage3?: StageEvalMetrics;

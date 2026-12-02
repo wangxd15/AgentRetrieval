@@ -80,6 +80,8 @@ function printHelp(): void {
       "  --val-batch-size <int>                 Stage-3 disjoint validation cap (default: same as guard)",
       "  --concurrency <int>                    Subprocess eval concurrency (default: 4)",
       "  --max-regressions <int>                Stage-2 allowed guard regressions (default: 0)",
+      "  --paired-guard-recheck                 Re-run parent on <=2 flagged Stage-2 failures to filter sampling variance",
+      "  --mutation-mode <surgical_patch|full_rewrite>  Reflector edit mode (default: surgical_patch)",
       "  --disable-jev-rerank                   Disable JEV SORT_ONLY in subprocess runs",
       "  --enable-pareto-merge                  Attempt GEPA-style modular Pareto merge across frontier peers",
       "  --reflector-model <id>                 Optional override model ID for reflective mutation",
@@ -159,6 +161,13 @@ async function main(): Promise<void> {
     0,
     "--max-regressions",
   );
+  const enablePairedGuardRecheck = args.includes("--paired-guard-recheck");
+  const mutationModeRaw = parseFlagValue(args, "--mutation-mode") ?? "surgical_patch";
+  if (mutationModeRaw !== "surgical_patch" && mutationModeRaw !== "full_rewrite") {
+    throw new Error(
+      `Unsupported --mutation-mode '${mutationModeRaw}'. Expected surgical_patch | full_rewrite.`,
+    );
+  }
   const enableJevRerank = !args.includes("--disable-jev-rerank");
   const enableParetoMerge = args.includes("--enable-pareto-merge");
   const reflectorModel = parseFlagValue(args, "--reflector-model");
@@ -178,9 +187,15 @@ async function main(): Promise<void> {
     enableParetoMerge,
     thresholds: {
       maxAllowedRegressions,
+      enablePairedGuardRecheck,
     },
     ...(modeRaw !== "analyze-only"
-      ? { proposer: createOpenAiReflectiveProposer({ modelId: reflectorModel }) }
+      ? {
+          proposer: createOpenAiReflectiveProposer({
+            modelId: reflectorModel,
+            mutationMode: mutationModeRaw,
+          }),
+        }
       : {}),
     ...(modeRaw === "evolve"
       ? {

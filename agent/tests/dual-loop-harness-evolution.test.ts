@@ -14,6 +14,7 @@ import {
 import {
   DualLoopHarnessEvolver,
   ParetoFrontierPool,
+  applySurgicalPromptPatch,
   buildAttributionReport,
   evaluateThreeTierGates,
   lintMutationProposal,
@@ -770,5 +771,264 @@ test("[Evolution-7] Disjoint Stage-3 validation sampling, ASI telemetry hints & 
     assert.equal(merged.components.system_prompt, "S0");
   } finally {
     fs.rmSync(runsDir, { recursive: true, force: true });
+  }
+});
+
+test("[Evolution-8] Surgical prompt patching, paired Stage-2 guard re-check & calibrated Stage-3 baseline admission", async () => {
+  // 1. Surgical addendum preserves base text & splices before JSON contract on pre_delivery_evaluator
+  const pdeBase = 'Base PDE guardrail.\n\nReturn STRICT JSON only:\n{"verdict":"PASS"}';
+  const patchedPde = applySurgicalPromptPatch(
+    pdeBase,
+    "- Check cut-off continuations before accepting.",
+    "pre_delivery_evaluator",
+    "F3_PRUNED_EARLY::partial_read_omission",
+  );
+  assert.ok(patchedPde.startsWith("Base PDE guardrail."));
+  assert.ok(patchedPde.includes("### Evolved Addendum (F3_PRUNED_EARLY::partial_read_omission)"));
+  assert.ok(patchedPde.indexOf("### Evolved Addendum") < patchedPde.indexOf("Return STRICT JSON only:"));
+
+  const cnfPatched = applySurgicalPromptPatch(
+    "Base CNF invariant.",
+    "Preserve all negative constraints.",
+    "clean_context_finalizer",
+    "F4_SYNTHESIS_OMISSION::synthesis_mismatch",
+  );
+  assert.ok(cnfPatched.startsWith("Base CNF invariant."));
+  assert.ok(cnfPatched.includes("- Preserve all negative constraints."));
+
+  // 2. Paired Stage-2 re-check exempts baseline flaky guard failure & rejects confirmed regression
+  const seed: HarnessCandidate = {
+    candidate_id: "seed_0",
+    parent_id: null,
+    generation: 0,
+    created_at: new Date().toISOString(),
+    components: {
+      system_prompt: "Base prompt.",
+      pre_delivery_evaluator: pdeBase,
+      clean_context_finalizer: "Base CNF invariant.",
+    },
+  };
+  const cand: HarnessCandidate = {
+    ...seed,
+    candidate_id: "cand_1",
+    parent_id: "seed_0",
+    generation: 1,
+    components: { ...seed.components, pre_delivery_evaluator: patchedPde },
+  };
+  const parentEntry: ParetoEntry = {
+    candidate: seed,
+    admitted_at_round: 0,
+    scores: {
+      macro_pass_rate: 0.5,
+      macro_recall: 1,
+      compliance_rate: 1,
+      neg_avg_tokens: -50_000,
+      neg_avg_wall_ms: -20_000,
+      per_benchmark_pass_rate: { locomo: 0.5 },
+      per_query_pass: { p2: true, f2: false },
+    },
+  };
+
+  // Case 2a: flaky guard failure where parent ALSO fails g_flaky live -> exempt & admit at Stage 3
+  const flakyAdapter: BenchmarkEvaluatorAdapter = {
+    async evaluateSubset({ candidate, stage, queryIdsByBenchmark }): Promise<StageEvalMetrics> {
+      const qids = queryIdsByBenchmark.locomo ?? [];
+      if (stage === "error_focus") {
+        return {
+          stage,
+          total_evaluated: 1,
+          pass_count: 1,
+          pass_rate: 1,
+          compliance_rate: 1,
+          mean_recall: 1,
+          avg_tokens: 40_000,
+          avg_wall_ms: 15_000,
+          per_benchmark_pass_rate: { locomo: 1 },
+          per_query_pass: { f1: true },
+        };
+      }
+      if (stage === "guard_pass") {
+        if (candidate.candidate_id === "seed_0") {
+          return {
+            stage,
+            total_evaluated: qids.length,
+            pass_count: 0,
+            pass_rate: 0,
+            compliance_rate: 1,
+            mean_recall: 1,
+            avg_tokens: 30_000,
+            avg_wall_ms: 12_000,
+            per_benchmark_pass_rate: { locomo: 0 },
+            per_query_pass: Object.fromEntries(qids.map((id) => [id, false])),
+          };
+        }
+        return {
+          stage,
+          total_evaluated: 2,
+          pass_count: 1,
+          pass_rate: 0.5,
+          compliance_rate: 1,
+          mean_recall: 1,
+          avg_tokens: 35_000,
+          avg_wall_ms: 12_000,
+          per_benchmark_pass_rate: { locomo: 0.5 },
+          per_query_pass: { g_ok: true, g_flaky: false },
+        };
+      }
+      return {
+        stage,
+        total_evaluated: 2,
+        pass_count: 2,
+        pass_rate: 1,
+        compliance_rate: 1,
+        mean_recall: 1,
+        avg_tokens: 38_000,
+        avg_wall_ms: 14_000,
+        per_benchmark_pass_rate: { locomo: 1 },
+        per_query_pass: { p2: true, f2: true },
+      };
+    },
+  };
+
+  const gateOut = makeTempDir("evo-recheck-");
+  const runsDir = makeTempDir("evo-calib-runs-");
+  const outDir = makeTempDir("evo-calib-out-");
+  try {
+    const passGate = await evaluateThreeTierGates({
+      candidate: cand,
+      parentEntry,
+      adapter: flakyAdapter,
+      errorFocusQueryIds: { locomo: ["f1"] },
+      guardPassQueryIds: { locomo: ["g_ok", "g_flaky"] },
+      generalizationValQueryIds: { locomo: ["p2", "f2"] },
+      outDir: path.join(gateOut, "pass_case"),
+      thresholds: { enablePairedGuardRecheck: true, maxAllowedRegressions: 0 },
+    });
+    assert.equal(passGate.passed, true);
+    assert.deepEqual(passGate.paired_recheck_exempted_qids, ["g_flaky"]);
+
+    // Case 2b: parent passes g_flaky live -> confirmed regression, rollback
+    const strictAdapter: BenchmarkEvaluatorAdapter = {
+      async evaluateSubset(params) {
+        if (params.stage === "guard_pass" && params.candidate.candidate_id === "seed_0") {
+          const qids = params.queryIdsByBenchmark.locomo ?? [];
+          return {
+            stage: params.stage,
+            total_evaluated: qids.length,
+            pass_count: qids.length,
+            pass_rate: 1,
+            compliance_rate: 1,
+            mean_recall: 1,
+            avg_tokens: 30_000,
+            avg_wall_ms: 12_000,
+            per_benchmark_pass_rate: { locomo: 1 },
+            per_query_pass: Object.fromEntries(qids.map((id) => [id, true])),
+          };
+        }
+        return flakyAdapter.evaluateSubset(params);
+      },
+    };
+    const failGate = await evaluateThreeTierGates({
+      candidate: cand,
+      parentEntry,
+      adapter: strictAdapter,
+      errorFocusQueryIds: { locomo: ["f1"] },
+      guardPassQueryIds: { locomo: ["g_ok", "g_flaky"] },
+      generalizationValQueryIds: { locomo: ["p2", "f2"] },
+      outDir: path.join(gateOut, "fail_case"),
+      thresholds: { enablePairedGuardRecheck: true, maxAllowedRegressions: 0 },
+    });
+    assert.equal(failGate.passed, false);
+    assert.equal(failGate.failed_stage, "guard_pass");
+    assert.equal(failGate.regressions_on_guard, 1);
+
+    // 3. Attribution calibrates generalization_val_baseline_metrics so evolver promotes Gen 0 -> Gen 1 -> Gen 2
+    writeSyntheticRun(runsDir, "locomo", [
+      { rec: makeRecord({ queryId: "g_ok", benchmarkId: "locomo", verdict: "PASS", funnel: "NONE" }), sess: makeSession({ queryId: "g_ok", benchmarkId: "locomo", finalAnswer: "yes" }) },
+      { rec: makeRecord({ queryId: "g_flaky", benchmarkId: "locomo", verdict: "PASS", funnel: "NONE" }), sess: makeSession({ queryId: "g_flaky", benchmarkId: "locomo", finalAnswer: "2022" }) },
+      { rec: makeRecord({ queryId: "p2", benchmarkId: "locomo", verdict: "PASS", funnel: "NONE" }), sess: makeSession({ queryId: "p2", benchmarkId: "locomo", finalAnswer: "yes" }) },
+      { rec: makeRecord({ queryId: "f1", benchmarkId: "locomo", verdict: "FAIL_OUTCOME_GT", funnel: "F4_SYNTHESIS_OMISSION", recall: 1 }), sess: makeSession({ queryId: "f1", benchmarkId: "locomo", finalAnswer: "wrong" }) },
+      { rec: makeRecord({ queryId: "f2", benchmarkId: "locomo", verdict: "FAIL_OUTCOME_GT", funnel: "F3_PRUNED_EARLY", recall: 0.5 }), sess: makeSession({ queryId: "f2", benchmarkId: "locomo", finalAnswer: "wrong" }) },
+    ]);
+    const attr = buildAttributionReport([runsDir], {
+      errorBatchSize: 1,
+      guardBatchSize: 2,
+      valBatchSize: 2,
+    });
+    assert.equal(attr.generalization_val_baseline_metrics?.total_evaluated, 2);
+    assert.equal(attr.generalization_val_baseline_metrics?.pass_count, 1);
+    assert.equal(attr.generalization_val_baseline_metrics?.pass_rate, 0.5);
+
+    let propCount = 0;
+    const evolver = new DualLoopHarnessEvolver({
+      mode: "evolve",
+      runRoots: [runsDir],
+      outDir,
+      maxRounds: 2,
+      errorBatchSize: 1,
+      guardBatchSize: 2,
+      valBatchSize: 2,
+      seedCandidate: seed,
+      thresholds: { enablePairedGuardRecheck: true, maxAllowedRegressions: 0 },
+      rng: () => 0.99, // biases selectParent toward frontier additions when multiple exist
+      proposer: {
+        async proposeMutation(packet) {
+          propCount += 1;
+          return {
+            target_component: packet.target_component,
+            diagnosis: `diag_${propCount}`,
+            change_summary: `add universal rule ${propCount}`,
+            proposed_text: applySurgicalPromptPatch(
+              packet.current_component_text,
+              `- Universal rule ${propCount}`,
+              packet.target_component,
+              packet.cluster.cluster_key,
+            ),
+          };
+        },
+      },
+      adapter: {
+        async evaluateSubset({ candidate, stage, queryIdsByBenchmark }) {
+          if (stage === "guard_pass" && candidate.candidate_id === "seed_0") {
+            const qids = queryIdsByBenchmark.locomo ?? [];
+            return {
+              stage,
+              total_evaluated: qids.length,
+              pass_count: 0,
+              pass_rate: 0,
+              compliance_rate: 1,
+              mean_recall: 1,
+              avg_tokens: 30_000,
+              avg_wall_ms: 10_000,
+              per_benchmark_pass_rate: { locomo: 0 },
+              per_query_pass: Object.fromEntries(qids.map((id) => [id, false])),
+            };
+          }
+          if (stage === "generalization_val") {
+            // 1/2 fails vs 0.5 baseline -> wait: return 2/2 = 1.0 > 0.5 baseline!
+            return {
+              stage,
+              total_evaluated: 2,
+              pass_count: 2,
+              pass_rate: 1,
+              compliance_rate: 1,
+              mean_recall: 1,
+              avg_tokens: 35_000,
+              avg_wall_ms: 11_000,
+              per_benchmark_pass_rate: { locomo: 1 },
+              per_query_pass: { p2: true, f2: true },
+            };
+          }
+          return flakyAdapter.evaluateSubset({ candidate, stage, queryIdsByBenchmark, outDir });
+        },
+      },
+    });
+    const evoRes = await evolver.run();
+    assert.equal(evoRes.state.rounds.filter((r) => r.admitted_to_pareto).length, 2);
+    assert.ok(evoRes.state.frontier.some((f) => f.admitted_at_round >= 1));
+  } finally {
+    fs.rmSync(gateOut, { recursive: true, force: true });
+    fs.rmSync(runsDir, { recursive: true, force: true });
+    fs.rmSync(outDir, { recursive: true, force: true });
   }
 });

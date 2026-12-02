@@ -287,7 +287,13 @@ export class DualLoopHarnessEvolver {
     if (fs.existsSync(this.statePath())) {
       state = JSON.parse(fs.readFileSync(this.statePath(), "utf-8")) as EvolutionCampaignState;
     } else {
-      const seedMetrics = summarizeStageFromAttribution("generalization_val", latestAttr);
+      const useCalibratedGenValSeed =
+        !this.cfg.generalizationValQueryIds &&
+        latestAttr.generalization_val_baseline_metrics &&
+        latestAttr.generalization_val_baseline_metrics.total_evaluated > 0;
+      const seedMetrics = useCalibratedGenValSeed
+        ? latestAttr.generalization_val_baseline_metrics!
+        : summarizeStageFromAttribution("generalization_val", latestAttr);
       const seedEntry: ParetoEntry = {
         candidate: this.cfg.seedCandidate,
         scores: buildCandidateScoreVector(seedMetrics),

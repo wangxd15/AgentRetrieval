@@ -39,6 +39,58 @@ Strict anti-overfitting invariants:
   "proposed_text": "complete revised component text"
 }`;
 
+const REFLECTOR_SURGICAL_SYSTEM_PROMPT = `You are a Principal Retrieval Harness Evolution Engineer.
+Your role is to synthesize a SURGICAL ADDITIVE PATCH (1 to 4 concise universal rules, <= 900 chars total) for ONE mutable harness component to fix the diagnosed failure cluster WITHOUT deleting or rewriting any existing component guardrails.
+
+Strict anti-overfitting & safety invariants:
+1. NEVER rewrite, compress, or delete existing component text — your patch_rules will be spliced additively into the existing component automatically.
+2. NEVER mention any specific query ID, entity name, proper noun, date, or answer string from the sample traces.
+3. NEVER hardcode dataset/benchmark names (such as MuSiQue, LoCoMo, EnterpriseRAG, WixQA, LongMemEval, or HERB). Express universal retrieval, verification, or synthesis rules only.
+4. Preserve all existing formatting contracts (such as JSON schemas, citations, and abstention boundaries).
+5. Return ONLY one JSON object matching:
+{
+  "diagnosis": "short root-cause diagnosis across the cluster",
+  "change_summary": "1-sentence summary of the additive patch",
+  "patch_rules": "- concise universal rule 1\n- concise universal rule 2"
+}`;
+
+/**
+ * Splices surgical bullet rules additively into an existing component prompt without
+ * disturbing trailing JSON output contracts on `pre_delivery_evaluator`.
+ */
+export function applySurgicalPromptPatch(
+  currentText: string,
+  patchRules: string,
+  targetComponent: MutableHarnessComponent,
+  clusterKey: string,
+): string {
+  const cleanedRules = patchRules
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => (/^([-*]|\d+\.)\s+/.test(line) ? line : `- ${line}`))
+    .join("\n");
+  if (!cleanedRules) {
+    return currentText.trim();
+  }
+  const addendum = `### Evolved Addendum (${clusterKey})\n${cleanedRules}`;
+  const base = currentText.trim();
+  if (!base) {
+    return addendum;
+  }
+
+  if (targetComponent === "pre_delivery_evaluator") {
+    const marker = "Return STRICT JSON only:";
+    const markerIdx = base.indexOf(marker);
+    if (markerIdx >= 0) {
+      const before = base.slice(0, markerIdx).trimEnd();
+      const after = base.slice(markerIdx);
+      return `${before}\n\n${addendum}\n\n${after}`;
+    }
+  }
+  return `${base}\n\n${addendum}`;
+}
+
 /**
  * Static anti-overfit linter enforcing universality and bounded prompt growth
  * before spending evaluation tokens on a candidate mutation.
@@ -171,6 +223,7 @@ export function createOpenAiReflectiveProposer(opts?: {
   baseUrl?: string;
   apiKey?: string;
   timeoutMs?: number;
+  mutationMode?: "surgical_patch" | "full_rewrite";
   fetchFn?: typeof fetch;
 }): ReflectiveProposer {
   const modelId =
@@ -185,16 +238,21 @@ export function createOpenAiReflectiveProposer(opts?: {
   ).replace(/\/+$/, "");
   const apiKey = opts?.apiKey?.trim() || resolveOpenAiCompatApiKey();
   const timeoutMs = opts?.timeoutMs ?? 120_000;
+  const mutationMode = opts?.mutationMode ?? "full_rewrite";
   const doFetch = opts?.fetchFn ?? fetch;
 
   async function requestMutation(
     packet: ReflectionPacket,
     includeTemperature: boolean,
   ): Promise<{ rawText: string; contentType: string }> {
+    const sysPrompt =
+      mutationMode === "surgical_patch"
+        ? REFLECTOR_SURGICAL_SYSTEM_PROMPT
+        : REFLECTOR_SYSTEM_PROMPT;
     const payload: Record<string, unknown> = {
       model: modelId,
       messages: [
-        { role: "system", content: REFLECTOR_SYSTEM_PROMPT },
+        { role: "system", content: sysPrompt },
         { role: "user", content: formatReflectionUserPrompt(packet) },
       ],
       max_tokens: 4096,
@@ -237,13 +295,40 @@ export function createOpenAiReflectiveProposer(opts?: {
       const collected = parseOpenAiChatResponseTextAndUsage(rawText, contentType);
       const content = collected.text.trim();
       const parsed = extractOutermostJsonObject(content);
-      if (!parsed || typeof parsed.proposed_text !== "string") {
+      let finalText = "";
+      if (parsed && mutationMode === "surgical_patch") {
+        const patchRules = typeof parsed.patch_rules === "string" ? parsed.patch_rules.trim() : "";
+        const rawProposed =
+          typeof parsed.proposed_text === "string" ? parsed.proposed_text.trim() : "";
+        if (patchRules) {
+          finalText = applySurgicalPromptPatch(
+            packet.current_component_text,
+            patchRules,
+            packet.target_component,
+            packet.cluster.cluster_key,
+          );
+        } else if (rawProposed) {
+          const baseHead = packet.current_component_text.trim().slice(0, 60);
+          finalText =
+            rawProposed.length <= 1200 && (!baseHead || !rawProposed.includes(baseHead))
+              ? applySurgicalPromptPatch(
+                  packet.current_component_text,
+                  rawProposed,
+                  packet.target_component,
+                  packet.cluster.cluster_key,
+                )
+              : rawProposed;
+        }
+      } else if (parsed && typeof parsed.proposed_text === "string") {
+        finalText = parsed.proposed_text.trim();
+      }
+      if (!parsed || !finalText) {
         throw new Error(`Reflector returned unparseable mutation payload: ${content.slice(0, 240)}`);
       }
       return {
         target_component: packet.target_component,
         diagnosis: typeof parsed.diagnosis === "string" ? parsed.diagnosis.trim() : "",
-        proposed_text: parsed.proposed_text.trim(),
+        proposed_text: finalText,
         change_summary: typeof parsed.change_summary === "string" ? parsed.change_summary.trim() : "",
         expected_cluster_key: packet.cluster.cluster_key,
       };

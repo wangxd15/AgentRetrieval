@@ -153,6 +153,8 @@ export interface ThreeTierGateThresholds {
   minErrorFixes?: number;
   minErrorPassDelta?: number;
   maxAllowedRegressions?: number;
+  enablePairedGuardRecheck?: boolean;
+  maxRecheckGuardFailures?: number;
   minGeneralizationCompliance?: number;
   minGeneralizationMacroPassDelta?: number;
 }
@@ -206,14 +208,57 @@ export async function evaluateThreeTierGates(params: {
     queryIdsByBenchmark: params.guardPassQueryIds,
     outDir: path.join(params.outDir, "stage2_guard_pass"),
   });
-  const regressions = Math.max(0, stage2.total_evaluated - stage2.pass_count);
-  if (regressions > maxAllowedRegressions) {
+  const rawRegressions = Math.max(0, stage2.total_evaluated - stage2.pass_count);
+  const maxRecheckFailures = th.maxRecheckGuardFailures ?? 2;
+  let effectiveRegressions = rawRegressions;
+  const exemptedFlakyQids: string[] = [];
+
+  if (
+    rawRegressions > maxAllowedRegressions &&
+    th.enablePairedGuardRecheck &&
+    rawRegressions <= maxRecheckFailures
+  ) {
+    const flaggedByBench: Record<string, string[]> = {};
+    for (const [bench, qids] of Object.entries(params.guardPassQueryIds)) {
+      const failedQids = qids.filter((qid) => stage2.per_query_pass[qid] === false);
+      if (failedQids.length > 0) {
+        flaggedByBench[bench] = failedQids;
+      }
+    }
+    const flaggedCount = Object.values(flaggedByBench).reduce((sum, list) => sum + list.length, 0);
+    if (flaggedCount > 0) {
+      const parentRecheck = await params.adapter.evaluateSubset({
+        candidate: params.parentEntry.candidate,
+        stage: "guard_pass",
+        queryIdsByBenchmark: flaggedByBench,
+        outDir: path.join(params.outDir, "stage2_paired_parent_recheck"),
+      });
+      const confirmedQids: string[] = [];
+      for (const qids of Object.values(flaggedByBench)) {
+        for (const qid of qids) {
+          if (parentRecheck.per_query_pass[qid] === true) {
+            confirmedQids.push(qid);
+          } else {
+            exemptedFlakyQids.push(qid);
+          }
+        }
+      }
+      effectiveRegressions = confirmedQids.length;
+    }
+  }
+
+  if (effectiveRegressions > maxAllowedRegressions) {
+    const extraNote =
+      exemptedFlakyQids.length > 0
+        ? `, raw=${rawRegressions}, exempted=[${exemptedFlakyQids.join(",")}]`
+        : "";
     return {
       passed: false,
       failed_stage: "guard_pass",
-      reason: `Stage 2 regression rollback: regressions=${regressions} (>${maxAllowedRegressions})`,
+      reason: `Stage 2 regression rollback: regressions=${effectiveRegressions} (>${maxAllowedRegressions}${extraNote})`,
       error_fixes: errorFixes,
-      regressions_on_guard: regressions,
+      regressions_on_guard: effectiveRegressions,
+      ...(exemptedFlakyQids.length > 0 ? { paired_recheck_exempted_qids: exemptedFlakyQids } : {}),
       stage1,
       stage2,
     };
@@ -228,13 +273,18 @@ export async function evaluateThreeTierGates(params: {
   });
   const scoreVec = buildCandidateScoreVector(stage3);
   const deltaPass = scoreVec.macro_pass_rate - params.parentEntry.scores.macro_pass_rate;
+  const recheckTag =
+    exemptedFlakyQids.length > 0
+      ? `, pairedRecheckExempted=[${exemptedFlakyQids.join(",")}]`
+      : "";
   if (stage3.compliance_rate < minGenCompliance || deltaPass < minGenPassDelta) {
     return {
       passed: false,
       failed_stage: "generalization_val",
-      reason: `Stage 3 rejected: compliance=${stage3.compliance_rate}, macro_pass_delta=${deltaPass.toFixed(4)}`,
+      reason: `Stage 3 rejected: compliance=${stage3.compliance_rate}, macro_pass_delta=${deltaPass.toFixed(4)}${recheckTag}`,
       error_fixes: errorFixes,
-      regressions_on_guard: regressions,
+      regressions_on_guard: effectiveRegressions,
+      ...(exemptedFlakyQids.length > 0 ? { paired_recheck_exempted_qids: exemptedFlakyQids } : {}),
       stage1,
       stage2,
       stage3,
@@ -243,9 +293,10 @@ export async function evaluateThreeTierGates(params: {
 
   return {
     passed: true,
-    reason: `Passed all 3 tiers: errorFixes=${errorFixes}, guardRegressions=${regressions}, macroPass=${scoreVec.macro_pass_rate}`,
+    reason: `Passed all 3 tiers: errorFixes=${errorFixes}, guardRegressions=${effectiveRegressions}, macroPass=${scoreVec.macro_pass_rate}${recheckTag}`,
     error_fixes: errorFixes,
-    regressions_on_guard: regressions,
+    regressions_on_guard: effectiveRegressions,
+    ...(exemptedFlakyQids.length > 0 ? { paired_recheck_exempted_qids: exemptedFlakyQids } : {}),
     stage1,
     stage2,
     stage3,

@@ -10,6 +10,7 @@ import type {
   FailureTraceRecord,
   FunnelErrorCode,
   MutableHarnessComponent,
+  StageEvalMetrics,
 } from "./contracts.ts";
 
 const ALL_FUNNEL_CODES: readonly FunnelErrorCode[] = [
@@ -312,6 +313,72 @@ function selectBalancedIdsByBenchmark(
   return out;
 }
 
+interface CachedBaselineRecordOutcome {
+  benchmark_id: string;
+  query_id: string;
+  passed: boolean;
+  compliant: boolean;
+  recall: number;
+  recallCounted: boolean;
+  tokens: number;
+  wallMs: number;
+}
+
+function buildBaselineSubsetMetrics(
+  recordsByKey: ReadonlyMap<string, CachedBaselineRecordOutcome>,
+  queryIdsByBench: Record<string, string[]>,
+): StageEvalMetrics | undefined {
+  let totalEvaluated = 0;
+  let passCount = 0;
+  let compliantCount = 0;
+  let recallSum = 0;
+  let recallDenom = 0;
+  let tokSum = 0;
+  let wallSum = 0;
+  const perBenchPassRate: Record<string, number> = {};
+  const perQueryPass: Record<string, boolean> = {};
+
+  for (const [bench, qids] of Object.entries(queryIdsByBench)) {
+    let bEval = 0;
+    let bPass = 0;
+    for (const qid of qids) {
+      const rec = recordsByKey.get(`${bench}::${qid}`);
+      if (!rec) continue;
+      bEval += 1;
+      totalEvaluated += 1;
+      if (rec.passed) {
+        bPass += 1;
+        passCount += 1;
+      }
+      if (rec.compliant) compliantCount += 1;
+      if (rec.recallCounted) {
+        recallSum += rec.recall;
+        recallDenom += 1;
+      }
+      tokSum += rec.tokens;
+      wallSum += rec.wallMs;
+      perQueryPass[qid] = rec.passed;
+    }
+    if (bEval > 0) {
+      perBenchPassRate[bench] = Number((bPass / bEval).toFixed(4));
+    }
+  }
+
+  if (totalEvaluated === 0) return undefined;
+  return {
+    stage: "generalization_val",
+    total_evaluated: totalEvaluated,
+    pass_count: passCount,
+    pass_rate: Number((passCount / totalEvaluated).toFixed(4)),
+    compliance_rate: Number((compliantCount / totalEvaluated).toFixed(4)),
+    mean_recall: Number((recallDenom > 0 ? recallSum / recallDenom : 1).toFixed(4)),
+    avg_tokens: Number((tokSum / totalEvaluated).toFixed(1)),
+    avg_wall_ms: Number((wallSum / totalEvaluated).toFixed(1)),
+    per_benchmark_pass_rate: perBenchPassRate,
+    per_query_pass: perQueryPass,
+  };
+}
+
 /**
  * Build a unified outer-loop attribution and failure-clustering report across
  * one or more completed benchmark run roots.
@@ -347,6 +414,7 @@ export function buildAttributionReport(
 
   const passIdsByBench: Record<string, string[]> = {};
   const failIdsByBenchPriority: Record<string, FailureTraceRecord[]> = {};
+  const recordsByKey = new Map<string, CachedBaselineRecordOutcome>();
 
   let totalEvaluated = 0;
   let totalPass = 0;
@@ -381,15 +449,28 @@ export function buildAttributionReport(
         complianceNumerator += 1;
       }
 
-      if (!rec.excluded_from_doc_recall_denominator) {
-        const recall = rec.verdict.outcome_quality.evidence_recall_at_k ?? 0;
+      const recallCounted = !rec.excluded_from_doc_recall_denominator;
+      const recall = recallCounted ? (rec.verdict.outcome_quality.evidence_recall_at_k ?? 0) : 0;
+      if (recallCounted) {
         bRecallSum += recall;
         bRecallDenom += 1;
         recallWeightedSum += recall;
         recallWeightCount += 1;
       }
 
-      if (rec.verdict.overall_verdict === "PASS") {
+      const passed = rec.verdict.overall_verdict === "PASS";
+      recordsByKey.set(`${run.benchmark_id}::${rec.verdict.query_id}`, {
+        benchmark_id: run.benchmark_id,
+        query_id: rec.verdict.query_id,
+        passed,
+        compliant,
+        recall,
+        recallCounted,
+        tokens: rec.total_llm_tokens ?? 0,
+        wallMs: rec.wall_clock_ms ?? 0,
+      });
+
+      if (passed) {
         bPass += 1;
         totalPass += 1;
         passIdsByBench[run.benchmark_id]!.push(rec.verdict.query_id);
@@ -514,6 +595,7 @@ export function buildAttributionReport(
     excludedByBench,
     valBatchSize,
   );
+  const genValBaselineMetrics = buildBaselineSubsetMetrics(recordsByKey, genVal);
 
   return {
     schema_version: "1.0.0",
@@ -537,6 +619,9 @@ export function buildAttributionReport(
     error_focus_query_ids_by_benchmark: errorFocus,
     guard_pass_query_ids_by_benchmark: guardPass,
     generalization_val_query_ids_by_benchmark: genVal,
+    ...(genValBaselineMetrics
+      ? { generalization_val_baseline_metrics: genValBaselineMetrics }
+      : {}),
   };
 }
 

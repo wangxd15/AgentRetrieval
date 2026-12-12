@@ -11,7 +11,55 @@
  * Pareto frontier of verified harness candidates.
  */
 
-import type { PromptFingerprintBundle } from "../harness/prompt-fingerprint.ts";
+import type { PromptFingerprintBundle } from "../shared/prompt-fingerprint.ts";
+
+export interface EvalQueryRecordLike {
+  benchmark_id: string;
+  excluded_from_doc_recall_denominator?: boolean;
+  total_llm_tokens: number;
+  wall_clock_ms: number;
+  verdict: {
+    query_id: string;
+    eval_track: "ACCURACY_EXACT" | "COVERAGE_NUGGETS" | "HYBRID";
+    overall_verdict: string;
+    tool_and_loop_telemetry: {
+      passed: boolean;
+      turn_count: number;
+      bm25_search_calls: number;
+      read_node_calls: number;
+      violation_reasons: string[];
+    };
+    trajectory_health: {
+      passed: boolean;
+      funnel_failure_bucket: string;
+    };
+    outcome_quality: {
+      evidence_recall_at_k: number | null;
+      nugget_coverage_ratio?: number;
+      boolean_checklist_results: Array<{
+        check_id: string;
+        passed: boolean;
+      }>;
+    };
+  };
+}
+
+export interface EvalSessionRecordLike {
+  question?: string;
+  final_answer_text?: string;
+  error_message?: string;
+  telemetry: {
+    searchTraces: Array<{
+      sub_queries: Array<{ qi_text: string }>;
+    }>;
+    [key: string]: unknown;
+  };
+}
+
+export interface EvalRunCheckReportLike {
+  benchmark_id?: string;
+  records: EvalQueryRecordLike[];
+}
 
 export type FunnelErrorCode =
   | "F1_LEXICAL_MISS"
@@ -234,4 +282,15 @@ export interface BenchmarkEvaluatorAdapter {
     queryIdsByBenchmark: Record<string, string[]>;
     outDir: string;
   }): Promise<StageEvalMetrics>;
+}
+
+export interface TraceSource {
+  discoverRuns(): DiscoveredBenchmarkRun[];
+  loadRunCheckReport(run: DiscoveredBenchmarkRun): EvalRunCheckReportLike | undefined;
+}
+
+export interface PatchTarget {
+  readonly component: MutableHarnessComponent;
+  read(): string;
+  write(nextText: string): void;
 }

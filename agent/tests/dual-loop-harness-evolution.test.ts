@@ -11,7 +11,7 @@ import {
   CLEAN_CONTEXT_FINALIZER_SYSTEM_PROMPT,
   createCleanContextFinalizer,
   createPreDeliveryEvaluator,
-} from "../src/llm/provider-setup.ts";
+} from "../src/harness/auxiliary-verifiers.ts";
 import {
   DualLoopHarnessEvolver,
   ParetoFrontierPool,
@@ -1344,8 +1344,13 @@ test("[Evolution-11] Unresolved relative-date trajectory tagging & prompt ground
 
     // Guard against future verbatim-date regressions blocking relative-date resolution
     assert.match(CLEAN_CONTEXT_FINALIZER_SYSTEM_PROMPT, /relative\/deictic time phrase/i);
+    const adapterSrc = fs.readFileSync(
+      path.resolve("src/eval-metrics/benchmark-format-adapter.ts"),
+      "utf-8",
+    );
+    assert.match(adapterSrc, /resolve relative time phrases/i);
     const evalCliSrc = fs.readFileSync(path.resolve("scripts/run-benchmark-eval.ts"), "utf-8");
-    assert.match(evalCliSrc, /resolve relative time phrases/i);
+    assert.match(evalCliSrc, /formatBenchmarkQueryPrompt/);
   } finally {
     fs.rmSync(runsDir, { recursive: true, force: true });
   }

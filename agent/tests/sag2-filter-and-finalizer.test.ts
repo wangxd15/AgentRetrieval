@@ -12,7 +12,7 @@ import {
   buildProportionalVerifiedReadExcerpts,
   validateCleanFinalizerCitations,
 } from "../src/harness/clean-context-excerpts.ts";
-import { createCleanContextFinalizer } from "../src/llm/provider-setup.ts";
+import { createCleanContextFinalizer } from "../src/harness/auxiliary-verifiers.ts";
 import {
   clearSag2FilterCacheForTests,
   filterSag2ExpandedTermsPostExtraction,

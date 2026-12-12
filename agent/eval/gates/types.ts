@@ -14,9 +14,9 @@ import type {
   QueryEvaluationVerdict,
   ReadReceipt,
 } from "../../src/contracts/core-schemas.ts";
-import type { TruncationEvent } from "../../src/harness/bounded-slice.ts";
-import type { EffectiveHarnessConfig } from "../../src/harness/effective-config.ts";
-import type { PromptFingerprintBundle } from "../../src/harness/prompt-fingerprint.ts";
+import type { TruncationEvent } from "../../src/shared/bounded-slice.ts";
+import type { EffectiveHarnessConfig } from "../../src/shared/effective-config.ts";
+import type { PromptFingerprintBundle } from "../../src/shared/prompt-fingerprint.ts";
 
 export interface RecordedToolCallSummary {
   id: string;

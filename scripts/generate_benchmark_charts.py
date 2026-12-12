@@ -12,27 +12,31 @@ ASSETS_DIR = ROOT / "docs" / "assets"
 
 _BAR_FILLS = {
     "ours": "url(#arOursGrad)",
+    "prev": "url(#arPrevGrad)",
     "oss": "url(#ossGrad)",
     "closed": "url(#closedGrad)",
     "ref": "url(#refGrad)",
 }
 
 _LABEL_COLORS = {
-    "ours": "#0369a1",
+    "ours": "#be123c",
+    "prev": "#0369a1",
     "oss": "#475569",
-    "closed": "#c2410c",
+    "closed": "#b45309",
     "ref": "#64748b",
 }
 
 
 def generate_benchmark_sota_svg(out_path: Path) -> None:
-    """Render clean 2x3 grouped-bar chart (Ours leftmost + 5 open-source/commercial SOTA baselines per benchmark)."""
+    """Render clean 2x3 grouped-bar chart (v3.6 Haiku vs v2.2 Terra and baselines)."""
     panels = [
         {
             "title": "EnterpriseRAG",
-            "metric": "Official Overall (Σ Cᵢ·Pᵢ / N)",
+            "metric": "Official Overall",
+            "delta": "+3.64",
             "bars": [
-                ("Ours", 85.71, "ours"),
+                ("v3.6", 89.35, "ours"),
+                ("v2.2", 85.71, "prev"),
                 ("PipesHub", 93.24, "oss"),
                 ("Neurond", 92.74, "closed"),
                 ("HydraDB", 88.70, "closed"),
@@ -42,9 +46,11 @@ def generate_benchmark_sota_svg(out_path: Path) -> None:
         },
         {
             "title": "LoCoMo",
-            "metric": "Refined J-Score (%)",
+            "metric": "Refined J-Score",
+            "delta": "+0.56",
             "bars": [
-                ("Ours", 94.38, "ours"),
+                ("v3.6", 94.94, "ours"),
+                ("v2.2", 94.38, "prev"),
                 ("Linger", 95.00, "oss"),
                 ("Zep", 94.70, "closed"),
                 ("EverOS", 94.61, "oss"),
@@ -54,9 +60,11 @@ def generate_benchmark_sota_svg(out_path: Path) -> None:
         },
         {
             "title": "HERB",
-            "metric": "Content Quality (0–100)",
+            "metric": "Content Quality",
+            "delta": "+5.45",
             "bars": [
-                ("Ours", 77.14, "ours"),
+                ("v3.6", 82.59, "ours"),
+                ("v2.2", 77.14, "prev"),
                 ("Gemini", 76.55, "closed"),
                 ("CM Top", 69.97, "closed"),
                 ("Oracle", 66.90, "ref"),
@@ -66,9 +74,11 @@ def generate_benchmark_sota_svg(out_path: Path) -> None:
         },
         {
             "title": "WixQA",
-            "metric": "CorpusMap Quality (0–100)",
+            "metric": "CorpusMap Quality",
+            "delta": "+1.97",
             "bars": [
-                ("Ours", 73.69, "ours"),
+                ("v3.6", 75.66, "ours"),
+                ("v2.2", 73.69, "prev"),
                 ("CM Sol", 72.78, "closed"),
                 ("CM Terra", 71.73, "closed"),
                 ("CM 5.5", 70.68, "closed"),
@@ -77,9 +87,11 @@ def generate_benchmark_sota_svg(out_path: Path) -> None:
         },
         {
             "title": "LongMemEval",
-            "metric": "Overall Accuracy (%)",
+            "metric": "Overall Accuracy",
+            "delta": "+7.00",
             "bars": [
-                ("Ours", 91.00, "ours"),
+                ("v3.6", 98.00, "ours"),
+                ("v2.2", 91.00, "prev"),
                 ("Hindsight", 94.60, "oss"),
                 ("Mem0", 94.40, "oss"),
                 ("EverOS", 94.00, "oss"),
@@ -89,9 +101,11 @@ def generate_benchmark_sota_svg(out_path: Path) -> None:
         },
         {
             "title": "MuSiQue",
-            "metric": "Answer F1 (Token-Level)",
+            "metric": "Answer F1",
+            "delta": "+0.51",
             "bars": [
-                ("Ours", 75.50, "ours"),
+                ("v3.6", 76.01, "ours"),
+                ("v2.2", 75.50, "prev"),
                 ("LLM-Wiki", 73.90, "oss"),
                 ("LightRAG", 65.90, "oss"),
                 ("Hippo2", 62.40, "oss"),
@@ -107,19 +121,23 @@ def generate_benchmark_sota_svg(out_path: Path) -> None:
     start_x, start_y = 30, 78
 
     parts: list[str] = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="Accuracy vs. Open-Source and Commercial Baselines">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="AgentRetrieval Benchmark Performance">',
         "  <defs>",
         '    <linearGradient id="arOursGrad" x1="0" y1="0" x2="0" y2="1">',
+        '      <stop offset="0%" stop-color="#ff5a5f"/>',
+        '      <stop offset="100%" stop-color="#e11d48"/>',
+        "    </linearGradient>",
+        '    <linearGradient id="arPrevGrad" x1="0" y1="0" x2="0" y2="1">',
         '      <stop offset="0%" stop-color="#38bdf8"/>',
         '      <stop offset="100%" stop-color="#0284c7"/>',
         "    </linearGradient>",
         '    <linearGradient id="ossGrad" x1="0" y1="0" x2="0" y2="1">',
-        '      <stop offset="0%" stop-color="#64748b"/>',
-        '      <stop offset="100%" stop-color="#475569"/>',
+        '      <stop offset="0%" stop-color="#94a3b8"/>',
+        '      <stop offset="100%" stop-color="#64748b"/>',
         "    </linearGradient>",
         '    <linearGradient id="closedGrad" x1="0" y1="0" x2="0" y2="1">',
-        '      <stop offset="0%" stop-color="#fb923c"/>',
-        '      <stop offset="100%" stop-color="#ea580c"/>',
+        '      <stop offset="0%" stop-color="#fbbf24"/>',
+        '      <stop offset="100%" stop-color="#d97706"/>',
         "    </linearGradient>",
         '    <linearGradient id="refGrad" x1="0" y1="0" x2="0" y2="1">',
         '      <stop offset="0%" stop-color="#cbd5e1"/>',
@@ -127,15 +145,17 @@ def generate_benchmark_sota_svg(out_path: Path) -> None:
         "    </linearGradient>",
         "  </defs>",
         f'  <rect x="0" y="0" width="{width}" height="{height}" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.2"/>',
-        '  <text x="30" y="34" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#0f172a">Accuracy vs. Open-Source &amp; Commercial Baselines</text>',
+        '  <text x="30" y="34" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#0f172a">AgentRetrieval Benchmark Performance</text>',
         '  <rect x="30" y="49" width="12" height="12" rx="3" fill="url(#arOursGrad)"/>',
-        '  <text x="48" y="59" font-family="Inter, -apple-system, sans-serif" font-size="12.2" font-weight="700" fill="#0369a1">Ours</text>',
-        '  <rect x="116" y="49" width="12" height="12" rx="3" fill="url(#ossGrad)"/>',
-        '  <text x="134" y="59" font-family="Inter, -apple-system, sans-serif" font-size="12.2" font-weight="600" fill="#475569">Open-Source</text>',
-        '  <rect x="246" y="49" width="12" height="12" rx="3" fill="url(#closedGrad)"/>',
-        '  <text x="264" y="59" font-family="Inter, -apple-system, sans-serif" font-size="12.2" font-weight="600" fill="#c2410c">Commercial</text>',
-        '  <rect x="374" y="49" width="12" height="12" rx="3" fill="url(#refGrad)"/>',
-        '  <text x="392" y="59" font-family="Inter, -apple-system, sans-serif" font-size="12.2" font-weight="600" fill="#64748b">Reference</text>',
+        '  <text x="48" y="59" font-family="Inter, -apple-system, sans-serif" font-size="12.0" font-weight="700" fill="#be123c">v3.6 (Haiku)</text>',
+        '  <rect x="148" y="49" width="12" height="12" rx="3" fill="url(#arPrevGrad)"/>',
+        '  <text x="166" y="59" font-family="Inter, -apple-system, sans-serif" font-size="12.0" font-weight="700" fill="#0369a1">v2.2 (Terra)</text>',
+        '  <rect x="266" y="49" width="12" height="12" rx="3" fill="url(#ossGrad)"/>',
+        '  <text x="284" y="59" font-family="Inter, -apple-system, sans-serif" font-size="12.0" font-weight="600" fill="#475569">Open-Source</text>',
+        '  <rect x="386" y="49" width="12" height="12" rx="3" fill="url(#closedGrad)"/>',
+        '  <text x="404" y="59" font-family="Inter, -apple-system, sans-serif" font-size="12.0" font-weight="600" fill="#b45309">Commercial</text>',
+        '  <rect x="502" y="49" width="12" height="12" rx="3" fill="url(#refGrad)"/>',
+        '  <text x="520" y="59" font-family="Inter, -apple-system, sans-serif" font-size="12.0" font-weight="600" fill="#64748b">Reference</text>',
     ]
 
     for idx, panel in enumerate(panels):
@@ -151,19 +171,29 @@ def generate_benchmark_sota_svg(out_path: Path) -> None:
             f'  <text x="{cx0 + 18}" y="{cy0 + 26}" font-family="Inter, -apple-system, sans-serif" font-size="14.5" font-weight="700" fill="#0f172a">{escape(str(panel["title"]))}</text>'
         )
         parts.append(
-            f'  <text x="{cx0 + 18}" y="{cy0 + 44}" font-family="Inter, -apple-system, sans-serif" font-size="11.4" font-weight="600" fill="#0284c7">{escape(str(panel["metric"]))}</text>'
+            f'  <text x="{cx0 + 18}" y="{cy0 + 44}" font-family="Inter, -apple-system, sans-serif" font-size="11.2" font-weight="600" fill="#475569">{escape(str(panel["metric"]))}</text>'
+        )
+        delta_txt = str(panel["delta"])
+        pill_w = 56
+        pill_x = cx0 + card_w - 16 - pill_w
+        pill_y = cy0 + 12
+        parts.append(
+            f'  <rect x="{pill_x}" y="{pill_y}" width="{pill_w}" height="21" rx="10.5" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1"/>'
+        )
+        parts.append(
+            f'  <text x="{pill_x + pill_w / 2:.1f}" y="{pill_y + 14.0:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="10.2" font-weight="700" fill="#047857">{escape(delta_txt)}</text>'
         )
 
-        plot_l = cx0 + 38
-        plot_r = cx0 + 428
+        plot_l = cx0 + 36
+        plot_r = cx0 + 430
         plot_w = plot_r - plot_l
-        plot_t = cy0 + 62
+        plot_t = cy0 + 64
         plot_b = cy0 + 286
         plot_h = plot_b - plot_t
 
         def y_pos(val: float) -> float:
-            clamped = min(max(val, 0.0), 105.0)
-            return plot_t + plot_h * (1.0 - clamped / 105.0)
+            clamped = min(max(val, 0.0), 106.0)
+            return plot_t + plot_h * (1.0 - clamped / 106.0)
 
         for tick in (0, 25, 50, 75, 100):
             yy = y_pos(float(tick))
@@ -176,13 +206,13 @@ def generate_benchmark_sota_svg(out_path: Path) -> None:
                     f'  <line x1="{plot_l}" y1="{yy:.1f}" x2="{plot_r}" y2="{yy:.1f}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 3"/>'
                 )
             parts.append(
-                f'  <text x="{plot_l - 7}" y="{yy + 3.5:.1f}" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="9.8" fill="#94a3b8">{tick}</text>'
+                f'  <text x="{plot_l - 6}" y="{yy + 3.5:.1f}" text-anchor="end" font-family="Inter, -apple-system, sans-serif" font-size="9.5" fill="#94a3b8">{tick}</text>'
             )
 
         bars = panel["bars"]
         n_bars = len(bars)
         slot_w = plot_w / n_bars
-        bar_w = 34 if n_bars >= 6 else (42 if n_bars <= 4 else 38)
+        bar_w = 28 if n_bars >= 7 else (34 if n_bars == 6 else 40)
         base_y = y_pos(0.0)
 
         for b_idx, (lbl1, val, kind) in enumerate(bars):
@@ -191,15 +221,15 @@ def generate_benchmark_sota_svg(out_path: Path) -> None:
             by = y_pos(float(val))
             bh = base_y - by
             parts.append(
-                f'  <rect x="{bx:.1f}" y="{by:.1f}" width="{bar_w}" height="{bh:.1f}" rx="4" fill="{_BAR_FILLS[kind]}"/>'
+                f'  <rect x="{bx:.1f}" y="{by:.1f}" width="{bar_w}" height="{bh:.1f}" rx="5" fill="{_BAR_FILLS[kind]}"/>'
             )
             parts.append(
-                f'  <text x="{bx_c:.1f}" y="{by - 6:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="10.2" font-weight="700" fill="{_LABEL_COLORS[kind]}">{float(val):.2f}</text>'
+                f'  <text x="{bx_c:.1f}" y="{by - 6:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="9.4" font-weight="700" fill="{_LABEL_COLORS[kind]}">{float(val):.2f}</text>'
             )
-            fw = "700" if kind == "ours" else "600"
-            lcol = "#0369a1" if kind == "ours" else "#1e293b"
+            fw = "700" if kind in ("ours", "prev") else "600"
+            lcol = "#be123c" if kind == "ours" else ("#0369a1" if kind == "prev" else "#1e293b")
             parts.append(
-                f'  <text x="{bx_c:.1f}" y="{base_y + 18:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="10.0" font-weight="{fw}" fill="{lcol}">{escape(lbl1)}</text>'
+                f'  <text x="{bx_c:.1f}" y="{base_y + 18:.1f}" text-anchor="middle" font-family="Inter, -apple-system, sans-serif" font-size="8.7" font-weight="{fw}" fill="{lcol}">{escape(lbl1)}</text>'
             )
 
     parts.append("</svg>\n")

@@ -16,7 +16,8 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import path, { dirname, join } from "node:path";
+import type { ZVecCollection } from "@zvec/zvec";
 import {
   DEFAULT_MAX_BYTES,
   DEFAULT_MAX_LINES,
@@ -29,6 +30,8 @@ import {
   validateContract,
   type ByteRange,
   type ConcurrentSearchRequest,
+  type EmbeddingProfile,
+  type EmbeddingProvider,
   type LexicalProfileId,
   type LocalWindowLogic,
   type PiikaReadDocumentRequest,
@@ -46,6 +49,15 @@ import {
   type IndexedChunkEntry,
   type StoredCorpusDocument,
 } from "../storage/byte-tree-store.ts";
+import {
+  DENSE_ZVEC_DIRNAME,
+  EmbeddingProfileMismatchError,
+  hasDenseIndex,
+  profilesCompatible,
+  queryDenseZvecCollection,
+  readDenseProfileSidecar,
+} from "../retrieval/dense-zvec-channel.ts";
+import { openZvecReadOnly } from "../retrieval/snapshot-handle.ts";
 
 // ============================================================================
 // 1. ManagedTempSpillDir (Aligned with castorini/piika/src/pi-search/spill.ts)
@@ -222,6 +234,7 @@ export interface LocalSpatialZvecBackendOptions {
   m3Client?: import("./search-daemon-client.ts").M3BridgeClient;
   snapshotDir?: string;
   ownsM3Client?: boolean;
+  denseIndex?: { snapshotDir: string; provider: EmbeddingProvider };
   enableJevRerank?: boolean;
   jevTopK?: number;
   applyScoreThreshold?: boolean;
@@ -260,6 +273,9 @@ export class LocalSpatialZvecBackend implements PiSearchBackend {
   private readonly m3Client?: import("./search-daemon-client.ts").M3BridgeClient;
   private readonly snapshotDir?: string;
   private readonly ownsM3Client: boolean;
+  private readonly denseIndex?: { snapshotDir: string; provider: EmbeddingProvider };
+  private denseCol: ZVecCollection | null = null;
+  private denseProfile: EmbeddingProfile | null = null;
   private readonly enableJevRerank: boolean;
   private readonly jevTopK?: number;
   private readonly applyScoreThreshold: boolean;
@@ -297,6 +313,7 @@ export class LocalSpatialZvecBackend implements PiSearchBackend {
     this.m3Client = options.m3Client;
     this.snapshotDir = options.snapshotDir;
     this.ownsM3Client = options.ownsM3Client ?? false;
+    this.denseIndex = options.denseIndex;
     this.enableJevRerank = options.enableJevRerank ?? false;
     this.jevTopK = options.jevTopK;
     this.applyScoreThreshold = options.applyScoreThreshold ?? false;
@@ -435,9 +452,60 @@ export class LocalSpatialZvecBackend implements PiSearchBackend {
   }
 
   async close(): Promise<void> {
+    if (this.denseCol) {
+      try {
+        this.denseCol.closeSync();
+      } catch {
+        // ignore close error
+      }
+      this.denseCol = null;
+      this.denseProfile = null;
+    }
     if (this.ownsM3Client && this.m3Client) {
       await this.m3Client.close();
     }
+  }
+
+  private async queryDenseScoresByChunkId(
+    queryText: string,
+    topK: number,
+    signal?: AbortSignal,
+  ): Promise<Map<string, { score: number; rank: number }>> {
+    const out = new Map<string, { score: number; rank: number }>();
+    if (!this.denseIndex || !queryText.trim()) return out;
+    if (!hasDenseIndex(this.denseIndex.snapshotDir)) return out;
+
+    const sidecar = this.denseProfile ?? readDenseProfileSidecar(this.denseIndex.snapshotDir);
+    if (!sidecar) return out;
+    if (!profilesCompatible(sidecar, this.denseIndex.provider.profile)) {
+      throw new EmbeddingProfileMismatchError(
+        sidecar,
+        this.denseIndex.provider.profile,
+        "LocalSpatialZvecBackend.queryDenseScoresByChunkId",
+      );
+    }
+    this.denseProfile = sidecar;
+
+    if (!this.denseCol) {
+      this.denseCol = openZvecReadOnly(path.join(this.denseIndex.snapshotDir, DENSE_ZVEC_DIRNAME));
+    }
+
+    const [qVec] = await this.denseIndex.provider.encode([queryText.trim()], {
+      kind: "query",
+      signal,
+    });
+    if (!qVec) return out;
+
+    const hits = await queryDenseZvecCollection(this.denseCol, qVec, {
+      topK,
+      metric: sidecar.metric,
+    });
+    hits.forEach((h, rank) => {
+      if (h.chunkId) {
+        out.set(h.chunkId, { score: h.score, rank });
+      }
+    });
+    return out;
   }
 
   private mergeHardScopeFilter(
@@ -716,6 +784,16 @@ export class LocalSpatialZvecBackend implements PiSearchBackend {
           ? this.locateRipgrepByteSpans(cond.ripgrep_pattern, eligibleDocIds)
           : null;
 
+        // Layer 3b: Optional Dense Semantic Channel (`dense.zvec` + `EmbeddingProvider`)
+        const denseByChunkId =
+          sq.channel_preference !== "bm25" && sq.channel_preference !== "sparse"
+            ? await this.queryDenseScoresByChunkId(
+                expandedQuery,
+                Math.max(topKPerCond * 2, 24),
+                signal,
+              )
+            : new Map<string, { score: number; rank: number }>();
+
         const condCandidates: QiCandidate[] = [];
 
         for (const docId of eligibleDocIds) {
@@ -767,7 +845,13 @@ export class LocalSpatialZvecBackend implements PiSearchBackend {
               }
             }
 
-            if (baseLexicalScore <= 0 && overlappingRgTexts.length === 0 && titleBonus <= 0) {
+            const denseMatch = denseByChunkId.get(entry.chunk.chunk_id);
+            if (
+              baseLexicalScore <= 0 &&
+              overlappingRgTexts.length === 0 &&
+              titleBonus <= 0 &&
+              !denseMatch
+            ) {
               continue;
             }
 
@@ -788,7 +872,12 @@ export class LocalSpatialZvecBackend implements PiSearchBackend {
                   ? 0.03
                   : 0.01;
             const rgBonus = overlappingRgTexts.length > 0 ? 0.35 : 0;
-            const totalScore = Number((baseLexicalScore + titleBonus + softBoost + tierBonus + rgBonus).toFixed(4));
+            const denseBonus = denseMatch
+              ? 0.75 * Math.max(0.01, denseMatch.score) + 1.0 / (60.0 + denseMatch.rank + 1.0)
+              : 0;
+            const totalScore = Number(
+              (baseLexicalScore + titleBonus + softBoost + tierBonus + rgBonus + denseBonus).toFixed(4),
+            );
 
             const anchors = [...new Set([...overlappingRgTexts, ...matchedTerms])].slice(0, 6);
             condCandidates.push({
@@ -800,7 +889,10 @@ export class LocalSpatialZvecBackend implements PiSearchBackend {
               strictnessTier: cond.strictness_tier,
               score: totalScore,
               matchedAnchors: anchors,
-              hasL2: overlappingRgTexts.length > 0 || Boolean(cond.active_hop_window_logic),
+              hasL2:
+                overlappingRgTexts.length > 0 ||
+                Boolean(cond.active_hop_window_logic) ||
+                Boolean(denseMatch && denseMatch.score > 0.15),
             });
           }
         }

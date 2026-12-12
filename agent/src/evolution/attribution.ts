@@ -1,11 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { EvaluatedQueryRecord, RecordedQuerySession, RunCheckReport } from "../../eval/gates/types.ts";
-import { boundedSlice } from "../harness/bounded-slice.ts";
+import { boundedSlice } from "../shared/bounded-slice.ts";
 import type {
   AttributionReport,
   BenchmarkRunStats,
   DiscoveredBenchmarkRun,
+  EvalQueryRecordLike,
+  EvalRunCheckReportLike,
+  EvalSessionRecordLike,
   FailureClusterSummary,
   FailureSubCluster,
   FailureTraceRecord,
@@ -86,7 +88,7 @@ export function discoverBenchmarkRuns(runRoots: readonly string[]): DiscoveredBe
     const reportPath = path.join(resolved, "run_check_report.json");
     if (!fs.existsSync(reportPath)) return;
     try {
-      const report = JSON.parse(fs.readFileSync(reportPath, "utf-8")) as Partial<RunCheckReport>;
+      const report = JSON.parse(fs.readFileSync(reportPath, "utf-8")) as Partial<EvalRunCheckReportLike>;
       if (!Array.isArray(report.records) || typeof report.benchmark_id !== "string") return;
       seenDirs.add(resolved);
       discovered.push({
@@ -130,8 +132,8 @@ function normalizeFunnelCode(rawBucket: string, overallVerdict: string): FunnelE
  * post-hoc verdict telemetry and recorded session artifacts.
  */
 export function classifyFailureSubCluster(
-  record: EvaluatedQueryRecord,
-  session?: RecordedQuerySession,
+  record: EvalQueryRecordLike,
+  session?: EvalSessionRecordLike,
 ): FailureSubCluster {
   const reasons = record.verdict.tool_and_loop_telemetry.violation_reasons;
   const reasonsText = reasons.join(" ");
@@ -228,18 +230,18 @@ export function mapClusterToComponents(
   }
 }
 
-function readSessionSafe(sessionsDir: string, queryId: string): RecordedQuerySession | undefined {
+function readSessionSafe(sessionsDir: string, queryId: string): EvalSessionRecordLike | undefined {
   const safeId = queryId.replace(/[^a-zA-Z0-9._-]/g, "_");
   const candidate = path.join(sessionsDir, `${safeId}.json`);
   if (!fs.existsSync(candidate)) return undefined;
   try {
-    return JSON.parse(fs.readFileSync(candidate, "utf-8")) as RecordedQuerySession;
+    return JSON.parse(fs.readFileSync(candidate, "utf-8")) as EvalSessionRecordLike;
   } catch {
     return undefined;
   }
 }
 
-export function extractSessionTelemetryHints(session?: RecordedQuerySession): string[] {
+export function extractSessionTelemetryHints(session?: EvalSessionRecordLike): string[] {
   if (!session) return [];
   const tel = session.telemetry as unknown as Record<string, unknown>;
   const hints: string[] = [];
@@ -449,7 +451,7 @@ export function sampleStratifiedRandomQueryIds(
   const recordsByKey = new Map<string, CachedBaselineRecordOutcome>();
 
   for (const run of discoveredRuns) {
-    const report = JSON.parse(fs.readFileSync(run.report_path, "utf-8")) as RunCheckReport;
+    const report = JSON.parse(fs.readFileSync(run.report_path, "utf-8")) as EvalRunCheckReportLike;
     const pList = (passIdsByBench[run.benchmark_id] ??= []);
     const fList = (failIdsByBench[run.benchmark_id] ??= []);
     for (const rec of report.records) {
@@ -556,7 +558,7 @@ export function buildAttributionReport(
   let recallWeightCount = 0;
 
   for (const run of discoveredRuns) {
-    const report = JSON.parse(fs.readFileSync(run.report_path, "utf-8")) as RunCheckReport;
+    const report = JSON.parse(fs.readFileSync(run.report_path, "utf-8")) as EvalRunCheckReportLike;
     const bFunnel = initFunnelCounts();
     let bPass = 0;
     let bFail = 0;

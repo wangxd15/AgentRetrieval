@@ -438,6 +438,7 @@ async function runCachedOfficialLlmJudge(params: {
   apiKey: string;
   cacheDir: string;
   fetchFn?: typeof fetch;
+  fallbackCorrect?: boolean;
 }): Promise<{ correct: boolean; score: number }> {
   const isUnans = Boolean(params.query.is_unanswerable || params.query.sub_dataset === "cat_5_abs");
   const cleanCand = stripAnswerCitations(params.candidate);
@@ -506,9 +507,9 @@ async function runCachedOfficialLlmJudge(params: {
             { role: "system", content: systemPrompt },
             { role: "user", content: userPrompt },
           ],
-          max_completion_tokens: 512,
+          max_completion_tokens: 2048,
           reasoning_effort: "low",
-          stream: false,
+          stream: true,
         }),
         signal: AbortSignal.timeout(45_000),
       });
@@ -525,10 +526,25 @@ async function runCachedOfficialLlmJudge(params: {
         throw new Error(`Official LLM Judge HTTP ${resp.status}`);
       }
       const collected = parseOpenAiChatResponseTextAndUsage(rawText, resp.headers.get("content-type") ?? "");
+      const isContentFilter =
+        !collected.text.trim() && /"finish_reason"\s*:\s*"content_filter"/i.test(rawText);
+      if (isContentFilter && typeof params.fallbackCorrect === "boolean") {
+        console.warn(
+          `[official-llm-judge] upstream content_filter on ${params.query.query_id}; falling back to Track-A verdict (${params.fallbackCorrect ? "CORRECT" : "WRONG"})`,
+        );
+        return { correct: params.fallbackCorrect, score: params.fallbackCorrect ? 1 : 0 };
+      }
       const parsed = extractOutermostJsonObject(collected.text);
-      const rawLabel = String(parsed?.label ?? "").trim().toUpperCase();
+      let rawLabel = String(parsed?.label ?? "").trim().toUpperCase();
       if (rawLabel !== "CORRECT" && rawLabel !== "WRONG") {
-        throw new Error(`Unexpected LLM Judge label: ${rawLabel || "empty"}`);
+        const jsonFieldMatch = collected.text.match(/"label"\s*:\s*"(CORRECT|WRONG)"/i);
+        const wordMatch = collected.text.match(/\b(CORRECT|WRONG)\b/i);
+        rawLabel = (jsonFieldMatch?.[1] ?? wordMatch?.[1] ?? "").trim().toUpperCase();
+      }
+      if (rawLabel !== "CORRECT" && rawLabel !== "WRONG") {
+        throw new Error(
+          `Unexpected LLM Judge label (${params.query.query_id}): ${rawLabel || "empty"} | raw=${rawText.replace(/\s+/g, " ").slice(0, 180)}`,
+        );
       }
       const correct = rawLabel === "CORRECT";
       const reason = typeof parsed?.reason === "string" ? parsed.reason.trim() : "";
@@ -748,7 +764,7 @@ export async function computeOfficialSotaMetrics(params: {
   ]);
   const hasOfficialLlmJudge = useOfficialLlmJudge && Boolean(resolvedApiKey) && llmJudgeEligibleBenches.has(benchmark);
   if (hasOfficialLlmJudge && resolvedApiKey) {
-    await mapWithConcurrency(items, 8, async (it) => {
+    await mapWithConcurrency(items, 4, async (it) => {
       const judged = await runCachedOfficialLlmJudge({
         benchmark,
         query: it.q,
@@ -757,6 +773,7 @@ export async function computeOfficialSotaMetrics(params: {
         apiKey: resolvedApiKey,
         cacheDir: llmJudgeCacheDir,
         fetchFn: params.fetchFn,
+        fallbackCorrect: it.passed,
       });
       it.officialLlmPassed = judged.correct;
       return judged;

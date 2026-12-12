@@ -20,7 +20,7 @@ import {
   createCleanContextFinalizer,
   createPreDeliveryEvaluator,
   type PreDeliveryEvaluatorInput,
-} from "../src/llm/provider-setup.ts";
+} from "../src/harness/auxiliary-verifiers.ts";
 import { ByteExactSpatialStore } from "../src/storage/byte-tree-store.ts";
 import {
   buildSpatialSnapshotFromJsonl,
@@ -287,7 +287,7 @@ test("[F2/F3-Fix] bm25_search tags [SAME_TITLE], surfaces Rank #21..#60 overflow
     const txt1 = String(res1.content?.[0]?.text ?? "");
     assert.match(txt1, /\[SAME_TITLE 1\/2 — distinct doc\]/);
     assert.match(txt1, /\[SAME_TITLE 2\/2 — distinct doc\]/);
-    assert.match(txt1, /Overflow titles \(#21\.\.#38\): .*#38 doc_/);
+    assert.match(txt1, /\[Overflow Pool: #21\.\.#38 \(18 more docs\).*\n(?:- #\d+ doc_.*\n)+- #38 doc_/);
     assert.match(txt1, /\[Entity Ledger Hint\]/);
     assert.match(txt1, /High-rank accountability:/);
 
@@ -410,7 +410,7 @@ test("[F3-Fix] PreDeliveryEvaluator enforces skippedTopRankReasons, self-promote
           title: "Overflow Rank 30 Incident",
           best_rank: 30,
           is_read: false,
-          preview_snippet: "SHOULD_NOT_BE_IN_RANK_GT_20_LINE",
+          preview_snippet: `${"Compact overflow summary ".repeat(5)}TRUNCATE_TAIL_OVER_100_CHARS`,
         },
       ],
       verifiedReadExcerpts: [{ doc_id: "doc_03", title: "Billing Overview", excerpt: "General billing." }],
@@ -427,7 +427,8 @@ test("[F3-Fix] PreDeliveryEvaluator enforces skippedTopRankReasons, self-promote
     assert.match(capturedPacket, /Search Calls: 1 \| Entity Ledger Available: false/);
     assert.match(capturedPacket, /Rank #1 \[UNREAD\]\[SKIPPED_HIGHER_RANK\] doc_01/);
     assert.match(capturedPacket, /Rank #30 \[UNREAD\] doc_30 "Overflow Rank 30 Incident"/);
-    assert.equal(capturedPacket.includes("SHOULD_NOT_BE_IN_RANK_GT_20_LINE"), false);
+    assert.match(capturedPacket, /Rank #30 \[UNREAD\] doc_30 "Overflow Rank 30 Incident" \| snippet=Compact overflow summary/);
+    assert.equal(capturedPacket.includes("TRUNCATE_TAIL_OVER_100_CHARS"), false);
 
     // Now test retrieval-harness non-compliance retry when agent ignores PDE REVISE without calling tools
     const twoDocs: NormalizedCorpusDoc[] = [
@@ -742,10 +743,10 @@ test("[PDE-Tight] skipped_higher_rank caps at Rank #5 on single-search and Rank 
   const flaggedMulti = multiSearchCands.filter((c) => c.skipped_higher_rank).map((c) => c.doc_id);
   assert.deepEqual(flaggedMulti, ["doc_01", "doc_07", "doc_02", "doc_03"]);
 
-  // When Rank #1 (doc_01) AND Rank #6 (doc_06) are read, doc_02..doc_05 must NOT be falsely flagged
+  // When Rank #1 (doc_01) AND Rank #6 (doc_06) are read, unread Top-5 distinct docs (doc_02..doc_05) MUST still be audited via skipped_higher_rank
   const readRank1AndRank6Cands = await runWithSearches(1, true);
   const flaggedWhenRank1Read = readRank1AndRank6Cands.filter((c) => c.skipped_higher_rank).map((c) => c.doc_id);
-  assert.deepEqual(flaggedWhenRank1Read, []);
+  assert.deepEqual(flaggedWhenRank1Read, ["doc_02", "doc_03", "doc_04", "doc_05"]);
 });
 
 test("[MuSiQue-Ans] answerableOnly repairs abstention drafts, propagates flag to PDE/CF, and CF guard rejects short stream fragments", async () => {

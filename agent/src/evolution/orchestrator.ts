@@ -4,7 +4,7 @@ import path from "node:path";
 import {
   buildPromptFingerprintBundle,
   type PromptFingerprintBundle,
-} from "../harness/prompt-fingerprint.ts";
+} from "../shared/prompt-fingerprint.ts";
 import {
   buildAttributionReport,
   renderAttributionMarkdown,

@@ -40,7 +40,7 @@ import { createRetrievalAgentSession } from "../session-runner.ts";
 import { resolveHarnessFeatureFlags, type NormalizedCorpusDoc } from "../src/contracts/core-schemas.ts";
 import { compactContextMessages, RevocableBeliefLedger } from "../src/harness/state-and-compaction.ts";
 import { PRODUCTION_AUTONOMOUS_CONFIG } from "../src/harness/runtime-config.ts";
-import type { PreDeliveryEvaluatorInput } from "../src/llm/provider-setup.ts";
+import type { PreDeliveryEvaluatorInput } from "../src/harness/auxiliary-verifiers.ts";
 import { ByteExactSpatialStore } from "../src/storage/byte-tree-store.ts";
 
 const __dirname = path.dirname(new URL(import.meta.url).pathname);

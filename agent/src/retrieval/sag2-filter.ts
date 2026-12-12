@@ -3,13 +3,15 @@ import path from "node:path";
 import {
   extractOutermostJsonObject,
   mapGlmThinkingToPiLevel,
-  normalizeSecretToken,
   OPENAI_COMPAT_DEFAULT_BASE_URL,
   parseOpenAiChatResponseTextAndUsage,
+  type GlmThinkingLevel,
+} from "../shared/openai-wire.ts";
+import {
+  normalizeSecretToken,
   resolveOpenAiCompatApiKey,
   resolveRepoRoot,
-  type GlmThinkingLevel,
-} from "../llm/provider-setup.ts";
+} from "../shared/runtime-paths.ts";
 
 export const SAG2_CANDIDATE_POOL_LIMIT = 30;
 const DEFAULT_FILTER_TIMEOUT_MS = 4_000;

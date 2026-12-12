@@ -12,7 +12,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { loadRuntimeSecret, resolveRepoRoot } from "../llm/provider-setup.ts";
+import { loadRuntimeSecret, resolveRepoRoot } from "../shared/runtime-paths.ts";
 import { sag2Tokens } from "./sag2-analyzer.ts";
 
 export const OFFICIAL_JEV_ENDPOINT = "https://api.typesafe.ai/v1/systemone";

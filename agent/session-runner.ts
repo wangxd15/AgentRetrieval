@@ -33,17 +33,19 @@ import type {
   Model,
 } from "./node_modules/@earendil-works/pi-coding-agent/node_modules/@earendil-works/pi-ai/dist/index.js";
 import {
-  CLEAN_CONTEXT_FINALIZER_SYSTEM_PROMPT,
-  createCleanContextFinalizer,
   createConfiguredModelRuntime,
-  createPreDeliveryEvaluator,
   createProviderAdapterExtension,
   mapGlmThinkingToPiLevel,
-  PRE_DELIVERY_EVALUATOR_SYSTEM_PROMPT,
   type GlmAdapterOptions,
   type GlmThinkingLevel,
   type GlmThinkingWireMode,
 } from "./src/llm/provider-setup.ts";
+import {
+  CLEAN_CONTEXT_FINALIZER_SYSTEM_PROMPT,
+  createCleanContextFinalizer,
+  createPreDeliveryEvaluator,
+  PRE_DELIVERY_EVALUATOR_SYSTEM_PROMPT,
+} from "./src/harness/auxiliary-verifiers.ts";
 import {
   buildEffectiveHarnessConfig,
   resolveRuntimeEnv,
@@ -55,6 +57,7 @@ import {
   type PromptFingerprintBundle,
   type PromptSourceKind,
 } from "./src/harness/prompt-fingerprint.ts";
+import { isAnthropicCompatProvider } from "./src/shared/openai-wire.ts";
 import {
   createDefaultJevSemanticVerifier,
   createRetrievalHarnessExtension,
@@ -153,12 +156,15 @@ export interface CreateRetrievalSessionOptions {
   m3Client?: M3BridgeClient;
   snapshotDir?: string;
   budgetOverrides?: Partial<GlobalBudgetLedger>;
+  budgetExtensionPolicy?: RetrievalHarnessExtensionOptions["budgetExtensionPolicy"];
   benchmarkSnapshotDir?: string;
   benchmarkId?: string;
   quiet?: boolean;
   useLiveGlm53?: boolean;
   agentModelId?: string;
   glmModelId?: string;
+  verifierModelId?: string;
+  verifierThinkingLevel?: GlmThinkingLevel;
   enableJevClassifier?: boolean;
   thinkingLevel?: GlmThinkingLevel;
   glmThinkingWireMode?: GlmThinkingWireMode;
@@ -397,6 +403,14 @@ export async function createRetrievalAgentSession(
         })
       : undefined);
 
+  const runtimeEnv = resolveRuntimeEnv(process.env, cwd);
+  const effectiveVerifierModelId =
+    options.verifierModelId ??
+    process.env.AR_VERIFIER_MODEL?.trim() ??
+    (options.agentModelId ?? options.glmModelId ?? runtimeEnv.verifierModel);
+  const effectiveVerifierThinkingLevel = (options.verifierThinkingLevel ??
+    (runtimeEnv.verifierThinkingLevel as GlmThinkingLevel)) || "medium";
+
   const shouldEnablePreDeliveryEvaluator =
     Boolean(options.preDeliveryEvaluatorFn) ||
     Boolean(
@@ -407,14 +421,12 @@ export async function createRetrievalAgentSession(
     options.preDeliveryEvaluatorFn ??
     (shouldEnablePreDeliveryEvaluator
       ? createPreDeliveryEvaluator({
-          glmModelId: options.agentModelId ?? options.glmModelId,
-          thinkingLevel:
-            options.thinkingLevel === "high" ? "medium" : (options.thinkingLevel ?? "medium"),
+          glmModelId: effectiveVerifierModelId,
+          thinkingLevel: effectiveVerifierThinkingLevel,
           systemPromptOverride: candidateOverrides.pre_delivery_evaluator,
         })
       : undefined);
 
-  const runtimeEnv = resolveRuntimeEnv(process.env, cwd);
   const shouldEnableCleanContextFinalizer =
     Boolean(options.cleanContextFinalizerFn) ||
     Boolean(
@@ -426,9 +438,8 @@ export async function createRetrievalAgentSession(
     options.cleanContextFinalizerFn ??
     (shouldEnableCleanContextFinalizer
       ? createCleanContextFinalizer({
-          glmModelId: options.agentModelId ?? options.glmModelId,
-          thinkingLevel:
-            options.thinkingLevel === "high" ? "medium" : (options.thinkingLevel ?? "medium"),
+          glmModelId: effectiveVerifierModelId,
+          thinkingLevel: effectiveVerifierThinkingLevel,
           systemPromptOverride: candidateOverrides.clean_context_finalizer,
         })
       : undefined);
@@ -478,6 +489,8 @@ export async function createRetrievalAgentSession(
     lexicalProfile: flags.lexical_profile,
     agentModel: options.agentModelId ?? options.glmModelId ?? options.model?.id,
     thinkingLevel: options.thinkingLevel,
+    verifierModel: effectiveVerifierModelId,
+    verifierThinkingLevel: effectiveVerifierThinkingLevel,
     searchEngine: runtimeEnv.searchEngine,
     disableLocalWindow: effectiveDisableLocalWindow,
     inlineSearchPreviewHits: effectiveInlineSearchPreviewHits,
@@ -517,6 +530,12 @@ export async function createRetrievalAgentSession(
         m3Client: options.m3Client,
         snapshotDir: options.snapshotDir,
         budgetOverrides: effectiveBudgetOverrides,
+        ...(options.budgetExtensionPolicy ? { budgetExtensionPolicy: options.budgetExtensionPolicy } : {}),
+        ...(options.model?.api === "anthropic-messages" ||
+        configuredRuntime?.agentModel?.api === "anthropic-messages" ||
+        isAnthropicCompatProvider(runtimeEnv.llmProvider)
+          ? { preservePrefixCache: true }
+          : {}),
         compactEveryNTurns: effectiveCompactEveryNTurns,
         blindSandboxRoot: options.blindSandboxMode ? effectiveSessionCwd : undefined,
         implicitDocIdScope: options.implicitDocIdScope,

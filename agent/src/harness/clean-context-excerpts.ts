@@ -1,7 +1,11 @@
-import type { ReadReceipt } from "../contracts/core-schemas.ts";
-import type { PreDeliveryEvaluatorReadExcerpt } from "../llm/provider-setup.ts";
+import type { ReadReceipt } from "../contracts/storage.ts";
+import type { PreDeliveryEvaluatorReadExcerpt } from "../contracts/harness.ts";
 import type { SpatialStore } from "../storage/byte-tree-store.ts";
-import { boundedSlice, type TruncationEvent } from "./bounded-slice.ts";
+import { boundedSlice, type TruncationEvent } from "../shared/bounded-slice.ts";
+import {
+  extractAnchorDateUtc,
+  resolveRelativeDateExpressions,
+} from "../shared/relative-date-resolver.ts";
 
 export interface BuildProportionalExcerptsParams {
   store: SpatialStore;
@@ -127,6 +131,10 @@ export function buildProportionalVerifiedReadExcerpts(
     doc_id: string;
     title: string;
     isWiki: boolean;
+    isCited: boolean;
+    anchorPrefix: string;
+    citedPrefix: string;
+    bodyText: string;
     fullText: string;
     coveredBytes: number;
     totalBytes?: number;
@@ -199,19 +207,57 @@ export function buildProportionalVerifiedReadExcerpts(
         .join("\n");
       return `[${docId}#L${c.startLine}-L${c.endLine}]\n${numbered}`;
     });
+    const bodyText = bodyBlocks.join("\n...\n").trim();
     const citedPrefix =
       citedSnippets.length > 0 ? `[Cited Lines]\n${citedSnippets.join("\n")}\n...\n` : "";
-    const fullText = `${citedPrefix}${bodyBlocks.join("\n...\n")}`.trim();
+    const fullText = `${citedPrefix}${bodyText}`.trim();
     if (!fullText) continue;
 
+    const isCited =
+      citedSpans.length > 0 || (assistantText.length > 0 && assistantText.includes(docId));
+    let anchorPrefix = "";
     const item: CollectedDoc = {
       doc_id: docId,
       title: entry.title,
       isWiki: entry.isWiki,
+      isCited,
+      anchorPrefix,
+      citedPrefix,
+      bodyText,
       fullText,
       coveredBytes: computeMergedCoveredBytes(entry.rawSpans),
       totalBytes: store.getDocumentByteLength?.(docId),
     };
+    if (!entry.isWiki) {
+      const s1 = store.getDocumentStage1Info?.(docId);
+      const anchorMeta = [
+        s1?.canonical_metadata?.badge_line,
+        s1?.temporal_or_status,
+        entry.title,
+        entry.chunks[0]?.text.split(/\r?\n/).slice(0, 3).join("\n"),
+      ]
+        .filter(Boolean)
+        .join("\n");
+      const anchor = extractAnchorDateUtc(anchorMeta);
+      if (anchor) {
+        const resolved = entry.chunks.flatMap((c) =>
+          resolveRelativeDateExpressions(c.text, anchor, c.startLine, 12),
+        );
+        if (resolved.length > 0) {
+          const deduped = new Map<string, (typeof resolved)[number]>();
+          for (const e of resolved) {
+            const k = `${e.line}::${e.phrase.toLowerCase()}`;
+            if (!deduped.has(k) && deduped.size < 12) deduped.set(k, e);
+          }
+          const summary = [...deduped.values()]
+            .map((e) => `L${e.line} "${e.phrase}" -> ${e.resolved}`)
+            .join("; ");
+          anchorPrefix = `[Derived Calendar Anchors (doc_anchor=${anchor.iso} ${anchor.weekday.slice(0, 3)}) — derived helper; verify against verbatim text: ${summary}]\n`;
+          item.anchorPrefix = anchorPrefix;
+          item.fullText = `${anchorPrefix}${fullText}`;
+        }
+      }
+    }
     if (entry.isWiki) wikiDocs.push(item);
     else primaryDocs.push(item);
   }
@@ -240,22 +286,122 @@ export function buildProportionalVerifiedReadExcerpts(
   }
 
   const primaryBudget = Math.max(minPerPrimaryDocChars, totalBudgetChars - wikiChars);
-  const perPrimaryCap = Math.min(
-    maxPerPrimaryDocChars,
-    Math.max(
+
+  const allocateWaterFillCaps = (
+    docs: CollectedDoc[],
+    budget: number,
+    minFloor: number,
+    ceiling: number,
+  ): Map<string, number> => {
+    const caps = new Map<string, number>();
+    if (docs.length === 0 || budget <= 0) return caps;
+    let remainingBudget = Math.max(budget, docs.length * minFloor);
+    const unresolved = [...docs];
+    // Assign short docs that fit in full first so their unused share flows to longer docs.
+    while (unresolved.length > 0) {
+      const equalShare = Math.min(ceiling, Math.max(minFloor, Math.floor(remainingBudget / unresolved.length)));
+      let allocatedAnyShort = false;
+      for (let idx = unresolved.length - 1; idx >= 0; idx -= 1) {
+        const doc = unresolved[idx]!;
+        const neededLen = doc.fullText.length;
+        if (neededLen <= equalShare) {
+          caps.set(doc.doc_id, equalShare);
+          remainingBudget = Math.max(0, remainingBudget - neededLen);
+          unresolved.splice(idx, 1);
+          allocatedAnyShort = true;
+        }
+      }
+      if (!allocatedAnyShort) {
+        const finalShare = Math.min(
+          ceiling,
+          Math.max(minFloor, Math.floor(remainingBudget / unresolved.length)),
+        );
+        for (const doc of unresolved) {
+          caps.set(doc.doc_id, finalShare);
+        }
+        break;
+      }
+    }
+    return caps;
+  };
+
+  const citedPrimary = primaryDocs.filter((d) => d.isCited);
+  const uncitedPrimary = primaryDocs.filter((d) => !d.isCited);
+  const citedCeiling = Math.max(maxPerPrimaryDocChars, 16_000);
+  const docCapById = new Map<string, number>();
+
+  if (citedPrimary.length === 0) {
+    const caps = allocateWaterFillCaps(uncitedPrimary, primaryBudget, minPerPrimaryDocChars, maxPerPrimaryDocChars);
+    for (const [k, v] of caps) docCapById.set(k, v);
+  } else if (uncitedPrimary.length === 0) {
+    const caps = allocateWaterFillCaps(citedPrimary, primaryBudget, minPerPrimaryDocChars, citedCeiling);
+    for (const [k, v] of caps) docCapById.set(k, v);
+  } else {
+    const citedTargetBudget =
+      primaryBudget <= citedPrimary.length * 4_000
+        ? primaryBudget
+        : Math.floor(primaryBudget * 0.78);
+    const citedFloor = Math.min(
       minPerPrimaryDocChars,
-      Math.floor(primaryBudget / Math.max(1, primaryDocs.length)),
-    ),
-  );
+      Math.max(400, Math.floor(citedTargetBudget / Math.max(1, citedPrimary.length))),
+    );
+    const citedCaps = allocateWaterFillCaps(citedPrimary, citedTargetBudget, citedFloor, citedCeiling);
+    let actualCitedChars = 0;
+    for (const d of citedPrimary) {
+      const cap = citedCaps.get(d.doc_id) ?? citedFloor;
+      docCapById.set(d.doc_id, cap);
+      actualCitedChars += Math.min(cap, d.fullText.length);
+    }
+    const uncitedBudget = Math.max(0, primaryBudget - actualCitedChars);
+    const uncitedFloor = Math.min(
+      minPerPrimaryDocChars,
+      Math.max(400, Math.floor(uncitedBudget / Math.max(1, uncitedPrimary.length))),
+    );
+    const uncitedCaps = allocateWaterFillCaps(uncitedPrimary, uncitedBudget, uncitedFloor, maxPerPrimaryDocChars);
+    for (const [k, v] of uncitedCaps) docCapById.set(k, v);
+  }
 
   const outPrimary: PreDeliveryEvaluatorReadExcerpt[] = [];
   for (const p of primaryDocs) {
-    const clipped = boundedSlice(p.fullText, {
-      maxChars: perPrimaryCap,
-      label: `primary_excerpt:${p.doc_id}`,
-      mode: "head_tail",
-      onTruncate,
-    }).text.trim();
+    const docCap = docCapById.get(p.doc_id) ?? minPerPrimaryDocChars;
+
+    let clipped = "";
+    if (p.fullText.length <= docCap || !p.citedPrefix) {
+      clipped = boundedSlice(p.fullText, {
+        maxChars: docCap,
+        label: `primary_excerpt:${p.doc_id}`,
+        mode: "head_tail",
+        onTruncate,
+      }).text.trim();
+    } else {
+      const anchorReserved =
+        p.anchorPrefix.length > Math.floor(docCap * 0.25)
+          ? boundedSlice(p.anchorPrefix, {
+              maxChars: Math.floor(docCap * 0.25),
+              label: `primary_anchor:${p.doc_id}`,
+              mode: "tail_marker",
+              onTruncate,
+            }).text
+          : p.anchorPrefix;
+      const citedMaxChars = Math.max(256, Math.floor((docCap - anchorReserved.length) * 0.4));
+      const citedReserved =
+        p.citedPrefix.length > citedMaxChars
+          ? boundedSlice(p.citedPrefix, {
+              maxChars: citedMaxChars,
+              label: `primary_cited:${p.doc_id}`,
+              mode: "head_tail",
+              onTruncate,
+            }).text
+          : p.citedPrefix;
+      const bodyCap = Math.max(256, docCap - anchorReserved.length - citedReserved.length);
+      const bodySliced = boundedSlice(p.bodyText, {
+        maxChars: bodyCap,
+        label: `primary_excerpt:${p.doc_id}`,
+        mode: "head_tail",
+        onTruncate,
+      }).text;
+      clipped = `${anchorReserved}${citedReserved}${bodySliced}`.trim();
+    }
     if (!clipped) continue;
     outPrimary.push({
       doc_id: p.doc_id,

@@ -4,7 +4,11 @@
   "license": "MIT",
   "type": "module",
   "private": true,
+  "bin": {
+    "ar": "./bin/ar.ts"
+  },
   "scripts": {
+    "ar": "./scripts/with-node.sh node --experimental-strip-types bin/ar.ts",
     "smoke": "./scripts/with-node.sh node --experimental-strip-types session-runner.ts --stage V4_SELECTIVE_ENHANCEMENTS",
     "test": "./scripts/with-node.sh node --experimental-strip-types --test tests/*.test.ts",
     "build:native": "../native/arspinv_napi/build.sh",

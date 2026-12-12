@@ -1428,13 +1428,53 @@ export class SlotGraphFsmController {
 // 2. Unified Global Budget Gate (Covers ALL Tools & Subagents)
 // ============================================================================
 
+export type BudgetDimension =
+  | "llm_input_tokens"
+  | "llm_output_tokens"
+  | "read_bytes"
+  | "search_calls"
+  | "wall_clock_ms";
+
+export interface MarginalGainBudgetPolicy {
+  enabled: boolean;
+  hardMaxLlmInputTokens?: number;
+  hardMaxLlmOutputTokens?: number;
+  hardMaxReadBytes?: number;
+  hardMaxSearchCalls?: number;
+  hardMaxWallClockMs?: number;
+  llmInputStepTokens?: number;
+  llmOutputStepTokens?: number;
+  readBytesStep?: number;
+  searchCallsStep?: number;
+  wallClockStepMs?: number;
+  maxConsecutiveZeroGainSteps?: number;
+}
+
+export interface BudgetExtensionEvent {
+  dimension: BudgetDimension;
+  prev_max: number;
+  next_max: number;
+  reason: string;
+  turn_index: number;
+}
+
 export class GlobalBudgetController {
   readonly ledger: GlobalBudgetLedger;
   private readonly startedPerfMs: number;
+  private readonly extensionPolicy?: MarginalGainBudgetPolicy;
+  private marginalGainCount = 0;
+  private lastGainTurn = -1;
+  private consecutiveZeroGainSteps = 0;
+  private currentTurnIndex = 0;
+  private readonly extensionEvents: BudgetExtensionEvent[] = [];
 
-  constructor(initial?: Partial<GlobalBudgetLedger>) {
+  constructor(
+    initial?: Partial<GlobalBudgetLedger>,
+    extensionPolicy?: MarginalGainBudgetPolicy,
+  ) {
     this.ledger = createDefaultBudgetLedger(initial);
     this.startedPerfMs = performance.now();
+    this.extensionPolicy = extensionPolicy?.enabled ? { ...extensionPolicy } : undefined;
   }
 
   refreshWallClock(): void {
@@ -1442,6 +1482,184 @@ export class GlobalBudgetController {
       this.ledger.elapsed_wall_clock_ms,
       Math.floor(performance.now() - this.startedPerfMs),
     );
+  }
+
+  setTurnIndex(turnIndex: number): void {
+    this.currentTurnIndex = Math.max(0, Math.trunc(turnIndex));
+  }
+
+  recordMarginalGain(_reason: string, delta = 1): void {
+    if (delta <= 0) return;
+    this.marginalGainCount += 1;
+    this.lastGainTurn = this.currentTurnIndex;
+    this.consecutiveZeroGainSteps = 0;
+  }
+
+  recordZeroGainStep(): void {
+    this.consecutiveZeroGainSteps += 1;
+  }
+
+  hasActiveMarginalGain(): boolean {
+    if (!this.extensionPolicy?.enabled) return false;
+    if (this.marginalGainCount <= 0) return false;
+    const stopLossCap = this.extensionPolicy.maxConsecutiveZeroGainSteps ?? 2;
+    if (this.consecutiveZeroGainSteps >= stopLossCap) return false;
+    return this.currentTurnIndex - this.lastGainTurn <= 3;
+  }
+
+  getExtensionEvents(): BudgetExtensionEvent[] {
+    return this.extensionEvents.map((ev) => ({ ...ev }));
+  }
+
+  getHardMaxWallClockMs(): number {
+    return Math.max(
+      this.ledger.max_wall_clock_ms,
+      this.extensionPolicy?.hardMaxWallClockMs ?? this.ledger.max_wall_clock_ms,
+    );
+  }
+
+  private getDimensionConfig(dim: BudgetDimension): {
+    currentMax: number;
+    hardCap: number;
+    step: number;
+    apply: (next: number) => void;
+  } {
+    const p = this.extensionPolicy;
+    switch (dim) {
+      case "llm_input_tokens":
+        return {
+          currentMax: this.ledger.max_llm_input_tokens,
+          hardCap: Math.max(this.ledger.max_llm_input_tokens, p?.hardMaxLlmInputTokens ?? 2_000_000),
+          step: Math.max(1, p?.llmInputStepTokens ?? 350_000),
+          apply: (next) => {
+            this.ledger.max_llm_input_tokens = next;
+          },
+        };
+      case "llm_output_tokens":
+        return {
+          currentMax: this.ledger.max_llm_output_tokens,
+          hardCap: Math.max(this.ledger.max_llm_output_tokens, p?.hardMaxLlmOutputTokens ?? 128_000),
+          step: Math.max(1, p?.llmOutputStepTokens ?? 24_000),
+          apply: (next) => {
+            this.ledger.max_llm_output_tokens = next;
+          },
+        };
+      case "read_bytes":
+        return {
+          currentMax: this.ledger.max_read_bytes,
+          hardCap: Math.max(this.ledger.max_read_bytes, p?.hardMaxReadBytes ?? 655_360),
+          step: Math.max(1, p?.readBytesStep ?? 131_072),
+          apply: (next) => {
+            this.ledger.max_read_bytes = next;
+          },
+        };
+      case "search_calls":
+        return {
+          currentMax: this.ledger.max_search_calls,
+          hardCap: Math.max(this.ledger.max_search_calls, p?.hardMaxSearchCalls ?? 14),
+          step: Math.max(1, p?.searchCallsStep ?? 2),
+          apply: (next) => {
+            this.ledger.max_search_calls = next;
+          },
+        };
+      case "wall_clock_ms":
+        return {
+          currentMax: this.ledger.max_wall_clock_ms,
+          hardCap: Math.max(this.ledger.max_wall_clock_ms, p?.hardMaxWallClockMs ?? 720_000),
+          step: Math.max(1, p?.wallClockStepMs ?? 90_000),
+          apply: (next) => {
+            this.ledger.max_wall_clock_ms = next;
+          },
+        };
+    }
+  }
+
+  tryExtendDimension(dim: BudgetDimension, neededValue: number, reason: string): boolean {
+    if (!this.hasActiveMarginalGain()) {
+      return false;
+    }
+    const cfg = this.getDimensionConfig(dim);
+    if (cfg.currentMax >= cfg.hardCap) {
+      return false;
+    }
+    const candidate = Math.min(cfg.hardCap, Math.max(cfg.currentMax + cfg.step, Math.ceil(neededValue)));
+    if (candidate <= cfg.currentMax || candidate < neededValue) {
+      return false;
+    }
+    cfg.apply(candidate);
+    this.extensionEvents.push({
+      dimension: dim,
+      prev_max: cfg.currentMax,
+      next_max: candidate,
+      reason,
+      turn_index: this.currentTurnIndex,
+    });
+    return true;
+  }
+
+  tryExtendReadBytesForInFlight(projectedBytes: number): boolean {
+    return this.tryExtendDimension("read_bytes", projectedBytes, "marginal_gain_read_headroom");
+  }
+
+  tryExtendSearchCallsForInFlight(projectedCalls: number): boolean {
+    return this.tryExtendDimension("search_calls", projectedCalls, "marginal_gain_search_headroom");
+  }
+
+  /**
+   * Ensure an approved PDE REVISE follow-up wave always receives execution headroom up to hard caps.
+   */
+  grantPdeFollowupHeadroom(): BudgetExtensionEvent[] {
+    this.refreshWallClock();
+    const granted: BudgetExtensionEvent[] = [];
+    if (!this.extensionPolicy?.enabled) {
+      if (this.ledger.used_search_calls >= this.ledger.max_search_calls) {
+        const prev = this.ledger.max_search_calls;
+        const next = Math.min(12, prev + 2);
+        if (next > prev) {
+          this.ledger.max_search_calls = next;
+          const ev: BudgetExtensionEvent = {
+            dimension: "search_calls",
+            prev_max: prev,
+            next_max: next,
+            reason: "pde_revise_followup",
+            turn_index: this.currentTurnIndex,
+          };
+          this.extensionEvents.push(ev);
+          granted.push(ev);
+        }
+      }
+      return granted;
+    }
+
+    // A verifier-backed gap resets the zero-gain stop-loss for the requested follow-up turn.
+    this.consecutiveZeroGainSteps = 0;
+    this.lastGainTurn = this.currentTurnIndex;
+    const ensureMinRemaining: Array<{ dim: BudgetDimension; used: number; minFree: number }> = [
+      { dim: "llm_input_tokens", used: this.ledger.used_llm_input_tokens, minFree: 200_000 },
+      { dim: "llm_output_tokens", used: this.ledger.used_llm_output_tokens, minFree: 16_000 },
+      { dim: "read_bytes", used: this.ledger.used_read_bytes, minFree: 65_536 },
+      { dim: "search_calls", used: this.ledger.used_search_calls, minFree: 2 },
+      { dim: "wall_clock_ms", used: this.ledger.elapsed_wall_clock_ms, minFree: 60_000 },
+    ];
+    for (const item of ensureMinRemaining) {
+      const cfg = this.getDimensionConfig(item.dim);
+      const needed = item.used + item.minFree;
+      if (cfg.currentMax >= needed || cfg.currentMax >= cfg.hardCap) continue;
+      const next = Math.min(cfg.hardCap, Math.max(cfg.currentMax + cfg.step, needed));
+      if (next > cfg.currentMax) {
+        cfg.apply(next);
+        const ev: BudgetExtensionEvent = {
+          dimension: item.dim,
+          prev_max: cfg.currentMax,
+          next_max: next,
+          reason: "pde_revise_followup",
+          turn_index: this.currentTurnIndex,
+        };
+        this.extensionEvents.push(ev);
+        granted.push(ev);
+      }
+    }
+    return granted;
   }
 
   /**
@@ -1458,29 +1676,57 @@ export class GlobalBudgetController {
     this.refreshWallClock();
 
     if (this.ledger.elapsed_wall_clock_ms >= this.ledger.max_wall_clock_ms) {
-      return {
-        allowed: false,
-        reason: `[GlobalBudgetGate] Wall-clock budget exhausted (${this.ledger.elapsed_wall_clock_ms}/${this.ledger.max_wall_clock_ms} ms). Synthesize verified facts and residual gaps immediately.`,
-      };
+      const extended = this.tryExtendDimension(
+        "wall_clock_ms",
+        this.ledger.elapsed_wall_clock_ms + 30_000,
+        `marginal_gain_gate:${toolName}`,
+      );
+      if (!extended) {
+        return {
+          allowed: false,
+          reason: `[GlobalBudgetGate] Wall-clock budget exhausted (${this.ledger.elapsed_wall_clock_ms}/${this.ledger.max_wall_clock_ms} ms). Synthesize verified facts and residual gaps immediately.`,
+        };
+      }
     }
     if (this.ledger.used_llm_input_tokens >= this.ledger.max_llm_input_tokens) {
-      return {
-        allowed: false,
-        reason: `[GlobalBudgetGate] LLM input token budget exhausted (${this.ledger.used_llm_input_tokens}/${this.ledger.max_llm_input_tokens}).`,
-      };
+      const extended = this.tryExtendDimension(
+        "llm_input_tokens",
+        this.ledger.used_llm_input_tokens + 1,
+        `marginal_gain_gate:${toolName}`,
+      );
+      if (!extended) {
+        return {
+          allowed: false,
+          reason: `[GlobalBudgetGate] LLM input token budget exhausted (${this.ledger.used_llm_input_tokens}/${this.ledger.max_llm_input_tokens}).`,
+        };
+      }
     }
     if (this.ledger.used_llm_output_tokens >= this.ledger.max_llm_output_tokens) {
-      return {
-        allowed: false,
-        reason: `[GlobalBudgetGate] LLM output token budget exhausted (${this.ledger.used_llm_output_tokens}/${this.ledger.max_llm_output_tokens}).`,
-      };
+      const extended = this.tryExtendDimension(
+        "llm_output_tokens",
+        this.ledger.used_llm_output_tokens + 1,
+        `marginal_gain_gate:${toolName}`,
+      );
+      if (!extended) {
+        return {
+          allowed: false,
+          reason: `[GlobalBudgetGate] LLM output token budget exhausted (${this.ledger.used_llm_output_tokens}/${this.ledger.max_llm_output_tokens}).`,
+        };
+      }
     }
 
     if (toolName === "bm25_search" && this.ledger.used_search_calls >= this.ledger.max_search_calls) {
-      return {
-        allowed: false,
-        reason: `[GlobalBudgetGate] Search call budget exhausted (${this.ledger.used_search_calls}/${this.ledger.max_search_calls}). Finalize with verified evidence and honest residual_gaps.`,
-      };
+      const extended = this.tryExtendDimension(
+        "search_calls",
+        this.ledger.used_search_calls + 1,
+        "marginal_gain_gate:bm25_search",
+      );
+      if (!extended) {
+        return {
+          allowed: false,
+          reason: `[GlobalBudgetGate] Search call budget exhausted (${this.ledger.used_search_calls}/${this.ledger.max_search_calls}). Finalize with verified evidence and honest residual_gaps.`,
+        };
+      }
     }
 
     if (toolName === "read_node") {
@@ -1489,10 +1735,17 @@ export class GlobalBudgetController {
         this.ledger.used_read_bytes >= this.ledger.max_read_bytes ||
         this.ledger.used_read_bytes + est > this.ledger.max_read_bytes
       ) {
-        return {
-          allowed: false,
-          reason: `[GlobalBudgetGate] Read-byte budget exhausted (${this.ledger.used_read_bytes}/${this.ledger.max_read_bytes} bytes; requested ~${est} bytes).`,
-        };
+        const extended = this.tryExtendDimension(
+          "read_bytes",
+          this.ledger.used_read_bytes + est,
+          "marginal_gain_gate:read_node",
+        );
+        if (!extended) {
+          return {
+            allowed: false,
+            reason: `[GlobalBudgetGate] Read-byte budget exhausted (${this.ledger.used_read_bytes}/${this.ledger.max_read_bytes} bytes; requested ~${est} bytes).`,
+          };
+        }
       }
     }
 
@@ -1561,6 +1814,37 @@ export interface ContextCompactionOptions {
   enableJevPruning?: boolean;
   enableSearchFolding?: boolean;
   enableSkillFolding?: boolean;
+  maxContextCharsForReadFolding?: number;
+}
+
+function estimateMessageCharLength(msg: unknown): number {
+  if (!msg || typeof msg !== "object") return 0;
+  const content = (msg as { content?: unknown }).content;
+  if (typeof content === "string") return content.length;
+  if (!Array.isArray(content)) return 0;
+  let total = 0;
+  for (const part of content) {
+    if (part && typeof part === "object" && typeof (part as { text?: unknown }).text === "string") {
+      total += ((part as { text: string }).text).length;
+    }
+  }
+  return total;
+}
+
+function foldStaleReadNodeText(rawText: string): string {
+  const lines = rawText.split(/\r?\n/);
+  const splitAt = lines.length > 6 ? 4 : 1;
+  const headerPrefix = lines.slice(0, splitAt).join("\n");
+  const body = lines.slice(splitAt).join("\n");
+  if (body.length > 1_200) {
+    const headSlice = body.slice(0, 700).trimEnd();
+    const tailSlice = body.slice(-400).trimStart();
+    return `${headerPrefix}\n${headSlice}\n... [Stale read_node body folded for context budget; ReadReceipt preserved — re-read specific lines via read_node if needed] ...\n${tailSlice}`;
+  }
+  if (rawText.length <= 2_000) return rawText;
+  const headRaw = rawText.slice(0, 900).trimEnd();
+  const tailRaw = rawText.slice(-400).trimStart();
+  return `${headRaw}\n... [Stale read_node body folded for context budget; ReadReceipt preserved — re-read specific lines via read_node if needed] ...\n${tailRaw}`;
 }
 
 /**
@@ -1580,12 +1864,26 @@ export function compactContextMessages(
   const enablePruning = options.enableJevPruning ?? true;
   const enableSearchFolding = options.enableSearchFolding ?? enablePruning;
   const enableSkillFolding = options.enableSkillFolding ?? true;
+  const maxCharsForReadFolding = options.maxContextCharsForReadFolding;
 
   if (messages.length <= preserveRecent) {
     return [...messages];
   }
 
   try {
+    let remainingEstimatedChars = 0;
+    let shouldFoldReadNodes = false;
+    if (typeof maxCharsForReadFolding === "number" && maxCharsForReadFolding > 0) {
+      for (const m of messages) {
+        remainingEstimatedChars += estimateMessageCharLength(m);
+      }
+      shouldFoldReadNodes = remainingEstimatedChars > maxCharsForReadFolding;
+    }
+    const readFoldTargetChars =
+      typeof maxCharsForReadFolding === "number" && maxCharsForReadFolding > 0
+        ? Math.floor(maxCharsForReadFolding * 0.75)
+        : 0;
+
     const cutoff = messages.length - preserveRecent;
     const head = messages.slice(0, cutoff);
     const tail = messages.slice(cutoff);
@@ -1642,7 +1940,7 @@ export function compactContextMessages(
         }
       }
 
-      if (enableSearchFolding && toolMsg.toolName === "bm25_search" && firstText.includes("inline_batch_preview=")) {
+        if (enableSearchFolding && toolMsg.toolName === "bm25_search" && firstText.includes("inline_batch_preview=")) {
         const firstLine = firstText.split(/\r?\n/, 1)[0] ?? "[bm25_search | inline_batch_preview]";
         const bufPath =
           typeof toolMsg.details?.search_buffer_path === "string"
@@ -1660,6 +1958,23 @@ export function compactContextMessages(
             },
           ],
         } as AgentMessage;
+      }
+
+      if (
+        shouldFoldReadNodes &&
+        remainingEstimatedChars > readFoldTargetChars &&
+        toolMsg.toolName === "read_node" &&
+        firstText.length > 2_000 &&
+        !firstText.includes("[Stale read_node body folded")
+      ) {
+        const folded = foldStaleReadNodeText(firstText);
+        if (folded !== firstText) {
+          remainingEstimatedChars -= firstText.length - folded.length;
+          return {
+            ...toolMsg,
+            content: [{ type: "text", text: folded }],
+          } as AgentMessage;
+        }
       }
 
       // 2. 4-Class Evidence Role Compaction: ONLY tombstone `IRRELEVANT`; protect `BRIDGE_CLUE` & `COUNTER_EVIDENCE`!

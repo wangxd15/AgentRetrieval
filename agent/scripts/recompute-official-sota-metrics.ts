@@ -21,6 +21,7 @@ import { createConfiguredModelRuntime } from "../src/llm/provider-setup.ts";
 import { computeOfficialSotaMetrics } from "../src/eval-metrics/official-sota-metrics.ts";
 import { evaluateOutcomeAndFunnelGate } from "../eval/gates/a-gt-and-boolean-judge-gate.ts";
 import type { RecordedQuerySession, RunCheckReport } from "../eval/gates/types.ts";
+import { installTransientProxyFetchRetry } from "./proxy-fetch-retry.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SKELETON_ROOT = path.resolve(__dirname, "..");
@@ -37,6 +38,7 @@ function parseArgValue(args: string[], flag: string): string | undefined {
 }
 
 async function main(): Promise<void> {
+  installTransientProxyFetchRetry();
   const args = process.argv.slice(2);
   const runsDir = path.resolve(
     process.cwd(),

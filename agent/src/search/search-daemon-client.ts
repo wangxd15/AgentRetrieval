@@ -16,6 +16,8 @@ import {
   M3BridgeRpcRequestSchema,
   ValidateSlotGraphResponseSchema,
   type ConcurrentSearchRequest,
+  type EmbeddingProfile,
+  type EmbeddingProvider,
   type LexicalProfileId,
   type M3BridgeRpcMethod,
   type ValidateSlotGraphRequest,
@@ -52,6 +54,8 @@ export interface M3OpenSnapshotResult {
   chunk_count: number;
   bm25_ready: boolean;
   neural_sparse_ready: boolean;
+  dense_ready?: boolean;
+  dense_profile?: EmbeddingProfile | null;
   rg_docs_ready: boolean;
   active_lexical_profiles: Record<string, unknown>;
 }
@@ -208,6 +212,7 @@ export interface M3BridgeClientOptions {
   command?: string;
   args?: string[];
   env?: Record<string, string | undefined>;
+  embeddingProvider?: EmbeddingProvider;
   defaultTimeoutsMs?: Partial<Record<M3BridgeRpcMethod, number>>;
   maxStderrLines?: number;
 }
@@ -225,6 +230,7 @@ export class M3BridgeClient {
   private readonly command?: string;
   private readonly args?: string[];
   private readonly customEnv?: Record<string, string | undefined>;
+  private readonly embeddingProvider?: EmbeddingProvider;
   private readonly timeouts: Record<M3BridgeRpcMethod, number>;
   private readonly maxStderrLines: number;
 
@@ -240,6 +246,7 @@ export class M3BridgeClient {
   constructor(options: M3BridgeClientOptions = {}) {
     this.repoRoot = options.repoRoot ?? DEFAULT_REPO_ROOT;
     this.customEnv = options.env;
+    this.embeddingProvider = options.embeddingProvider;
     this.command = options.command;
     this.args = options.args;
     this.engineMode = resolveSearchEngineBackend(
@@ -299,6 +306,7 @@ export class M3BridgeClient {
       this.tsEngine = new TsSearchEngine({
         repoRoot: this.repoRoot,
         env: this.customEnv,
+        ...(this.embeddingProvider ? { embeddingProvider: this.embeddingProvider } : {}),
       });
       return;
     }

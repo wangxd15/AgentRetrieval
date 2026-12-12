@@ -15,6 +15,7 @@ import {
   ZVecOpen,
   type ZVecCollection,
 } from "@zvec/zvec";
+import type { EmbeddingProfile } from "../contracts/retrieval.ts";
 import { ArspinvIndex } from "./arspinv-index.ts";
 import { intersectSorted, sag2Tokens } from "./sag2-analyzer.ts";
 
@@ -253,6 +254,8 @@ export class SnapshotHandle {
   bm25Col: ZVecCollection | null = null;
   sparseCol: ZVecCollection | null = null;
   sparseInv: ArspinvIndex | null = null;
+  denseCol: ZVecCollection | null = null;
+  denseProfile: EmbeddingProfile | null = null;
 
   private rawFd: number | null = null;
   private termStatsConn: DatabaseSync | null = null;
@@ -715,6 +718,13 @@ export class SnapshotHandle {
       // ignore
     }
     this.sparseInv = null;
+    try {
+      this.denseCol?.closeSync();
+    } catch {
+      // ignore
+    }
+    this.denseCol = null;
+    this.denseProfile = null;
     if (this.rawFd !== null) {
       try {
         fs.closeSync(this.rawFd);

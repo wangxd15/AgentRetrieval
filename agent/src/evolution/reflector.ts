@@ -1,9 +1,9 @@
-import { resolveRuntimeEnv } from "../harness/effective-config.ts";
+import { resolveRuntimeEnv } from "../shared/effective-config.ts";
 import {
   extractOutermostJsonObject,
   parseOpenAiChatResponseTextAndUsage,
-  resolveOpenAiCompatApiKey,
-} from "../llm/provider-setup.ts";
+} from "../shared/openai-wire.ts";
+import { resolveOpenAiCompatApiKey } from "../shared/runtime-paths.ts";
 import type {
   AntiOverfitLintResult,
   FailureClusterSummary,

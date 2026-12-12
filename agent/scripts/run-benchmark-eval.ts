@@ -27,14 +27,17 @@ import {
   type NormalizedEvalQuery,
 } from "../src/contracts/core-schemas.ts";
 import {
-  CLEAN_CONTEXT_FINALIZER_SYSTEM_PROMPT,
   createConfiguredModelRuntime,
   DEFAULT_AGENT_MODEL_ID,
   loadRuntimeSecret,
   OPENAI_COMPAT_DEFAULT_KEY_FILE,
-  PRE_DELIVERY_EVALUATOR_SYSTEM_PROMPT,
   type GlmThinkingLevel,
 } from "../src/llm/provider-setup.ts";
+import {
+  CLEAN_CONTEXT_FINALIZER_SYSTEM_PROMPT,
+  PRE_DELIVERY_EVALUATOR_SYSTEM_PROMPT,
+} from "../src/harness/auxiliary-verifiers.ts";
+import { formatBenchmarkQueryPrompt } from "../src/eval-metrics/benchmark-format-adapter.ts";
 import { M3BridgeClient } from "../src/search/search-daemon-client.ts";
 import { SqliteSpatialSnapshotStore } from "../src/storage/sqlite-spatial-snapshot.ts";
 import {
@@ -57,6 +60,7 @@ import {
 } from "../eval/gates/a-gt-and-boolean-judge-gate.ts";
 import { computeOfficialSotaMetrics } from "../src/eval-metrics/official-sota-metrics.ts";
 import { executeRunCheck } from "../eval/gates/runner.ts";
+import { installTransientProxyFetchRetry } from "./proxy-fetch-retry.ts";
 import type {
   RecordedMessageSummary,
   RecordedQuerySession,
@@ -213,6 +217,22 @@ function loadNormalizedQueries(
   includeAllSplits = false,
   splitMode: SplitMode = "dev",
 ): { queriesPath: string; queries: NormalizedEvalQuery[] } {
+  if (benchmark === "locomo") {
+    const manifestPath = path.join(varDir, "normalized_benchmarks", "locomo", "manifest.json");
+    if (!fs.existsSync(manifestPath)) {
+      throw new Error(
+        `LoCoMo hard gate rejected missing manifest at ${manifestPath}. Run scripts/migrate-locomo-to-refined.ts first.`,
+      );
+    }
+    const parsedManifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8")) as {
+      refined_clean?: unknown;
+    };
+    if (parsedManifest?.refined_clean !== true) {
+      throw new Error(
+        `LoCoMo hard gate rejected raw/uncleaned dataset at ${manifestPath} (refined_clean=${String(parsedManifest?.refined_clean)}). Run scripts/migrate-locomo-to-refined.ts first — raw noisy locomo10.json is permanently disallowed.`,
+      );
+    }
+  }
   const effectiveSplit: SplitMode = includeAllSplits ? "all" : splitMode;
   let fileNames: string[];
   if (benchmark === "wixqa" && useWixqa79) {
@@ -1093,7 +1113,7 @@ function isQuotaWindowExhaustedError(msg: string): boolean {
 function isTransientError(msg: string): boolean {
   return (
     !isQuotaWindowExhaustedError(msg) &&
-    /429|1302|1305|1210|500|502|503|504|ECONNRESET|ETIMEDOUT|fetch failed|rate limit|timeout|invalid_request_error|bad gateway|internal error/i.test(
+    /429|1302|1305|1210|500|502|503|504|ECONNRESET|ETIMEDOUT|fetch failed|rate limit|timeout|invalid_request_error|bad gateway|internal error|moderation_unavailable|安全审核未能完成/i.test(
       msg,
     )
   );
@@ -1174,13 +1194,27 @@ async function runSingleAgentQuery(params: {
     m3Client,
     snapshotDir,
     budgetOverrides: {
-      max_llm_input_tokens: 650_000,
-      max_llm_output_tokens: 24_000,
-      max_search_calls: 8,
-      max_read_bytes: 262_144,
+      max_llm_input_tokens: 1_200_000,
+      max_llm_output_tokens: 72_000,
+      max_search_calls: 10,
+      max_read_bytes: 393_216,
       max_jev_calls: 32,
       max_subagent_spawns: 0,
       max_wall_clock_ms: wallClockMs,
+    },
+    budgetExtensionPolicy: {
+      enabled: true,
+      hardMaxLlmInputTokens: 2_000_000,
+      hardMaxLlmOutputTokens: 128_000,
+      hardMaxReadBytes: 655_360,
+      hardMaxSearchCalls: 14,
+      hardMaxWallClockMs: Math.max(wallClockMs, 720_000),
+      llmInputStepTokens: 350_000,
+      llmOutputStepTokens: 24_000,
+      readBytesStep: 131_072,
+      searchCallsStep: 2,
+      wallClockStepMs: 90_000,
+      maxConsecutiveZeroGainSteps: 2,
     },
     compactEveryNTurns: useLegacyFlagshipW5 ? 3 : 4,
     implicitDocIdScope,
@@ -1209,24 +1243,34 @@ async function runSingleAgentQuery(params: {
   const startedPerfAt = performance.now();
   let abortedOrTimedOut = false;
   let errorMessage: string | undefined;
-  const timer = setTimeout(() => {
-    abortedOrTimedOut = true;
-    void assembled.session.abort();
-  }, wallClockMs);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let settled = false;
+  const scheduleAbortCheck = () => {
+    if (settled) return;
+    const currentMaxMs = assembled.runtime.budget.ledger.max_wall_clock_ms;
+    const elapsed = performance.now() - startedPerfAt;
+    if (elapsed >= currentMaxMs) {
+      abortedOrTimedOut = true;
+      void assembled.session.abort();
+      return;
+    }
+    const waitMs = Math.max(500, Math.ceil(currentMaxMs - elapsed));
+    timer = setTimeout(scheduleAbortCheck, waitMs);
+  };
+  timer = setTimeout(scheduleAbortCheck, wallClockMs);
 
-  const promptText =
-    query.eval_track === "ACCURACY_EXACT"
-      ? answerableOnly
-        ? `${query.question}\n\n[Benchmark Protocol: Answerable-Only Multi-Hop QA] Every question in this benchmark has a definite answer grounded in the corpus. After gathering verified primary-source evidence via read_node across all hops, ALWAYS commit ONLY the exact minimal plain-text verbatim answer span from primary text inside \\boxed{answer} (keep the passage's verbatim wording/numbers/dates; EXCEPT resolve relative time phrases ("today", "yesterday", "last Friday", "two days ago", "this/last/next month", "last year") against the source header timestamp via compute_helper into an absolute calendar date/month/year; NO parenthetical acronyms/years/unit conversions, NO unrequested ", State/Country" or "CE", NO LaTeX wrappers like \\text{...} or \\$; place concise supporting explanation and [doc_id#Lstart-Lend] citations outside \\boxed{}). Do NOT output \\boxed{Insufficient evidence} — when a corpus passage establishes an entity via co-occurrence, title, biography, film/work cast, or standard world-knowledge/geographic/relational linkage, close the hop chain cleanly and commit the answer entity.`
-        : `${query.question}\n\nAfter gathering verified primary-source evidence via read_node, state ONLY the exact minimal plain-text verbatim answer span inside \\boxed{answer} (keep verbatim wording/numbers/dates; EXCEPT resolve relative time phrases ("today", "yesterday", "last Friday", "two days ago", "this/last/next month", "last year") against the source header timestamp via compute_helper into an absolute calendar date/month/year; NO parenthetical glosses/acronyms/years/conversions, NO unrequested ", State/Country" or "CE", NO LaTeX \\text{...}/\\$; place supporting explanation and [doc_id#Lstart-Lend] citations outside \\boxed{}), or put \\boxed{Insufficient evidence} ONLY if a required corpus-specific fact or premise is genuinely absent after multi-angle search and reading.`
-      : query.question;
+  const promptText = formatBenchmarkQueryPrompt(query.question, {
+    evalTrack: query.eval_track,
+    answerableOnly,
+  });
 
   try {
     await assembled.session.prompt(promptText);
   } catch (err) {
     errorMessage = err instanceof Error ? err.message : String(err);
   } finally {
-    clearTimeout(timer);
+    settled = true;
+    if (timer !== undefined) clearTimeout(timer);
   }
 
   const wallElapsed = Math.round(performance.now() - startedPerfAt);
@@ -1666,6 +1710,8 @@ async function runAgentMode(params: {
     lexicalProfile,
     agentModel: glmModel.id,
     thinkingLevel,
+    verifierModel: process.env.AR_VERIFIER_MODEL?.trim() || glmModel.id,
+    verifierThinkingLevel: runtimeEnv.verifierThinkingLevel,
     searchEngine: runtimeEnv.searchEngine,
     disableLocalWindow,
     inlineSearchPreviewHits: inlinePreviewK,
@@ -1685,7 +1731,7 @@ async function runAgentMode(params: {
     prompts: runPromptFingerprints,
   });
   console.log(
-    `[w5-agent] main_agent_model=${glmModel.id} thinking_level=${thinkingLevel} jev_model=${jevModel.id}`,
+    `[w5-agent] main_agent_model=${glmModel.id} thinking_level=${thinkingLevel} lexical_profile=${lexicalProfile} jev_model=${jevModel.id}`,
   );
   console.log(
     `[w5-agent] prompts_sha256=${runPromptFingerprints.bundle_sha256_prefix} candidate=${candidateOverrides.candidate_id ?? "default"} search_engine=${runtimeEnv.searchEngine}`,
@@ -2018,8 +2064,55 @@ async function runAgentMode(params: {
   console.log(`[w5-agent] saved report -> ${outFile}`);
 }
 
+const KNOWN_CLI_FLAGS = new Set([
+  "--mode",
+  "--lexical-profile",
+  "--enable-jev-rerank",
+  "--disable-jev-rerank",
+  "--disable-sag2",
+  "--sag2-max-hops",
+  "--benchmarks",
+  "--wixqa-79",
+  "--dev-only",
+  "--all-splits",
+  "--split",
+  "--resume",
+  "--answerable-only",
+  "--enable-local-window",
+  "--disable-local-window",
+  "--legacy-flagship-w5",
+  "--inline-preview-k",
+  "--read-batch-size",
+  "--exclude-sessions-dir",
+  "--max-queries",
+  "--concurrency",
+  "--wall-clock-ms",
+  "--seed",
+  "--out-root",
+  "--snapshot-dir-map",
+  "--query-ids-file",
+  "--model",
+  "--glm-model",
+  "--thinking-level",
+]);
+
 async function main(): Promise<void> {
+  installTransientProxyFetchRetry();
   const args = process.argv.slice(2);
+  for (const arg of args) {
+    if (!arg.startsWith("--")) continue;
+    const eq = arg.indexOf("=");
+    const flag = eq >= 0 ? arg.slice(0, eq) : arg;
+    if (!KNOWN_CLI_FLAGS.has(flag)) {
+      const hint =
+        flag === "--profile"
+          ? " Did you mean '--lexical-profile'?"
+          : flag === "--out-dir"
+            ? " Did you mean '--out-root'?"
+            : "";
+      throw new Error(`Unknown CLI flag '${flag}'.${hint}`);
+    }
+  }
   const modeRaw = parseArgValue(args, "--mode") ?? "agent";
   if (modeRaw !== "retrieval" && modeRaw !== "agent") {
     throw new Error(`Invalid --mode '${modeRaw}'. Expected 'retrieval' or 'agent'.`);
@@ -2097,7 +2190,7 @@ async function main(): Promise<void> {
   }
   const maxQueries = Number.parseInt(parseArgValue(args, "--max-queries") ?? "25", 10);
   const concurrency = Math.max(1, Number.parseInt(parseArgValue(args, "--concurrency") ?? "4", 10));
-  const wallClockMs = Number.parseInt(parseArgValue(args, "--wall-clock-ms") ?? "300000", 10);
+  const wallClockMs = Number.parseInt(parseArgValue(args, "--wall-clock-ms") ?? "540000", 10);
   const seed = Number.parseInt(parseArgValue(args, "--seed") ?? "20261114", 10);
   const runtimeEnv = resolveRuntimeEnv(process.env, REPO_ROOT);
   const varDir = runtimeEnv.varDir || DEFAULT_VAR_DIR;

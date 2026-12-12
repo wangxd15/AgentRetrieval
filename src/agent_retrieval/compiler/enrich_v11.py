@@ -32,7 +32,7 @@ from agent_retrieval.compiler.canonical_metadata import (
     build_partition_identity_alias_map,
     extract_canonical_metadata,
 )
-from agent_retrieval.compiler.hippocampal_compiler import (
+from agent_retrieval.wiki.common import (
     _DEAD_END_STATES,
     _FAILURE_STATES,
     _SRC_CITE_RE,

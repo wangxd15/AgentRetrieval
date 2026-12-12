@@ -21,7 +21,7 @@ import { assertUnboundedPrompt } from "../src/harness/bounded-slice.ts";
 import {
   CLEAN_CONTEXT_FINALIZER_SYSTEM_PROMPT,
   PRE_DELIVERY_EVALUATOR_SYSTEM_PROMPT,
-} from "../src/llm/provider-setup.ts";
+} from "../src/harness/auxiliary-verifiers.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const AGENT_ROOT = path.resolve(__dirname, "..");

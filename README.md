@@ -18,9 +18,12 @@
 
 ## Why AgentRetrieval
 
-- **Portable Multi-Platform Local Retrieval for AI Agents**: Exposes a unified CLI (`ar`), MCP server (`ar mcp`), Web UI (`ar ui`), and TypeScript SDK so any coding or research agent can search local corpora out of the box.
-- **Dense-Free by Default, Optional Dense Embeddings**: Stores lossless UTF-8 text + lexical/sparse indices (`BM25 + ARSPINV1 + ripgrep`) with zero mandatory vector DB; after the V3 modular refactor, `--build-dense` also enables optional dense embeddings (`llama.cpp` / `vLLM` / OpenAI-compatible).
-- **Zero-Overfit & Native Speed**: One universal verification harness pairs with native acceleration on Linux (`CUDA` / `AVX2 INT8`) and macOS (`Metal` / `AMX`).
+**AgentRetrieval** is a **Dense-Free** universal retrieval and reasoning agent framework designed around **minimal fixed offline asset investment ("Light Pre-Processing, Heavy Post-Processing")** and **portable, multi-platform local document integration for AI Agents**. Instead of locking corpora into brittle vector databases or expensive write-time graphs, it pairs lossless UTF-8 storage and lexical/sparse indices (`BM25 + Learned Sparse + ripgrep + optional single-layer Entity Wiki`) with an in-process TypeScript + C++17 Node-API runtime, a zero-PyTorch multi-platform sparse engine, byte-exact `ReadReceipt` provenance, and offline **Dual-Loop Self-Evolution**.
+
+- **Light Pre-Processing, Heavy Post-Processing (Scales with Stronger LLMs)**: Avoids brittle embedding lock-in and costly write-time graph rebuilds; intelligence stays in query-time retrieval and multi-stage verification (`PreDeliveryEvaluator` + `CleanContextFinalizer`), so stronger foundation models lift accuracy without re-indexing—independently converging with Microsoft Research's [LazyGraphRAG](https://www.microsoft.com/en-us/research/blog/lazygraphrag-setting-a-new-standard-for-quality-and-cost/) and [Raw-RAG](https://arxiv.org/abs/2610.30755) (`89.93%`).
+- **Portable Multi-Platform Agent Integration (Dense-Free Default + Optional Dense)**: Delivers clean CLI (`ar`), `MCP`, `Web UI`, and TypeScript SDK interfaces so coding and research agents search local corpora out of the box—remaining vector-DB-free by default while optionally supporting `--build-dense` (`llama.cpp` / `vLLM` / OpenAI-compatible) after the V3 modular refactor.
+- **Cross-Platform Zero-PyTorch Native Inference**: In-process Node.js `TsSearchEngine` + `arspinv_napi.node` paired with a zero-PyTorch Learned Sparse engine sharing one uniform C ABI across **Linux CUDA (`sm_89`)**, **Linux AVX2 `INT8` CPU**, **Apple M4 Max Metal FP16 GPU**, and **Apple M4 Max Accelerate AMX CPU**.
+- **Verifiable Byte-Exact Provenance & Zero-Overfit Dual-Loop Evolution**: Every factual claim cites byte-exact `[doc_id#Lstart-Lend]` spans backed by SHA-256 `ReadReceipt`s under one universal harness (all benchmark-specific patches removed); failed traces cluster into deterministic funnel error codes (`F1`–`F5`) to drive anti-overfit, 3-tier-gated harness evolution—independently converging with [GEPA](https://arxiv.org/abs/2507.19457).
 
 ---
 

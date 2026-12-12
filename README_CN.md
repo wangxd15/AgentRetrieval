@@ -18,9 +18,12 @@
 
 ## 为什么做 AgentRetrieval
 
-- **多端便携接入 AI Agent**：提供统一 CLI（`ar`）、MCP 服务端（`ar mcp`）、Web UI（`ar ui`）与 TypeScript SDK，开箱接入各类本地文档与编码 Agent。
-- **默认 Dense-Free，同时支持可选 Embedding**：以无损 UTF-8 原文 + 词法/稀疏索引（`BM25 + ARSPINV1 + ripgrep`）取代重资产向量库；V3 重构后亦可通过 `--build-dense` 接入可选稠密向量（`llama.cpp` / `vLLM` / OpenAI 兼容接口）。
-- **去过拟合通用架构 + 跨平台原生加速**：一套通用校验底座配合 Linux（`CUDA` / `AVX2 INT8`）与 macOS（`Metal` / `AMX`）原生推理加速。
+**AgentRetrieval** 是一套以**“最小化固定离线资产投入（轻前处理、重后处理）”**为核心理念、面向**多端便携接入 AI Agent** 的 **Dense-Free（无稠密向量、无强制向量库）** 通用智能检索与推理框架。系统以无损 UTF-8 原文与轻量词法/稀疏索引（`BM25 + Learned Sparse + ripgrep + 按需可选单层 Entity Wiki`）取代高重建成本的稠密向量库和多层构图，结合 **进程内 TypeScript + C++17 Node-API 检索引擎**、**横跨 Linux 与 macOS 的零 PyTorch 原生推理引擎**、**SHA-256 `ReadReceipt` 物理字节溯源**，以及 **双层反思进化闭环**。
+
+- **轻前处理、重后处理（随基座模型演进自动增益）**：避免脆弱的 Embedding 模型绑定与高昂的写入期重编成本，将智能留在查询时多跳检索与多阶段检验（`PreDeliveryEvaluator` + `CleanContextFinalizer`）；离线索引保持模型无关，只需升级底座大模型即可直接抬升效果，**无需推倒重编索引**——这一思路与微软 [LazyGraphRAG](https://www.microsoft.com/en-us/research/blog/lazygraphrag-setting-a-new-standard-for-quality-and-cost/) 及 [Raw-RAG](https://arxiv.org/abs/2610.30755)（`89.93%`）在理念上**不谋而合**。
+- **多端便携本地文档检索（默认 Dense-Free，同时支持可选 Embedding）**：通过 V3 模块化重构提供统一的 `ar` CLI、`MCP`、`Web UI` 与 TypeScript SDK，让各类终端或编码 Agent 开箱检索本地知识库；默认零向量库运行，亦按需通过 `--build-dense` 接入稠密向量（`llama.cpp` / `vLLM` / OpenAI 兼容接口）。
+- **跨四平台零 PyTorch 原生稀疏推理**：Node.js `TsSearchEngine` + `arspinv_napi.node` 消除冷启动开销；统一 C ABI 稀疏编码引擎原生覆盖 **Linux NVIDIA CUDA (`sm_89`)**、**Linux AVX2 `INT8` CPU**、**macOS Apple M4 Max Metal FP16 GPU** 与 **macOS Accelerate AMX CPU**。
+- **物理字节溯源与去过拟合双层自进化**：全基准共用同一套无过拟合通用提示词与 `[doc_id#Lstart-Lend]` SHA-256 `ReadReceipt` 原文校验门禁；失败轨迹自动按漏斗错误码（`F1`–`F5`）归因，经防过拟合与三阶 Pareto 门禁迭代进化——这一闭环范式与 [GEPA](https://arxiv.org/abs/2507.19457) **不谋而合**。
 
 ---
 

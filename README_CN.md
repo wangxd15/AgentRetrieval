@@ -7,7 +7,7 @@
 [![Release](https://img.shields.io/badge/Release-v3.6.6-e11d48.svg)](#版本演进changelog)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node >= 22](https://img.shields.io/badge/Node.js-%E2%89%A522_ESM-339933.svg)](agent/package.json)
-[![Runtime](https://img.shields.io/badge/Runtime-Zero%20Python%20(TS%20%2B%20C%2B%2B17)-0f766e.svg)](agent/package.json)
+[![Runtime](https://img.shields.io/badge/Runtime-Zero%20Python-0f766e.svg)](agent/package.json)
 [![Platform](https://img.shields.io/badge/Platform-Linux%20%7C%20macOS-475569.svg)](docs/architecture.md)
 
 [English](README.md) | **简体中文**
@@ -18,11 +18,11 @@
 
 ## 为什么做 AgentRetrieval
 
-**AgentRetrieval** 是一套以**“最小化固定离线资产投入（轻前处理、重后处理）”**为核心理念、面向**多端便携接入 AI Agent** 的 **Dense-Free（无稠密向量、无强制向量库）** 通用智能检索与推理框架。系统以无损 UTF-8 原文与轻量词法/稀疏索引（`BM25 + Learned Sparse + ripgrep + 按需可选单层 Entity Wiki`）取代高重建成本的稠密向量库和多层构图，结合 **进程内 TypeScript + C++17 Node-API 检索引擎**、**横跨 Linux 与 macOS 的零 PyTorch 原生推理引擎**、**SHA-256 `ReadReceipt` 物理字节溯源**，以及 **双层反思进化闭环**。
+**AgentRetrieval** 是一套以**“最小化固定离线资产投入（轻前处理、重后处理）”**为核心理念、面向**多端便携接入 AI Agent** 的 **Dense-Free（无稠密向量、无强制向量库）** 通用智能检索与推理框架。系统以无损 UTF-8 原文与轻量词法/稀疏索引（`BM25 + Learned Sparse + ripgrep + 按需可选单层 Entity Wiki`）取代高重建成本的稠密向量库和多层构图，结合 **轻量化本地检索引擎**、**横跨 Linux 与 macOS 的零 PyTorch 原生推理引擎**、**SHA-256 `ReadReceipt` 物理字节溯源**，以及 **双层反思进化闭环**。
 
 - **轻前处理、重后处理（随基座模型演进自动增益）**：避免脆弱的 Embedding 模型绑定与高昂的写入期重编成本，将智能留在查询时多跳检索与多阶段检验（`PreDeliveryEvaluator` + `CleanContextFinalizer`）；离线索引保持模型无关，只需升级底座大模型即可直接抬升效果，**无需推倒重编索引**——这一思路与微软 [LazyGraphRAG](https://www.microsoft.com/en-us/research/blog/lazygraphrag-setting-a-new-standard-for-quality-and-cost/) 及 [Raw-RAG](https://arxiv.org/abs/2610.30755)（`89.93%`）在理念上**不谋而合**。
 - **多端便携本地文档检索（默认 Dense-Free，同时支持可选 Embedding）**：通过 V3 模块化重构提供统一的 `ar` CLI、`MCP`、`Web UI` 与 TypeScript SDK，让各类终端或编码 Agent 开箱检索本地知识库；默认零向量库运行，亦按需通过 `--build-dense` 接入稠密向量（`llama.cpp` / `vLLM` / OpenAI 兼容接口）。
-- **跨四平台零 PyTorch 原生稀疏推理**：Node.js `TsSearchEngine` + `arspinv_napi.node` 消除冷启动开销；统一 C ABI 稀疏编码引擎原生覆盖 **Linux NVIDIA CUDA (`sm_89`)**、**Linux AVX2 `INT8` CPU**、**macOS Apple M4 Max Metal FP16 GPU** 与 **macOS Accelerate AMX CPU**。
+- **跨四平台零 PyTorch 原生稀疏推理**：轻量化进程内本地检索结合零 PyTorch 稀疏编码引擎，原生覆盖 **Linux NVIDIA CUDA (`sm_89`)**、**Linux AVX2 `INT8` CPU**、**macOS Apple M4 Max Metal FP16 GPU** 与 **macOS Accelerate AMX CPU**。
 - **物理字节溯源与去过拟合双层自进化**：全基准共用同一套无过拟合通用提示词与 `[doc_id#Lstart-Lend]` SHA-256 `ReadReceipt` 原文校验门禁；失败轨迹自动按漏斗错误码（`F1`–`F5`）归因，经防过拟合与三阶 Pareto 门禁迭代进化——这一闭环范式与 [GEPA](https://arxiv.org/abs/2507.19457) **不谋而合**。
 
 ---
@@ -45,19 +45,14 @@
 
 ## 版本演进（Changelog）
 
-| 版本 | 精度（6 大基准） | 本地引擎速度 | 单题成本 |
-| :--- | :--- | :--- | :--- |
-| **`v1.1`** (`GLM-5.3` → `GPT-6.1-Terra`) | `/` 早期子集（`LME 88%`） | Python `1.1–3.2 s` · PyTorch `22.3 ms` (GPU) | `/`（`~72K–159K` tok） |
-| **`v2.0–v2.2`** (`GPT-6.1-Terra`) | `88.5%`（`995Q`） | **`10–13 ms`**（`512K` 倒排）· CUDA **`3.65 ms`**（`4.3×–13.7×`） | **`$0.051/题`**（`-0.4%–31%` tok） |
-| **`v3.0–v3.6.4`** (`Claude-Haiku-5.5`) | **`92.3%`**（`995Q`，4/6 SOTA） | 纯 TS + C++17（`5–290 ms` 热检索，零 Python） | **`$0.047–$0.050/题`**（Cache `-49%`） |
-| **`v3.6.6`** (`Claude-Haiku-5.5`) | **与 `v3.6.4` 性能相当**（`/` `390Q` `92.6%`，Unseen `96.0%`） | 沿用纯 TS + C++17 + 四端原生引擎 | **`$0.027/题`**（缓存再降 `-43.7%`，`>100K` `-85%`） |
+| 版本 | 核心改动 | 精度（6 大基准） | 单次检索 / 单块编码 | 单题成本 |
+| :--- | :--- | :--- | :--- | :--- |
+| **`v3.6.6`** | 上下文压缩与 Harness 优化 | 与 `v3.6.4` 相当（`/`） | `5–290 ms` / `3.65 ms` | **`$0.027`**（再降 **`43.7%`**） |
+| **`v3.6.4`** | 去过拟合、零 Python 重构与缓存优化 | **`92.3%`**（4/6 SOTA） | `5–290 ms` / `3.65 ms` | **`$0.050`**（缓存降 **`49%`**） |
+| **`v2.0–v2.2`** | 检索引擎重构、硬件加速与校验闭环 | `88.5%` | `5–290 ms`（512K `10–13 ms`）/ `3.65 ms` | **`$0.051`**（Token 最高降 `31%`） |
+| **`v1.1`** | 初始 Dense-Free 检索基线 | `/` | `1.1–3.2 s` / `22.3 ms` | `/` |
 
-- **`v3.6.6`**：新增 Search-Only Epoch-Frozen 上下文折叠（`72K`）、4 层 Prompt 去重、跨轮未读去重与 C1 缓存修复——**保持与 `v3.6.4` 性能相当的同时，缓存成本再降 `43.7%`，`>100K` 触发率砍掉 `85%`**。
-- **`v3.6.4`**：完成**纯 TS 零 Python 运行时**重构、支持可选 `--build-dense`、**全面清理过拟合补丁**、交付 CLI/MCP/Web UI 与原生 Prompt Cache（精度 `+3.72pt`，费用较无缓存 Haiku `-49%`）。
-- **`v2.0–v2.2`**：以进程内 TS + C++17 N-API（MuSiQue `9.1×–10.4×`、512K `3.5×`）与四端零 PyTorch 稀疏推理引擎（`CUDA/Metal/AMX/AVX2`）替代 Python 常驻进程与 PyTorch。
-- **`v1.1`**：确立 Dense-Free 无损 UTF-8 字节树、`ReadReceipt` 物理溯源与按需单层 Entity Wiki（`kg_events`）。
-
-> *模型切换（`GLM-5.3` → `GPT-6.1-Terra` → `Claude-Haiku-5.5`）受可用 API 接口限制而非挑题；`/` 表示跨版本样本口径未完全对齐；速度仅统计确定性本地引擎计算耗时（不含外部网络/API 响应）。*
+> *模型随可用接口先后使用 `GLM-5.3` → `GPT-6.1-Terra` → `Claude-Haiku-5.5`；`/` 表示口径未对齐；速度仅计本地检索与 GPU 单块编码耗时（不含网络响应）。*
 
 ---
 
@@ -103,7 +98,7 @@ npm run ar -- mcp --default-col mydocs           # 启动 MCP Server；或 `npm 
 ```mermaid
 flowchart LR
     Docs["本地文档 / 语料"] --> Ingest["入库与索引 (UTF-8 + BM25/稀疏 + 可选稠密/Wiki)"]
-    Ingest <-->|"TS + C++ N-API"| Prim["RetrievalPrimitives (exact · fast · assist · agent)"]
+    Ingest <-->|"本地引擎"| Prim["RetrievalPrimitives (exact · fast · assist · agent)"]
     Prim --> Surfaces["多端入口 (ar CLI · MCP · Web UI · Agent 底座)"]
     Surfaces -->|"字节凭证 + 校验"| Ans["可溯源回答"]
     Ans -.->|"ar eval / 轨迹"| Outer["RSI 外环（F1–F5 归因 + 防过拟合 + Pareto 门禁）"]

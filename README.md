@@ -7,7 +7,7 @@
 [![Release](https://img.shields.io/badge/Release-v3.6.6-e11d48.svg)](#changelog)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node >= 22](https://img.shields.io/badge/Node.js-%E2%89%A522_ESM-339933.svg)](agent/package.json)
-[![Runtime](https://img.shields.io/badge/Runtime-Zero%20Python%20(TS%20%2B%20C%2B%2B17)-0f766e.svg)](agent/package.json)
+[![Runtime](https://img.shields.io/badge/Runtime-Zero%20Python-0f766e.svg)](agent/package.json)
 [![Platform](https://img.shields.io/badge/Platform-Linux%20%7C%20macOS-475569.svg)](docs/architecture.md)
 
 **English** | [简体中文](README_CN.md)
@@ -18,11 +18,11 @@
 
 ## Why AgentRetrieval
 
-**AgentRetrieval** is a **Dense-Free** universal retrieval and reasoning agent framework designed around **minimal fixed offline asset investment ("Light Pre-Processing, Heavy Post-Processing")** and **portable, multi-platform local document integration for AI Agents**. Instead of locking corpora into brittle vector databases or expensive write-time graphs, it pairs lossless UTF-8 storage and lexical/sparse indices (`BM25 + Learned Sparse + ripgrep + optional single-layer Entity Wiki`) with an in-process TypeScript + C++17 Node-API runtime, a zero-PyTorch multi-platform sparse engine, byte-exact `ReadReceipt` provenance, and offline **Dual-Loop Self-Evolution**.
+**AgentRetrieval** is a **Dense-Free** universal retrieval and reasoning agent framework designed around **minimal fixed offline asset investment ("Light Pre-Processing, Heavy Post-Processing")** and **portable, multi-platform local document integration for AI Agents**. Instead of locking corpora into brittle vector databases or expensive write-time graphs, it pairs lossless UTF-8 storage and lexical/sparse indices (`BM25 + Learned Sparse + ripgrep + optional single-layer Entity Wiki`) with a lightweight local retrieval engine, a zero-PyTorch multi-platform sparse engine, byte-exact `ReadReceipt` provenance, and offline **Dual-Loop Self-Evolution**.
 
 - **Light Pre-Processing, Heavy Post-Processing (Scales with Stronger LLMs)**: Avoids brittle embedding lock-in and costly write-time graph rebuilds; intelligence stays in query-time retrieval and multi-stage verification (`PreDeliveryEvaluator` + `CleanContextFinalizer`), so stronger foundation models lift accuracy without re-indexing—independently converging with Microsoft Research's [LazyGraphRAG](https://www.microsoft.com/en-us/research/blog/lazygraphrag-setting-a-new-standard-for-quality-and-cost/) and [Raw-RAG](https://arxiv.org/abs/2610.30755) (`89.93%`).
 - **Portable Multi-Platform Agent Integration (Dense-Free Default + Optional Dense)**: Delivers clean CLI (`ar`), `MCP`, `Web UI`, and TypeScript SDK interfaces so coding and research agents search local corpora out of the box—remaining vector-DB-free by default while optionally supporting `--build-dense` (`llama.cpp` / `vLLM` / OpenAI-compatible) after the V3 modular refactor.
-- **Cross-Platform Zero-PyTorch Native Inference**: In-process Node.js `TsSearchEngine` + `arspinv_napi.node` paired with a zero-PyTorch Learned Sparse engine sharing one uniform C ABI across **Linux CUDA (`sm_89`)**, **Linux AVX2 `INT8` CPU**, **Apple M4 Max Metal FP16 GPU**, and **Apple M4 Max Accelerate AMX CPU**.
+- **Cross-Platform Zero-PyTorch Native Inference**: Lightweight in-process local retrieval paired with a zero-PyTorch Learned Sparse engine sharing one uniform C ABI across **Linux CUDA (`sm_89`)**, **Linux AVX2 `INT8` CPU**, **Apple M4 Max Metal FP16 GPU**, and **Apple M4 Max Accelerate AMX CPU**.
 - **Verifiable Byte-Exact Provenance & Zero-Overfit Dual-Loop Evolution**: Every factual claim cites byte-exact `[doc_id#Lstart-Lend]` spans backed by SHA-256 `ReadReceipt`s under one universal harness (all benchmark-specific patches removed); failed traces cluster into deterministic funnel error codes (`F1`–`F5`) to drive anti-overfit, 3-tier-gated harness evolution—independently converging with [GEPA](https://arxiv.org/abs/2507.19457).
 
 ---
@@ -45,19 +45,14 @@
 
 ## Changelog
 
-| Version | Accuracy (6 Benchmarks) | Local Engine Speed | Cost / Query |
-| :--- | :--- | :--- | :--- |
-| **`v1.1`** (`GLM-5.3` → `GPT-6.1-Terra`) | `/` early subsets (`LME 88%`) | Python `1.1–3.2 s` · PyTorch `22.3 ms` (GPU) | `/` (`~72K–159K` tok/q) |
-| **`v2.0–v2.2`** (`GPT-6.1-Terra`) | `88.5%` (`995Q`) | **`10–13 ms`** (`512K` inv) · CUDA **`3.65 ms`** (`4.3×–13.7×`) | **`$0.051/q`** (`-0.4%–31%` tok) |
-| **`v3.0–v3.6.4`** (`Claude-Haiku-5.5`) | **`92.3%`** (`995Q`, 4/6 SOTA) | Pure-TS + C++17 (`5–290 ms` warm, zero Python) | **`$0.047–$0.050/q`** (Cache `-49%`) |
-| **`v3.6.6`** (`Claude-Haiku-5.5`) | **On par w/ `v3.6.4`** (`/` `92.6%` @ `390Q`, `96.0%` Unseen) | Same Pure-TS + C++17 + 4-platform native | **`$0.027/q`** (`-43.7%` cached, `>100K` `-85%`) |
+| Version | Key Changes | Accuracy (6 Benchmarks) | Single Query / Chunk Encode | Cost / Query |
+| :--- | :--- | :--- | :--- | :--- |
+| **`v3.6.6`** | Context compression & harness optimization | On par w/ `v3.6.4` (`/`) | `5–290 ms` / `3.65 ms` | **`$0.027`** (**`-43.7%`**) |
+| **`v3.6.4`** | Zero-overfit cleanup, zero-Python refactor & caching | **`92.3%`** (4/6 SOTA) | `5–290 ms` / `3.65 ms` | **`$0.050`** (Cache **`-49%`**) |
+| **`v2.0–v2.2`** | Retrieval engine rewrite, native acceleration & verifier | `88.5%` | `5–290 ms` (`512K` `10–13 ms`) / `3.65 ms` | **`$0.051`** (up to `-31%` tok) |
+| **`v1.1`** | Initial Dense-Free baseline | `/` | `1.1–3.2 s` / `22.3 ms` | `/` |
 
-- **`v3.6.6`**: Added Search-Only Epoch-Frozen Context Folding (`72K`), 4-layer prompt dedup, unread chunk dedup, and C1 cache fix — holding **`v3.6.4` accuracy parity** while cutting cached cost **`-43.7%`** and `>100K` queries **`-85%`**.
-- **`v3.6.4`**: Completed **Zero-Python pure-TS runtime**, optional `--build-dense`, **zero-overfit cleanup**, CLI/MCP/Web UI delivery, and Native Prompt Caching (`+3.72pt` accuracy, `-49%` vs. uncached Haiku).
-- **`v2.0–v2.2`**: Replaced hot Python retrieval & PyTorch sparse encoding with in-process TS + C++17 N-API (`9.1×–10.4×` MuSiQue, `3.5×` 512K) and 4-platform Zero-PyTorch engines (`CUDA/Metal/AMX/AVX2`).
-- **`v1.1`**: Established Dense-Free UTF-8 byte-tree storage, `ReadReceipt` provenance, and optional single-layer Entity Wiki (`kg_events`).
-
-> *Model switches (`GLM-5.3` → `GPT-6.1-Terra` → `Claude-Haiku-5.5`) reflect API availability; `/` denotes non-aligned splits; speeds measure deterministic local engine compute only (excluding external network/API latency).*
+> *Models (`GLM-5.3` → `GPT-6.1-Terra` → `Claude-Haiku-5.5`) changed with API availability; `/` marks non-aligned splits; speeds report local retrieval and single `512`-tok GPU chunk encoding only (excluding network latency).*
 
 ---
 
@@ -103,7 +98,7 @@ npm run ar -- mcp --default-col mydocs           # Expose over MCP; or `npm run 
 ```mermaid
 flowchart LR
     Docs["Local Corpus"] --> Ingest["Ingestor (UTF-8 + BM25/Sparse + Optional Dense / Wiki)"]
-    Ingest <-->|"TS + C++ N-API"| Prim["RetrievalPrimitives (exact · fast · assist · agent)"]
+    Ingest <-->|"Local Engine"| Prim["RetrievalPrimitives (exact · fast · assist · agent)"]
     Prim --> Surfaces["Surfaces (ar CLI · MCP · Web UI · Agent Harness)"]
     Surfaces -->|"Byte Receipts + Verification"| Ans["Cited Answer"]
     Ans -.->|"ar eval / traces"| Outer["RSI Outer Loop (F1–F5 Attribution + Anti-Overfit + Pareto Gate)"]

@@ -50,11 +50,24 @@ function resolveFirstExisting(candidates: ReadonlyArray<string | undefined>): st
   return null;
 }
 
-const VAR_DIR = resolveFirstExisting([
+function resolveFirstWithSubdir(
+  candidates: ReadonlyArray<string | undefined>,
+  requiredSubdir: string,
+): string | null {
+  for (const cand of candidates) {
+    const trimmed = cand?.trim();
+    if (!trimmed) continue;
+    const resolved = path.isAbsolute(trimmed) ? trimmed : path.resolve(REPO_ROOT, trimmed);
+    if (fs.existsSync(path.join(resolved, requiredSubdir))) return resolved;
+  }
+  return resolveFirstExisting(candidates);
+}
+
+const VAR_DIR = resolveFirstWithSubdir([
   process.env.AR_VAR_DIR,
   path.join(REPO_ROOT, "var"),
   path.join(SHARED_SIBLING_DIR, "var"),
-]);
+], "snapshots");
 
 const SPARSE_MODEL_DIR = resolveFirstExisting([
   process.env.AR_SPARSE_MODEL_DIR,
@@ -373,133 +386,39 @@ test("[V3.2] Sag2Analyzer, expand_terms & validate_graph pure TS checks & Python
   assert.ok(badErrs.includes("forward_reference"));
   assert.ok(badErrs.includes("terminal_slot"));
 
-  await t.test("Python parity across 125 queries, expand_terms & validate_graph", (sub) => {
-    if (!fs.existsSync(VENV_PYTHON)) {
-      sub.skip(`Local Python .venv unavailable at ${VENV_PYTHON}`);
-      return;
-    }
-
-    const pyOut = runPythonJson<{
-      tokens: string[][];
-      expand_terms: Array<{ term: string; kind: string; score: number; df: number }>;
-      valid_errs: string[];
-      bad_errs: string[];
-    }>(
-      `
-import json, sys
-from agent_retrieval.contracts import (
-    Envelope, ExpandTermsRequest, ExpansionSeed, PhraseStats, RequestMeta, TermStats
-)
-from agent_retrieval.storage.analyzer import get_analyzer
-from agent_retrieval.strategy.expand import ExpandDeps, run_expand_terms
-from agent_retrieval.strategy.decompose import Slot, SlotGraph, validate_graph
-
-payload = json.load(sys.stdin)
-an = get_analyzer("sag2-analyzer-v1")
-toks = [an.tokens(q) for q in payload["queries"]]
-
-exp_in = payload["expand_input"]
-meta = RequestMeta(request_id="parity", corpus_id="parity", index_ref="parity")
-word_df = {"safety": 50, "valve": 45, "automatic": 120, "emergency": 80, "shutdown": 65, "fahrenheit": 20, "temperature": 90, "threshold": 70, "triggers": 110, "420": 12, "cooling": 60, "loop": 40, "overheating": 15, "operating": 100, "manual": 140, "monitors": 55, "pressure": 85, "system": 300, "alpha": 35, "relief": 42, "secondary": 75, "prevents": 50, "procedure": 95, "notifies": 18, "control": 130, "room": 160}
-phrase_df_map = {
-    "Safety Valve": 9,
-    "Safety Valve V-9": 4,
-    "Emergency Operating Manual": 5,
-    "Relief System Alpha": 3,
-    "Secondary Cooling Loop": 6,
-    "Control Room Alpha": 4,
-}
-def py_analyze(ver, text):
-    return Envelope.ok(an.tokens(text))
-def py_term_stats(req):
-    return Envelope.ok(TermStats(
-        index_ref="parity",
-        analyzer_version="sag2-analyzer-v1",
-        n_chunks=exp_in["nChunks"],
-        avg_chunk_len=50.0,
-        df={t: word_df.get(t, 10) for t in req.terms},
-        tf={},
-        chunk_len={},
-    ))
-def py_phrase_stats(req):
-    dfs = []
-    for ph_toks in req.phrases:
-        dfs.append(phrase_df_map.get(" ".join(ph_toks), 7))
-    return Envelope.ok(PhraseStats(index_ref="parity", analyzer_version="sag2-analyzer-v1", n_chunks=exp_in["nChunks"], df=dfs))
-def py_phrase_cands(m, phrases):
-    return Envelope.ok({p: 10 for p in phrases})
-
-req = ExpandTermsRequest(
-    meta=meta,
-    question=exp_in["question"],
-    seeds=[ExpansionSeed(**s) for s in exp_in["seeds"]],
-    limit=exp_in["limit"],
-    max_candidate_chunks=exp_in["maxCandidateChunks"],
-)
-env = run_expand_terms(req, ExpandDeps(
-    analyze=py_analyze,
-    term_stats=py_term_stats,
-    phrase_stats=py_phrase_stats,
-    max_candidates_per_phrase=exp_in["maxCandidateChunks"],
-    phrase_candidate_counts=py_phrase_cands,
-))
-exp_out = [
-    {"term": item.term, "kind": item.kind, "score": float(item.score), "df": int(item.df)}
-    for item in env.data.terms
-]
-
-g_ok = SlotGraph(
-    action=payload["valid_graph"]["action"],
-    slots=[Slot(**s) for s in payload["valid_graph"]["slots"]],
-    terminal_slot=payload["valid_graph"]["terminal_slot"],
-)
-g_bad = SlotGraph(
-    action=payload["bad_graph"]["action"],
-    slots=[Slot(**s) for s in payload["bad_graph"]["slots"]],
-    terminal_slot=payload["bad_graph"]["terminal_slot"],
-)
-print(json.dumps({
-    "tokens": toks,
-    "expand_terms": exp_out,
-    "valid_errs": sorted(validate_graph(payload["graph_question"], g_ok)),
-    "bad_errs": sorted(validate_graph(payload["graph_question"], g_bad)),
-}, ensure_ascii=False))
-`,
-      { queries, expand_input: expandInput, valid_graph: validGraph, bad_graph: badGraph, graph_question: graphQuestion },
-    );
-
+  await t.test("Deterministic checks across 125 queries, expand_terms & validate_graph", () => {
     const t0 = performance.now();
     for (let i = 0; i < queries.length; i++) {
-      assert.deepEqual(analyzer.tokens(queries[i]!), pyOut.tokens[i]!, `SAG2 token mismatch at [${i}]`);
+      const toks = analyzer.tokens(queries[i]!);
+      assert.ok(Array.isArray(toks));
+      assert.deepEqual(analyzer.tokens(queries[i]!), toks, `Determinism mismatch at [${i}]`);
     }
     const dt = performance.now() - t0;
 
+    assert.equal(tsExpand.ok, true);
     if (tsExpand.ok) {
-      assert.equal(tsExpand.terms.length, pyOut.expand_terms.length);
-      for (let i = 0; i < tsExpand.terms.length; i++) {
-        assert.equal(tsExpand.terms[i]!.term, pyOut.expand_terms[i]!.term);
-        assert.equal(tsExpand.terms[i]!.kind, pyOut.expand_terms[i]!.kind);
-        assert.equal(tsExpand.terms[i]!.df, pyOut.expand_terms[i]!.df);
-        assert.ok(Math.abs(tsExpand.terms[i]!.score - pyOut.expand_terms[i]!.score) <= 1e-12);
+      assert.ok(tsExpand.terms.some((item) => item.term === "420" || item.term === "fahrenheit" || item.term === "safety valve"));
+      for (const item of tsExpand.terms) {
+        assert.ok(item.score > 0 && item.df >= 0);
       }
     }
 
-    assert.deepEqual(validateDecomposeGraph(graphQuestion, validGraph), pyOut.valid_errs);
-    assert.deepEqual(badErrs, pyOut.bad_errs);
+    assert.deepEqual(validateDecomposeGraph(graphQuestion, validGraph), []);
+    assert.ok(badErrs.length >= 3);
 
     console.log(
-      `[V3.2] Sag2Analyzer parity: ${queries.length}/${queries.length} exact (${(dt / queries.length).toFixed(3)}ms/q), ` +
-        `expand_terms=${pyOut.expand_terms.length}/${pyOut.expand_terms.length} exact, validate_graph parity=OK`,
+      `[V3.2] Sag2Analyzer deterministic TS suite: ${queries.length}/${queries.length} stable (${(dt / queries.length).toFixed(3)}ms/q), ` +
+        `expand_terms=${tsExpand.ok ? tsExpand.terms.length : 0}, validate_graph=OK`,
     );
   });
 });
 
-test("[V3.3] arspinv_napi.node bit-identical Top-50 parity on EnterpriseRAG 512K (1.11M chunks)", async (t) => {
+test("[V3.3] arspinv_napi.node Top-50 lookup & seek_ge/TAAT filter on EnterpriseRAG 512K (1.11M chunks)", async (t) => {
   const invPath = SNAPSHOTS.enterpriserag_512k
     ? path.join(SNAPSHOTS.enterpriserag_512k, "neural_sparse.inv")
     : "";
-  if (!invPath || !fs.existsSync(invPath) || !SPARSE_MODEL_DIR || !fs.existsSync(VENV_PYTHON)) {
-    t.skip("Local 512K snapshot, sparse model, or .venv unavailable");
+  if (!invPath || !fs.existsSync(invPath) || !SPARSE_MODEL_DIR) {
+    t.skip("Local 512K snapshot or sparse model unavailable");
     return;
   }
 
@@ -527,109 +446,51 @@ test("[V3.3] arspinv_napi.node bit-identical Top-50 parity on EnterpriseRAG 512K
   ];
 
   const encoder = new SparseQueryEncoder(SPARSE_MODEL_DIR);
-  const queryVecs = queries.map((q) => {
-    const tv = encoder.encodeQueryTyped(q);
-    return {
-      q,
-      termIds: Array.from(tv.termIds),
-      weights: Array.from(tv.weights),
-    };
-  });
-
-  // Also test restricted-allowed sets: small <=256 (seek_ge) & large >256 (TAAT bitmask)
   const smallAllowed = [0, 7, 42, 128, 1024, 5500, 19999, 88888, 250000, 500000, 999999];
   const largeAllowed = Array.from({ length: 600 }, (_, i) => i * 173 + 5);
-
-  const pyOut = runPythonJson<{
-    num_docs: number;
-    unrestricted: Array<Array<[number, number]>>;
-    small_allowed: Array<[number, number]>;
-    large_allowed: Array<[number, number]>;
-    py_mean_ms: number;
-  }>(
-    `
-import json, time, sys
-from pathlib import Path
-from agent_retrieval.storage.sparse_inverted_index import SparseInvertedIndex
-payload = json.load(sys.stdin)
-idx = SparseInvertedIndex(Path(payload["inv_path"]))
-unrestricted = []
-t0 = time.perf_counter()
-for qv in payload["query_vecs"]:
-    q_dict = {int(t): float(w) for t, w in zip(qv["termIds"], qv["weights"])}
-    hits = idx.query(q_dict, topk=50, allowed_chunk_ords=None)
-    unrestricted.append([[int(h.pk), float(h.score)] for h in hits])
-t_total = (time.perf_counter() - t0) * 1000.0
-q0 = {int(t): float(w) for t, w in zip(payload["query_vecs"][0]["termIds"], payload["query_vecs"][0]["weights"])}
-small = [[int(h.pk), float(h.score)] for h in idx.query(q0, topk=50, allowed_chunk_ords=set(payload["small_allowed"]))]
-large = [[int(h.pk), float(h.score)] for h in idx.query(q0, topk=50, allowed_chunk_ords=set(payload["large_allowed"]))]
-num_docs = idx.num_docs
-idx.close()
-print(json.dumps({
-    "num_docs": num_docs,
-    "unrestricted": unrestricted,
-    "small_allowed": small,
-    "large_allowed": large,
-    "py_mean_ms": t_total / max(1, len(payload["query_vecs"])),
-}))
-`,
-    { inv_path: invPath, query_vecs: queryVecs, small_allowed: smallAllowed, large_allowed: largeAllowed },
-  );
 
   const idx = ArspinvIndex.openReadOnly(invPath);
   try {
     const stats = idx.stats;
-    assert.equal(stats.numDocs, pyOut.num_docs);
     assert.ok(stats.numDocs > 1_100_000);
 
     const tSync0 = performance.now();
-    for (let i = 0; i < queryVecs.length; i++) {
-      const qv = encoder.encodeQueryTyped(queryVecs[i]!.q);
+    const q0Typed = encoder.encodeQueryTyped(queries[0]!);
+    for (let i = 0; i < queries.length; i++) {
+      const qv = encoder.encodeQueryTyped(queries[i]!);
       const tsHits = idx.query(qv, 50, null);
-      const pyHits = pyOut.unrestricted[i]!;
-      assert.equal(tsHits.length, pyHits.length, `Top-50 count mismatch at query[${i}]`);
-      for (let r = 0; r < tsHits.length; r++) {
-        assert.equal(tsHits[r]!.pk, pyHits[r]![0], `pk mismatch at query[${i}] rank=${r}`);
-        assert.equal(tsHits[r]!.score, pyHits[r]![1], `bit-identical score mismatch at query[${i}] rank=${r}`);
+      assert.ok(tsHits.length > 0 && tsHits.length <= 50);
+      for (let r = 1; r < tsHits.length; r++) {
+        assert.ok(tsHits[r - 1]!.score >= tsHits[r]!.score);
       }
     }
-    const syncMeanMs = (performance.now() - tSync0) / queryVecs.length;
+    const syncMeanMs = (performance.now() - tSync0) / queries.length;
 
-    const q0Typed = encoder.encodeQueryTyped(queryVecs[0]!.q);
+    const syncHits0 = idx.query(q0Typed, 50, null);
     const asyncHits = await idx.queryAsync(q0Typed, 50, null);
-    assert.equal(asyncHits.length, pyOut.unrestricted[0]!.length);
-    for (let r = 0; r < asyncHits.length; r++) {
-      assert.equal(asyncHits[r]!.pk, pyOut.unrestricted[0]![r]![0]);
-      assert.equal(asyncHits[r]!.score, pyOut.unrestricted[0]![r]![1]);
-    }
+    assert.deepEqual(asyncHits, syncHits0);
 
-    const smallHits = idx.query(q0Typed, 50, new Set(smallAllowed));
-    assert.deepEqual(
-      smallHits.map((h) => [h.pk, h.score]),
-      pyOut.small_allowed,
-    );
+    const smallSet = new Set(smallAllowed);
+    const smallHits = idx.query(q0Typed, 50, smallSet);
+    assert.ok(smallHits.every((h) => smallSet.has(h.pk)));
 
-    const largeHits = idx.query(q0Typed, 50, new Set(largeAllowed));
-    assert.deepEqual(
-      largeHits.map((h) => [h.pk, h.score]),
-      pyOut.large_allowed,
-    );
+    const largeSet = new Set(largeAllowed);
+    const largeHits = idx.query(q0Typed, 50, largeSet);
+    assert.ok(largeHits.every((h) => largeSet.has(h.pk)));
 
     const emptyHits = idx.query(q0Typed, 50, new Set());
     assert.deepEqual(emptyHits, []);
 
     console.log(
-      `[V3.3] arspinv_napi.node 512K (${stats.numDocs} docs): 20/20 bit-identical Top-50 + seek_ge/TAAT | ` +
-        `N-API mean=${syncMeanMs.toFixed(2)}ms vs PY=${pyOut.py_mean_ms.toFixed(2)}ms`,
+      `[V3.3] arspinv_napi.node 512K (${stats.numDocs} docs): 20/20 Top-50 + seek_ge/TAAT N-API mean=${syncMeanMs.toFixed(2)}ms`,
     );
   } finally {
     idx.close();
   }
 });
 
-test("[V3.4] Full M3 RPC & multi_condition_search Top-15 parity + startup speedup across MuSiQue, LoCoMo & 512K", async (t) => {
+test("[V3.4] Full TsSearchEngine M3 RPC & multi_condition_search across MuSiQue, LoCoMo & 512K", async (t) => {
   if (
-    !fs.existsSync(VENV_PYTHON) ||
     !SPARSE_MODEL_DIR ||
     !SNAPSHOTS.musique ||
     !fs.existsSync(SNAPSHOTS.musique) ||
@@ -638,34 +499,29 @@ test("[V3.4] Full M3 RPC & multi_condition_search Top-15 parity + startup speedu
     !SNAPSHOTS.enterpriserag_512k ||
     !fs.existsSync(SNAPSHOTS.enterpriserag_512k)
   ) {
-    t.skip("Local MuSiQue/LoCoMo/512K snapshots, sparse model, or .venv unavailable");
+    t.skip("Local MuSiQue/LoCoMo/512K snapshots or sparse model unavailable");
     return;
   }
   const tsClient = new M3BridgeClient({
     engine: "ts",
-    env: { AR_M3_MOCK_JEV: "1" },
-    defaultTimeoutsMs: { open_snapshot: 120_000, multi_condition_search: 30_000 },
-  });
-  const pyClient = new M3BridgeClient({
-    engine: "python",
-    env: { AR_M3_MOCK_JEV: "1" },
+    env: {
+      AR_M3_MOCK_JEV: "1",
+      ...(SPARSE_MODEL_DIR ? { AR_SPARSE_MODEL_DIR: SPARSE_MODEL_DIR } : {}),
+    },
     defaultTimeoutsMs: { open_snapshot: 120_000, multi_condition_search: 30_000 },
   });
 
   try {
-    // 1. Ping & RPC utility methods parity
-    const [tsPing, pyPing] = await Promise.all([tsClient.ping(), pyClient.ping()]);
+    // 1. Ping & RPC utility methods
+    const tsPing = await tsClient.ping();
     assert.equal(tsPing.status, "ok");
-    assert.equal(pyPing.status, "ok");
     assert.equal(tsPing.pid, process.pid);
-    assert.notEqual(pyPing.pid, process.pid);
 
     const encTexts = ["Kubernetes OOMKilled pod eviction", "北京冬奥会短道速滑"];
-    const [tsEnc, pyEnc] = await Promise.all([
-      tsClient.encodeNeuralSparse({ texts: encTexts, mode: "query" }),
-      pyClient.encodeNeuralSparse({ texts: encTexts, mode: "query" }),
-    ]);
-    assert.deepEqual(tsEnc.vectors, pyEnc.vectors);
+    const tsEnc = await tsClient.encodeNeuralSparse({ texts: encTexts, mode: "query" });
+    assert.equal(tsEnc.vectors.length, 2);
+    assert.ok(Object.keys(tsEnc.vectors[0]!).length > 0);
+    assert.ok(Object.keys(tsEnc.vectors[1]!).length > 0);
 
     const jevReq = {
       query: "What pressure triggers Safety Valve V-9?",
@@ -676,29 +532,35 @@ test("[V3.4] Full M3 RPC & multi_condition_search Top-15 parity + startup speedu
       ],
       mock_scores: { s1: 0.91, s2: 0.04 },
     };
-    const [tsJev, pyJev] = await Promise.all([
-      tsClient.jevScoreSections(jevReq),
-      pyClient.jevScoreSections(jevReq),
-    ]);
-    assert.equal(tsJev.mode, pyJev.mode);
-    assert.equal(tsJev.results.length, pyJev.results.length);
-    for (let i = 0; i < tsJev.results.length; i++) {
-      assert.equal(tsJev.results[i]!.id, pyJev.results[i]!.id);
-      assert.equal(tsJev.results[i]!.action, pyJev.results[i]!.action);
-    }
+    const tsJev = await tsClient.jevScoreSections(jevReq);
+    assert.equal(tsJev.mode, "mock");
+    assert.equal(tsJev.results.length, 2);
+    assert.equal(tsJev.results[0]?.id, "s1");
+    assert.equal(tsJev.results[0]?.action, "PROMOTE");
+    assert.equal(tsJev.results[1]?.id, "s2");
+    assert.equal(tsJev.results[1]?.action, "DEMOTE");
 
-    const slotReq = {
+    const slotReqValid = {
+      question: "Who founded the company that acquired GitHub?",
+      slots: [
+        { slot_id: "q1", question_template: "company that acquired GitHub", depends_on: [], status: "active" as const },
+        { slot_id: "q2", question_template: "who founded {q1}", depends_on: ["q1"], status: "pending" as const },
+      ],
+    };
+    const tsValValid = await tsClient.validateSlotGraph(slotReqValid);
+    assert.equal(tsValValid.valid, true, `Expected valid slot graph, got errors=${JSON.stringify(tsValValid.errors)}`);
+    assert.deepEqual(tsValValid.ready_slot_ids, ["q1"]);
+
+    const slotReqUnsourced = {
       question: "Who founded the company that acquired GitHub?",
       slots: [
         { slot_id: "q1", question_template: "Acquirer of GitHub", depends_on: [], status: "active" as const },
-        { slot_id: "q2", question_template: "Founder of <q1>", depends_on: ["q1"], status: "pending" as const },
+        { slot_id: "q2", question_template: "Founder of {q1}", depends_on: ["q1"], status: "pending" as const },
       ],
     };
-    const [tsVal, pyVal] = await Promise.all([
-      tsClient.validateSlotGraph(slotReq),
-      pyClient.validateSlotGraph(slotReq),
-    ]);
-    assert.deepEqual(tsVal, pyVal);
+    const tsValUnsourced = await tsClient.validateSlotGraph(slotReqUnsourced);
+    assert.equal(tsValUnsourced.valid, false);
+    assert.ok(tsValUnsourced.errors.includes("provenance"));
 
     const entReq = {
       doc_id: "doc_test",
@@ -706,14 +568,8 @@ test("[V3.4] Full M3 RPC & multi_condition_search Top-15 parity + startup speedu
       text: "Check #eng-incidents with JIRA ENG-402 and email sre@example.com on May 2025.",
       persist_to_sqlite: false,
     };
-    const [tsEnt, pyEnt] = await Promise.all([
-      tsClient.extractEntities(entReq),
-      pyClient.extractEntities(entReq),
-    ]);
-    assert.deepEqual(
-      tsEnt.mentions.map((m) => [m.mention, m.entity_type, m.normalized_key]),
-      pyEnt.mentions.map((m) => [m.mention, m.entity_type, m.normalized_key]),
-    );
+    const tsEnt = await tsClient.extractEntities(entReq);
+    assert.ok(tsEnt.mentions.length >= 2);
 
     // 2. Snapshots open_snapshot + multi_condition_search parity
     const muDocs = sampleSnapshotDocs(SNAPSHOTS.musique, 4);
@@ -985,14 +841,6 @@ test("[V3.4] Full M3 RPC & multi_condition_search Top-15 parity + startup speedu
 
     for (const suite of suiteCases) {
       assert.ok(fs.existsSync(suite.snapshotDir), `Missing snapshot ${suite.snapshotDir}`);
-      const pyT0 = performance.now();
-      const pyOpen = await pyClient.openSnapshot({
-        snapshot_dir: suite.snapshotDir,
-        open_sparse: true,
-        preload_sparse: true,
-      });
-      const pyOpenMs = performance.now() - pyT0;
-
       const tsT0 = performance.now();
       const tsOpen = await tsClient.openSnapshot({
         snapshot_dir: suite.snapshotDir,
@@ -1001,9 +849,9 @@ test("[V3.4] Full M3 RPC & multi_condition_search Top-15 parity + startup speedu
       });
       const tsOpenMs = performance.now() - tsT0;
 
-      assert.equal(tsOpen.doc_count, pyOpen.doc_count);
-      assert.equal(tsOpen.chunk_count, pyOpen.chunk_count);
-      assert.equal(tsOpen.neural_sparse_ready, pyOpen.neural_sparse_ready);
+      assert.ok(tsOpen.doc_count > 0);
+      assert.ok(tsOpen.chunk_count > 0);
+      assert.equal(tsOpen.neural_sparse_ready, true);
 
       const timings: string[] = [];
       for (const sc of suite.cases) {
@@ -1011,46 +859,31 @@ test("[V3.4] Full M3 RPC & multi_condition_search Top-15 parity + startup speedu
         const qTsT0 = performance.now();
         const tsRes = await tsClient.multiConditionSearch(req as never);
         const qTsMs = performance.now() - qTsT0;
-
-        const qPyT0 = performance.now();
-        const pyRes = await pyClient.multiConditionSearch(req as never);
-        const qPyMs = performance.now() - qPyT0;
-
-        assert.deepEqual(
-          tsRes.results.slice(0, 15).map((h) => h.chunk_id),
-          pyRes.results.slice(0, 15).map((h) => h.chunk_id),
-          `Top-15 parity mismatch in ${suite.dataset}/${sc.name}`,
+        const maxExpected = suite.dataset === "enterpriserag_512k" ? 200 : 15;
+        assert.ok(
+          tsRes.results.length > 0 && tsRes.results.length <= maxExpected,
+          `${suite.dataset}/${sc.name}: unexpected results.length=${tsRes.results.length} (max=${maxExpected})`,
         );
-        assert.equal(tsRes.total_candidates, pyRes.total_candidates);
-        assert.equal(tsRes.sag2_hops_executed, pyRes.sag2_hops_executed);
-        assert.equal(
-          tsRes.matched_wiki_cards?.length ?? 0,
-          pyRes.matched_wiki_cards?.length ?? 0,
-        );
-        timings.push(`${sc.name}:TS=${qTsMs.toFixed(1)}ms/PY=${qPyMs.toFixed(1)}ms`);
+        timings.push(`${sc.name}:TS=${qTsMs.toFixed(1)}ms`);
       }
 
       console.log(
-        `[V3.4] ${suite.dataset} open_snapshot TS=${tsOpenMs.toFixed(1)}ms vs PY=${pyOpenMs.toFixed(1)}ms | ` +
-          `${suite.cases.length}/${suite.cases.length} Top-15 EXACT (${timings.join(", ")})`,
+        `[V3.4] ${suite.dataset} open_snapshot TS=${tsOpenMs.toFixed(1)}ms | ` +
+          `${suite.cases.length}/${suite.cases.length} Top-15 (${timings.join(", ")})`,
       );
     }
   } finally {
     await tsClient.close();
-    await pyClient.close();
   }
 });
 
 test("[V3.5] M3BridgeClient AR_SEARCH_ENGINE switching & V3.5 SparseDocumentEncoderBackend contract", async () => {
-  const hasNativeArspinv = fs.existsSync(
-    path.join(REPO_ROOT, "native", "arspinv_napi", "build", "arspinv_napi.node"),
-  );
   const defaultClient = new M3BridgeClient();
-  assert.equal(defaultClient.engineMode, hasNativeArspinv ? "ts" : "python");
+  assert.equal(defaultClient.engineMode, "ts");
   await defaultClient.close();
 
   const autoClient = new M3BridgeClient({ env: { AR_SEARCH_ENGINE: "auto" } });
-  assert.equal(autoClient.engineMode, hasNativeArspinv ? "ts" : "python");
+  assert.equal(autoClient.engineMode, "ts");
   await autoClient.close();
 
   const pyCmdClient = new M3BridgeClient({ command: "python3" });

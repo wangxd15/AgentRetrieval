@@ -100,6 +100,10 @@ export class HarnessSessionContext {
   initialQuestionText: string | undefined;
   readonly executedSearchFingerprints = new Set<string>();
   readonly groundedSearchPreviewSnippets: string[] = [];
+  readonly previewedChunkToBatch = new Map<string, number>();
+  readonly foldedMessageOverrides = new Map<number, string>();
+  lastFoldEpochTurn = -1;
+  lastMainTurnInputTokens = 0;
   searchBatchSeq = 0;
   readsSinceLastSearch = 0;
   searchesWithoutSlotAdvance = 0;
@@ -354,6 +358,10 @@ export class HarnessSessionContext {
     this.searchesWithoutSlotAdvance = 0;
     this.lastKnownResolvedSlots = 0;
     this.groundedSearchPreviewSnippets.length = 0;
+    this.previewedChunkToBatch.clear();
+    this.foldedMessageOverrides.clear();
+    this.lastFoldEpochTurn = -1;
+    this.lastMainTurnInputTokens = 0;
   }
 
   buildGentleTimeHeadroomNotice(remainingMs: number, maxWallMs: number): string | undefined {
@@ -484,24 +492,31 @@ export class HarnessSessionContext {
     };
   }
 
-  recordAuxiliaryUsage(usage: PreDeliveryEvaluatorResult["usage"] | undefined): void {
+  recordAuxiliaryUsage(
+    usage: PreDeliveryEvaluatorResult["usage"] | undefined,
+    usageTurns?: PreDeliveryEvaluatorResult["usageTurns"],
+  ): void {
     if (!usage) return;
     this.budget.recordLlmTokens(
       usage.inputTokens + usage.cacheWriteTokens + usage.cacheReadTokens,
       usage.outputTokens,
     );
-    this.telemetry.llmTokenTurns.push({
-      turn_index: this.ledger.turnCount,
-      input: usage.inputTokens,
-      output: usage.outputTokens,
-      cache_read: usage.cacheReadTokens,
-      cache_write: usage.cacheWriteTokens,
-      total_tokens:
-        usage.inputTokens +
-        usage.cacheReadTokens +
-        usage.cacheWriteTokens +
-        usage.outputTokens,
-    });
+    const turnsToPush =
+      usageTurns && usageTurns.length > 0 ? usageTurns : [usage];
+    for (const u of turnsToPush) {
+      this.telemetry.llmTokenTurns.push({
+        turn_index: this.ledger.turnCount,
+        input: u.inputTokens,
+        output: u.outputTokens,
+        cache_read: u.cacheReadTokens,
+        cache_write: u.cacheWriteTokens,
+        total_tokens:
+          u.inputTokens +
+          u.cacheReadTokens +
+          u.cacheWriteTokens +
+          u.outputTokens,
+      });
+    }
   }
 
   renderLiveLedgerSection(): string {

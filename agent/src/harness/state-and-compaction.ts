@@ -1940,7 +1940,12 @@ export function compactContextMessages(
         }
       }
 
-        if (enableSearchFolding && toolMsg.toolName === "bm25_search" && firstText.includes("inline_batch_preview=")) {
+        if (
+          enableSearchFolding &&
+          toolMsg.toolName === "bm25_search" &&
+          firstText.includes("inline_batch_preview=") &&
+          !firstText.startsWith("[Stale Inline Batch Preview Folded:")
+        ) {
         const firstLine = firstText.split(/\r?\n/, 1)[0] ?? "[bm25_search | inline_batch_preview]";
         const bufPath =
           typeof toolMsg.details?.search_buffer_path === "string"

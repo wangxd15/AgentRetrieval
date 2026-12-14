@@ -1,9 +1,9 @@
 /**
- * Persistent stdio JSON-RPC v1.5.0 Client for Python M3 Retrieval Daemon (`W1.2b`).
+ * JSON-RPC v1.5.0 Client for M3 Search Engine (`W1.2b` / `V3.0`).
  *
- * Manages a warm child process running `agent_retrieval.daemon.search_daemon` and speaks strict
- * single-line JSON-RPC `1.5.0` frames validated against `M3BridgeRpcRequestSchema` /
- * `M3BridgeRpcResponseSchema`.
+ * Routes in-process through pure TypeScript + C++17 N-API `TsSearchEngine` by default (`"ts"` /
+ * `"auto"`), while retaining optional external stdio JSON-RPC child-process transport only when
+ * explicitly configured via `engine: "python"` or custom `command`.
  */
 
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
@@ -175,18 +175,10 @@ export interface M3ExtractEntitiesResult {
 export type SearchEngineBackend = "ts" | "python";
 export type SearchEnginePreference = "auto" | SearchEngineBackend;
 
-function hasBuiltArspinvAddon(repoRoot: string): boolean {
-  const candidates = [
-    process.env.AR_ARSPINV_NAPI_PATH?.trim(),
-    path.join(repoRoot, "native", "arspinv_napi", "build", "arspinv_napi.node"),
-  ].filter((p): p is string => Boolean(p));
-  return candidates.some((p) => fs.existsSync(p));
-}
-
 function resolveSearchEngineBackend(
   explicitEngine: SearchEngineBackend | undefined,
   customEnv: Record<string, string | undefined> | undefined,
-  repoRoot: string,
+  _repoRoot: string,
   hasExplicitCommand: boolean,
 ): SearchEngineBackend {
   if (explicitEngine === "ts" || explicitEngine === "python") {
@@ -199,10 +191,7 @@ function resolveSearchEngineBackend(
     .trim()
     .toLowerCase();
   if (raw === "python") return "python";
-  if (raw === "ts") return "ts";
-  if (!raw || raw === "auto") {
-    return hasBuiltArspinvAddon(repoRoot) ? "ts" : "python";
-  }
+  if (raw === "ts" || !raw || raw === "auto") return "ts";
   throw new Error(`Unsupported AR_SEARCH_ENGINE='${raw}'; expected 'auto', 'ts', or 'python'.`);
 }
 

@@ -334,4 +334,10 @@ export interface PreDeliveryEvaluatorResult {
     cacheWriteTokens: number;
     outputTokens: number;
   };
+  usageTurns?: Array<{
+    inputTokens: number;
+    cacheReadTokens: number;
+    cacheWriteTokens: number;
+    outputTokens: number;
+  }>;
 }

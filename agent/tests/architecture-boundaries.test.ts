@@ -692,3 +692,70 @@ test("[Arch-Boundary-9] Phase 3 dense modules & Phase 4 UI/RSI adapters uphold z
     "src/adapters must route through ingest/primitives/l3-agent-runner rather than retrieval/llm/eval internals",
   );
 });
+
+test("[Arch-Boundary-10] src/wiki remains Harness-free, LLM-free, Evolution-free, Ingest-free, and internally acyclic", () => {
+  const agentRoot = path.resolve(import.meta.dirname, "..");
+  const wikiDir = path.join(agentRoot, "src", "wiki");
+  const wikiFiles = walkTsFiles(wikiDir);
+  assert.ok(wikiFiles.length >= 10, `expected >= 10 .ts files in src/wiki/, got ${wikiFiles.length}`);
+
+  const edges = collectDomainEdges(agentRoot);
+  const forbidden = [
+    "src/harness",
+    "src/llm",
+    "src/evolution",
+    "src/ingest",
+    "src/adapters",
+    "src/primitives",
+    "src/search",
+    ".pi",
+    "eval",
+    "scripts",
+    "bin",
+  ];
+  assert.deepEqual(
+    findForbidden(edges, "src/wiki", forbidden),
+    [],
+    "src/wiki must stay free of harness, llm, evolution, ingest, adapters, primitives, search, pi, eval, scripts, and bin imports",
+  );
+
+  const adj = new Map<string, string[]>();
+  const importPattern = /(?:^|\n)\s*(?:import|export)\s+(?:type\s+)?(?:[^"'`\n]*?\s+from\s+)?["'](\.[^"'\n]+)["']/g;
+  for (const absFile of wikiFiles) {
+    const rel = path.relative(wikiDir, absFile);
+    const content = fs.readFileSync(absFile, "utf8")
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/^\s*\/\/.*$/gm, "");
+    const targets: string[] = [];
+    for (const m of content.matchAll(importPattern)) {
+      const resolvedAbs = path.resolve(path.dirname(absFile), m[1]!);
+      if (resolvedAbs.startsWith(wikiDir + path.sep)) {
+        targets.push(path.relative(wikiDir, resolvedAbs));
+      }
+    }
+    adj.set(rel, targets);
+  }
+
+  const state = new Map<string, "visiting" | "done">();
+  const stack: string[] = [];
+  const cycles: string[] = [];
+  const dfs = (node: string): void => {
+    state.set(node, "visiting");
+    stack.push(node);
+    for (const nxt of adj.get(node) ?? []) {
+      const st = state.get(nxt);
+      if (st === "visiting") {
+        const idx = stack.indexOf(nxt);
+        cycles.push([...stack.slice(idx), nxt].join(" -> "));
+      } else if (!st) {
+        dfs(nxt);
+      }
+    }
+    stack.pop();
+    state.set(node, "done");
+  };
+  for (const node of adj.keys()) {
+    if (!state.has(node)) dfs(node);
+  }
+  assert.deepEqual(cycles, [], `internal cycle detected inside src/wiki/: ${cycles.join("; ")}`);
+});

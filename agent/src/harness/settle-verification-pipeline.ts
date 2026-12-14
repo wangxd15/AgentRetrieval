@@ -1042,7 +1042,7 @@ export async function handleBeforeSettle(
           ...(verifierTools ? { verifierTools } : {}),
           ...(bestEffortMode ? { answerableOnly: true } : {}),
         });
-        ctx.recordAuxiliaryUsage(evalRes.usage);
+        ctx.recordAuxiliaryUsage(evalRes.usage, evalRes.usageTurns);
         if (evalRes.parseFallback) {
           ctx.telemetry.preDeliveryParseFallbacks =
             (ctx.telemetry.preDeliveryParseFallbacks ?? 0) + 1;

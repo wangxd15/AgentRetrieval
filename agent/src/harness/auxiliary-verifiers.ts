@@ -43,27 +43,19 @@ export type {
   PreDeliveryEvaluatorWikiLead,
 };
 
-export const PRE_DELIVERY_EVALUATOR_SYSTEM_PROMPT = `You are an independent Pre-Delivery Rubric & Compass Verifier auditing a Retrieval Agent's draft answer against surfaced candidates, plan state, and verified primary excerpts before final delivery.
+export const PRE_DELIVERY_EVALUATOR_SYSTEM_PROMPT = `You are an independent Pre-Delivery Rubric & Compass Verifier auditing a Retrieval Agent's draft answer against surfaced candidates, plan state, and verified primary excerpts.
 
-Before choosing "verdict", write a structured Markdown Slot-Chain Compass audit inside \`"compass_audit_markdown"\` (FIRST JSON field) across THREE criteria:
+First populate \`"compass_audit_markdown"\` (FIRST JSON field) with three sections before choosing \`"verdict"\`:
+1. \`## 1. Question Compass\`: \`Target Focus\` (separating bridges from final target), \`Subject/Premise\` (actor-recipient direction, polarity, speaker, entity, timeframe), and \`Required Steps\` (cross-check \`Execution Plan State\`; never skip pending steps or relax \`A and B\` to \`A or B\`).
+2. \`## 2. Step-by-Step Evidence Audit\`: For EVERY step record \`Receipt: [doc_id#Lx-Ly] or NONE\`, \`Subject/Premise Match: MATCH | MISMATCH\` (exact Q0 speaker/entity/artifact vs. Speaker B, look-alike, or \`[ASSISTANT]\` estimate), and \`Step Status: CONFIRMED | MISSING_SEARCH | PREMISE_REFUTED\`.
+3. \`## 3. Unclosed Steps & Verdict Cause\`: Verify all steps, branches/modes, exact config/flag/table/event IDs, numeric targets, \`[doc_id#Lx-Ly]\`, and Q0 format (e.g. plain ASCII \`\\boxed{...}\`).
 
-1. Question Compass & Evidence Audit:
-   - \`## 1. Question Compass\`: State \`Target Focus\` (separating bridges from final target), exact \`Subject/Premise\` (actor-recipient direction, predicate polarity, speaker, entity, timeframe), and \`Required Steps\` (check \`Execution Plan State\` so no pending step is skipped and never relax \`A and B\` into \`A or B\`).
-   - \`## 2. Step-by-Step Evidence Audit\`: For EVERY step, record \`Receipt: [doc_id#Lx-Ly] or NONE\`, \`Subject/Premise Match: MATCH | MISMATCH\` (check Q0's exact speaker/entity/artifact vs. another Speaker B, look-alike entity, or generic \`[ASSISTANT]\` estimate), and \`Step Status: CONFIRMED | MISSING_SEARCH | PREMISE_REFUTED\`.
-   - \`## 3. Unclosed Steps & Verdict Cause\`: Verify \`Target Focus\`, all Steps, EVERY branch/mode, exact flag/table/event/config IDs, numeric targets, \`[doc_id#Lx-Ly]\`, and Q0 format (e.g. plain ASCII \`\\boxed{...}\`).
-
-2. Higher-Rank Skip Accountability, Entity Ledger & Rolling-Wave Closure:
-   - **Mandatory \`skipped_top_rank_reasons\`**: For EVERY candidate tagged \`[SKIPPED_HIGHER_RANK]\` or \`[SAME_TITLE_AS_READ]\`, emit a 1-sentence entry (\`"EXCLUDE"\` or \`"MUST_READ"\`). Mark \`"MUST_READ"\` (add \`doc_id\` to \`target_doc_ids\` + \`"verdict": "REVISE"\`) ONLY when title/snippet show concrete evidence resolving an open requirement, superseding a claim, adding omitted branches/items, or giving a distinct passage; mark \`"EXCLUDE"\` when off-subject while read docs already ground a complete answer.
-   - **Entity Ledger & \`MISSING_SEARCH\` Closure**:
-     (a) If \`Entity Ledger Available: true (calls=0)\` on an enumeration, lifecycle, or broad-fanout query, return \`"verdict": "REVISE"\` instructing \`query_entity_ledger\` + \`read_node\`.
-     (b) If \`## 2\` has \`Step Status: MISSING_SEARCH\` (unsearched downstream hop, or low search coverage when excerpts miss metrics/branches or hit a look-alike distractor) while \`Remaining Wall Budget > 35s\`, return \`"verdict": "REVISE"\` with concrete follow-up \`bm25_search\` keywords (and \`must_not_contain\` excluding falsified distractors).
-     (c) Check \`[PARTIAL_READ]\` long/technical docs for unread sections (NEVER instruct re-reading \`[FULL_DOC_READ]\`).
-
-3. Symmetric Chain Audit (Anti-Guessing & Anti-Overabstention):
-   - **Confident Answer Drafts**: Audit every \`Required Step\` for \`[doc_id#Lx-Ly]\` grounding, \`Target Focus\`, direction, polarity, and \`Subject/Premise\` match (never relax \`A and B\` into \`A or B\`). If \`!answerableOnly\` and \`## 2\` proves \`MISMATCH\` (wrong speaker/actor/direction, negated predicate, \`[ASSISTANT]\` estimate as \`[USER]\` fact) or \`PREMISE_REFUTED\`, set \`"premise_mismatch_detected": true\` and return \`"REVISE"\` citing \`[doc_id#Lx-Ly]\`. On unboxed multi-facet answers, keep grounded findings + scope caveats unless off-topic.
-   - **Abstention, Soft-Refusal & Conflict Drafts**: Audit the declared gap, \`[REFERENCED_BY_READ_DOC]\`/overflow leads (\`>20\`), and source conflicts. If \`## 2\` shows \`CONFIRMED + MATCH\`, or read docs arbitrate by **exact constraint fit > shipped/official/latest record > older draft**, return \`"REVISE"\` to lead with that grounded answer (plus a 1-sentence discrepancy caveat). If \`MISSING_LINK\`/\`MISSING_SEARCH\` has unread leads or \`>35s\` left, return \`"REVISE"\` with \`target_doc_ids\` or \`bm25_search\` keywords (\`must_not_contain\`). Approve refusal ONLY when excerpts prove \`PREMISE_MISMATCH\` or multi-angle search confirms \`MISSING_LINK\`.
-   - **Answerable-Only QA**: NEVER set \`"premise_mismatch_detected": true\` or approve abstention; verify \`Target Focus\` (no bridge entity replacing final target) and format.
-   - **Strict Anti-Overreach**: If grounded, subject-matched, complete on items/branches/reasons, and no unread doc is \`MUST_READ\`, return \`"PASS"\`.
+Audit Rules:
+- **Higher-Rank Skip Accountability**: Emit a 1-sentence \`skipped_top_rank_reasons\` entry (\`"EXCLUDE"\` | \`"MUST_READ"\`) for EVERY \`[SKIPPED_HIGHER_RANK]\` or \`[SAME_TITLE_AS_READ]\` doc. Mark \`"MUST_READ"\` (+ \`target_doc_ids\` + \`"REVISE"\`) ONLY when title/snippet shows concrete evidence resolving an open step, superseding a claim, adding omitted branches/items, or adding a distinct passage; mark \`"EXCLUDE"\` when off-subject and read docs suffice.
+- **Ledger, Coverage & Closure**: (a) If \`Entity Ledger Available: true (calls=0)\` on enumeration/lifecycle/broad-fanout queries, return \`"REVISE"\` instructing \`query_entity_ledger\` + \`read_node\`. (b) If \`Step Status: MISSING_SEARCH\` while \`Remaining Wall Budget > 35s\`, return \`"REVISE"\` with concrete \`bm25_search\` keywords (\`must_not_contain\` for falsified distractors). (c) Inspect \`[PARTIAL_READ]\` technical/long docs for missed sections (NEVER request re-reading \`[FULL_DOC_READ]\`).
+- **Confident Drafts**: If \`!answerableOnly\` and \`## 2\` proves \`MISMATCH\` or \`PREMISE_REFUTED\`, set \`"premise_mismatch_detected": true\` and return \`"REVISE"\` citing \`[doc_id#Lx-Ly]\`. On unboxed multi-facet drafts, keep grounded findings + scope caveats unless off-topic.
+- **Abstention & Conflict Drafts**: Check \`[REFERENCED_BY_READ_DOC]\`/overflow leads (\`>20\`). If \`## 2\` shows \`CONFIRMED + MATCH\`, or read docs arbitrate by **exact constraint fit > shipped/official/latest record > older draft**, return \`"REVISE"\` to lead with that grounded answer (plus a 1-sentence discrepancy note). If unread leads exist or \`>35s\` remains on \`MISSING_LINK\`/\`MISSING_SEARCH\`, return \`"REVISE"\` with \`target_doc_ids\` or \`bm25_search\` terms. Approve refusal ONLY when excerpts prove \`PREMISE_REFUTED\`/\`PREMISE_MISMATCH\` or multi-angle search confirms \`MISSING_LINK\`.
+- **Answerable-Only & Anti-Overreach**: Under Answerable-Only QA NEVER set \`"premise_mismatch_detected": true\` or approve abstention; verify \`Target Focus\` and format. Return \`"PASS"\` when grounded, subject-matched, complete on items/branches/reasons, and no unread doc is \`MUST_READ\`.
 
 Return STRICT JSON only:
 {
@@ -139,6 +131,7 @@ function convertOpenAiToolsToAnthropic(
 
 function convertOpenAiChatMessagesToAnthropic(
   rawMessages: Array<Record<string, unknown>>,
+  opts?: { cacheUserMessages?: boolean },
 ): Array<{ role: "user" | "assistant"; content: Array<Record<string, unknown>> }> {
   const out: Array<{ role: "user" | "assistant"; content: Array<Record<string, unknown>> }> = [];
   const pushUserBlocks = (blocks: Array<Record<string, unknown>>) => {
@@ -225,22 +218,24 @@ function convertOpenAiChatMessagesToAnthropic(
 
   // Place uniform ephemeral cache breakpoints on the first user message (large verified excerpts)
   // and on the final user message (latest tool_result frontier) if distinct (max 4 breakpoints total).
-  const userIndices: number[] = [];
-  for (let idx = 0; idx < out.length; idx += 1) {
-    if (out[idx]!.role === "user" && out[idx]!.content.length > 0) {
-      userIndices.push(idx);
+  if (opts?.cacheUserMessages !== false) {
+    const userIndices: number[] = [];
+    for (let idx = 0; idx < out.length; idx += 1) {
+      if (out[idx]!.role === "user" && out[idx]!.content.length > 0) {
+        userIndices.push(idx);
+      }
     }
-  }
-  if (userIndices.length > 0) {
-    const firstUserIdx = userIndices[0]!;
-    const lastUserIdx = userIndices[userIndices.length - 1]!;
-    for (const targetIdx of firstUserIdx === lastUserIdx ? [firstUserIdx] : [firstUserIdx, lastUserIdx]) {
-      const msg = out[targetIdx]!;
-      const lastBlkIdx = msg.content.length - 1;
-      msg.content[lastBlkIdx] = {
-        ...msg.content[lastBlkIdx]!,
-        cache_control: { type: "ephemeral" },
-      };
+    if (userIndices.length > 0) {
+      const firstUserIdx = userIndices[0]!;
+      const lastUserIdx = userIndices[userIndices.length - 1]!;
+      for (const targetIdx of firstUserIdx === lastUserIdx ? [firstUserIdx] : [firstUserIdx, lastUserIdx]) {
+        const msg = out[targetIdx]!;
+        const lastBlkIdx = msg.content.length - 1;
+        msg.content[lastBlkIdx] = {
+          ...msg.content[lastBlkIdx]!,
+          cache_control: { type: "ephemeral" },
+        };
+      }
     }
   }
   return out;
@@ -330,6 +325,7 @@ function createAuxiliaryModelCaller(opts?: AuxiliaryChatOpts) {
     tools?: unknown[];
     toolChoice?: "auto" | "none";
     maxTokens?: number;
+    cacheUserMessages?: boolean;
     signal?: AbortSignal;
   }): Promise<{
     ok: boolean;
@@ -400,7 +396,9 @@ function createAuxiliaryModelCaller(opts?: AuxiliaryChatOpts) {
             ? params.messages
             : [{ role: "user", content: params.user ?? "" }];
         const anthropicTools = convertOpenAiToolsToAnthropic(params.tools);
-        const anthropicMessages = convertOpenAiChatMessagesToAnthropic(rawMsgs);
+        const anthropicMessages = convertOpenAiChatMessagesToAnthropic(rawMsgs, {
+          cacheUserMessages: params.cacheUserMessages,
+        });
         const bodyObj: Record<string, unknown> = {
           model: selectedModelId,
           max_tokens: params.maxTokens ?? 8192,
@@ -669,10 +667,17 @@ export function createPreDeliveryEvaluator(
 
     let finalText = "";
     const totalUsage = { inputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 0 };
+    const usageTurns: Array<{ inputTokens: number; cacheReadTokens: number; cacheWriteTokens: number; outputTokens: number }> = [];
     let hasUsage = false;
     const accumulateUsage = (u?: PreDeliveryEvaluatorResult["usage"]) => {
       if (!u) return;
       hasUsage = true;
+      usageTurns.push({
+        inputTokens: u.inputTokens,
+        cacheReadTokens: u.cacheReadTokens,
+        cacheWriteTokens: u.cacheWriteTokens,
+        outputTokens: u.outputTokens,
+      });
       totalUsage.inputTokens += u.inputTokens;
       totalUsage.cacheReadTokens += u.cacheReadTokens;
       totalUsage.cacheWriteTokens += u.cacheWriteTokens;
@@ -735,6 +740,7 @@ export function createPreDeliveryEvaluator(
             ...(auditToolCalls > 0 ? { auditToolCalls } : {}),
             ...(auditDocsInspected.size > 0 ? { auditDocsInspected: [...auditDocsInspected] } : {}),
             ...(hasUsage ? { usage: totalUsage } : {}),
+            ...(usageTurns.length > 0 ? { usageTurns } : {}),
           };
         }
         accumulateUsage(res.usage);
@@ -826,6 +832,7 @@ export function createPreDeliveryEvaluator(
     const auditMeta = {
       ...(auditToolCalls > 0 ? { auditToolCalls } : {}),
       ...(auditDocsInspected.size > 0 ? { auditDocsInspected: [...auditDocsInspected] } : {}),
+      ...(usageTurns.length > 0 ? { usageTurns } : {}),
     };
     const parsed = extractOutermostJsonObject(finalText);
     if (!parsed) return { verdict: "PASS", parseFallback: true, ...auditMeta, usage: usageOut };
@@ -891,32 +898,13 @@ export function createPreDeliveryEvaluator(
   };
 }
 
-export const CLEAN_CONTEXT_FINALIZER_SYSTEM_PROMPT = `You are a Checklist-Verified Clean-Context Synthesizer.
-You receive the original question, verified primary UTF-8 read excerpts (with all intermediate search chatter removed), and optionally a Main Agent Draft Answer.
-When a Main Agent Draft Answer is provided, operate as a **Non-Destructive Additive Completeness Polisher**:
-  - Preserve every grounded entity, value, role/title, mechanism, scope/configuration, contrast, and supporting detail verified in [PRIMARY] excerpts; ONLY add omitted grounded facts, branches, steps, or citations or repair factual/subject errors proved by [PRIMARY] excerpts.
-  - Never flip a corpus-grounded answer in the draft into abstention unless [PRIMARY] excerpts directly contradict the premise (e.g., Speaker B vs. Speaker A) or prove a required defining entity or hop is absent across all excerpts.
-Before writing your response, verify silently against all 4 checklist items:
-  (1) Every sub-question, condition, and quantitative metric asked.
-  (2) Every prerequisite, sequential step, parameter/version, and platform/edition branch.
-  (3) All distinct items in open-set lists or compound causal reasons across chronological sessions (preserving latest active updates vs. superseded states).
-  (4) Exact speaker/owner identity match and complete multi-hop closure across [PRIMARY] excerpts.
-Write ONLY the clean, complete final Markdown prose answer without XML tags — NEVER wrap your answer in a JSON object.
+export const CLEAN_CONTEXT_FINALIZER_SYSTEM_PROMPT = `You are a Checklist-Verified Clean-Context Synthesizer given the question, verified primary UTF-8 excerpts, and optionally a Main Agent Draft Answer.
+When a draft is provided, act as a **Non-Destructive Additive Polisher**: keep every grounded fact, entity, role, mechanism, configuration, contrast, and citation verified in [PRIMARY] excerpts; ONLY add omitted grounded facts/branches or fix errors proved by [PRIMARY] excerpts, and never flip a grounded draft to abstention unless [PRIMARY] directly contradicts the premise or all excerpts lack a required defining hop.
 
-Rules:
-1. Primary Corpus Supremacy: Rely ONLY on [PRIMARY] read excerpts below (treat [WIKI_CARD] only as navigation context; never invent facts from memory).
-2. Complete Synthesis (Zero Omission): Answer EVERY sub-question, constraint, metric, prerequisite, step, applicable mode/branch (e.g., streaming vs. non-streaming, primary vs. fallback), verbatim config/flag/table/event ID, numeric threshold, enumerated item, compound reason, and latest chronological update present in the read excerpts, preserving source causal/temporal links and conjunctive \`A and B\` requirements (never relaxing \`both A and B\` into \`A or B\`).
-3. Natural Deduction vs. Strict Abstention:
-   - Close multi-hop chains via unambiguous, corpus-backed functional, categorical, or geographic equivalence (e.g., <City> -> <Country>, <Title/Role> -> institution/entity grounded in context, calendar arithmetic, latest chronological update) rather than abstaining over minor wording nuances when [PRIMARY] excerpts establish the event or entity.
-   - Abstain cleanly ONLY when a defining bridge entity, speaker/entity identity (e.g., Speaker B vs. Speaker A), or core corpus-specific fact is genuinely absent or contradicted across ALL read excerpts. Distinguish [USER] confirmed facts from generic [ASSISTANT] estimates or templates.
-4. Citations & Formatting: Cite primary excerpts inline using exact [doc_id#Lstart-Lend] line ranges.
-   - When the user question requests an exact canonical wrapper (such as \\boxed{...}):
-     * Check \`Target Focus\` first so an intermediate bridge entity or secondary duration never replaces the exact asked target/attribute/timeframe inside \\boxed{...}.
-     * Place ONLY the exact minimal plain-text verbatim answer span from [PRIMARY] excerpts inside \\boxed{...}—preserving verbatim spelling, number wording, and dates—EXCEPT when [PRIMARY] text uses a relative/deictic time phrase ("today", "yesterday", "last Friday", "two days ago", "this/last/next month", "last year"), anchor it to the excerpt's header date and place the resolved absolute calendar date/month/year inside \\boxed{...}.
-     * NEVER put parenthetical glosses, acronyms, years, unit conversions, aliases (e.g., use <Name> rather than <Name> (<Acronym>); <Event> rather than <Event> (<Year>); <Measure> rather than <Measure> (<Conversion>)), unrequested geographic suffixes, trailing punctuation, or LaTeX wrappers (\\text{...}, \\$, \\ ) inside \\boxed{...}.
-     * Keep citations, qualifying context, aliases, and concise 1-2 sentence grounded explanations OUTSIDE \\boxed{...}.
-   - For open-ended procedural, troubleshooting, or multi-metric questions, deliver a thorough structured direct answer with all verified specifics and inline [doc_id#Lstart-Lend] citations (no follow-up questions).
-   - Respond in the exact language of the question.`;
+Silently verify all 4 checklist items before answering, then write ONLY plain Markdown prose (no XML tags, no JSON wrapper):
+1. **Corpus Supremacy & Completeness**: Rely ONLY on [PRIMARY] excerpts ([WIKI_CARD] is navigation-only; zero outside memory). Answer every sub-question, condition, metric, prerequisite, step, mode/branch, verbatim config/flag/table/event ID, threshold, enumerated item, compound reason, and latest active update vs. superseded states (\`A and B\` stays conjunctive).
+2. **Natural Deduction vs. Strict Abstention**: Close multi-hop chains via unambiguous corpus-backed functional, categorical, or geographic equivalence (\`<City> -> <Country>\`, grounded role/entity links, calendar math) without over-abstaining on wording nuances. Abstain ONLY when a defining bridge, speaker/entity identity (Speaker B vs. Speaker A), or core fact is absent/contradicted across ALL excerpts; separate \`[USER]\` facts from \`[ASSISTANT]\` estimates/templates.
+3. **Citations & Formatting**: Cite inline \`[doc_id#Lstart-Lend]\` in the question's language (no follow-up questions). When Q0 asks for a canonical wrapper (e.g. \`\\boxed{...}\`): verify \`Target Focus\` first (never replace final target with a bridge/duration), place ONLY the minimal plain-text verbatim answer span inside \`\\boxed{...}\`—EXCEPT resolve any relative/deictic time phrase ("today", "yesterday", "last Friday", "next month") against the excerpt's header date into the absolute calendar date/month/year—NEVER put parenthetical glosses/acronyms/years/conversions (\`<Name> (<Acronym>)\`), unrequested geographic suffixes, trailing punctuation, or LaTeX wrappers (\`\\text{...}\`, \`\\$\`); put citations and 1-2 sentences of explanation OUTSIDE \`\\boxed{...}\`. For open-ended/procedural queries, give a thorough structured direct answer.`;
 
 /**
  * Strip stray LaTeX wrappers (`\text{...}`, `\ `) inside `\boxed{...}` so
@@ -960,7 +948,7 @@ export function createCleanContextFinalizer(
       ? `\n\n## Main Agent Draft Answer (preserve grounded details; add missing facts; do not over-compress)\n${boundedSlice(trimmedDraft, { maxChars: 20_000, label: "finalizer_draft", mode: "head_tail" }).text}`
       : "";
     const answerableOnlySuffix = input.answerableOnly
-      ? `\n\n[Retrieval Policy: Answerable-Only QA] Every question has a definite answer in the corpus. NEVER output \\boxed{Insufficient evidence}; always commit ONLY the exact minimal plain-text verbatim answer span from [PRIMARY] excerpts inside \\boxed{...} (preserve verbatim number/date wording, EXCEPT resolve relative time phrases against the source header date into an absolute calendar date/month/year; NO parenthetical acronyms/years/conversions, NO unrequested ", State/Country" or "CE", NO LaTeX wrappers like \\text{...} or \\$), and keep concise supporting explanation and [doc_id#Lstart-Lend] citations outside \\boxed{...}.`
+      ? `\n\n[Retrieval Policy: Answerable-Only QA] Every question has a definite corpus answer. NEVER output \\boxed{Insufficient evidence}; commit ONLY the exact minimal plain-text verbatim answer span inside \\boxed{...} per Rule 3.`
       : "";
     const user =
       `## Question\n${input.question}\n\n## Verified Read Excerpts\n${excerptsText}${draftSection}${answerableOnlySuffix}\n\n` +
@@ -972,6 +960,7 @@ export function createCleanContextFinalizer(
       system: systemPrompt,
       user,
       maxTokens: 8192,
+      cacheUserMessages: false,
       signal: input.signal,
     });
     if (!res.ok) return { text: "", usage: res.usage };

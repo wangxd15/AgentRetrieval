@@ -384,6 +384,10 @@ test("createPreDeliveryEvaluator & createCleanContextFinalizer use Anthropic /v1
     assert.equal(pdeRes.auditToolCalls, 1);
     assert.equal(pdeRes.usage?.cacheReadTokens, 3200);
     assert.equal(pdeRes.usage?.cacheWriteTokens, 3290);
+    assert.equal(pdeRes.usageTurns?.length, 2, "PDE must emit per-round usageTurns instead of 1 summed entry");
+    assert.equal(pdeRes.usageTurns?.[0]?.cacheWriteTokens, 3200);
+    assert.equal(pdeRes.usageTurns?.[1]?.cacheWriteTokens, 90);
+    assert.equal(pdeRes.usageTurns?.[1]?.cacheReadTokens, 3200);
 
     const cf = createCleanContextFinalizer({
       modelId: "claude-haiku-5-5",
@@ -408,6 +412,10 @@ test("createPreDeliveryEvaluator & createCleanContextFinalizer use Anthropic /v1
       assert.equal(r.body.output_config?.effort, "medium");
       assert.deepEqual(r.body.system?.[0]?.cache_control, { type: "ephemeral" });
     }
+    // 1-shot CleanContextFinalizer must omit user cache_control while retaining system[0].cache_control
+    const cfReq = seenRequests[2]!;
+    const cfFirstUser = cfReq.body.messages[0];
+    assert.equal(cfFirstUser.content[cfFirstUser.content.length - 1].cache_control, undefined);
     // PDE round 2 must carry cache_control on tools[-1], first user[-1], and final tool_result[-1]
     const pdeRound2 = seenRequests[1]!;
     assert.deepEqual(pdeRound2.body.tools[pdeRound2.body.tools.length - 1].cache_control, {

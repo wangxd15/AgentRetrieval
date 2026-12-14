@@ -33,25 +33,24 @@ export function buildBm25SearchToolMetadata(ctx: HarnessSessionContext) {
       ? "Supply reason first, optional hard_scope_filter and ranking_boost_terms, and 1..6 sub_queries with strict-to-loose conditions."
       : "Supply reason first, optional hard_scope_filter and ranking_boost_terms, and 1..6 sub_queries pairing LogicalRAG CNF active_hop_window_logic.must_cooccur_groups with a broad fallback condition.",
     promptGuidelines: [
-      "Keep `qi_text`/`lexical_chunk_query` clean (keywords/entities only, NO 'Find docs mentioning...', omit filler prepositions like 'under'/'within'); put intent in `reason`.",
-      "Pass global Q0' terms in `ranking_boost_terms` (soft boost only) so Hop-2 bridge documents are never excluded.",
+      "Keep `qi_text`/`lexical_chunk_query` keywords-only (put prose intent in `reason`); pass Q0 terms in `ranking_boost_terms`.",
       ...(ctx.disableLocalWindow
         ? [
-            "Pair strict-to-loose conditions with `title_terms`/`must_not_contain` (which accepts both falsified distractor entity names and `doc_id`s to exclude look-alike docs on follow-up searches) when terms may be polysemous or jargon-encoded.",
+            "Pair strict-to-loose conditions with `title_terms`/`must_not_contain` (distractor names or `doc_id`s); use `LOOSE_REGEX` `ripgrep_pattern` for exact literals/IDs.",
           ]
         : [
-            "On noisy large corpora, entity-less prompts, or multi-constraint intersections, pass `active_hop_window_logic` using CNF `must_cooccur_groups` (`[[syn1..15], [syn2..15], ...]`): split into 2-3 orthogonal facets and expand EACH group into 5-15 synonyms, jargon, abbreviations, or regexes (plus `must_exclude` for falsified distractors), paired with a broad no-window fallback condition in the same `bm25_search` call. Inspect `[LocalWindow Explain]` counts to tighten saturated groups or widen 0-hit groups.",
+            "For multi-constraint/jargon queries, pair LogicalRAG CNF `must_cooccur_groups` (`[[syn1..15], [syn2..15], ...]`) with a broad fallback condition.",
           ]),
       ...(ctx.inlineSearchPreviewHits === 0
         ? [
-            "When `bm25_search` returns `search_results/srch_<N>.md`, inspect it on demand via `read(path=\"search_results/srch_<N>.md\", offset=1, limit=180)` to examine Section 1 (Entity Wiki/Disambiguation leads) and Section 2 (Distinct Candidate Documents Overview + ranked BM25/KWIC previews); call `read_node` on relevant `wiki_*` timelines AND all relevant distinct raw documents before concluding; use `LOOSE_REGEX` `ripgrep_pattern` for exact identifiers or regex patterns.",
+            "Inspect `search_results/srch_<N>.md` via `read(..., offset=1, limit=180)` then `read_node` on relevant `wiki_*` leads and distinct primary docs.",
           ]
         : [
-            `When \`bm25_search\` returns inline Top-${ctx.inlineSearchPreviewHits} Batch Previews, read them directly from the tool output (do NOT call \`read(search_results/srch_<N>.md)\` for ranks #1..#${ctx.inlineSearchPreviewHits}); jointly pick relevant \`wiki_*\` cards and raw docs and ${
+            `Inspect inline Top-${ctx.inlineSearchPreviewHits} previews directly (skip \`read(srch_<N>.md)\` unless checking >#${ctx.inlineSearchPreviewHits}); ${
               ctx.readBatchSize === 1
-                ? "read 1 doc per turn via `read_node`"
-                : `batch-call \`read_node\` in parallel (up to ${effBatchCap} docs per turn)`
-            }. Only call \`read(search_results/srch_<N>.md)\` if exploring overflow ranks >#${ctx.inlineSearchPreviewHits}; use \`LOOSE_REGEX\` \`ripgrep_pattern\` for exact identifiers.`,
+                ? "read top relevant doc via `read_node`"
+                : `batch-call \`read_node\` (up to ${effBatchCap} docs/turn)`
+            }.`,
           ]),
     ],
     parameters: ctx.disableLocalWindow ? Bm25SearchToolNoLwInputSchema : Bm25SearchToolInputSchema,
@@ -716,6 +715,12 @@ export async function executeBm25SearchTool(
         ? ` | section=${h.section_id}${cleanHeading && cleanHeading !== d.title ? ` (${cleanHeading})` : ""}${extraSecs.length > 0 ? ` [+sec:${extraSecs.join(",")}]` : ""}`
         : "";
       const metaPart = d.metaBadge ? ` | Meta=[${d.metaBadge}]` : "";
+      const chunkKey = `${h.doc_id}#${h.chunk_id}`;
+      const prevBatch = ctx.previewedChunkToBatch?.get(chunkKey);
+      if (prevBatch !== undefined) {
+        return `#${d.bestRank} [Already Previewed in srch_${prevBatch}: ${h.doc_id}#${h.chunk_id} | bytes=${h.byte_range[0]}..${h.byte_range[1]}] "${d.title}"${sameTitleTag}${secPart}${metaPart}`;
+      }
+      ctx.previewedChunkToBatch?.set(chunkKey, ctx.searchBatchSeq);
       const navPart = d.navHint ? `Nav="${d.navHint}" | ` : "";
       const rawPrev = String(h.preview_snippet ?? "").replace(/\s+/g, " ").trim();
       const prevOut = rawPrev.length > 512 ? `${rawPrev.slice(0, 509)}...` : rawPrev;
@@ -771,18 +776,12 @@ export async function executeBm25SearchTool(
     const nextActionHook =
       uniqueInlineDocs.length > 0 || matchedWikiCards.length > 0
         ? [
-            "[Next Action Hook (Inline Batch Preview -> Batch Read)]",
-            `- Top-${shownDocs.length} previews are ALREADY inline above — do NOT call \`read(${bufferDisplayPath ?? "search_results/srch_N.md"})\` for #1..#${shownDocs.length}.`,
-            effBatchCap === 1
-              ? `- Sequential mode (batch=1): read the single highest-priority relevant doc (or \`wiki_*\` timeline) via \`read_node\` on this turn.`
-              : `- Jointly select ALL relevant complementary doc_ids (plus matching \`wiki_*\` leads) and issue parallel \`read_node\` calls in a SINGLE turn (up to ${effBatchCap} docs at once) to collect primary-source \`ReadReceipt\`s.`,
-            `- High-rank accountability: \`#1..#5\` (and any \`[SAME_TITLE ...]\` siblings) carry strong retrieval confidence — if reading a lower-ranked doc while skipping \`#1\` or an earlier Top-5 doc, verify from its preview why it is ruled out rather than skipping on title wording alone (when uncertain, include it in the same batch).`,
-            `- Prefer \`read_node(action="READ_SECTION_SUBTREE", doc_id=..., section_id=...)\` directly using the inline \`section=\` ID (avoid spending a turn on \`INSPECT_DOC_CARD\` when \`section=\` is already provided).`,
-            ...(effBatchCap > 1
-              ? [
-                  `- Read all distinct relevant candidate docs together in one parallel batch turn so cross-doc details, conditions, and quantitative metrics are synthesized completely without extra serial hops.`,
-                ]
-              : []),
+            `[Next Action] Top-${shownDocs.length} are inline (do NOT call \`read(${bufferDisplayPath ?? "search_results/srch_N.md"})\` for #1..#${shownDocs.length}); ${
+              effBatchCap === 1
+                ? "read top relevant doc/`wiki_*` via `read_node(READ_SECTION_SUBTREE)` using inline `section=` instead of `INSPECT_DOC_CARD`."
+                : `batch-call \`read_node(READ_SECTION_SUBTREE)\` (up to ${effBatchCap} docs at once) using inline \`section=\` instead of \`INSPECT_DOC_CARD\`.`
+            }`,
+            `- High-rank accountability: inspect \`#1..#5\` and \`[SAME_TITLE ...]\` previews before skipping any higher-rank doc.`,
           ].join("\n")
         : undefined;
 

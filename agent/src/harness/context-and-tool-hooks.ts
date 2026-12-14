@@ -29,6 +29,13 @@ export async function handleBeforeAgentStart(
   }
   ctx.resetRunState();
 
+  const cleanedSystemPrompt = event.systemPrompt
+    .replace(
+      "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+      "You are an evidence-driven local corpus retrieval agent.",
+    )
+    .replace(/<docs>[\s\S]*?<\/docs>\s*/g, "");
+
   // V0_BARE_TOOLS keeps system prompt strictly minimal (I/O contract only, zero retrieval heuristics or skills)
   if (ctx.flags.stage_preset === "V0_BARE_TOOLS") {
     const bareHeader = [
@@ -37,7 +44,7 @@ export async function handleBeforeAgentStart(
       `- Grounding & Output: Search and read document nodes before answering. Preserve any requested concise format (e.g. \\boxed{...}). If the corpus lacks supporting evidence, state that the information is not found.`,
     ].join("\n");
     return {
-      systemPrompt: `${event.systemPrompt}${bareHeader}`,
+      systemPrompt: `${cleanedSystemPrompt}${bareHeader}`,
     };
   }
 
@@ -57,56 +64,149 @@ export async function handleBeforeAgentStart(
       : []),
     ...(ctx.inlineSearchPreviewHits === 0
       ? [
-          `- Pure File-Based Progressive Disclosure (grep -> read -> read_node): \`bm25_search\` writes all matched Entity Wiki / Disambiguation navigation leads (Section 1) and Distinct Candidate Documents Overview + ranked raw hits #1..N with BM25/KWIC \`PreviewWindow\` snippets (Section 2) to \`search_results/srch_<N>.md\` and returns a compact file manifest with exact line ranges. Call \`read(path="search_results/srch_<N>.md", offset=1, limit=180)\` (paginating further if \`total_lines > 180\`) to inspect Wiki leads and candidate docs. When Section 1 lists a relevant \`wiki_entity::*\` / \`wiki_disambig::*\` card, call \`read_node(doc_id="wiki_...", action="READ_SECTION_SUBTREE")\` for its full timeline and source pointers, and ALWAYS call \`read_node(...)\` on Rank #1 plus ALL relevant distinct sessions/threads/articles (following \`next=...\` on Slack/session replies) for authoritative \`ReadReceipt\` citations.`,
+          `- Pure File-Based Progressive Disclosure (grep -> read -> read_node): Read \`search_results/srch_<N>.md\` via \`read(..., offset=1, limit=180)\` for Wiki leads and candidate hits, then call \`read_node\` on relevant \`wiki_*\` timelines, Rank #1, and complementary docs (following \`next=\` replies) for verified \`ReadReceipt\`s.`,
         ]
       : [
-          `- Inline Compact Batch Preview & ${ctx.readBatchSize === 1 ? "Sequential" : "Batch"} Read (Overrides \`AGENTS.md\` srch_N manifest rule): \`bm25_search\` ALREADY returns Section 1 Entity Wiki leads AND Top-${ctx.inlineSearchPreviewHits} deduplicated distinct-doc compact \`Preview\` cards directly inline in its output — do NOT call \`read(search_results/srch_<N>.md)\` for ranks #1..#${ctx.inlineSearchPreviewHits}. Jointly inspect all inline candidates first, verify relevant \`wiki_*\` timelines via \`read_node\`, and ${
+          `- Inline Compact Batch Preview & ${ctx.readBatchSize === 1 ? "Sequential" : "Batch"} Read: Top-${ctx.inlineSearchPreviewHits} distinct-doc Previews and \`wiki_*\` leads appear inline in \`bm25_search\` output—do NOT \`read(srch_<N>.md)\` for #1..#${ctx.inlineSearchPreviewHits} (inspect \`srch_<N>.md\` only for >#${ctx.inlineSearchPreviewHits}). Verify relevant \`wiki_*\` leads and Rank #1 plus complementary/multi-event docs via ${
             ctx.readBatchSize === 1
-              ? "read relevant primary docs sequentially via `read_node` (1 doc per turn)"
-              : `issue parallel \`read_node\` calls in a SINGLE batch turn (up to ${ctx.readBatchSize ?? 8} distinct docs per batch)`
-          } to verify Rank #1 plus ALL complementary/multi-event candidates; before skipping Rank #1..#5 or any \`[SAME_TITLE ...]\` sibling while reading lower ranks, verify its preview rules it out rather than skipping on title wording alone (or include it in the batch); inspect overflow ranks >#${ctx.inlineSearchPreviewHits} via the appended title index or \`read(path="search_results/srch_<N>.md", offset=..., limit=180)\`.`,
+              ? "sequential `read_node` calls (1 doc per turn)"
+              : `parallel \`read_node\` calls in a single batch turn (up to ${ctx.readBatchSize ?? 8} distinct docs per batch)`
+          }, checking Rank #1..#5 and \`[SAME_TITLE ...]\` previews before skipping.`,
         ]),
-    `- Search Schema Reminder: Every \`bm25_search\` sub-query requires \`qi_id\`, \`target_slot_id\`, \`qi_text\`, and \`conditions: [{ condition_id, strictness_tier: "MODERATE"|"STRICT"|"LOOSE_REGEX", lexical_chunk_query }]\` (and optional \`ripgrep_pattern\`, \`active_hop_window_logic\`, \`channel_preference: "auto"|"bm25"|"sparse"|"hybrid"\`). Optionally pass \`confirmed_facts\`, \`missing_gaps\`, and \`superseded_or_reopened\` on \`bm25_search\` to track verified findings and temporal updates cleanly without extra turns.`,
     ctx.slotGraphEnabled
       ? `- Citation, Abstention & Minor-Premise Rule: Cite ONLY \`read_node\`-verified intervals (\`[doc_id:section_id:chunk_id@start-end]\` or \`cite=[doc_id#chunk_id | bytes=start..end]\`). If a bridge document is missing, an event belongs only to another speaker/artifact, or a requested UI control does not exist, put explicit abstention inside \`\\boxed{Insufficient evidence}\` (NEVER fill broken hops from world memory!). Conversely, if the core event and entity ARE verified in primary text with only a minor date/phrasing discrepancy in Q0, put the verified factual answer in \`\\boxed{...}\` and note the exact corpus date/detail outside.`
-      : `- Citation, Pre-Delivery Rubric Check & Adaptive Synthesis: Cite verified primary documents via \`[doc_id#Lstart-Lend]\` (copied from \`doc_cite=[...]\` in \`read_node\`). Before settling, verify: (1) exact speaker/owner/container/date identity (never attribute Speaker B's action to Speaker A or substitute a surface Q0 entity for an unverified defining hop); (2) complete multi-hop search closure while budget allows, trusting corpus-backed functional equivalence; (3) all distinct verified items, branches, and compound reasons included cleanly, following any output wrapper requested in \`Q0\` with plain ASCII spacing.`,
-    ...(ctx.enableComputeHelper
-      ? [
-          `- Deterministic Calculations: Anchor relative time phrases ("next month", "last Friday", "a week ago") to the source document's header timestamp and use \`compute_helper\` (\`date_diff\`, \`date_offset\`, \`sort_events\`, \`eval_math\`) for ALL date arithmetic, chronological ordering, counting, and math calculations instead of mental math.`,
-        ]
-      : []),
+      : `- Citation & Pre-Delivery Rubric Check: Cite ONLY \`read_node\` \`[doc_id#Lstart-Lend]\` receipts; verify speaker/entity identity, complete multi-hop closure, all distinct branches/items, and exact Q0 formatting before settling.`,
   ].join("\n");
 
   return {
-    systemPrompt: `${event.systemPrompt}${header}`,
+    systemPrompt: `${cleanedSystemPrompt}${header}`,
   };
+}
+
+function estimateMessagesCharLength<TMsg>(messages: readonly TMsg[]): number {
+  let total = 0;
+  for (const m of messages) {
+    if (!m || typeof m !== "object") continue;
+    const content = (m as { content?: unknown }).content;
+    if (typeof content === "string") {
+      total += content.length;
+    } else if (Array.isArray(content)) {
+      for (const part of content) {
+        if (!part || typeof part !== "object") continue;
+        const p = part as { text?: unknown; thinking?: unknown; arguments?: unknown };
+        if (typeof p.text === "string") total += p.text.length;
+        if (typeof p.thinking === "string") total += p.thinking.length;
+        if (p.arguments !== undefined && typeof p.arguments !== "string") {
+          total += JSON.stringify(p.arguments).length;
+        }
+      }
+    }
+  }
+  return total;
 }
 
 export async function handleContext<TMsg>(
   ctx: HarnessSessionContext,
   event: { messages: TMsg[] },
 ) {
-  const READ_FOLDING_CONTEXT_CHAR_THRESHOLD = 320_000;
-  let totalMessageChars = 0;
-  for (const m of event.messages) {
-    if (!m || typeof m !== "object") continue;
-    const content = (m as { content?: unknown }).content;
-    if (typeof content === "string") {
-      totalMessageChars += content.length;
-    } else if (Array.isArray(content)) {
-      for (const part of content) {
-        if (part && typeof part === "object" && typeof (part as { text?: unknown }).text === "string") {
-          totalMessageChars += ((part as { text: string }).text).length;
+  const enableEvidencePruning =
+    ctx.flags.enable_jev_compaction && ctx.ledger.turnCount >= ctx.compactEveryNTurns;
+
+  if (ctx.preservePrefixCache) {
+    const SEARCH_EPOCH_TOKEN_THRESHOLD = 72_000;
+    const SEARCH_EPOCH_CHAR_THRESHOLD = 200_000;
+    const EMERGENCY_READ_FOLD_CHAR_THRESHOLD = 480_000;
+
+    // Step A: Deterministic prefix replay of previously frozen folds (100% cache-stable across turns)
+    let anyReplayed = false;
+    const workingMessages: TMsg[] = event.messages.map((m, idx) => {
+      const frozenText = ctx.foldedMessageOverrides?.get(idx);
+      if (frozenText === undefined || !m || typeof m !== "object") {
+        return m;
+      }
+      const msgObj = m as { role?: unknown };
+      if (msgObj.role !== "toolResult") {
+        return m;
+      }
+      anyReplayed = true;
+      return {
+        ...msgObj,
+        content: [{ type: "text", text: frozenText }],
+      } as TMsg;
+    });
+
+    // Step B: Check whether post-replay context warrants a new discrete search-only (or emergency OOM) epoch
+    const postReplayChars = estimateMessagesCharLength(workingMessages);
+    const lastMainTokens = ctx.lastMainTurnInputTokens ?? 0;
+    const isNewEpochTurn = ctx.ledger.turnCount > (ctx.lastFoldEpochTurn ?? -1);
+    const triggerSearchEpoch =
+      (lastMainTokens >= SEARCH_EPOCH_TOKEN_THRESHOLD && isNewEpochTurn) ||
+      postReplayChars > SEARCH_EPOCH_CHAR_THRESHOLD;
+    const triggerEmergencyReadEpoch = postReplayChars > EMERGENCY_READ_FOLD_CHAR_THRESHOLD;
+    const hasSkills = ctx.ledger.getMaterializedSkills().size > 0;
+
+    if (!enableEvidencePruning && !triggerSearchEpoch && !triggerEmergencyReadEpoch && !hasSkills) {
+      return anyReplayed ? { messages: workingMessages } : undefined;
+    }
+
+    const effectiveReadFoldingThreshold = triggerEmergencyReadEpoch
+      ? Math.min(EMERGENCY_READ_FOLD_CHAR_THRESHOLD, Math.max(1, Math.floor(postReplayChars * 0.85)))
+      : undefined;
+
+    const compacted = compactContextMessages(workingMessages, ctx.ledger, {
+      preserveRecentMessages: 6,
+      enableJevPruning: enableEvidencePruning,
+      enableSearchFolding: triggerSearchEpoch || triggerEmergencyReadEpoch,
+      enableSkillFolding: true,
+      ...(effectiveReadFoldingThreshold !== undefined
+        ? { maxContextCharsForReadFolding: effectiveReadFoldingThreshold }
+        : {}),
+    });
+
+    let anyNewlyFolded = false;
+    let searchFolded = false;
+    let readNodeFolded = false;
+    let nonReadChanged = false;
+    for (let idx = 0; idx < compacted.length; idx += 1) {
+      if (compacted[idx] !== workingMessages[idx]) {
+        anyNewlyFolded = true;
+        const origToolName = (workingMessages[idx] as { toolName?: string } | undefined)?.toolName;
+        if (origToolName === "bm25_search") searchFolded = true;
+        else if (origToolName === "read_node") readNodeFolded = true;
+        if (origToolName !== "read" && origToolName !== "bm25_search") {
+          nonReadChanged = true;
+        }
+        const compactedObj = compacted[idx] as
+          | { role?: unknown; content?: Array<{ type?: string; text?: unknown }> }
+          | undefined;
+        if (
+          compactedObj?.role === "toolResult" &&
+          typeof compactedObj.content?.[0]?.text === "string"
+        ) {
+          ctx.foldedMessageOverrides?.set(idx, compactedObj.content[0].text);
         }
       }
     }
+
+    if (!anyNewlyFolded) {
+      return anyReplayed ? { messages: workingMessages } : undefined;
+    }
+    ctx.lastFoldEpochTurn = ctx.ledger.turnCount;
+    if (searchFolded) {
+      ctx.previewedChunkToBatch?.clear();
+    }
+    if ((enableEvidencePruning && nonReadChanged) || searchFolded || readNodeFolded) {
+      ctx.telemetry.compactionEvents += 1;
+    }
+    return { messages: compacted as TMsg[] };
   }
-  const enableEvidencePruning =
-    ctx.flags.enable_jev_compaction && ctx.ledger.turnCount >= ctx.compactEveryNTurns;
-  const enableSearchBufferFolding = ctx.preservePrefixCache
-    ? totalMessageChars > 240_000
-    : (ctx.inlineSearchPreviewHits === 0 && ctx.ledger.turnCount >= ctx.compactEveryNTurns) ||
-      (ctx.inlineSearchPreviewHits > 0 && ctx.telemetry.searchTraces.length >= 2);
+
+  // Non-preservePrefixCache (e.g. OpenAI / legacy paths): preserve original turn-based folding behavior
+  const READ_FOLDING_CONTEXT_CHAR_THRESHOLD = 320_000;
+  const totalMessageChars = estimateMessagesCharLength(event.messages);
+  const enableSearchBufferFolding =
+    (ctx.inlineSearchPreviewHits === 0 && ctx.ledger.turnCount >= ctx.compactEveryNTurns) ||
+    (ctx.inlineSearchPreviewHits > 0 && ctx.telemetry.searchTraces.length >= 2);
   const enableReadPressureFolding = totalMessageChars > READ_FOLDING_CONTEXT_CHAR_THRESHOLD;
   if (
     !enableEvidencePruning &&
@@ -125,10 +225,14 @@ export async function handleContext<TMsg>(
   });
   let anyChanged = false;
   let nonReadChanged = false;
+  let searchFolded = false;
+  let readNodeFolded = false;
   for (let idx = 0; idx < compacted.length; idx += 1) {
     if (compacted[idx] !== event.messages[idx]) {
       anyChanged = true;
       const origToolName = (event.messages[idx] as { toolName?: string } | undefined)?.toolName;
+      if (origToolName === "bm25_search") searchFolded = true;
+      else if (origToolName === "read_node") readNodeFolded = true;
       if (origToolName !== "read" && origToolName !== "bm25_search") {
         nonReadChanged = true;
       }
@@ -137,7 +241,10 @@ export async function handleContext<TMsg>(
   if (!anyChanged) {
     return;
   }
-  if (enableEvidencePruning && nonReadChanged) {
+  if (searchFolded) {
+    ctx.previewedChunkToBatch?.clear();
+  }
+  if ((enableEvidencePruning && nonReadChanged) || searchFolded || readNodeFolded) {
     ctx.telemetry.compactionEvents += 1;
   }
   return { messages: compacted as TMsg[] };
@@ -482,6 +589,7 @@ export async function handleTurnEnd(
     const cacheWrite = msg.usage.cacheWrite ?? 0;
     const output = msg.usage.output ?? 0;
     const chargedInput = inputRaw + cacheWrite + cacheRead;
+    ctx.lastMainTurnInputTokens = chargedInput;
     ctx.budget.recordLlmTokens(chargedInput, output);
     ctx.telemetry.llmTokenTurns.push({
       turn_index: event.turnIndex,

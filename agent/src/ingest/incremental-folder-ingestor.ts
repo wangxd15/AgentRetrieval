@@ -2,9 +2,9 @@
  * Standalone Incremental Folder Ingestor & Collection Opener (`ingest/incremental-folder-ingestor.ts`).
  *
  * Scans local directories/files, performs fast `(mtime + size + sha256)` delta detection,
- * emits canonical `NormalizedCorpusDoc` JSONL + byte-exact `SpatialSnapshot` (`spatial.sqlite`
- * + `raw_utf8.bin` + `manifest.json`), optionally runs `agent_retrieval.wiki.cli`, and opens
- * standalone `L2.5 RetrievalPrimitives` over any collection.
+ * emits canonical `NormalizedCorpusDoc` JSONL + optional pure TypeScript 4-pass Entity-Wiki
+ * compilation + byte-exact `SpatialSnapshot` (`spatial.sqlite` + `raw_utf8.bin` + `manifest.json`),
+ * derived lexical/sparse indexes, and opens standalone `L2.5 RetrievalPrimitives` over any collection.
  */
 
 import { spawn } from "node:child_process";
@@ -29,6 +29,7 @@ import {
   resolveEmbeddingProviderFromEnv,
 } from "../retrieval/embedding-provider.ts";
 import { SnapshotHandle } from "../retrieval/snapshot-handle.ts";
+import type { SparseDocumentEncoderBackend } from "../retrieval/sparse-doc-encoder.ts";
 import { M3BridgeClient } from "../search/search-daemon-client.ts";
 import { LocalSpatialZvecBackend } from "../search/local-spatial-backend.ts";
 import { resolveRepoRoot } from "../shared/runtime-paths.ts";
@@ -43,6 +44,15 @@ import {
   type CollectionConfig,
   type IngestFileState,
 } from "./collection-registry.ts";
+import {
+  buildSnapshotIndexes,
+  type SnapshotIndexBuildReport,
+} from "./snapshot-indexer.ts";
+import {
+  compileWikiBenchmark,
+  type CompileWikiOptions,
+  type CompileWikiReport,
+} from "../wiki/index.ts";
 
 export const DEFAULT_INGEST_EXTENSIONS = new Set([
   ".md",
@@ -144,6 +154,11 @@ export {
 export interface IngestCollectionOptions {
   force?: boolean;
   compileWiki?: boolean;
+  wiki?: Partial<CompileWikiOptions>;
+  buildSparse?: boolean;
+  sparseModelDir?: string;
+  sparseEncoder?: SparseDocumentEncoderBackend;
+  skipLexicalIndexes?: boolean;
   maxChunkBytes?: number;
   chunkOverlapBytes?: number;
   repoRoot?: string;
@@ -167,8 +182,10 @@ export interface IngestCollectionResult {
   snapshotDir: string;
   corpusVersion: string;
   wikiOutputDir?: string;
+  wikiReport?: CompileWikiReport;
   denseIndexedCount?: number;
   denseProfile?: EmbeddingProfile;
+  indexBuildReport?: SnapshotIndexBuildReport;
   skippedFiles: SkippedFileNotice[];
   durationMs: number;
 }
@@ -300,46 +317,28 @@ function inferDocType(ext: string): NormalizedCorpusDoc["doc_type"] {
   return "FLAT_TEXT";
 }
 
-async function runOptionalWikiCompiler(params: {
+async function compileCollectionWiki(params: {
   collectionName: string;
-  inputDir: string;
-  outputDir: string;
+  colDir: string;
+  corpusJsonlPath: string;
   repoRoot: string;
-}): Promise<{ ok: boolean; reason?: string }> {
-  const venvPy = path.join(params.repoRoot, ".venv", "bin", "python");
-  const pyExe = fs.existsSync(venvPy) ? venvPy : "python3";
-  return new Promise((resolve) => {
-    const child = spawn(
-      pyExe,
-      [
-        "-m",
-        "agent_retrieval.wiki.cli",
-        "--benchmark",
-        params.collectionName,
-        "--input-dir",
-        params.inputDir,
-        "--output-dir",
-        params.outputDir,
-      ],
-      {
-        cwd: params.repoRoot,
-        stdio: ["ignore", "pipe", "pipe"],
-      },
-    );
-    const errChunks: Buffer[] = [];
-    child.stderr.on("data", (c: Buffer) => errChunks.push(c));
-    child.on("error", (err) => resolve({ ok: false, reason: err.message }));
-    child.on("close", (code) => {
-      if (code === 0) {
-        resolve({ ok: true });
-      } else {
-        resolve({
-          ok: false,
-          reason: Buffer.concat(errChunks).toString("utf-8").trim() || `wiki_cli_exit_${code}`,
-        });
-      }
-    });
+  wikiOptions?: Partial<CompileWikiOptions>;
+}): Promise<{ outputDir: string; compiledJsonlPath: string; report: CompileWikiReport }> {
+  const targetWikiDir = path.join(params.colDir, "wiki");
+  const report = await compileWikiBenchmark({
+    benchmark: params.collectionName,
+    varDir: path.join(params.colDir, ".wiki-var"),
+    inputDir: params.colDir,
+    sourceJsonl: params.corpusJsonlPath,
+    outputDir: targetWikiDir,
+    repoRoot: params.repoRoot,
+    ...(params.wikiOptions ?? {}),
   });
+  return {
+    outputDir: targetWikiDir,
+    compiledJsonlPath: path.join(targetWikiDir, "corpus.normalized.jsonl"),
+    report,
+  };
 }
 
 async function buildDenseForSnapshotDir(params: {
@@ -548,11 +547,35 @@ export async function ingestCollection(
 
   const snapshotManifestExists = fs.existsSync(path.join(currentSnapshotDir, "manifest.json"));
   const corpusExists = fs.existsSync(corpusJsonlPath);
-  if (!options.force && added === 0 && updated === 0 && removed === 0 && corpusExists && snapshotManifestExists) {
+  const existingWikiReportPath = path.join(colDir, "wiki", "w14_m1_build_report.json");
+  const needsDeferredWiki = Boolean(options.compileWiki) && !fs.existsSync(existingWikiReportPath);
+
+  if (!options.force && !needsDeferredWiki && added === 0 && updated === 0 && removed === 0 && corpusExists && snapshotManifestExists) {
+    const resolvedSnapDir = fs.realpathSync(currentSnapshotDir);
+    let indexBuildReport: SnapshotIndexBuildReport | undefined;
+    const needsLexical =
+      !options.skipLexicalIndexes &&
+      (!fs.existsSync(path.join(resolvedSnapDir, "bm25.zvec")) ||
+        !fs.existsSync(path.join(resolvedSnapDir, "rg_docs", "doc_ords.json")) ||
+        !fs.existsSync(path.join(resolvedSnapDir, "term_stats.sqlite")));
+    const needsSparse =
+      Boolean(options.buildSparse) &&
+      !fs.existsSync(path.join(resolvedSnapDir, "neural_sparse.inv"));
+    if (needsLexical || needsSparse) {
+      indexBuildReport = await buildSnapshotIndexes(resolvedSnapDir, {
+        buildBm25: !options.skipLexicalIndexes,
+        buildRg: !options.skipLexicalIndexes,
+        buildTermStats: !options.skipLexicalIndexes,
+        buildSparse: Boolean(options.buildSparse),
+        sparseModelDir: options.sparseModelDir,
+        sparseEncoder: options.sparseEncoder,
+        repoRoot: options.repoRoot,
+      });
+    }
+
     let denseIndexedCount: number | undefined;
     let denseProfile: EmbeddingProfile | undefined = col.denseProfile;
     if (options.dense) {
-      const resolvedSnapDir = fs.realpathSync(currentSnapshotDir);
       const existingDenseReady = hasDenseIndex(resolvedSnapDir);
       if (existingDenseReady && !options.dense.rebuild) {
         const sidecar = readDenseProfileSidecar(resolvedSnapDir);
@@ -595,6 +618,7 @@ export async function ingestCollection(
       ...(col.wikiOutputDir ? { wikiOutputDir: col.wikiOutputDir } : {}),
       ...(denseIndexedCount !== undefined ? { denseIndexedCount } : {}),
       ...(denseProfile ? { denseProfile } : {}),
+      ...(indexBuildReport ? { indexBuildReport } : {}),
       skippedFiles,
       durationMs: Date.now() - startedAt,
     };
@@ -609,9 +633,32 @@ export async function ingestCollection(
   );
   fs.renameSync(tmpCorpus, corpusJsonlPath);
 
+  let wikiOutputDir: string | undefined = col.wikiOutputDir;
+  let wikiReport: CompileWikiReport | undefined;
+  let snapshotInputJsonlPath = corpusJsonlPath;
+  if (options.compileWiki) {
+    const compiled = await compileCollectionWiki({
+      collectionName: col.name,
+      colDir,
+      corpusJsonlPath,
+      repoRoot: options.repoRoot ?? resolveRepoRoot(),
+      wikiOptions: options.wiki,
+    });
+    wikiOutputDir = compiled.outputDir;
+    wikiReport = compiled.report;
+    if (fs.existsSync(compiled.compiledJsonlPath)) {
+      snapshotInputJsonlPath = compiled.compiledJsonlPath;
+    }
+  } else if (
+    col.wikiOutputDir &&
+    fs.existsSync(path.join(col.wikiOutputDir, "corpus.normalized.jsonl"))
+  ) {
+    snapshotInputJsonlPath = path.join(col.wikiOutputDir, "corpus.normalized.jsonl");
+  }
+
   const snapRes = await buildSpatialSnapshotFromJsonl({
     benchmarkId: col.name,
-    jsonlPath: corpusJsonlPath,
+    jsonlPath: snapshotInputJsonlPath,
     snapshotsRootDir,
     maxChunkBytes: options.maxChunkBytes,
     chunkOverlapBytes: options.chunkOverlapBytes,
@@ -626,6 +673,20 @@ export async function ingestCollection(
     files: nextFilesState,
   });
 
+  let indexBuildReport: SnapshotIndexBuildReport | undefined;
+  if (!options.skipLexicalIndexes || options.buildSparse) {
+    indexBuildReport = await buildSnapshotIndexes(snapRes.snapshot_dir, {
+      buildBm25: !options.skipLexicalIndexes,
+      buildRg: !options.skipLexicalIndexes,
+      buildTermStats: !options.skipLexicalIndexes,
+      buildSparse: Boolean(options.buildSparse),
+      force: true,
+      sparseModelDir: options.sparseModelDir,
+      sparseEncoder: options.sparseEncoder,
+      repoRoot: options.repoRoot,
+    });
+  }
+
   let denseIndexedCount: number | undefined;
   let denseProfile: EmbeddingProfile | undefined = col.denseProfile;
   if (options.dense) {
@@ -637,21 +698,6 @@ export async function ingestCollection(
     });
     denseIndexedCount = built.indexedCount;
     denseProfile = built.profile;
-  }
-
-  let wikiOutputDir: string | undefined = col.wikiOutputDir;
-  if (options.compileWiki) {
-    const targetWikiDir = path.join(colDir, "wiki");
-    const wikiRes = await runOptionalWikiCompiler({
-      collectionName: col.name,
-      inputDir: colDir,
-      outputDir: targetWikiDir,
-      repoRoot: options.repoRoot ?? resolveRepoRoot(),
-    });
-    if (!wikiRes.ok) {
-      throw new Error(`Wiki compilation failed for '${col.name}': ${wikiRes.reason ?? "unknown"}`);
-    }
-    wikiOutputDir = targetWikiDir;
   }
 
   registry.updateCollectionMetadata(col.name, {
@@ -683,8 +729,10 @@ export async function ingestCollection(
     snapshotDir: currentSnapshotDir,
     corpusVersion: snapRes.corpus_version,
     ...(wikiOutputDir ? { wikiOutputDir } : {}),
+    ...(wikiReport ? { wikiReport } : {}),
     ...(denseIndexedCount !== undefined ? { denseIndexedCount } : {}),
     ...(denseProfile ? { denseProfile } : {}),
+    ...(indexBuildReport ? { indexBuildReport } : {}),
     skippedFiles,
     durationMs: Date.now() - startedAt,
   };
@@ -732,7 +780,14 @@ export async function openCollectionPrimitives(
     throw new Error(`Unknown collection '${collectionName}'.`);
   }
   const colDir = registry.getCollectionDir(col.name);
-  const corpusJsonlPath = col.corpusJsonlPath ?? path.join(colDir, "corpus.normalized.jsonl");
+  const rawCorpusJsonlPath = col.corpusJsonlPath ?? path.join(colDir, "corpus.normalized.jsonl");
+  const wikiCorpusJsonlPath = col.wikiOutputDir
+    ? path.join(col.wikiOutputDir, "corpus.normalized.jsonl")
+    : undefined;
+  const corpusJsonlPath =
+    wikiCorpusJsonlPath && fs.existsSync(wikiCorpusJsonlPath)
+      ? wikiCorpusJsonlPath
+      : rawCorpusJsonlPath;
   if (!fs.existsSync(corpusJsonlPath)) {
     throw new Error(
       `Collection '${col.name}' has not been ingested yet (missing ${corpusJsonlPath}). Run ingestCollection first.`,
@@ -767,7 +822,7 @@ export async function openCollectionPrimitives(
       engine: "ts",
       ...(effectiveEmbeddingProvider ? { embeddingProvider: effectiveEmbeddingProvider } : {}),
     });
-    await m3Client.openSnapshot(resolvedSnapDir, { openSparse: true });
+    await m3Client.openSnapshot({ snapshot_dir: resolvedSnapDir, open_sparse: true });
     const backend = new LocalSpatialZvecBackend(store, {
       m3Client,
       snapshotDir: resolvedSnapDir,

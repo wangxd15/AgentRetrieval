@@ -4,10 +4,10 @@
 
 **Portable, Dense-Free Local Document Retrieval & Agent Runtime**
 
-[![Release](https://img.shields.io/badge/Release-v3.6.4-e11d48.svg)](docs/v3_6_4_all6_995q_parity_and_cache.md)
+[![Release](https://img.shields.io/badge/Release-v3.6.6-e11d48.svg)](docs/v3_6_6_context_and_cost_optimization.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB.svg)](pyproject.toml)
 [![Node >= 22](https://img.shields.io/badge/Node.js-%E2%89%A522_ESM-339933.svg)](agent/package.json)
+[![Runtime](https://img.shields.io/badge/Runtime-Zero%20Python%20(TS%20%2B%20C%2B%2B17)-0f766e.svg)](agent/package.json)
 [![Platform](https://img.shields.io/badge/Platform-Linux%20%7C%20macOS-475569.svg)](docs/architecture.md)
 
 **English** | [简体中文](README_CN.md)
@@ -43,19 +43,19 @@
 
 ---
 
-## Latency, Cost & Bottleneck Breakdown
+## Version Evolution: Accuracy, Engine Speed & Cost
 
-- **Cost & Tokens (`v3.6` vs. `v2.2`)**: Native Anthropic Prompt Caching cuts Haiku spend by **`-49%`**, averaging **`$0.047/query`** on Wave-2 (`-13.6%` vs. `v2.2` `$0.055/query`) and **`$0.050/query`** overall (`~137K–493K` billed tokens/query vs. `v2.2` `~69K–133K`).
-- **`P95 / P99` Latency**: `v2.2 (Terra)` runs **`46–123s` `P95` / `56–185s` `P99`**; `v3.6 (Haiku)` runs **`184–481s` `P95` / `239–701s` `P99`**.
-- **Model Trade-off**: Haiku emits **`~12×` longer** reasoning tokens and triggers a `5×` price jump above `100K` context, trading latency for accuracy; switching back to a concise-CoT model recovers `v2.2` speed at `v3.6` accuracy.
+> Cross-version comparisons focus on **accuracy, local retrieval/inference engine speed (excluding noisy external API/network latency), and API cost**. Switching models (`GLM-5.3` → `GPT-6.1-Terra` → `Claude-Haiku-5.5`) followed practical API availability rather than model cherry-picking; `/` marks non-aligned splits or metrics (full breakdown: [v3.6.6 optimization report](docs/v3_6_6_context_and_cost_optimization.md)).
 
-| End-to-End Stage | Measured Speed / Time | Share of Wall Time |
-| :--- | :---: | :---: |
-| **Local Retrieval** (`TS + C++ N-API + rg + SQLite`) | `5–290 ms` (`1.15s` @ 512K docs) | **`~1% – 3%`** |
-| **Reranker API** | `1.6 – 5.3 s` | **`3% – 17%`** |
-| **Model API** | `22 – 195 s` | **`83% – 97%`** |
+| Version | Model | Core Upgrades (Changelog) | Accuracy (6 Benchmarks) | Local Engine Speed *(Excl. Network API)* | Cost & Token Efficiency |
+| :--- | :---: | :--- | :--- | :--- | :--- |
+| **`v1.1.0`** | `GLM-5.3` → `GPT-6.1-Terra` | Python `SearchDaemon` + UTF-8 byte-tree + Entity Wiki `kg_events` + `ReadReceipt` | `LME 88.0%` / `MuSiQue 79.9 (n=80)` *(early subsets; `/` non-aligned)* | Python daemon **`1.10s–3.21s`** hybrid; PyTorch Sparse **`22.3 ms`** GPU / **`923 ms`** CPU | `~72K–159K` tok/q *(baseline `/`)* |
+| **`v2.0–v2.2.0`** | `GPT-6.1-Terra` | Batch preview (`K=20`), `CleanContextFinalizer`, in-process TS + C++17 N-API, 4-platform Sparse Engine, Dual-Loop RSI | `995Q`: **`88.5%`** Gate-A (`ERB 85.7 · LoCoMo 94.4 · MuSiQue 75.5 · HERB 77.1 · LME 91.0% · WixQA 73.7`) | TS+C++17 **`10.2–13.2 ms`** (`512K` Top-50), **`105–292 ms`** hybrid (**`9.1×–10.4×`** MuSiQue / **`3.5×`** 512K); CUDA **`3.65 ms`** (**`4.3×–13.7×`**) | `-0.4%–31%` tok (`~68K–133K`), **`$0.051/q`** |
+| **`v3.0–v3.6.4`** | `Claude-Haiku-5.5` | **Zero-Python TS core**, optional `--build-dense`, **zero-overfit cleanup**, `ar` CLI/MCP/UI, Native Prompt Cache | `995Q`: **`92.3%`** Gate-A (`+3.72pt` vs `v2.2`: `ERB 89.4 · LoCoMo 94.9 · MuSiQue 76.0 · HERB 82.6 · LME 98.0% · WixQA 75.7`) | Native TS `sag2` **`0.23 ms/q`** + `v2.x` C++17 & 4-platform Sparse (`3.65 ms` CUDA · `34.6 ms` Metal · `125 ms` AMX · `436 ms` AVX2 `INT8`) | Prompt Cache **`-49%`** vs uncached Haiku → **`$0.050/q`** (`Wave-2 $0.047/q`) |
+| **`v3.6.6`** *(Current)* | `Claude-Haiku-5.5` | 4-layer prompt dedup, **Search-Only Epoch-Frozen Folding (`72K`)**, unread dedup, C1 cache/PDE fix | **On par with `v3.6.4`** (`/` `390Q` paired **`92.6%`**, `+0`; Unseen `300Q` **`96.0%`** — [details](docs/v3_6_6_context_and_cost_optimization.md)) | Same Pure-TS + C++17 N-API + Zero-PyTorch engine speeds | Cached pairs **`-43.7%`** → **`$0.027/q`** (`Unseen $0.0255/q`), **`>100K` cliff `-85.2%`** (`108→16`) |
 
-> **~97%–99% of end-to-end latency comes from external network & model responses; local retrieval is sub-second.**
+- **Three-Stage Cost Reduction**: `v2.2` batch preview/read folding (`-0.4%–31%` tokens, `$0.051/q`) → `v3.6.4` Native Prompt Cache (`-49%` vs uncached Haiku, `$0.047–$0.050/q`) → `v3.6.6` Epoch-Frozen Folding + Unread Dedup (cuts cached spend another **`-43.7%`** to **`~$0.027/q`** by eliminating **`85.2%`** of `>100K` `5×`-tier price spikes).
+- **Deterministic Local Speed vs External Network Variance**: Local retrieval runs in **`5–290 ms`** (`10–13 ms` inverted lookup @ 512K chunks) and sparse encoding in **`3.65 ms`** (CUDA), decoupled from upstream LLM provider latency and CoT verbosity.
 
 ---
 
@@ -78,19 +78,21 @@ Zero-PyTorch Learned Sparse inference (`native/sparse_cuda_engine/`) for a singl
 - **Delivery Surfaces (`ar` CLI)**: Standalone CLI (`agent/bin/ar.ts`), MCP stdio server (`ar mcp`), local Web UI (`ar ui`), and TypeScript SDK (`createRetrievalAgentSession()`).
 
 ```bash
-# 1. Install & build native retrieval / sparse addons for your hardware
-uv sync && cd agent && npm install && npm run build:native
+# 1. Install & build native retrieval / sparse addons (Node.js >= 22 only — zero Python required)
+cd agent && npm install && npm run build:native
 # Optional sparse acceleration: npm run build:sparse-cuda | build:sparse-cpu | build:sparse-macos
 cd .. && cp .env.example .env    # Set AR_LLM_PROVIDER (anthropic_compat | openai_compat), API key, model & optional AR_EMBEDDING_URL
 
-# 2. Verify tests (151 passed, 0 failed, 2 env-skipped) & use on local docs
+# 2. Verify tests & use on local docs (ingest, snapshot indexing & --compile-wiki all run in pure TS)
 cd agent && npm test
 npm run ar -- add mydocs /path/to/docs --ext .md,.txt,.ts
-npm run ar -- ingest mydocs                     # Dense-Free default (add --build-dense / --compile-wiki optionally)
+npm run ar -- ingest mydocs                     # Dense-Free default (add --build-sparse / --build-dense / --compile-wiki optionally)
 npm run ar -- search "prompt cache" --col mydocs --mode fast --auto-read 3
 npm run ar -- ask "How does PDE work?" --col mydocs --mode agent
 npm run ar -- mcp --default-col mydocs           # Expose over MCP; or `npm run ar -- ui` for Web UI
 ```
+
+> **Note**: End-user installation, ingestion, indexing, Entity-Wiki compilation, and retrieval require **Node.js ≥ 22** only. Python (`uv sync`, see [`src/agent_retrieval/README.md`](src/agent_retrieval/README.md)) is optional and reserved solely for offline academic dataset normalization (`ar-normalize`), PyTorch sparse reference benchmarks, and chart scripts.
 
 ---
 
@@ -114,4 +116,4 @@ flowchart LR
 
 ## Docs & License
 
-[Architecture](docs/architecture.md) · [Detailed Benchmarks](docs/benchmarks.md) · [v3.6.4 Parity & Cost Report](docs/v3_6_4_all6_995q_parity_and_cache.md) · [Configuration](docs/configuration.md) · [Modular Integration](docs/modular-integration.md) · [References](docs/references-and-acknowledgments.md) · [MIT License](LICENSE)
+[Architecture](docs/architecture.md) · [Detailed Benchmarks](docs/benchmarks.md) · [v3.6.6 Cost & Context Report](docs/v3_6_6_context_and_cost_optimization.md) · [v3.6.4 Parity & Cost Report](docs/v3_6_4_all6_995q_parity_and_cache.md) · [Configuration](docs/configuration.md) · [Modular Integration](docs/modular-integration.md) · [References](docs/references-and-acknowledgments.md) · [MIT License](LICENSE)

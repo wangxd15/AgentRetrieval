@@ -1,12 +1,10 @@
-"""Active retrieval storage primitives (lexical index helpers, phrase verification, sidecar stats)."""
+"""Offline PyTorch sparse encoder reference baseline (`sprs_transformers.py`).
 
-from agent_retrieval.storage.analyze import analyze
-from agent_retrieval.storage.phrase import phrase_candidate_counts, phrase_stats
-from agent_retrieval.storage.sidecar import term_stats
+All runtime storage, snapshot indexing, and lexical/sparse retrieval live in TypeScript + C++17 N-API
+under `agent/src/` and `native/`. Only `sprs_transformers.py` remains here for `[V3.1]` parity and
+PyTorch baseline latency benchmarks (`native/sparse_cuda_engine/benchmarks/bench_pytorch_baseline.py`).
+"""
 
-__all__ = [
-    "analyze",
-    "phrase_candidate_counts",
-    "phrase_stats",
-    "term_stats",
-]
+from agent_retrieval.storage.sprs_transformers import TransformerSparseEncoder
+
+__all__ = ["TransformerSparseEncoder"]

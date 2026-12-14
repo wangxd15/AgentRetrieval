@@ -1159,3 +1159,124 @@ test("[v2.0] Pre-abstention unread Top-5 guard, abstention REVISE wording & 512-
     rig.cleanup();
   }
 });
+
+test("[V3.6.6-Exp1] Cross-search unread chunk dedup (A2) and pre-100K context folding (A4) clear dedup map cleanly", async () => {
+  const docs: NormalizedCorpusDoc[] = [
+    {
+      benchmark_id: "wixqa",
+      doc_id: "doc_exp1_a",
+      source_uri: "wixqa://exp1/a",
+      doc_type: "MARKDOWN",
+      title: "Token Rate Limiter Guide",
+      raw_utf8_text: "# Section 1\nToken bucket burst capacity is 120 requests per minute across gateways.\n\n# Section 2\nFallback queue limit is 64 requests.",
+    },
+    {
+      benchmark_id: "wixqa",
+      doc_id: "doc_exp1_b",
+      source_uri: "wixqa://exp1/b",
+      doc_type: "MARKDOWN",
+      title: "Gateway Retry Policy",
+      raw_utf8_text: "Retries back off exponentially up to 3 attempts on HTTP 503 responses.",
+    },
+  ];
+
+  const rig = createM3Rig(docs, {
+    inlineSearchPreviewHits: 20,
+    readBatchSize: 8,
+    preservePrefixCache: true,
+  });
+  try {
+    // 1. First search renders full preview for doc_exp1_a
+    const s1 = await rig.tools.get("bm25_search")!.execute(
+      "tc_exp1_s1",
+      { reason: "search 1", sub_queries: [{ qi_id: "q1", target_slot_id: "s1", qi_text: "token bucket gateway", conditions: [{ strictness_tier: "MODERATE", lexical_chunk_query: "token bucket gateway" }] }] },
+      undefined,
+      undefined,
+      rig.fakeCtx as any,
+    );
+    const out1 = String((s1.content as Array<{ text?: string }>)[0]?.text ?? "");
+    assert.match(out1, /doc=doc_exp1_a/);
+    assert.match(out1, /Preview:/);
+
+    // 2. Second search hitting same unread chunk renders 1-line Already Previewed notice
+    const s2 = await rig.tools.get("bm25_search")!.execute(
+      "tc_exp1_s2",
+      { reason: "search 2", sub_queries: [{ qi_id: "q2", target_slot_id: "s2", qi_text: "burst capacity gateway", conditions: [{ strictness_tier: "MODERATE", lexical_chunk_query: "burst capacity gateway" }] }] },
+      undefined,
+      undefined,
+      rig.fakeCtx as any,
+    );
+    const out2 = String((s2.content as Array<{ text?: string }>)[0]?.text ?? "");
+    assert.match(out2, /\[Already Previewed in srch_1: doc_exp1_a#/);
+
+    // 3. Turn-end telemetry below 72K never folds (preserves prefix cache)
+    const contextHook = rig.handlers.get("context")![0]!;
+    const turnEndHook = rig.handlers.get("turn_end")![0]!;
+    await turnEndHook(
+      { type: "turn_end", turnIndex: 1, message: { role: "assistant", usage: { input: 5, cacheRead: 40_000, cacheWrite: 5_000, output: 500 } } },
+      rig.fakeCtx,
+    );
+    const msgs: any[] = [
+      { role: "user", content: "q" },
+      { role: "toolResult", toolName: "bm25_search", content: [{ type: "text", text: out1 }], details: s1.details },
+      { role: "toolResult", toolName: "read_node", content: [{ type: "text", text: "A".repeat(2_500) }], details: { doc_id: "doc_old" } },
+      { role: "toolResult", toolName: "bm25_search", content: [{ type: "text", text: out2 }], details: s2.details },
+      { role: "assistant", content: [{ type: "text", text: "turn 2" }] },
+      { role: "assistant", content: [{ type: "text", text: "turn 3" }] },
+      { role: "assistant", content: [{ type: "text", text: "turn 4" }] },
+      { role: "assistant", content: [{ type: "text", text: "turn 5" }] },
+      { role: "assistant", content: [{ type: "text", text: "turn 6" }] },
+      { role: "assistant", content: [{ type: "text", text: "turn 7" }] },
+      { role: "assistant", content: [{ type: "text", text: "turn 8" }] },
+    ];
+    const noFold = await contextHook({ type: "context", messages: msgs }, rig.fakeCtx);
+    assert.equal(noFold, undefined, "Below 72K tokens must not trigger cache-breaking fold");
+
+    // 4. Turn-end >= 88K triggers Search-Only Epoch #1: folds stale bm25_search, leaves read_node (>2K chars) untouched
+    await turnEndHook(
+      { type: "turn_end", turnIndex: 2, message: { role: "assistant", usage: { input: 5, cacheRead: 74_000, cacheWrite: 14_000, output: 500 } } },
+      rig.fakeCtx,
+    );
+    const folded = await contextHook({ type: "context", messages: msgs }, rig.fakeCtx);
+    assert.ok(folded?.messages);
+    const foldedSearchTxt = String(folded.messages[1].content[0].text);
+    const preservedReadTxt = String(folded.messages[2].content[0].text);
+    assert.match(foldedSearchTxt, /^\[Stale Inline Batch Preview Folded:/);
+    assert.equal(preservedReadTxt, "A".repeat(2_500), "Search-Only epoch must leave read_node evidence intact");
+    assert.equal(rig.runtime.telemetry.compactionEvents, 1);
+
+    // 5. Next turn drops to 48K and appends 2 new messages (even pushing an un-frozen search at [4] past len-6).
+    // Epoch-Frozen replay MUST keep [1] folded without unfolding AND avoid folding newly-slid messages!
+    await turnEndHook(
+      { type: "turn_end", turnIndex: 3, message: { role: "assistant", usage: { input: 5, cacheRead: 42_000, cacheWrite: 6_000, output: 400 } } },
+      rig.fakeCtx,
+    );
+    const grownMsgs = [
+      ...msgs.slice(0, 4),
+      { role: "toolResult", toolName: "bm25_search", content: [{ type: "text", text: "[bm25_search | inline_batch_preview=Top-5/5]\n#1 later_doc" }] },
+      ...msgs.slice(4),
+      { role: "assistant", content: [{ type: "text", text: "turn 9" }] },
+      { role: "assistant", content: [{ type: "text", text: "turn 10" }] },
+    ];
+    const replayed = await contextHook({ type: "context", messages: grownMsgs }, rig.fakeCtx);
+    assert.ok(replayed?.messages);
+    assert.equal(replayed.messages[1].content[0].text, foldedSearchTxt, "Frozen search must stay folded when post-fold tokens drop <72K");
+    assert.equal(replayed.messages[2].content[0].text, "A".repeat(2_500), "read_node evidence must remain intact across replay");
+    assert.match(String(replayed.messages[4].content[0].text), /^\[bm25_search \| inline_batch_preview=Top-5\/5\]/, "Non-epoch search crossing len-6 must stay cache-stable");
+    assert.equal(rig.runtime.telemetry.compactionEvents, 1, "Zero extra compaction events during prefix replay");
+
+    // Dedup map was cleared when srch_1 folded, so search 3 renders full preview again
+    const s3 = await rig.tools.get("bm25_search")!.execute(
+      "tc_exp1_s3",
+      { reason: "search 3", sub_queries: [{ qi_id: "q3", target_slot_id: "s3", qi_text: "token bucket", conditions: [{ strictness_tier: "MODERATE", lexical_chunk_query: "token bucket" }] }] },
+      undefined,
+      undefined,
+      rig.fakeCtx as any,
+    );
+    const out3 = String((s3.content as Array<{ text?: string }>)[0]?.text ?? "");
+    assert.match(out3, /Preview:/);
+    assert.equal(out3.includes("[Already Previewed in srch_1:"), false);
+  } finally {
+    rig.cleanup();
+  }
+});

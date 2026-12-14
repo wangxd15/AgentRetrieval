@@ -78,7 +78,7 @@ function usageText(): string {
     "  ar list [--data-dir <dir>] [--json]",
     "  ar status <name> [--data-dir <dir>] [--json]",
     "  ar remove <name> [--delete-data] [--data-dir <dir>] [--json]",
-    "  ar ingest <name> [--force] [--compile-wiki] [--build-dense] [--rebuild-dense] [--embedding-url <url>] [--embedding-model <id>] [--embedding-dim <n>] [--embedding-mrl-dim <n>] [--embedding-engine <llama|vllm|openai_compat>] [--embedding-concurrency <n>] [--data-dir <dir>] [--json]",
+    "  ar ingest <name> [--force] [--compile-wiki] [--wiki-model <id>] [--wiki-pass1-model <id>] [--build-sparse] [--sparse-model-dir <dir>] [--build-dense] [--rebuild-dense] [--embedding-url <url>] [--embedding-model <id>] [--embedding-dim <n>] [--embedding-mrl-dim <n>] [--embedding-engine <llama|vllm|openai_compat>] [--embedding-concurrency <n>] [--data-dir <dir>] [--json]",
     "  ar grep <pattern> --col <name> [--dir <d>] [--ext <e>] [--regex] [--max <n>] [--data-dir <dir>] [--json]",
     "  ar search <query> --col <name> [--mode exact|fast|assist] [--embedding-url <url>] [--embedding-model <id>] [--embedding-dim <n>] [--top <k>] [--auto-read <n>] [--model <id>] [--data-dir <dir>] [--json]",
     "  ar read <doc_id> --col <name> [--action READ_SECTION_SUBTREE|READ_CHUNK|INSPECT_DOC_CARD] [--section <id>] [--chunk <id>] [--max-bytes <n>] [--data-dir <dir>] [--json]",
@@ -223,12 +223,18 @@ export async function runArCli(rawArgv: ReadonlyArray<string>, io: CliIo = DEFAU
     loadRepoDotEnvSafely();
     const force = takeBooleanFlag(args, "--force");
     const compileWiki = takeBooleanFlag(args, "--compile-wiki");
+    const wikiModel = takeFlagValue(args, "--wiki-model");
+    const wikiPass1Model = takeFlagValue(args, "--wiki-pass1-model");
+    const buildSparse = takeBooleanFlag(args, "--build-sparse");
+    const sparseModelDir = takeFlagValue(args, "--sparse-model-dir");
     const buildDenseFlag = takeBooleanFlag(args, "--build-dense");
     const rebuildDenseFlag = takeBooleanFlag(args, "--rebuild-dense");
     const embeddingProvider = takeEmbeddingProviderFlags(args);
     const name = args.shift();
     if (!name) {
-      io.stderr("Usage: ar ingest <name> [--force] [--compile-wiki] [--build-dense] [--rebuild-dense]");
+      io.stderr(
+        "Usage: ar ingest <name> [--force] [--compile-wiki] [--wiki-model <id>] [--wiki-pass1-model <id>] [--build-sparse] [--sparse-model-dir <dir>] [--build-dense] [--rebuild-dense]",
+      );
       return 2;
     }
     if ((buildDenseFlag || rebuildDenseFlag) && !embeddingProvider) {
@@ -237,13 +243,29 @@ export async function runArCli(rawArgv: ReadonlyArray<string>, io: CliIo = DEFAU
       );
       return 2;
     }
+    const wikiOpts =
+      wikiModel || wikiPass1Model
+        ? {
+            ...(wikiModel ? { pass234Model: wikiModel } : {}),
+            ...(wikiPass1Model ? { pass1Model: wikiPass1Model } : {}),
+          }
+        : undefined;
     const res = await ingestCollection(registry, name, {
       force,
       compileWiki,
+      ...(wikiOpts ? { wiki: wikiOpts } : {}),
+      buildSparse,
+      ...(sparseModelDir ? { sparseModelDir } : {}),
       ...((buildDenseFlag || rebuildDenseFlag) && embeddingProvider
         ? { dense: { provider: embeddingProvider, rebuild: rebuildDenseFlag } }
         : {}),
     });
+    const wikiInfo = res.wikiReport
+      ? ` wikiCards=${res.wikiReport.verified_wiki_cards}`
+      : "";
+    const sparseInfo = res.indexBuildReport?.sparseBuilt
+      ? ` sparse=built(${res.indexBuildReport.sparseTelemetry?.total_nnz ?? 0})`
+      : "";
     const denseInfo =
       res.denseIndexedCount !== undefined
         ? ` denseIndexed=${res.denseIndexedCount}`
@@ -252,7 +274,7 @@ export async function runArCli(rawArgv: ReadonlyArray<string>, io: CliIo = DEFAU
       io,
       jsonMode,
       res,
-      `[ingest ${res.collection}] skipped=${res.skipped} added=${res.added} updated=${res.updated} unchanged=${res.unchanged} removed=${res.removed} docs=${res.docCount} chunks=${res.chunkCount}${denseInfo} (${res.durationMs}ms)`,
+      `[ingest ${res.collection}] skipped=${res.skipped} added=${res.added} updated=${res.updated} unchanged=${res.unchanged} removed=${res.removed} docs=${res.docCount} chunks=${res.chunkCount}${wikiInfo}${sparseInfo}${denseInfo} (${res.durationMs}ms)`,
     );
   }
 

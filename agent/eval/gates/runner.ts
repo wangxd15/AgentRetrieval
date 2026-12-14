@@ -276,7 +276,8 @@ const WHITELIST_BY_BUCKET: Record<
 > = {
   CLEAN: [],
   F1_LEXICAL_MISS: [
-    "src/agent_retrieval/daemon/search_daemon.py",
+    "agent/src/retrieval/ts-search-engine.ts",
+    "agent/src/retrieval/multi-condition-orchestrator.ts",
     "agent/src/search/local-spatial-backend.ts",
     "agent/.pi/skills/retrieval-decomposition/SKILL.md",
   ],

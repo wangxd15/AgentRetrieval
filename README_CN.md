@@ -4,10 +4,10 @@
 
 **面向多端便携部署的无稠密向量（Dense-Free）本地文档检索与 Agent 运行时**
 
-[![Release](https://img.shields.io/badge/Release-v3.6.4-e11d48.svg)](docs/v3_6_4_all6_995q_parity_and_cache.md)
+[![Release](https://img.shields.io/badge/Release-v3.6.6-e11d48.svg)](docs/v3_6_6_context_and_cost_optimization.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB.svg)](pyproject.toml)
 [![Node >= 22](https://img.shields.io/badge/Node.js-%E2%89%A522_ESM-339933.svg)](agent/package.json)
+[![Runtime](https://img.shields.io/badge/Runtime-Zero%20Python%20(TS%20%2B%20C%2B%2B17)-0f766e.svg)](agent/package.json)
 [![Platform](https://img.shields.io/badge/Platform-Linux%20%7C%20macOS-475569.svg)](docs/architecture.md)
 
 [English](README.md) | **简体中文**
@@ -43,19 +43,19 @@
 
 ---
 
-## 耗时（`P95 / P99`）、Token 消耗与瓶颈拆解
+## 核心版本演进：精度、引擎速度与成本
 
-- **成本与 Token（`v3.6` vs. `v2.2`）**：接入原生 Anthropic Prompt Cache 将 Haiku 费用降低 **`-49%`**；Wave-2 均值 **`$0.047/题`**（较 `v2.2` 的 `$0.055/题` **省 `13.6%`**），全库均值 **`$0.050/题`**（计费约 `137K–493K` tokens/题，vs `v2.2` `69K–133K`）。
-- **`P95 / P99` 耗时**：`v2.2 (Terra)` 为 **`46–123s` `P95` / `56–185s` `P99`**；`v3.6 (Haiku)` 为 **`184–481s` `P95` / `239–701s` `P99`**。
-- **权衡归因**：Haiku 思维链输出比 Terra 长约 **`12×`** 且超过 `100K` 上下文后单价跳涨 `5×`，以更高延迟换取更高精度；切回短思维链模型即可同时保留 `v3.6` 精度与 `v2.2` 速度。
+> 各关键版本聚焦**精度演进、本地检索/推理引擎速度（剔除波动较大的外部网络 API 响应耗时）与成本压缩**；底层模型从 `GLM-5.3` → `GPT-6.1-Terra` → `Claude-Haiku-5.5` 的切换主要受可用 API 接口供应变化驱动，非人为挑题；统计口径未完全对齐处已用 **`/`** 标明（详表见 [v3.6.6 上下文与降本报告](docs/v3_6_6_context_and_cost_optimization.md)）。
 
-| 端到端环节 | 实测耗时 | 占总耗时比 |
-| :--- | :---: | :---: |
-| **本地检索计算**（`TS + C++ N-API + rg + SQLite`） | `5–290 ms`（512K 全库 `1.15s`） | **`~1% – 3%`** |
-| **重排 API** | `1.6 – 5.3 s` | **`3% – 17%`** |
-| **模型响应 API** | `22 – 195 s` | **`83% – 97%`** |
+| 版本 | 模型 | 核心能力与优化（Changelog） | 精度表现（6 大基准） | 本地引擎速度 *(不含外部网络 API)* | 成本与 Token 效率 |
+| :--- | :---: | :--- | :--- | :--- | :--- |
+| **`v1.1.0`** | `GLM-5.3` → `GPT-6.1-Terra` | Python `SearchDaemon` + UTF-8 字节树 + Entity Wiki `kg_events` + `ReadReceipt` | `LME 88.0%` / `MuSiQue 79.9 (n=80)` *(早期子集；`/` 口径未对齐)* | Python 后端 **`1.10s–3.21s`** 混合检索；PyTorch Sparse **`22.3 ms`** GPU / **`923 ms`** CPU | `~72K–159K` tok/题 *(早期无成本基准 `/`)* |
+| **`v2.0–v2.2.0`** | `GPT-6.1-Terra` | 批量预览 (`K=20`)、`CleanContextFinalizer`、进程内 TS + C++17 N-API、四端零 PyTorch 稀疏引擎、双层 RSI | `995Q`: **`88.5%`** Gate-A (`ERB 85.7 · LoCoMo 94.4 · MuSiQue 75.5 · HERB 77.1 · LME 91.0% · WixQA 73.7`) | TS+C++17 **`10.2–13.2 ms`** (`512K` Top-50)、**`105–292 ms`** 混合 (**`9.1×–10.4×`** MuSiQue / **`3.5×`** 512K)；CUDA **`3.65 ms`** (**`4.3×–13.7×`**) | Token 降 `-0.4%–31%` (`~68K–133K`)，**`$0.051/题`** |
+| **`v3.0–v3.6.4`** | `Claude-Haiku-5.5` | **纯 TS 核心零 Python 运行时**、可选 `--build-dense`、**全面去除过拟合补丁**、`ar` CLI/MCP/Web UI、原生 Prompt Cache | `995Q`: **`92.3%`** Gate-A (`+3.72pt` vs `v2.2`: `ERB 89.4 · LoCoMo 94.9 · MuSiQue 76.0 · HERB 82.6 · LME 98.0% · WixQA 75.7`) | 纯 TS `sag2` **`0.23 ms/题`** + 沿用 C++17 与四端原生稀疏推理（`3.65 ms` CUDA · `34.6 ms` Metal · `125 ms` AMX · `436 ms` AVX2 `INT8`） | Prompt Cache 较无缓存降 **`-49%`** → **`$0.050/题`**（Wave-2 `$0.047/题`） |
+| **`v3.6.6`** *(当前)* | `Claude-Haiku-5.5` | 4 层 Prompt 去重、**Search-Only Epoch-Frozen 上下文折叠 (`72K`)**、跨轮未读去重、C1 缓存/PDE 修复 | **与 `v3.6.4` 性能相当**（`/` `390Q` 同题 **`92.6%`**，`+0`；Unseen `300Q` **`96.0%`**，详表见[报告](docs/v3_6_6_context_and_cost_optimization.md)） | 沿用纯 TS + C++17 N-API + 四端零 PyTorch 推理引擎速度 | 缓存配对单价再降 **`-43.7%`** → **`$0.027/题`**（Unseen `$0.0255/题`），**`>100K` 题目 `-85.2%`** (`108→16`) |
 
-> **端到端约 `97%–99%` 的时间消耗在外部网络与模型响应上，本地检索耗时在亚秒级。**
+- **三阶段降本路径**：`v2.2` 批量预览与压缩减少 token（`-0.4%–31%`，`$0.051/题`）→ `v3.6.4` 原生 Prompt Cache（较无缓存 Haiku 降 `-49%`，`$0.047–$0.050/题`）→ `v3.6.6` Epoch-Frozen 折叠与去重将 `>100K` 5× 阶梯悬崖题数砍掉 **`85.2%`**，缓存配对均价再省 **`43.7%`** 至 **`~$0.027/题`**。
+- **聚焦本地引擎速度的原因**：外部大模型 API 网络响应受服务商负载与思维链长短影响极大，剥离网络延迟后可见本地检索与稀疏编码已稳定在毫秒至亚秒级。
 
 ---
 
@@ -78,19 +78,21 @@
 - **多端交付入口**：`ar` CLI（`agent/bin/ar.ts`）、MCP 服务端（`ar mcp`）、本地 Web UI（`ar ui`）及 TypeScript SDK（`createRetrievalAgentSession()`）。
 
 ```bash
-# 1. 安装依赖并按硬件编译本地原生模块
-uv sync && cd agent && npm install && npm run build:native
+# 1. 安装依赖并编译本地原生模块（仅需 Node.js >= 22，用户侧零 Python 依赖）
+cd agent && npm install && npm run build:native
 # 按需编译稀疏加速后端：npm run build:sparse-cuda | build:sparse-cpu | build:sparse-macos
 cd .. && cp .env.example .env    # 自行填写 AR_LLM_PROVIDER (anthropic_compat | openai_compat)、API Key、模型及可选 AR_EMBEDDING_URL
 
-# 2. 运行单测验证（151 通过, 0 失败, 2 跳过）并接入本地文档
+# 2. 运行单测验证并接入本地文档（入库、快照索引、--compile-wiki 均由纯 TS 执行）
 cd agent && npm test
 npm run ar -- add mydocs /path/to/docs --ext .md,.txt,.ts
-npm run ar -- ingest mydocs                     # 默认 Dense-Free（按需加 --build-dense / --compile-wiki）
+npm run ar -- ingest mydocs                     # 默认 Dense-Free（按需加 --build-sparse / --build-dense / --compile-wiki）
 npm run ar -- search "prompt cache" --col mydocs --mode fast --auto-read 3
 npm run ar -- ask "PDE 校验如何工作？" --col mydocs --mode agent
 npm run ar -- mcp --default-col mydocs           # 启动 MCP Server；或 `npm run ar -- ui` 启动 Web UI
 ```
+
+> **说明**：用户侧安装、文档入库、快照构建、Entity Wiki 编译与全流程检索仅需 **Node.js ≥ 22**；Python（`uv sync`，见 [`src/agent_retrieval/README.md`](src/agent_retrieval/README.md)）仅保留给离线学术基准清洗（`ar-normalize`）、PyTorch 稀疏基线对标和画图脚本使用。
 
 ---
 
@@ -114,4 +116,4 @@ flowchart LR
 
 ## 文档导航与协议
 
-[架构设计](docs/architecture.md) · [基准细节](docs/benchmarks.md) · [v3.6.4 对齐与成本报告](docs/v3_6_4_all6_995q_parity_and_cache.md) · [配置说明](docs/configuration.md) · [模块化集成](docs/modular-integration.md) · [参考文献](docs/references-and-acknowledgments.md) · [MIT 协议](LICENSE)
+[架构设计](docs/architecture.md) · [基准细节](docs/benchmarks.md) · [v3.6.6 上下文与降本报告](docs/v3_6_6_context_and_cost_optimization.md) · [v3.6.4 对齐与成本报告](docs/v3_6_4_all6_995q_parity_and_cache.md) · [配置说明](docs/configuration.md) · [模块化集成](docs/modular-integration.md) · [参考文献](docs/references-and-acknowledgments.md) · [MIT 协议](LICENSE)

@@ -8,14 +8,13 @@
  */
 
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import { resolveHarnessFeatureFlags, type NormalizedCorpusDoc } from "../src/contracts/core-schemas.ts";
+import { buildSnapshotIndexes } from "../src/ingest/snapshot-indexer.ts";
 import { shouldAutoTriggerJevSections } from "../src/storage/byte-tree-store.ts";
 import {
   SqliteSpatialSnapshotStore,
@@ -27,19 +26,6 @@ import {
   createRetrievalHarnessExtension,
   type RetrievalHarnessRuntimeHandle,
 } from "../.pi/extensions/retrieval-harness.ts";
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const SKELETON_ROOT = path.resolve(__dirname, "..");
-const REPO_ROOT = path.resolve(SKELETON_ROOT, "..");
-
-function resolvePythonBin(): { cmd: string; prefixArgs: string[] } {
-  const venvPy = path.join(REPO_ROOT, ".venv", "bin", "python");
-  if (fs.existsSync(venvPy)) {
-    return { cmd: venvPy, prefixArgs: [] };
-  }
-  const uv = process.env.UV_BIN?.trim() || "uv";
-  return { cmd: uv, prefixArgs: ["run", "--no-sync", "python"] };
-}
 
 function buildMultiSectionTestCorpus(): NormalizedCorpusDoc[] {
   const longBodyFiller = "Operational safety logs confirm loop stability within nominal parameters. ".repeat(110);
@@ -117,28 +103,15 @@ async function createIndexedTempSnapshot(): Promise<{
   assert.equal(built.manifest_valid, true);
   const snapshotDir = fs.realpathSync(path.join(snapshotsRoot, "w1_m3_test", "current"));
 
-  const { cmd, prefixArgs } = resolvePythonBin();
-  const out = execFileSync(
-    cmd,
-    [
-      ...prefixArgs,
-      "-m",
-      "agent_retrieval.daemon.snapshot_indexer",
-      "--benchmark",
-      snapshotDir,
-      "--build-bm25",
-      "--json",
-    ],
-    {
-      cwd: REPO_ROOT,
-      encoding: "utf-8",
-      stdio: ["ignore", "pipe", "pipe"],
-    },
-  );
-  const parsed = JSON.parse(out) as { ok: boolean; reports: Array<{ bm25_built: boolean; rg_docs_built: boolean }> };
-  assert.equal(parsed.ok, true);
-  assert.equal(parsed.reports[0]?.bm25_built, true);
-  assert.equal(parsed.reports[0]?.rg_docs_built, true);
+  const report = await buildSnapshotIndexes(snapshotDir, {
+    buildBm25: true,
+    buildRg: true,
+    buildTermStats: true,
+    force: true,
+  });
+  assert.equal(report.bm25Built, true);
+  assert.equal(report.rgDocsBuilt, true);
+  assert.equal(report.termStatsBuilt, true);
 
   return {
     tmpDir,

@@ -4,7 +4,7 @@
 
 **面向多端便携部署的无稠密向量（Dense-Free）本地文档检索与 Agent 运行时**
 
-[![Release](https://img.shields.io/badge/Release-v3.6.6-e11d48.svg)](docs/v3_6_6_context_and_cost_optimization.md)
+[![Release](https://img.shields.io/badge/Release-v3.6.6-e11d48.svg)](#版本演进changelog)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node >= 22](https://img.shields.io/badge/Node.js-%E2%89%A522_ESM-339933.svg)](agent/package.json)
 [![Runtime](https://img.shields.io/badge/Runtime-Zero%20Python%20(TS%20%2B%20C%2B%2B17)-0f766e.svg)](agent/package.json)
@@ -39,23 +39,25 @@
 > - **基线方案来源**：[PipesHub](https://github.com/pipeshub-ai/pipeshub-ai) · [Onyx](https://github.com/onyx-dot-app/onyx) · [HydraDB](https://hydradb.com) · [Neurond / OpenAI](https://huggingface.co/spaces/onyx-dot-app/EnterpriseRAG-Bench-Leaderboard) · [Linger](https://github.com/simplexai-labs/linger) · [Zep](https://arxiv.org/abs/2501.13956) · [EverOS](https://github.com/EverMind-AI/EverOS) · [Hindsight](https://github.com/vectorize-io/hindsight) · [Mem0](https://github.com/mem0ai/mem0) · [MemGPT](https://github.com/letta-ai/letta) · [Raw-RAG](https://arxiv.org/abs/2610.30755) · [CorpusMap](https://arxiv.org/abs/2609.37226) · [Gemini (HERB)](https://arxiv.org/abs/2506.23139) · [LLM-Wiki](https://arxiv.org/abs/2605.25480) · [LightRAG](https://github.com/HKUDS/LightRAG) · [HippoRAG 2](https://github.com/OSU-NLP-Group/HippoRAG) · [GraphRAG](https://github.com/microsoft/graphrag) · [RAPTOR](https://github.com/parthsarthi03/raptor)。
 
 - **6 大基准 4 项超越 SOTA、2 项逼近 SOTA，且全线超越 `v2.2`（`+0.51` 至 `+7.00pt`）**：在评测子集上 **HERB（`82.59`）**、**WixQA（`75.66`）**、**LongMemEval（`98.0%`，`0-Wiki`）** 与 **MuSiQue（`76.01` F1）** 全面领先已公布基线，**LoCoMo（`94.94` vs. `95.00`）** 与 **EnterpriseRAG 512K（`89.35` vs. `93.24`）** 紧逼 SOTA；整体通过率由 `88.5%` 升至 **`92.3%`**（净胜 `+37` 题）。
-- **去过拟合后零调参直接涨点**：清理定制补丁后，未经任何调参的 `HERB`（`+5.45`）、`LongMemEval`（`+7.00pt`）、`WixQA`（`+1.97`）全部超越上一版本。完整数据见 [docs/v3_6_4_all6_995q_parity_and_cache.md](docs/v3_6_4_all6_995q_parity_and_cache.md)。
+- **去过拟合后零调参直接涨点**：清理定制补丁后，未经任何调参的 `HERB`（`+5.45`）、`LongMemEval`（`+7.00pt`）、`WixQA`（`+1.97`）全部超越上一版本。
 
 ---
 
-## 核心版本演进：精度、引擎速度与成本
+## 版本演进（Changelog）
 
-> 各关键版本聚焦**精度演进、本地检索/推理引擎速度（剔除波动较大的外部网络 API 响应耗时）与成本压缩**；底层模型从 `GLM-5.3` → `GPT-6.1-Terra` → `Claude-Haiku-5.5` 的切换主要受可用 API 接口供应变化驱动，非人为挑题；统计口径未完全对齐处已用 **`/`** 标明（详表见 [v3.6.6 上下文与降本报告](docs/v3_6_6_context_and_cost_optimization.md)）。
+| 版本 | 精度（6 大基准） | 本地引擎速度 | 单题成本 |
+| :--- | :--- | :--- | :--- |
+| **`v1.1`** (`GLM-5.3` → `GPT-6.1-Terra`) | `/` 早期子集（`LME 88%`） | Python `1.1–3.2 s` · PyTorch `22.3 ms` (GPU) | `/`（`~72K–159K` tok） |
+| **`v2.0–v2.2`** (`GPT-6.1-Terra`) | `88.5%`（`995Q`） | **`10–13 ms`**（`512K` 倒排）· CUDA **`3.65 ms`**（`4.3×–13.7×`） | **`$0.051/题`**（`-0.4%–31%` tok） |
+| **`v3.0–v3.6.4`** (`Claude-Haiku-5.5`) | **`92.3%`**（`995Q`，4/6 SOTA） | 纯 TS + C++17（`5–290 ms` 热检索，零 Python） | **`$0.047–$0.050/题`**（Cache `-49%`） |
+| **`v3.6.6`** (`Claude-Haiku-5.5`) | **与 `v3.6.4` 性能相当**（`/` `390Q` `92.6%`，Unseen `96.0%`） | 沿用纯 TS + C++17 + 四端原生引擎 | **`$0.027/题`**（缓存再降 `-43.7%`，`>100K` `-85%`） |
 
-| 版本 | 模型 | 核心能力与优化（Changelog） | 精度表现（6 大基准） | 本地引擎速度 *(不含外部网络 API)* | 成本与 Token 效率 |
-| :--- | :---: | :--- | :--- | :--- | :--- |
-| **`v1.1.0`** | `GLM-5.3` → `GPT-6.1-Terra` | Python `SearchDaemon` + UTF-8 字节树 + Entity Wiki `kg_events` + `ReadReceipt` | `LME 88.0%` / `MuSiQue 79.9 (n=80)` *(早期子集；`/` 口径未对齐)* | Python 后端 **`1.10s–3.21s`** 混合检索；PyTorch Sparse **`22.3 ms`** GPU / **`923 ms`** CPU | `~72K–159K` tok/题 *(早期无成本基准 `/`)* |
-| **`v2.0–v2.2.0`** | `GPT-6.1-Terra` | 批量预览 (`K=20`)、`CleanContextFinalizer`、进程内 TS + C++17 N-API、四端零 PyTorch 稀疏引擎、双层 RSI | `995Q`: **`88.5%`** Gate-A (`ERB 85.7 · LoCoMo 94.4 · MuSiQue 75.5 · HERB 77.1 · LME 91.0% · WixQA 73.7`) | TS+C++17 **`10.2–13.2 ms`** (`512K` Top-50)、**`105–292 ms`** 混合 (**`9.1×–10.4×`** MuSiQue / **`3.5×`** 512K)；CUDA **`3.65 ms`** (**`4.3×–13.7×`**) | Token 降 `-0.4%–31%` (`~68K–133K`)，**`$0.051/题`** |
-| **`v3.0–v3.6.4`** | `Claude-Haiku-5.5` | **纯 TS 核心零 Python 运行时**、可选 `--build-dense`、**全面去除过拟合补丁**、`ar` CLI/MCP/Web UI、原生 Prompt Cache | `995Q`: **`92.3%`** Gate-A (`+3.72pt` vs `v2.2`: `ERB 89.4 · LoCoMo 94.9 · MuSiQue 76.0 · HERB 82.6 · LME 98.0% · WixQA 75.7`) | 纯 TS `sag2` **`0.23 ms/题`** + 沿用 C++17 与四端原生稀疏推理（`3.65 ms` CUDA · `34.6 ms` Metal · `125 ms` AMX · `436 ms` AVX2 `INT8`） | Prompt Cache 较无缓存降 **`-49%`** → **`$0.050/题`**（Wave-2 `$0.047/题`） |
-| **`v3.6.6`** *(当前)* | `Claude-Haiku-5.5` | 4 层 Prompt 去重、**Search-Only Epoch-Frozen 上下文折叠 (`72K`)**、跨轮未读去重、C1 缓存/PDE 修复 | **与 `v3.6.4` 性能相当**（`/` `390Q` 同题 **`92.6%`**，`+0`；Unseen `300Q` **`96.0%`**，详表见[报告](docs/v3_6_6_context_and_cost_optimization.md)） | 沿用纯 TS + C++17 N-API + 四端零 PyTorch 推理引擎速度 | 缓存配对单价再降 **`-43.7%`** → **`$0.027/题`**（Unseen `$0.0255/题`），**`>100K` 题目 `-85.2%`** (`108→16`) |
+- **`v3.6.6`**：新增 Search-Only Epoch-Frozen 上下文折叠（`72K`）、4 层 Prompt 去重、跨轮未读去重与 C1 缓存修复——**保持与 `v3.6.4` 性能相当的同时，缓存成本再降 `43.7%`，`>100K` 触发率砍掉 `85%`**。
+- **`v3.6.4`**：完成**纯 TS 零 Python 运行时**重构、支持可选 `--build-dense`、**全面清理过拟合补丁**、交付 CLI/MCP/Web UI 与原生 Prompt Cache（精度 `+3.72pt`，费用较无缓存 Haiku `-49%`）。
+- **`v2.0–v2.2`**：以进程内 TS + C++17 N-API（MuSiQue `9.1×–10.4×`、512K `3.5×`）与四端零 PyTorch 稀疏推理引擎（`CUDA/Metal/AMX/AVX2`）替代 Python 常驻进程与 PyTorch。
+- **`v1.1`**：确立 Dense-Free 无损 UTF-8 字节树、`ReadReceipt` 物理溯源与按需单层 Entity Wiki（`kg_events`）。
 
-- **三阶段降本路径**：`v2.2` 批量预览与压缩减少 token（`-0.4%–31%`，`$0.051/题`）→ `v3.6.4` 原生 Prompt Cache（较无缓存 Haiku 降 `-49%`，`$0.047–$0.050/题`）→ `v3.6.6` Epoch-Frozen 折叠与去重将 `>100K` 5× 阶梯悬崖题数砍掉 **`85.2%`**，缓存配对均价再省 **`43.7%`** 至 **`~$0.027/题`**。
-- **聚焦本地引擎速度的原因**：外部大模型 API 网络响应受服务商负载与思维链长短影响极大，剥离网络延迟后可见本地检索与稀疏编码已稳定在毫秒至亚秒级。
+> *模型切换（`GLM-5.3` → `GPT-6.1-Terra` → `Claude-Haiku-5.5`）受可用 API 接口限制而非挑题；`/` 表示跨版本样本口径未完全对齐；速度仅统计确定性本地引擎计算耗时（不含外部网络/API 响应）。*
 
 ---
 
@@ -116,4 +118,4 @@ flowchart LR
 
 ## 文档导航与协议
 
-[架构设计](docs/architecture.md) · [基准细节](docs/benchmarks.md) · [v3.6.6 上下文与降本报告](docs/v3_6_6_context_and_cost_optimization.md) · [v3.6.4 对齐与成本报告](docs/v3_6_4_all6_995q_parity_and_cache.md) · [配置说明](docs/configuration.md) · [模块化集成](docs/modular-integration.md) · [参考文献](docs/references-and-acknowledgments.md) · [MIT 协议](LICENSE)
+[架构设计](docs/architecture.md) · [配置说明](docs/configuration.md) · [模块化集成](docs/modular-integration.md) · [参考文献](docs/references-and-acknowledgments.md) · [MIT 协议](LICENSE)

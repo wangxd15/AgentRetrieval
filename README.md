@@ -4,7 +4,7 @@
 
 **Portable, Dense-Free Local Document Retrieval & Agent Runtime**
 
-[![Release](https://img.shields.io/badge/Release-v3.6.6-e11d48.svg)](#changelog)
+[![Release](https://img.shields.io/badge/Release-v3.6.8-e11d48.svg)](#changelog)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node >= 22](https://img.shields.io/badge/Node.js-%E2%89%A522_ESM-339933.svg)](agent/package.json)
 [![Runtime](https://img.shields.io/badge/Runtime-Zero%20Python-0f766e.svg)](agent/package.json)
@@ -47,10 +47,13 @@
 
 | Version | Key Changes | Accuracy (6 Benchmarks) | Single Query / Chunk Encode | Cost / Query |
 | :--- | :--- | :--- | :--- | :--- |
+| **`v3.6.8`** | Cache-safe dynamic reasoning routing & contradiction guards | On par w/ `v3.6.4` (`750Q` `90.9%`, beats `v2.2`) | `5–290 ms` / `3.65 ms` | **`$0.027`** (**`-47.3%`** vs. `v3.6.4`; P50 **`-34.6%`**) |
 | **`v3.6.6`** | Context compression & harness optimization | On par w/ `v3.6.4` (`/`) | `5–290 ms` / `3.65 ms` | **`$0.027`** (**`-43.7%`**) |
 | **`v3.6.4`** | Zero-overfit cleanup, zero-Python refactor & caching | **`92.3%`** (4/6 SOTA) | `5–290 ms` / `3.65 ms` | **`$0.050`** (Cache **`-49%`**) |
 | **`v2.0–v2.2`** | Retrieval engine rewrite, native acceleration & verifier | `88.5%` | `5–290 ms` (`512K` `10–13 ms`) / `3.65 ms` | **`$0.051`** (up to `-31%` tok) |
 | **`v1.1`** | Initial Dense-Free baseline | `/` | `1.1–3.2 s` / `22.3 ms` | `/` |
+
+- **`v3.6.8` Speed & Cost Strategy**: Routes queries at Turn-0 by structural complexity (simple lookups start at `low` thinking effort; multi-hop/exhaustive queries start at `medium`), applies dynamic verification tiering with one-shot Pass-2 escalation only on rejection, and enforces box-vs-prose attribution guards—keeping Prompt Cache hit rate intact (`71.6%`) while cutting output tokens (`-21.1%` vs. `v3.6.4`, `-32.1%` vs. `v3.6.6`) and `>100K` high-tier triggers (`-84.4%`). Across `750Q` paired evaluation (`100Q–150Q` per benchmark), P50 end-to-end latency drops **`-34.6%`** (Mean **`-18.7%`**; **`-39.0%` P50 / `-28.7%` Mean** vs. `v3.6.6` on `390Q`) and cost/query drops **`-47.3%`** vs. `v3.6.4` (**`-20.7%`** vs. `v3.6.6`) with accuracy statistically on par (`90.9%` vs. `92.7%`, `p=0.092`; 6-benchmark LLM avg `91.3%` vs. `92.0%`).
 
 > *Models (`GLM-5.3` → `GPT-6.1-Terra` → `Claude-Haiku-5.5`) changed with API availability; `/` marks non-aligned splits; speeds report local retrieval and single `512`-tok GPU chunk encoding only (excluding network latency).*
 

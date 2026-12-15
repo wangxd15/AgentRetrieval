@@ -306,6 +306,7 @@ export interface PreDeliveryEvaluatorInput {
   readButUncitedDocs?: Array<{ doc_id: string; title: string }>;
   truncatedExcerptDocIds?: string[];
   verifierTools?: PreDeliveryVerifierTools;
+  thinkingLevel?: "low" | "medium" | "high" | "max";
   signal?: AbortSignal;
 }
 

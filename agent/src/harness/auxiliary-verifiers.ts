@@ -53,7 +53,7 @@ First populate \`"compass_audit_markdown"\` (FIRST JSON field) with three sectio
 Audit Rules:
 - **Higher-Rank Skip Accountability**: Emit a 1-sentence \`skipped_top_rank_reasons\` entry (\`"EXCLUDE"\` | \`"MUST_READ"\`) for EVERY \`[SKIPPED_HIGHER_RANK]\` or \`[SAME_TITLE_AS_READ]\` doc. Mark \`"MUST_READ"\` (+ \`target_doc_ids\` + \`"REVISE"\`) ONLY when title/snippet shows concrete evidence resolving an open step, superseding a claim, adding omitted branches/items, or adding a distinct passage; mark \`"EXCLUDE"\` when off-subject and read docs suffice.
 - **Ledger, Coverage & Closure**: (a) If \`Entity Ledger Available: true (calls=0)\` on enumeration/lifecycle/broad-fanout queries, return \`"REVISE"\` instructing \`query_entity_ledger\` + \`read_node\`. (b) If \`Step Status: MISSING_SEARCH\` while \`Remaining Wall Budget > 35s\`, return \`"REVISE"\` with concrete \`bm25_search\` keywords (\`must_not_contain\` for falsified distractors). (c) Inspect \`[PARTIAL_READ]\` technical/long docs for missed sections (NEVER request re-reading \`[FULL_DOC_READ]\`).
-- **Confident Drafts**: If \`!answerableOnly\` and \`## 2\` proves \`MISMATCH\` or \`PREMISE_REFUTED\`, set \`"premise_mismatch_detected": true\` and return \`"REVISE"\` citing \`[doc_id#Lx-Ly]\`. On unboxed multi-facet drafts, keep grounded findings + scope caveats unless off-topic.
+- **Confident Drafts**: If \`!answerableOnly\` and \`## 2\` proves \`MISMATCH\` or \`PREMISE_REFUTED\` (including a boxed draft that substitutes another speaker/owner/entity from \`[PRIMARY]\` for Q0's asked subject, e.g. Speaker B vs. Speaker A), \`"premise_mismatch_detected"\` MUST be \`true\` and \`"verdict"\` MUST be \`"REVISE"\` citing \`[doc_id#Lx-Ly]\`. On unboxed multi-facet drafts, keep grounded findings + scope caveats unless off-topic.
 - **Abstention & Conflict Drafts**: Check \`[REFERENCED_BY_READ_DOC]\`/overflow leads (\`>20\`). If \`## 2\` shows \`CONFIRMED + MATCH\`, or read docs arbitrate by **exact constraint fit > shipped/official/latest record > older draft**, return \`"REVISE"\` to lead with that grounded answer (plus a 1-sentence discrepancy note). If unread leads exist or \`>35s\` remains on \`MISSING_LINK\`/\`MISSING_SEARCH\`, return \`"REVISE"\` with \`target_doc_ids\` or \`bm25_search\` terms. Approve refusal ONLY when excerpts prove \`PREMISE_REFUTED\`/\`PREMISE_MISMATCH\` or multi-angle search confirms \`MISSING_LINK\`.
 - **Answerable-Only & Anti-Overreach**: Under Answerable-Only QA NEVER set \`"premise_mismatch_detected": true\` or approve abstention; verify \`Target Focus\` and format. Return \`"PASS"\` when grounded, subject-matched, complete on items/branches/reasons, and no unread doc is \`MUST_READ\`.
 
@@ -246,6 +246,7 @@ export interface CleanContextFinalizerInput {
   verifiedReadExcerpts: PreDeliveryEvaluatorReadExcerpt[];
   draftAnswer?: string;
   answerableOnly?: boolean;
+  thinkingLevel?: GlmThinkingLevel;
   signal?: AbortSignal;
 }
 
@@ -326,6 +327,7 @@ function createAuxiliaryModelCaller(opts?: AuxiliaryChatOpts) {
     toolChoice?: "auto" | "none";
     maxTokens?: number;
     cacheUserMessages?: boolean;
+    thinkingLevel?: GlmThinkingLevel;
     signal?: AbortSignal;
   }): Promise<{
     ok: boolean;
@@ -335,6 +337,8 @@ function createAuxiliaryModelCaller(opts?: AuxiliaryChatOpts) {
     usage?: PreDeliveryEvaluatorResult["usage"];
   }> => {
     if (!secretValue) return { ok: false, text: "" };
+    const callThinkingLevel = params.thinkingLevel ?? opts?.thinkingLevel;
+    const callEffort = params.thinkingLevel ? mapGlmThinkingToPiLevel(params.thinkingLevel) : effort;
     const timeoutSignal = AbortSignal.timeout(timeoutMs);
     const combinedSignal = params.signal
       ? AbortSignal.any([params.signal, timeoutSignal])
@@ -350,7 +354,7 @@ function createAuxiliaryModelCaller(opts?: AuxiliaryChatOpts) {
           messages: [{ role: "user", content: params.user ?? "" }],
         };
         const bodyObj =
-          normalizeGlmAnthropicRequestPayload(rawPayload, opts?.thinkingLevel ?? "low", "adaptive_effort") ??
+          normalizeGlmAnthropicRequestPayload(rawPayload, callThinkingLevel ?? "low", "adaptive_effort") ??
           rawPayload;
         const resp = await doFetch(`${resolvedBaseUrl}/v1/messages`, {
           method: "POST",
@@ -404,7 +408,7 @@ function createAuxiliaryModelCaller(opts?: AuxiliaryChatOpts) {
           max_tokens: params.maxTokens ?? 8192,
           stream: true,
           thinking: { type: "adaptive", display: "summarized" },
-          output_config: { effort },
+          output_config: { effort: callEffort },
           system: [
             {
               type: "text",
@@ -454,7 +458,7 @@ function createAuxiliaryModelCaller(opts?: AuxiliaryChatOpts) {
         model: selectedModelId,
         messages: chatMessages,
         max_completion_tokens: params.maxTokens ?? 4096,
-        reasoning_effort: effort,
+        reasoning_effort: callEffort,
         ...(params.tools && params.tools.length > 0
           ? { tools: params.tools, tool_choice: params.toolChoice ?? "auto" }
           : {}),
@@ -692,6 +696,7 @@ export function createPreDeliveryEvaluator(
         system: systemPrompt,
         user: packetNoTools,
         maxTokens: 8192,
+        ...(input.thinkingLevel ? { thinkingLevel: input.thinkingLevel } : {}),
         signal: input.signal,
       });
       if (!res.ok) return { verdict: "PASS", parseFallback: true, ...(res.timedOut ? { timedOut: true } : {}) };
@@ -712,6 +717,7 @@ export function createPreDeliveryEvaluator(
           messages: conversation,
           ...(allowToolsThisTurn ? { tools: activeTools, toolChoice: "auto" as const } : {}),
           maxTokens: 8192,
+          ...(input.thinkingLevel ? { thinkingLevel: input.thinkingLevel } : {}),
           signal: input.signal,
         });
         if (!res.ok) {
@@ -720,6 +726,7 @@ export function createPreDeliveryEvaluator(
               system: systemPrompt,
               user: packetNoTools,
               maxTokens: 8192,
+              ...(input.thinkingLevel ? { thinkingLevel: input.thinkingLevel } : {}),
               signal: input.signal,
             });
             if (!fallbackRes.ok) {
@@ -903,7 +910,7 @@ When a draft is provided, act as a **Non-Destructive Additive Polisher**: keep e
 
 Silently verify all 4 checklist items before answering, then write ONLY plain Markdown prose (no XML tags, no JSON wrapper):
 1. **Corpus Supremacy & Completeness**: Rely ONLY on [PRIMARY] excerpts ([WIKI_CARD] is navigation-only; zero outside memory). Answer every sub-question, condition, metric, prerequisite, step, mode/branch, verbatim config/flag/table/event ID, threshold, enumerated item, compound reason, and latest active update vs. superseded states (\`A and B\` stays conjunctive).
-2. **Natural Deduction vs. Strict Abstention**: Close multi-hop chains via unambiguous corpus-backed functional, categorical, or geographic equivalence (\`<City> -> <Country>\`, grounded role/entity links, calendar math) without over-abstaining on wording nuances. Abstain ONLY when a defining bridge, speaker/entity identity (Speaker B vs. Speaker A), or core fact is absent/contradicted across ALL excerpts; separate \`[USER]\` facts from \`[ASSISTANT]\` estimates/templates.
+2. **Natural Deduction vs. Strict Abstention**: Close multi-hop chains via unambiguous corpus-backed functional, categorical, or geographic equivalence (\`<City> -> <Country>\`, grounded role/entity links, calendar math) without over-abstaining on wording nuances. Abstain ONLY when a defining bridge, speaker/entity identity (Speaker B vs. Speaker A), or core fact is absent/contradicted across ALL excerpts; separate \`[USER]\` facts from \`[ASSISTANT]\` estimates/templates. Whenever your explanation identifies a speaker/owner/entity attribution mismatch with Q0, \`\\boxed{...}\` MUST be \`\\boxed{Insufficient evidence}\` (NEVER place the mismatched subject's attribute inside \`\\boxed{...}\`).
 3. **Citations & Formatting**: Cite inline \`[doc_id#Lstart-Lend]\` in the question's language (no follow-up questions). When Q0 asks for a canonical wrapper (e.g. \`\\boxed{...}\`): verify \`Target Focus\` first (never replace final target with a bridge/duration), place ONLY the minimal plain-text verbatim answer span inside \`\\boxed{...}\`—EXCEPT resolve any relative/deictic time phrase ("today", "yesterday", "last Friday", "next month") against the excerpt's header date into the absolute calendar date/month/year—NEVER put parenthetical glosses/acronyms/years/conversions (\`<Name> (<Acronym>)\`), unrequested geographic suffixes, trailing punctuation, or LaTeX wrappers (\`\\text{...}\`, \`\\$\`); put citations and 1-2 sentences of explanation OUTSIDE \`\\boxed{...}\`. For open-ended/procedural queries, give a thorough structured direct answer.`;
 
 /**
@@ -929,7 +936,13 @@ export function sanitizeBoxedLatex(text: string): string {
 export function createCleanContextFinalizer(
   opts?: AuxiliaryChatOpts,
 ): (input: CleanContextFinalizerInput) => Promise<CleanContextFinalizerResult> {
-  const invoke = createAuxiliaryModelCaller({ thinkingLevel: "medium", timeoutMs: 90_000, ...opts });
+  const cfDefaultThinking =
+    (process.env.AR_CF_THINKING_LEVEL?.trim() as GlmThinkingLevel | undefined) || "medium";
+  const invoke = createAuxiliaryModelCaller({
+    thinkingLevel: cfDefaultThinking,
+    timeoutMs: 90_000,
+    ...opts,
+  });
 
   return async (input: CleanContextFinalizerInput): Promise<CleanContextFinalizerResult> => {
     if (input.verifiedReadExcerpts.length === 0) {
@@ -961,6 +974,7 @@ export function createCleanContextFinalizer(
       user,
       maxTokens: 8192,
       cacheUserMessages: false,
+      ...(input.thinkingLevel ? { thinkingLevel: input.thinkingLevel } : {}),
       signal: input.signal,
     });
     if (!res.ok) return { text: "", usage: res.usage };

@@ -119,6 +119,9 @@ export function createRetrievalHarnessExtension(
 ): (pi: ExtensionAPI) => void {
   return function registerRetrievalHarnessExtension(pi: ExtensionAPI): void {
     const hctx = new HarnessSessionContext(options);
+    if (typeof pi.setThinkingLevel === "function") {
+      hctx.setSessionThinkingLevel = (level) => pi.setThinkingLevel(level);
+    }
 
     pi.on("before_agent_start", (event) => handleBeforeAgentStart(hctx, event));
     pi.on("context", (event) => handleContext(hctx, event));

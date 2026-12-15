@@ -40,7 +40,13 @@ import { createRetrievalAgentSession } from "../session-runner.ts";
 import { resolveHarnessFeatureFlags, type NormalizedCorpusDoc } from "../src/contracts/core-schemas.ts";
 import { compactContextMessages, RevocableBeliefLedger } from "../src/harness/state-and-compaction.ts";
 import { PRODUCTION_AUTONOMOUS_CONFIG } from "../src/harness/runtime-config.ts";
-import type { PreDeliveryEvaluatorInput } from "../src/harness/auxiliary-verifiers.ts";
+import { classifyTurn0QueryComplexity } from "../src/harness/dynamic-routing.ts";
+import { resolveRuntimeEnv } from "../src/shared/effective-config.ts";
+import {
+  createCleanContextFinalizer,
+  createPreDeliveryEvaluator,
+  type PreDeliveryEvaluatorInput,
+} from "../src/harness/auxiliary-verifiers.ts";
 import { ByteExactSpatialStore } from "../src/storage/byte-tree-store.ts";
 
 const __dirname = path.dirname(new URL(import.meta.url).pathname);
@@ -53,6 +59,7 @@ function createM3Rig(
   const store = new ByteExactSpatialStore(docs, { corpusVersion: "snap_w14_m3_unit" });
   const handlers = new Map<string, Array<(...args: any[]) => Promise<any>>>();
   const tools = new Map<string, ToolDefinition<any, any>>();
+  const thinkingLevelChanges: string[] = [];
   let runtime!: RetrievalHarnessRuntimeHandle;
 
   const fakePi = {
@@ -66,6 +73,9 @@ function createM3Rig(
       tools.set(tool.name, tool);
     },
     appendEntry() {},
+    setThinkingLevel(level: string) {
+      thinkingLevelChanges.push(level);
+    },
   } as unknown as ExtensionAPI;
 
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "pi-w14-m3-rig-"));
@@ -91,6 +101,7 @@ function createM3Rig(
     store,
     handlers,
     tools,
+    thinkingLevelChanges,
     runtime,
     workDir,
     fakeCtx,
@@ -1279,4 +1290,501 @@ test("[V3.6.6-Exp1] Cross-search unread chunk dedup (A2) and pre-100K context fo
   } finally {
     rig.cleanup();
   }
+});
+
+test("[V3.6.7-S3] AR_DYNAMIC_SETTLE_ROUTING=1 routes easy vs hard sessions and forwards per-call effort", async () => {
+  const docs: NormalizedCorpusDoc[] = Array.from({ length: 4 }, (_, i) => ({
+    benchmark_id: "wixqa",
+    doc_id: `doc_dyn_${i + 1}`,
+    source_uri: `wixqa://dyn/${i + 1}`,
+    doc_type: "MARKDOWN",
+    title: `Service Quota Guide ${i + 1}`,
+    raw_utf8_text: `Quota entry ${i + 1}: AlphaLimit=${100 + i} requests/sec.`,
+  }));
+
+  const prevDyn = process.env.AR_DYNAMIC_SETTLE_ROUTING;
+  process.env.AR_DYNAMIC_SETTLE_ROUTING = "1";
+  try {
+    // 1. Easy session (1 search, 2 read primary docs, confident draft) -> low / easy_low
+    const easyPdeLevels: Array<string | undefined> = [];
+    const easyCfLevels: Array<string | undefined> = [];
+    const easyRig = createM3Rig(docs, {
+      budgetOverrides: { max_wall_clock_ms: 210_000 },
+      inlineSearchPreviewHits: 20,
+      readBatchSize: 8,
+      enablePreDeliveryEvaluator: true,
+      preDeliveryEvaluatorFn: (input) => {
+        easyPdeLevels.push(input.thinkingLevel);
+        return { verdict: "PASS", rationale: "Grounded.", targetDocIds: [] };
+      },
+      cleanContextFinalizerFn: (input) => {
+        easyCfLevels.push(input.thinkingLevel);
+        return { text: "AlphaLimit is 100 requests/sec [doc_dyn_1#L1-L1]." };
+      },
+    });
+    try {
+      const startHook = easyRig.handlers.get("before_agent_start")![0]!;
+      const settleHook = easyRig.handlers.get("agent_before_settle")![0]!;
+      await startHook(
+        { type: "before_agent_start", messageType: "user", prompt: "What is AlphaLimit?", systemPrompt: "sys" },
+        easyRig.fakeCtx,
+      );
+      await easyRig.tools.get("bm25_search")!.execute(
+        "tc_dyn_s1",
+        { reason: "find quota", sub_queries: [{ qi_id: "q1", target_slot_id: "s1", qi_text: "AlphaLimit", conditions: [{ strictness_tier: "MODERATE", lexical_chunk_query: "AlphaLimit" }] }] },
+        undefined,
+        undefined,
+        easyRig.fakeCtx as any,
+      );
+      await easyRig.tools.get("read_node")!.execute(
+        "tc_dyn_r1",
+        { action: "READ_SECTION_SUBTREE", doc_id: "doc_dyn_1" },
+        undefined,
+        undefined,
+        easyRig.fakeCtx as any,
+      );
+      await easyRig.tools.get("read_node")!.execute(
+        "tc_dyn_r2",
+        { action: "READ_SECTION_SUBTREE", doc_id: "doc_dyn_2" },
+        undefined,
+        undefined,
+        easyRig.fakeCtx as any,
+      );
+      await settleHook(
+        { outcome: "completed", context: { contextMessages: [{ role: "assistant", content: [{ type: "text", text: "AlphaLimit is 100 requests/sec [doc_dyn_1#L1-L1]." }] }] } },
+        easyRig.fakeCtx,
+      );
+      assert.deepEqual(easyPdeLevels, ["low"]);
+      assert.deepEqual(easyCfLevels, ["low"]);
+      assert.equal(easyRig.runtime.telemetry.dynamicPdeTier, "easy_low");
+      assert.equal(easyRig.runtime.telemetry.dynamicSettleTier, "easy_low");
+    } finally {
+      easyRig.cleanup();
+    }
+
+    // 2. Hard session (>= 4 searches or abstention draft) -> medium / hard_medium
+    const hardPdeLevels: Array<string | undefined> = [];
+    const hardCfLevels: Array<string | undefined> = [];
+    const hardRig = createM3Rig(docs, {
+      budgetOverrides: { max_wall_clock_ms: 210_000 },
+      inlineSearchPreviewHits: 20,
+      readBatchSize: 8,
+      enablePreDeliveryEvaluator: true,
+      preDeliveryEvaluatorFn: (input) => {
+        hardPdeLevels.push(input.thinkingLevel);
+        return { verdict: "PASS", rationale: "Checked.", targetDocIds: [] };
+      },
+      cleanContextFinalizerFn: (input) => {
+        hardCfLevels.push(input.thinkingLevel);
+        return { text: "AlphaLimit is 100 requests/sec [doc_dyn_1#L1-L1]." };
+      },
+    });
+    try {
+      const startHook = hardRig.handlers.get("before_agent_start")![0]!;
+      const settleHook = hardRig.handlers.get("agent_before_settle")![0]!;
+      await startHook(
+        { type: "before_agent_start", messageType: "user", prompt: "What is AlphaLimit across guides?", systemPrompt: "sys" },
+        hardRig.fakeCtx,
+      );
+      for (let i = 1; i <= 4; i += 1) {
+        await hardRig.tools.get("bm25_search")!.execute(
+          `tc_dyn_hard_s${i}`,
+          { reason: `search ${i}`, sub_queries: [{ qi_id: `q${i}`, target_slot_id: `s${i}`, qi_text: `AlphaLimit ${i}`, conditions: [{ strictness_tier: "MODERATE", lexical_chunk_query: `Quota entry ${i}` }] }] },
+          undefined,
+          undefined,
+          hardRig.fakeCtx as any,
+        );
+      }
+      await hardRig.tools.get("read_node")!.execute(
+        "tc_dyn_hard_r1",
+        { action: "READ_SECTION_SUBTREE", doc_id: "doc_dyn_1" },
+        undefined,
+        undefined,
+        hardRig.fakeCtx as any,
+      );
+      await settleHook(
+        { outcome: "completed", context: { contextMessages: [{ role: "assistant", content: [{ type: "text", text: "AlphaLimit is 100 requests/sec [doc_dyn_1#L1-L1]." }] }] } },
+        hardRig.fakeCtx,
+      );
+      assert.deepEqual(hardPdeLevels, ["medium"]);
+      assert.deepEqual(hardCfLevels, ["medium"]);
+      assert.equal(hardRig.runtime.telemetry.dynamicPdeTier, "hard_medium");
+      assert.equal(hardRig.runtime.telemetry.dynamicSettleTier, "hard_medium");
+    } finally {
+      hardRig.cleanup();
+    }
+
+    // 3. Wire-level check: createPreDeliveryEvaluator & createCleanContextFinalizer pass output_config.effort per call
+    const sentEfforts: string[] = [];
+    const mockFetch = (async (_url: string | URL | Request, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body ?? "{}"));
+      sentEfforts.push(String(body?.output_config?.effort ?? ""));
+      const isPde = String(init?.body ?? "").includes("compass_audit_markdown");
+      const textPayload = isPde
+        ? JSON.stringify({
+            compass_audit_markdown: "## 1",
+            brief_audit_notes: "ok",
+            skipped_top_rank_reasons: [],
+            premise_mismatch_detected: false,
+            verdict: "PASS",
+            target_doc_ids: [],
+            actionable_guidance: "",
+          })
+        : "Final answer [doc_dyn_1#L1-L1].";
+      return new Response(
+        JSON.stringify({
+          content: [{ type: "text", text: textPayload }],
+          usage: { input_tokens: 10, cache_read_input_tokens: 0, cache_creation_input_tokens: 0, output_tokens: 5 },
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    }) as typeof fetch;
+
+    const pdeFn = createPreDeliveryEvaluator({
+      llmProvider: "anthropic_compat",
+      modelId: "claude-haiku-5-5",
+      baseUrl: "https://example.invalid",
+      apiKey: "dummy-unit-test-token",
+      thinkingLevel: "medium",
+      fetchFn: mockFetch,
+    });
+    const cfFn = createCleanContextFinalizer({
+      llmProvider: "anthropic_compat",
+      modelId: "claude-haiku-5-5",
+      baseUrl: "https://example.invalid",
+      apiKey: "dummy-unit-test-token",
+      thinkingLevel: "medium",
+      fetchFn: mockFetch,
+    });
+    await pdeFn({
+      question: "Q",
+      draftText: "Draft [doc_dyn_1#L1-L1]",
+      surfacedWikiLeads: [],
+      surfacedCandidates: [],
+      verifiedReadExcerpts: [{ doc_id: "doc_dyn_1", title: "Doc 1", excerpt: "AlphaLimit=100", full_doc_read: true }],
+      remainingWallMs: 120_000,
+      thinkingLevel: "low",
+    });
+    await cfFn({
+      question: "Q",
+      verifiedReadExcerpts: [{ doc_id: "doc_dyn_1", title: "Doc 1", excerpt: "AlphaLimit=100", full_doc_read: true }],
+      draftAnswer: "Draft [doc_dyn_1#L1-L1]",
+      thinkingLevel: "medium",
+    });
+    assert.deepEqual(sentEfforts, ["low", "medium"]);
+  } finally {
+    if (prevDyn === undefined) {
+      delete process.env.AR_DYNAMIC_SETTLE_ROUTING;
+    } else {
+      process.env.AR_DYNAMIC_SETTLE_ROUTING = prevDyn;
+    }
+  }
+});
+
+test("[V3.6.8-S4] Turn-0 classifier, tier-coupled PDE tools, and one-shot Pass-2 Main escalation", async () => {
+  // 1. Domain-agnostic Turn-0 classifier checks (including benchmark format contract suffix stripping)
+  const easyCls = classifyTurn0QueryComplexity("[Current Date: 2023/05/30] What city did Alice visit in May?");
+  assert.equal(easyCls.thinkingLevel, "low");
+  assert.deepEqual(easyCls.reasons, []);
+
+  const wrappedEasyExactCls = classifyTurn0QueryComplexity(
+    "Who founded Acme Corp?\n\n[Benchmark Format Contract: Answerable-Only Exact QA] Every question has a corpus-grounded answer. After reading verified primary sources via read_node, place ONLY the exact minimal plain-text verbatim answer span FIRST on line 1 inside \\boxed{answer} (preserve verbatim wording/numbers/dates; EXCEPT resolve relative time phrases against the source header timestamp via compute_helper into an absolute calendar date/month/year; NO parenthetical aliases/years/unit conversions, NO unrequested qualifiers, NO LaTeX wrappers like \\text{...} or \\$), followed by concise grounded explanation and [doc_id#Lstart-Lend] citations outside \\boxed{}. Do NOT output \\boxed{Insufficient evidence} or \\boxed{Unable to determine}; close corpus-grounded hops cleanly and commit the answer entity.",
+  );
+  assert.equal(wrappedEasyExactCls.thinkingLevel, "low");
+  assert.deepEqual(wrappedEasyExactCls.reasons, []);
+
+  const enumCls = classifyTurn0QueryComplexity("Find features for ServiceX that were discussed but not implemented?");
+  assert.equal(enumCls.thinkingLevel, "medium");
+  assert.ok(enumCls.reasons.includes("exhaustive_enum"));
+
+  const multiClauseCls = classifyTurn0QueryComplexity(
+    "A non-burst tenant is seeing tail latency spikes during another tenant burst window; what should we check first, and when do we reduce caps versus re-routing capacity across regions?",
+  );
+  assert.equal(multiClauseCls.thinkingLevel, "medium");
+  assert.ok(multiClauseCls.reasons.includes("multi_part_question"));
+
+  const docs: NormalizedCorpusDoc[] = Array.from({ length: 4 }, (_, i) => ({
+    benchmark_id: "wixqa",
+    doc_id: `doc_s4_${i + 1}`,
+    source_uri: `wixqa://s4/${i + 1}`,
+    doc_type: "MARKDOWN",
+    title: `Service Quota Guide ${i + 1}`,
+    raw_utf8_text: `Quota entry ${i + 1}: AlphaLimit=${100 + i} requests/sec.\nDetails line 2.`,
+  }));
+
+  const prevMain = process.env.AR_DYNAMIC_MAIN_ROUTING;
+  const prevSettle = process.env.AR_DYNAMIC_SETTLE_ROUTING;
+  const prevTools = process.env.AR_PDE_TOOLS_MODE;
+  process.env.AR_DYNAMIC_MAIN_ROUTING = "1";
+  process.env.AR_DYNAMIC_SETTLE_ROUTING = "1";
+  process.env.AR_PDE_TOOLS_MODE = "risk_only";
+
+  try {
+    // 2. Easy query: PDE=low & risk_only hides verifierTools when Top-2 read; PDE REVISE triggers one-shot Pass-2 Main escalation & elevates CF
+    let pdeSawTools: boolean[] = [];
+    const pdeLevels: Array<string | undefined> = [];
+    const cfLevels: Array<string | undefined> = [];
+    let pdeCallIdx = 0;
+    const easyRig = createM3Rig(docs, {
+      budgetOverrides: { max_wall_clock_ms: 210_000 },
+      inlineSearchPreviewHits: 20,
+      readBatchSize: 8,
+      enablePreDeliveryEvaluator: true,
+      preDeliveryEvaluatorFn: (input) => {
+        pdeCallIdx += 1;
+        pdeLevels.push(input.thinkingLevel);
+        pdeSawTools.push(Boolean(input.verifierTools));
+        if (pdeCallIdx === 1) {
+          return {
+            verdict: "REVISE",
+            rationale: "Missing doc_s4_3 quota verification.",
+            actionableGuidance: "Read doc_s4_3 via read_node before finalizing.",
+            targetDocIds: ["doc_s4_3"],
+          };
+        }
+        return { verdict: "PASS", rationale: "Verified.", targetDocIds: [] };
+      },
+      cleanContextFinalizerFn: (input) => {
+        cfLevels.push(input.thinkingLevel);
+        return { text: "AlphaLimit is 100 requests/sec [doc_s4_1#L1-L1]." };
+      },
+    });
+    try {
+      const startHook = easyRig.handlers.get("before_agent_start")![0]!;
+      const settleHook = easyRig.handlers.get("agent_before_settle")![0]!;
+      await startHook(
+        { type: "before_agent_start", messageType: "user", prompt: "What is AlphaLimit?", systemPrompt: "sys" },
+        easyRig.fakeCtx,
+      );
+      assert.equal(easyRig.runtime.telemetry.dynamicTurn0MainLevel, "low");
+      assert.deepEqual(easyRig.thinkingLevelChanges, []);
+
+      await easyRig.tools.get("bm25_search")!.execute(
+        "tc_s4_s1",
+        { reason: "find quota", sub_queries: [{ qi_id: "q1", target_slot_id: "s1", qi_text: "AlphaLimit", conditions: [{ strictness_tier: "MODERATE", lexical_chunk_query: "AlphaLimit" }] }] },
+        undefined,
+        undefined,
+        easyRig.fakeCtx as any,
+      );
+      await easyRig.tools.get("read_node")!.execute(
+        "tc_s4_r1",
+        { action: "READ_SECTION_SUBTREE", doc_id: "doc_s4_1" },
+        undefined,
+        undefined,
+        easyRig.fakeCtx as any,
+      );
+      await easyRig.tools.get("read_node")!.execute(
+        "tc_s4_r2",
+        { action: "READ_SECTION_SUBTREE", doc_id: "doc_s4_2" },
+        undefined,
+        undefined,
+        easyRig.fakeCtx as any,
+      );
+
+      // 1st settle: PDE runs as easy_low -> risk_only (if no Top2 unread / abstention -> no tools), returns REVISE -> escalates Main one-shot
+      const settle1 = await settleHook(
+        { outcome: "completed", context: { contextMessages: [{ role: "assistant", content: [{ type: "text", text: "AlphaLimit is 100 [doc_s4_1#L1-L1]." }] }] } },
+        easyRig.fakeCtx,
+      );
+      assert.equal(settle1?.continue, true);
+      assert.deepEqual(pdeLevels, ["low"]);
+      assert.equal(pdeSawTools[0], false, "easy_low under risk_only with Top-2 read must omit PDE tools");
+      assert.deepEqual(easyRig.thinkingLevelChanges, ["medium"]);
+      assert.equal(easyRig.runtime.telemetry.dynamicMainEscalated, true);
+      assert.equal(easyRig.runtime.telemetry.dynamicMainEscalationReason, "pde_revise");
+
+      // After Pass-2 read & settle -> CF receives thinkingLevel === "medium" because session escalated
+      await easyRig.tools.get("read_node")!.execute(
+        "tc_s4_r3",
+        { action: "READ_SECTION_SUBTREE", doc_id: "doc_s4_3" },
+        undefined,
+        undefined,
+        easyRig.fakeCtx as any,
+      );
+      await settleHook(
+        { outcome: "completed", context: { contextMessages: [{ role: "assistant", content: [{ type: "text", text: "AlphaLimit is 100 requests/sec [doc_s4_1#L1-L1] [doc_s4_3#L1-L1]." }] }] } },
+        easyRig.fakeCtx,
+      );
+      assert.deepEqual(cfLevels, ["medium"]);
+      assert.equal(easyRig.runtime.telemetry.dynamicSettleTier, "hard_medium");
+    } finally {
+      easyRig.cleanup();
+    }
+
+    // 3. Turn-0 hard query: calls setThinkingLevel("medium") immediately and restores full PDE verifierTools even under AR_PDE_TOOLS_MODE=risk_only
+    let hardPdeSawTools = false;
+    let hardPdeLevel: string | undefined;
+    const hardRig = createM3Rig(docs, {
+      budgetOverrides: { max_wall_clock_ms: 210_000 },
+      inlineSearchPreviewHits: 20,
+      readBatchSize: 8,
+      enablePreDeliveryEvaluator: true,
+      preDeliveryEvaluatorFn: (input) => {
+        hardPdeLevel = input.thinkingLevel;
+        hardPdeSawTools = Boolean(input.verifierTools);
+        return { verdict: "PASS", rationale: "Verified.", targetDocIds: [] };
+      },
+      cleanContextFinalizerFn: () => ({ text: "Features discussed but not implemented: Feature A [doc_s4_1#L1-L1]." }),
+    });
+    try {
+      const startHook = hardRig.handlers.get("before_agent_start")![0]!;
+      const settleHook = hardRig.handlers.get("agent_before_settle")![0]!;
+      await startHook(
+        {
+          type: "before_agent_start",
+          messageType: "user",
+          prompt: "Find features for ServiceX that were discussed but not implemented?",
+          systemPrompt: "sys",
+        },
+        hardRig.fakeCtx,
+      );
+      assert.equal(hardRig.runtime.telemetry.dynamicTurn0MainLevel, "medium");
+      assert.deepEqual(hardRig.runtime.telemetry.dynamicTurn0Reasons, ["exhaustive_enum"]);
+      assert.deepEqual(hardRig.thinkingLevelChanges, ["medium"]);
+
+      await hardRig.tools.get("bm25_search")!.execute(
+        "tc_s4_hard_s1",
+        { reason: "search", sub_queries: [{ qi_id: "q1", target_slot_id: "s1", qi_text: "AlphaLimit", conditions: [{ strictness_tier: "MODERATE", lexical_chunk_query: "AlphaLimit" }] }] },
+        undefined,
+        undefined,
+        hardRig.fakeCtx as any,
+      );
+      await hardRig.tools.get("read_node")!.execute(
+        "tc_s4_hard_r1",
+        { action: "READ_SECTION_SUBTREE", doc_id: "doc_s4_1" },
+        undefined,
+        undefined,
+        hardRig.fakeCtx as any,
+      );
+      await hardRig.tools.get("read_node")!.execute(
+        "tc_s4_hard_r2",
+        { action: "READ_SECTION_SUBTREE", doc_id: "doc_s4_2" },
+        undefined,
+        undefined,
+        hardRig.fakeCtx as any,
+      );
+      await settleHook(
+        { outcome: "completed", context: { contextMessages: [{ role: "assistant", content: [{ type: "text", text: "Result [doc_s4_1#L1-L1]." }] }] } },
+        hardRig.fakeCtx,
+      );
+      assert.equal(hardPdeLevel, "medium");
+      assert.equal(hardPdeSawTools, true, "hard_medium must restore full PDE verifierTools even with AR_PDE_TOOLS_MODE=risk_only");
+    } finally {
+      hardRig.cleanup();
+    }
+  } finally {
+    if (prevMain === undefined) delete process.env.AR_DYNAMIC_MAIN_ROUTING;
+    else process.env.AR_DYNAMIC_MAIN_ROUTING = prevMain;
+    if (prevSettle === undefined) delete process.env.AR_DYNAMIC_SETTLE_ROUTING;
+    else process.env.AR_DYNAMIC_SETTLE_ROUTING = prevSettle;
+    if (prevTools === undefined) delete process.env.AR_PDE_TOOLS_MODE;
+    else process.env.AR_PDE_TOOLS_MODE = prevTools;
+  }
+});
+
+test("[V3.6.8-S4.1] nested_multihop routing, markdown box-prose contradiction guard, and anti-anchoring repair", async () => {
+  // 1. Nested multi-hop classifier triggers "medium" without affecting simple 1-hop lookups
+  const mh1 = classifyTurn0QueryComplexity(
+    "Who is the owner of the record label of the performer of What Kind of Love?",
+  );
+  assert.equal(mh1.thinkingLevel, "medium");
+  assert.ok(mh1.reasons.includes("nested_multihop"));
+
+  const mh2 = classifyTurn0QueryComplexity(
+    "When was the Palau de la Generalitat constructed in the city where Martin from the region where Perdiguera is located died?",
+  );
+  assert.equal(mh2.thinkingLevel, "medium");
+  assert.ok(mh2.reasons.includes("nested_multihop"));
+
+  const s1 = classifyTurn0QueryComplexity("What is Joanna's favorite movie trilogy?");
+  assert.equal(s1.thinkingLevel, "low");
+  assert.deepEqual(s1.reasons, []);
+
+  const s2 = classifyTurn0QueryComplexity("When did Alex move to Seattle?");
+  assert.equal(s2.thinkingLevel, "low");
+  assert.deepEqual(s2.reasons, []);
+
+  // 2. Markdown bolding & explicit subject attribution errors trigger verifier-box-prose-contradiction
+  const docs: NormalizedCorpusDoc[] = [
+    {
+      benchmark_id: "locomo",
+      doc_id: "doc_s41_1",
+      source_uri: "locomo://s41/1",
+      doc_type: "MARKDOWN",
+      title: "Session 1",
+      raw_utf8_text: "Jolene: I designed notebooks inspired by space and engines.",
+    },
+  ];
+  const runSettleDraft = async (draftText: string) => {
+    const rig = createM3Rig(docs, {
+      inlineSearchPreviewHits: 20,
+      readBatchSize: 8,
+      enablePreDeliveryEvaluator: false,
+      enableCleanContextFinalizer: false,
+    });
+    try {
+      await rig.tools.get("bm25_search")!.execute(
+        "tc_s41_s1",
+        {
+          reason: "search design",
+          sub_queries: [
+            {
+              qi_id: "q1",
+              target_slot_id: "s1",
+              qi_text: "Deborah design",
+              conditions: [{ strictness_tier: "MODERATE", lexical_chunk_query: "designed notebooks" }],
+            },
+          ],
+        },
+        undefined,
+        undefined,
+        rig.fakeCtx as any,
+      );
+      await rig.tools.get("read_node")!.execute(
+        "tc_s41_r1",
+        { action: "READ_SECTION_SUBTREE", doc_id: "doc_s41_1" },
+        undefined,
+        undefined,
+        rig.fakeCtx as any,
+      );
+      const settleHook = rig.handlers.get("agent_before_settle")![0]!;
+      return await settleHook(
+        {
+          outcome: "completed",
+          context: {
+            contextMessages: [
+              {
+                role: "assistant",
+                content: [{ type: "text", text: draftText }],
+              },
+            ],
+          },
+        },
+        rig.fakeCtx,
+      );
+    } finally {
+      rig.cleanup();
+    }
+  };
+
+  const boldRes = await runSettleDraft(
+    "\\boxed{notebooks}\n\nExplanation: The design sentence belongs to **Jolene**, not Deborah [doc_s41_1#L1-L1].",
+  );
+  assert.equal(boldRes?.continue, true);
+  assert.equal(boldRes?.entries?.[0]?.customType, "verifier-box-prose-contradiction");
+
+  const attrRes = await runSettleDraft(
+    "\\boxed{notebooks}\n\nExplanation: Q0's subject attribution is wrong here [doc_s41_1#L1-L1].",
+  );
+  assert.equal(attrRes?.continue, true);
+  assert.equal(attrRes?.entries?.[0]?.customType, "verifier-box-prose-contradiction");
+
+  const validRes = await runSettleDraft(
+    "\\boxed{notebooks}\n\nJolene designed notebooks inspired by space and engines [doc_s41_1#L1-L1].",
+  );
+  assert.equal(validRes, undefined);
+
+  // 3. Default runtime config enables dynamic routing ("low" Turn-0 start, "0" opts back out to "medium")
+  assert.equal(resolveRuntimeEnv({}).thinkingLevel, "low");
+  assert.equal(resolveRuntimeEnv({ AR_DYNAMIC_MAIN_ROUTING: "0" }).thinkingLevel, "medium");
 });

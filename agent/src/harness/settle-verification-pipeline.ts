@@ -137,22 +137,24 @@ function detectBoxProseContradiction(text: string): string | undefined {
   if (matches.length === 0 || isBoxedAbstention(text)) return undefined;
   const outsideProse = text.replace(BOXED_SPAN_RE, " ").trim();
   if (!outsideProse) return undefined;
+  const plainProse = outsideProse.replace(/[*_`]+/g, "");
   const patterns: ReadonlyArray<RegExp> = [
     /\b(?:are|is|was|were|belongs?\s+to|as|from)\s+[A-Z][A-Za-z]+(?:'s|’s)?[^.\n]{0,45},\s*not\s+[A-Z][A-Za-z]+(?:'s|’s)?\b/,
     /\b[A-Z][A-Za-z]+,\s*not\s+[A-Z][A-Za-z]+,\s*(?:is|was|organized|owned|hosted|attended|did|performed)\b/,
     /\b(?:for|to|of)\s+(?:his|her|their)\s+[a-z\s]{2,25}(?:,\s*not\s+[A-Z][A-Za-z]+|rather\s+than\s+[A-Z][A-Za-z]+)/i,
+    /\b(?:subject|speaker|entity|premise)\s+(?:attribution|identity)\s+is\s+(?:wrong|incorrect|mismatched)\b/i,
   ];
   for (const re of patterns) {
-    const m = outsideProse.match(re);
+    const m = plainProse.match(re);
     if (m) return m[0];
   }
   const boxedInner = (matches[matches.length - 1]![1] ?? "").replace(/\\text\{([\s\S]*)\}/, "$1").trim();
   const boxedWordCount = boxedInner.split(/\s+/).filter(Boolean).length;
-  const denialMatch = outsideProse.match(
+  const denialMatch = plainProse.match(
     /\b(?:the\s+)?(?:excerpts?|passages?|text|transcript|conversation|source|documents?|corpus|records?|notes?|materials?)\s+(?:(?:do|does|did)\s+not|never|fails?\s+to)\s+(?:states?|specif(?:y|ies)|mentions?|identif(?:y|ies)|indicates?|establish(?:es)?|says?|confirms?|contains?)\b/i,
   );
   if (denialMatch) {
-    const tailAfterMatch = outsideProse.slice((denialMatch.index ?? 0) + denialMatch[0].length);
+    const tailAfterMatch = plainProse.slice((denialMatch.index ?? 0) + denialMatch[0].length);
     const isNarrowSubGranularityCaveat =
       boxedWordCount >= 3 &&
       /^\s+(?:a|an|the)?\s*(?:city|country|street|address|exact\s+(?:city|address|street|time|hour)|specific\s+(?:city|address|country|street)|further\s+details?)\b/i.test(
@@ -820,6 +822,34 @@ export async function handleBeforeSettle(
   }
 
   // Layer 2c: Independent Pre-Delivery Rubric Evaluator
+  const dynamicSettleRoutingEnabled = process.env.AR_DYNAMIC_SETTLE_ROUTING !== "0";
+  const countPrimaryReadDocs = (docIds: ReadonlySet<string>): number => {
+    let count = 0;
+    for (const docId of docIds) {
+      const isWiki =
+        docId.startsWith("wiki_") ||
+        ctx.store.getDocumentStage1Info?.(docId)?.doc_kind === "wiki_card";
+      if (!isWiki) count += 1;
+    }
+    return count;
+  };
+  const computeDynamicSettleRoute = (params: {
+    primaryReadCount: number;
+    draftIsAbstention: boolean;
+    draftIsSoftRefusal: boolean;
+  }): { thinkingLevel: "low" | "medium"; tier: "easy_low" | "hard_medium" } => {
+    const isHard =
+      ctx.telemetry.dynamicTurn0MainLevel === "medium" ||
+      ctx.telemetry.dynamicMainEscalated === true ||
+      ctx.telemetry.searchTraces.length >= 4 ||
+      params.primaryReadCount >= 8 ||
+      params.draftIsAbstention ||
+      params.draftIsSoftRefusal ||
+      (ctx.telemetry.preDeliveryEvaluatorRevisions ?? 0) > 0;
+    return isHard
+      ? { thinkingLevel: "medium", tier: "hard_medium" }
+      : { thinkingLevel: "low", tier: "easy_low" };
+  };
   if (
     ctx.effectivePreDeliveryEvaluatorFn &&
     ctx.preDeliveryEvalAttempts < 1 &&
@@ -867,6 +897,7 @@ export async function handleBeforeSettle(
         is_read: readDocIds.has(w.doc_id),
       }),
     );
+    const unreadTop2Count = surfacedCandidates.filter((c) => c.best_rank <= 2 && !c.is_read).length;
     const unreadTop5Count = surfacedCandidates.filter((c) => c.best_rank <= 5 && !c.is_read).length;
     const unreadTop8Count = surfacedCandidates.filter((c) => c.best_rank <= 8 && !c.is_read).length;
     const unreadTop12Count = surfacedCandidates.filter((c) => c.best_rank <= 12 && !c.is_read).length;
@@ -925,17 +956,39 @@ export async function handleBeforeSettle(
         /\b(?:how\s+many|most|least|total|count|difference|between|before|after|ago|percent|%|average|sum|ratio|years?|months?|weeks?|days?)\b/i.test(
           ctx.initialQuestionText ?? ctx.ledger.originalQ0,
         );
+      const pdeRoute = dynamicSettleRoutingEnabled
+        ? computeDynamicSettleRoute({
+            primaryReadCount: readPrimaryCount,
+            draftIsAbstention,
+            draftIsSoftRefusal: draftIsSoftRefusalOrAmbiguous,
+          })
+        : undefined;
+      if (pdeRoute) {
+        ctx.telemetry.dynamicPdeTier = pdeRoute.tier;
+      }
+      const pdeToolsMode = (process.env.AR_PDE_TOOLS_MODE ?? "risk_only").trim().toLowerCase();
+      const useRiskOnlyTools =
+        pdeToolsMode === "risk_only" &&
+        !(dynamicSettleRoutingEnabled && pdeRoute?.tier === "hard_medium");
       const enableVerifierTools =
-        (ctx.budget.ledger.max_wall_clock_ms < 90_000 || evalRemainingMs >= 55_000) &&
-        (pdeTruncatedDocIds.size > 0 ||
-          hasPartialReadDoc ||
-          unreadTop5Count > 0 ||
-          referencedDocIdSet.size > 0 ||
-          hasSameTitleUnread ||
-          readButUncitedDocs.length > 0 ||
-          draftIsAbstention ||
-          draftIsSoftRefusalOrAmbiguous ||
-          hasQuantOrTemporalQuestion);
+        pdeToolsMode === "off"
+          ? false
+          : useRiskOnlyTools
+            ? (ctx.budget.ledger.max_wall_clock_ms < 90_000 || evalRemainingMs >= 55_000) &&
+              (draftIsAbstention ||
+                draftIsSoftRefusalOrAmbiguous ||
+                unreadTop2Count > 0 ||
+                referencedDocIdSet.size > 0)
+            : (ctx.budget.ledger.max_wall_clock_ms < 90_000 || evalRemainingMs >= 55_000) &&
+              (pdeTruncatedDocIds.size > 0 ||
+                hasPartialReadDoc ||
+                unreadTop5Count > 0 ||
+                referencedDocIdSet.size > 0 ||
+                hasSameTitleUnread ||
+                readButUncitedDocs.length > 0 ||
+                draftIsAbstention ||
+                draftIsSoftRefusalOrAmbiguous ||
+                hasQuantOrTemporalQuestion);
 
       const verifierTools: PreDeliveryVerifierTools | undefined = enableVerifierTools
         ? {
@@ -1041,6 +1094,7 @@ export async function handleBeforeSettle(
           ...(pdeTruncatedDocIds.size > 0 ? { truncatedExcerptDocIds: [...pdeTruncatedDocIds] } : {}),
           ...(verifierTools ? { verifierTools } : {}),
           ...(bestEffortMode ? { answerableOnly: true } : {}),
+          ...(pdeRoute ? { thinkingLevel: pdeRoute.thinkingLevel } : {}),
         });
         ctx.recordAuxiliaryUsage(evalRes.usage, evalRes.usageTurns);
         if (evalRes.parseFallback) {
@@ -1071,6 +1125,15 @@ export async function handleBeforeSettle(
         if (evalRes.verdict === "REVISE" && evalRes.actionableGuidance?.trim()) {
           ctx.telemetry.preDeliveryEvaluatorRevisions =
             (ctx.telemetry.preDeliveryEvaluatorRevisions ?? 0) + 1;
+          if (
+            process.env.AR_DYNAMIC_MAIN_ROUTING !== "0" &&
+            ctx.telemetry.dynamicTurn0MainLevel !== "medium" &&
+            !ctx.telemetry.dynamicMainEscalated
+          ) {
+            ctx.setSessionThinkingLevel?.("medium");
+            ctx.telemetry.dynamicMainEscalated = true;
+            ctx.telemetry.dynamicMainEscalationReason = "pde_revise";
+          }
           const requiresToolFollowup =
             (evalRes.targetDocIds?.length ?? 0) > 0 ||
             /\b(read_node|bm25_search|query_entity_ledger|read\s+the\s+unread|inspect\s+the\s+unread)\b/i.test(
@@ -1087,7 +1150,7 @@ export async function handleBeforeSettle(
             };
           }
           const repairGuidance = draftIsAbstention
-            ? `[Pre-Delivery Rubric Evaluator] Your draft abstained, while quality verification identified grounded evidence or unread primary lead(s):\n${evalRes.actionableGuidance.trim()}\nIf specific unread doc_id(s) are named above, read them via \`read_node\` first. Otherwise, if the checkpoint confirms your ALREADY-READ primary sources answer the question via direct or close functional/biographical equivalence (without needing a redundant re-search), replace \`Insufficient evidence\` with that grounded answer inside \`\\boxed{...}\`, preserve \`[doc_id#Lstart-Lend]\` citations, and note any exact wording nuance concisely outside \`\\boxed{...}\`. Only keep \`\\boxed{Insufficient evidence}\` if primary text truly lacks the entity/hop or contradicts the premise.`
+            ? `[Pre-Delivery Rubric Evaluator] Your draft abstained, while quality verification identified grounded evidence or unread primary lead(s):\n${evalRes.actionableGuidance.trim()}\nDo NOT anchor on your earlier draft's \`Insufficient evidence\` conclusion: independently re-examine all verified primary excerpts and unread candidates from scratch. If specific unread doc_id(s) are named above, read them via \`read_node\` first. Otherwise, carefully re-check whether your ALREADY-READ primary sources close the reasoning chain via unambiguous functional, biographical, role, or geographic equivalence (e.g., ruler/office of a city -> that city, operator of a satellite family, etc.) before deciding whether any defining hop is genuinely missing. If the chain closes, replace \`Insufficient evidence\` with that grounded answer inside \`\\boxed{...}\`, preserve \`[doc_id#Lstart-Lend]\` citations, and note any exact wording nuance concisely outside \`\\boxed{...}\`. Only keep \`\\boxed{Insufficient evidence}\` if primary text truly lacks the entity/hop or contradicts the premise.`
             : evalRes.premiseMismatchDetected && !bestEffortMode
               ? usesBoxedFormat
                 ? `[Pre-Delivery Rubric Evaluator — Premise/Subject Mismatch Detected]\n${evalRes.actionableGuidance.trim()}\nVerified primary text shows a speaker/owner/entity/premise mismatch with Q0. Replace the mismatched guess with plain \`\\boxed{Insufficient evidence}\` (ASCII space) followed by a concise 1-sentence explanation citing the exact \`[doc_id#Lstart-Lend]\` that establishes the mismatch.`
@@ -1145,12 +1208,23 @@ export async function handleBeforeSettle(
     if (finalizerExcerpts.length > 0) {
       ctx.cleanFinalizerAttempts += 1;
       ctx.telemetry.cleanFinalizerCalls = (ctx.telemetry.cleanFinalizerCalls ?? 0) + 1;
+      const cfRoute = dynamicSettleRoutingEnabled
+        ? computeDynamicSettleRoute({
+            primaryReadCount: countPrimaryReadDocs(new Set(receiptsForFinalizer.map((r) => r.doc_id))),
+            draftIsAbstention: SETTLE_ABSTENTION_RE.test(assistantText) || isBoxedAbstention(assistantText),
+            draftIsSoftRefusal: SOFT_ABSTENTION_OR_AMBIGUITY_RE.test(assistantText),
+          })
+        : undefined;
+      if (cfRoute) {
+        ctx.telemetry.dynamicSettleTier = cfRoute.tier;
+      }
       try {
         const finRes = await ctx.effectiveCleanContextFinalizerFn({
           question: ctx.initialQuestionText ?? ctx.ledger.originalQ0,
           verifiedReadExcerpts: finalizerExcerpts,
           draftAnswer: assistantText,
           ...(bestEffortMode ? { answerableOnly: true } : {}),
+          ...(cfRoute ? { thinkingLevel: cfRoute.thinkingLevel } : {}),
         });
         ctx.recordAuxiliaryUsage(finRes.usage);
         const candidateText = sanitizeBoxedLatex(finRes.text.trim());

@@ -15,6 +15,7 @@ import {
 } from "./session-context.ts";
 import { substituteSlotChainInSearchRequest } from "./slot-utils.ts";
 import { compactContextMessages } from "./state-and-compaction.ts";
+import { classifyTurn0QueryComplexity } from "./dynamic-routing.ts";
 
 export async function handleBeforeAgentStart(
   ctx: HarnessSessionContext,
@@ -26,6 +27,16 @@ export async function handleBeforeAgentStart(
     }
     ctx.ledger.initializeQuestion(event.prompt);
     ctx.slotGraph.recordQuestion(event.prompt);
+    if (process.env.AR_DYNAMIC_MAIN_ROUTING !== "0" && !ctx.telemetry.dynamicTurn0MainLevel) {
+      const route = classifyTurn0QueryComplexity(event.prompt);
+      ctx.telemetry.dynamicTurn0MainLevel = route.thinkingLevel;
+      if (route.reasons.length > 0) {
+        ctx.telemetry.dynamicTurn0Reasons = route.reasons;
+      }
+      if (route.thinkingLevel === "medium") {
+        ctx.setSessionThinkingLevel?.("medium");
+      }
+    }
   }
   ctx.resetRunState();
 

@@ -96,6 +96,7 @@ export class HarnessSessionContext {
   readonly effectiveVerifierCheckFn?: RetrievalHarnessExtensionOptions["verifierCheckFn"];
   readonly telemetry: HarnessExecutionTelemetry;
   readonly runtimeHandle: RetrievalHarnessRuntimeHandle;
+  setSessionThinkingLevel?: (level: "low" | "medium" | "high") => void;
 
   initialQuestionText: string | undefined;
   readonly executedSearchFingerprints = new Set<string>();

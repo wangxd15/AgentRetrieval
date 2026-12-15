@@ -113,7 +113,8 @@ export function resolveRuntimeEnv(
     env.AR_GLM_BASE_URL?.trim() ||
     CANONICAL_GLM_DEFAULT_BASE_URL
   ).replace(/\/+$/, "");
-  const thinkingLevel = env.AR_THINKING_LEVEL?.trim() || "medium";
+  const thinkingLevel =
+    env.AR_THINKING_LEVEL?.trim() || (env.AR_DYNAMIC_MAIN_ROUTING === "0" ? "medium" : "low");
   const verifierModel = env.AR_VERIFIER_MODEL?.trim() || agentModel;
   const verifierThinkingLevel = env.AR_VERIFIER_THINKING_LEVEL?.trim() || "medium";
   const verifierBaseUrl = env.AR_VERIFIER_BASE_URL?.trim()?.replace(/\/+$/, "") || undefined;

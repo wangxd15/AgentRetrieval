@@ -203,6 +203,12 @@ export interface HarnessExecutionTelemetry {
   cleanFinalizerCalls?: number;
   cleanFinalizerAccepted?: number;
   cleanFinalizerRejectedGuard?: number;
+  dynamicPdeTier?: "easy_low" | "hard_medium";
+  dynamicSettleTier?: "easy_low" | "hard_medium";
+  dynamicTurn0MainLevel?: "low" | "medium";
+  dynamicTurn0Reasons?: string[];
+  dynamicMainEscalated?: boolean;
+  dynamicMainEscalationReason?: string;
   searchBufferReads?: number;
   searchBufferReadPaths?: string[];
   matchedWikiCardsSurfaced?: number;
